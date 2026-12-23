@@ -16,7 +16,7 @@ Whoever drives a device needs the same few things of it, whatever they drive it 
 
 Digit reads nothing into what it returns. What a tree, a state or a failure means is the caller's.
 
-An operation may wait and try again for what it needs to finish itself: the keys a software keyboard redraws or a hardware keyboard keeps away ([DIGIT-5](../DIGIT-5/SPEC.md)), an accessibility read the service did not answer, a booted device whose screen does not answer yet ([DIGIT-2](../DIGIT-2/SPEC.md)). What an application does in answer to an operation is the caller's to wait for.
+An operation may wait and try again for what it needs to finish itself: the keys a software keyboard redraws or a hardware keyboard keeps away, a keyboard language an application has yet to take ([DIGIT-5](../DIGIT-5/SPEC.md)), an accessibility read the service did not answer, a booted device whose screen does not answer yet ([DIGIT-2](../DIGIT-2/SPEC.md)). What an application does in answer to an operation is the caller's to wait for.
 
 ### Its own words
 

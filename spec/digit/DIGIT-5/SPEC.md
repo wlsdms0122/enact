@@ -10,6 +10,8 @@ Text goes into a device in three ways: tapped on the keys of the software keyboa
 
 A hardware key types by one layout at a time, so text of more than one script cannot be pressed key by key as it reads, and a field that formats as it is typed into behaves differently when text is pasted. Whoever stands for a person needs the keyboard a person sees. What each way costs and what it cannot do differ, so each is an operation of its own. And some of what a person does to a device is on no screen: its buttons.
 
+Whoever types on a keyboard in more than one language switches between them in the middle of a line. A key pressed with no keyboard attached cannot follow that: an application already running keeps the layout it typed by before, so `r` after a switch to Korean is still `r` until the application is launched again. An attached keyboard follows it, and takes the software keyboard off the screen, which someone else is typing on. So which of the two a key is pressed on has to be the caller's to say.
+
 ## Rules
 
 ### Naming a key
@@ -33,7 +35,7 @@ A key is named by a word or by the one character it types.
 | `volume-up`, `volume-down`, `volume-mute`, `power`, `context-menu`, `open`, `help`, `select`, `again`, `undo`, `cut`, `copy`, `paste`, `find`, `abort`, `props` | |
 | a letter, a digit or a mark of the US layout | the key that types it, with shift where it takes shift |
 
-A key is a place on the keyboard, named by what it types in the US layout. What it types on the device is by the layout of [the language its hardware keyboard has](#the-hardware-keyboard), so the key `r` types ㄱ where that is Korean.
+A key is a place on the keyboard, named by what it types in the US layout. What it types on the device is [by a language](#the-hardware-keyboard), so the key `r` types ㄱ where that is Korean.
 
 Where a key has two names, both are taken and the first is given. A word is read in any case. A name that is no key is `argument_refused`.
 
@@ -62,9 +64,20 @@ What the keyboard itself does with its keys stays in the text, as a period for t
 
 ### The hardware keyboard
 
-`set-hardware-keyboard --udid <udid> connected|disconnected` connects or disconnects the hardware keyboard. A connected one keeps the software keyboard away.
+`set-hardware-keyboard --udid <udid> connected|disconnected` connects or disconnects the hardware keyboard of the device. A connected one keeps the software keyboard away.
 
-`set-keyboard-language --udid <udid> <language>` sets the language of the hardware keyboard, and so the layout its keys type by and how the device composes what they type. The language is a tag of BCP 47, such as `ko`, `en-US` or `zh-Hans`, read in any case. It is `argument_refused` where it is empty, and `device_refused` where the device does not take it. Which languages a device takes is the device's, and a tag is not shortened to one it might take. An application launched after it is set types by it. One already running may follow in part or not at all until it is launched again.
+A [connection](../DIGIT-9/SPEC.md#what-is-down) that has given `connected` presses its keys on a keyboard of its own, attached to the device. It is attached before the first finger, key or button the connection puts down after that, or the first language it sets, and stays until the connection gives `disconnected` or ends, whatever another connection gives. A connection that has not given `connected` presses its keys with no keyboard attached, and so does one whose toolchain gives a simulator no keyboard to attach. Either `connected` or `disconnected` lets go of the keys the connection has down first. Where the keyboard cannot be attached for another reason, what needed it is `device_refused` and nothing is put down or set.
+
+`set-keyboard-language --udid <udid> <language>` sets the language of the hardware keyboard, and so the layout its keys type by and how the device composes what they type. The language is a tag of BCP 47, such as `ko`, `en-US` or `zh-Hans`, read in any case. It is `argument_refused` where it is empty, and `device_refused` where the device does not take it. Which languages a device takes, and what it makes of a text that is no such tag, is the device's, and a tag is not shortened to one it might take.
+
+The operation is done once an application types by the language, and no one is told when that is. So Digit lets the last key of the connection rest before it tells the device the language, and gives the application in front time to take it before it answers.
+
+What a key types follows from whether a keyboard is attached:
+
+- On an attached keyboard it types by the language the connection set last, in an application already running and in the field being typed into too. Where the connection set none it types by the one the device has, which an application may not have taken.
+- With none attached, an application launched after the language was set types by it, and one already running may keep a layout it typed by before.
+
+A key that switches languages by itself, as `caps-lock` does, is the exception: what an application does with a language set after one is its own.
 
 ### The pasteboard
 
@@ -78,6 +91,8 @@ A key and a button can be held down ([DIGIT-9](../DIGIT-9/SPEC.md)).
 
 - **Taking a key by the name another vocabulary gives it**, such as the `code` a browser tells or the number a desktop does. Which vocabulary a caller has is the caller's, and a key would have two names. They also cross: the `Delete` of UI Events is `forward-delete` here, and `delete` is its `Backspace`.
 - **Following the language of the machine Digit runs on.** Which language a keyboard has is its caller's to choose, and that machine's keyboard is not the device's.
+- **Attaching a keyboard for every key**, whatever `set-hardware-keyboard` was told. A return pressed between two taps on the software keyboard would take it off the screen.
+- **Pressing every key with no keyboard attached.** An application would keep the layout it typed by before until it is launched again, and a person who switches languages while typing would see the wrong letters.
 - **The language as an option of `set-hardware-keyboard connected`.** Being connected and having a language change apart, and the option would mean nothing beside `disconnected`.
 - **Typing into an element given to the operation**, tapping it first and reading the text back. Whether the text is right depends on the field: one formats what is typed and another hides it.
 - **Typing by hardware keys alone.** It types one layout at a time, and takes the software keyboard off the screen that a person would see.
@@ -86,8 +101,12 @@ A key and a button can be held down ([DIGIT-9](../DIGIT-9/SPEC.md)).
 
 **Note.** Every key of the keyboard page of USB HID that the W3C's UI Events gives a `code` has a name here.
 
-**Note.** On a device where the software keyboard has never been shown, its first showing stands behind an introduction until `Continue` is tapped, and typing fails until then. Nothing tells whether a hardware keyboard is connected.
+**Note.** On a device where the software keyboard has never been shown, its first showing stands behind an introduction until `Continue` is tapped, and typing fails until then.
 
-**Note.** Measured on iOS 27.0: a device never told a language types by the US layout, and `caps-lock` alone brings no Korean. An application already running keeps typing by the layout it started with: neither another field, nor connecting the keyboard again, nor leaving the application and coming back, nor a key that switches languages changed it, and launching it again did. How it composes may change all the same, so an application launched with Korean types loose jamo once English is set. A language whose keyboard the device does not have is added to its keyboards and stays there when another is set. A region or a script may keep a tag from being taken, as `zh-Hans` is and `zh-CN` is not, and one that is refused leaves the keyboards as they were.
+**Note.** What a key types was measured on iOS 26.5, 27.0 and 27.2. A device never told a language types by the US layout. An application in front takes a language some time after the device is told it, and drops one told too soon after a key. One that was not in front may not have taken it by the answer. `caps-lock` on an attached keyboard switches at once between English and another language the device has a keyboard for, and an application then sometimes dropped the language set next, so a caller that passes `caps-lock` on does not set a language as well. A language set before a keyboard was attached was mostly followed once one was, and sometimes not. With no keyboard attached, neither another field nor a key that switches languages changed the layout, though how an application composes may change, so one that first typed Korean types loose jamo once English is set.
+
+**Note.** A language whose keyboard the device does not have is added to its keyboards and stays there when another is set. A region or a script may keep a tag from being taken, as `zh-Hans` is and `zh-CN` is not, and one that is refused leaves the keyboards as they were.
+
+**Note.** The device takes its hardware keyboard for disconnected once a keyboard attached to it is gone, or once input is first given to it after a boot, whatever `set-hardware-keyboard` told it. No operation tells which it is. So whoever switches languages while typing keeps one session for it. The toolchains whose simulators take no keyboard are those before Xcode 27.
 
 **Note.** A tap per key is slow. Pasting is the fast way, and the way for text no keyboard of the device types.
