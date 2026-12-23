@@ -1,0 +1,67 @@
+# DIGIT-7: Recordings, streams and recorded input
+
+Status: accepted
+
+## Summary
+
+What a device shows, logs and is given can be kept or watched while it happens: its screen once, as a video or as a stream, its log, and each input it takes, whoever gave it. All but the first run until they are stopped.
+
+## Motivation
+
+What a device did between two reads of its screen is in no read. A person or a program that watches wants the screen as it changes, and one that asks later what happened wants it kept. What a person does on a device is as much a fact about it as what its screen shows, and no other operation tells it.
+
+## Rules
+
+### The screen and the log
+
+| command | what it writes |
+|---|---|
+| `screenshot --udid <udid> --output <file> [--format png\|jpeg]` | the screen, once. PNG where the format is left out |
+| `record-video --udid <udid> --output <file>` | the video of the screen |
+| `record-log --udid <udid> --output <file> [--predicate <predicate>]` | what `log stream` prints on the device, only the lines the predicate holds of where it is given |
+| `stream-video --udid <udid> [--format h264\|fmp4] [--fps <fps>] [--output <file>]` | the screen as it changes, to standard output or a file |
+
+The last three run until SIGINT or SIGTERM and close what they write before they exit.
+
+`stream-video` writes `h264`, an Annex B elementary stream, where the format is left out, and `fmp4` is the same video in fragmented MP4. A frame is sent each time the screen changes, or `--fps` a second, a positive number, where it is given. Without `--output` it is refused where standard output is a terminal.
+
+### One video at a time
+
+A device records one video at a time, whichever program records it. A log is kept beside a video and beside other logs, and a stream beside all of them.
+
+Whoever records a video holds `<udid>.video.lock` in [the lock folder](../DIGIT-2/SPEC.md#holding-a-device) while it does, and keeps the file `<udid>.video.open` beside it until the video is known to be closed. Where that file is left, the next video is refused, with where the file is, until it is removed.
+
+### Recorded input
+
+`record-input --udid <udid> [--output <file>]` writes one JSON object a line for each input the device is given, until SIGINT or SIGTERM. A person's input and one Digit sent are told alike.
+
+| `kind` | fields | what it tells |
+|---|---|---|
+| `gesture` | `names`, `time`, `duration`, and `point`, `element` and `application` where the device tells them | a touch the device recognized |
+| `key` | `key`, `modifiers` | a key of a hardware keyboard, named as [DIGIT-5](../DIGIT-5/SPEC.md#naming-a-key) names it. A shift that the character already says is left out of `modifiers`. A function key is `function`, since the device does not say which |
+| `button` | `button` | the home button, `home`. No other button is told |
+| `activation` | `bundle_id` | an application coming to the front |
+| `orientation` | `orientation` | the interface turning, named as `set-orientation` takes it, and as the device does where it is none of those |
+
+Of a gesture:
+
+- `names` are what the device recognized it as, such as `tap`, `long press` and `swipe up`;
+- `time` is when it began, in seconds since 1970, and `duration` how long it lasted, in seconds;
+- `point` is where it began, an object of `x` and `y`;
+- `element` is what accessibility answered there, the innermost element, and `application` the application's tree as it was then, each as [`describe-ui`](../DIGIT-3/SPEC.md#commands) writes an element.
+
+A touch that moved is told by the direction in its name. Where it ended is not told.
+
+A recording that the device ends, as one that shuts down does, fails the command. Only a simulator can be recorded.
+
+## Interactions
+
+## Alternatives considered
+
+- **Reading the pointer over the simulator's window.** It would tell where a person clicked and not what the device took, and it would miss every input from anywhere else.
+
+## Notes
+
+**Note.** A video lives only in the connection that opened it, and one left open by a program that is gone can be closed by nothing but a reboot, which is why the next is refused rather than tried.
+
+**Note.** The input is told by the UI test recorder of the Xcode that is installed, which does not tell where a stroke ended. It takes a gesture of two fingers for a swipe of one. It tells an input a moment after it was given, so one given just before the recording is stopped may not be told.

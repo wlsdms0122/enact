@@ -20,9 +20,15 @@ struct SimulatorInput {
             .perform(longPress),
             .perform(swipe),
             .perform(drag),
+            .perform(twoFingerDrag),
+            .perform(touch),
             .perform(typeText),
             .perform(pressKey),
+            .perform(key),
+            .perform(releaseInput),
             .perform(pressButton),
+            .perform(longPressButton),
+            .perform(button),
             .perform(moveSlider)
         ]
         
@@ -35,53 +41,103 @@ struct SimulatorInput {
     
     private let simulator: Simulator
     private let applePrivate: ApplePrivate
+    private let held: HeldInput
     
     // MARK: - Initializer
     init(simulator: Simulator) {
         self.simulator = simulator
         self.applePrivate = ApplePrivate(simulator: simulator)
+        self.held = HeldInput { event, drain in
+            try await simulator.hid.connect().send(event: event, logger: simulator.logger, drain: drain)
+        }
     }
     
     // MARK: - Public
     // MARK: - Private
     private func tap(_ operation: TapOperator) async throws {
-        try await send(.tapAt(x: operation.point.x, y: operation.point.y))
+        try await held.gesture(.tapAt(x: operation.point.x, y: operation.point.y), by: .tap)
     }
     
     private func longPress(_ operation: LongPressOperator) async throws {
-        try await send(
-            .tapAt(x: operation.point.x, y: operation.point.y, duration: operation.duration)
+        try await held.gesture(
+            .tapAt(x: operation.point.x, y: operation.point.y, duration: operation.duration),
+            by: .longPress
         )
     }
     
     private func swipe(_ operation: SwipeOperator) async throws {
-        try await send(.swipe(operation.stroke, delta: Self.swipeDelta))
+        let edge = SimulatorHIDEdge(try await edge(near: operation.stroke.start))
+        
+        try await held.gesture(.swipe(operation.stroke, delta: Self.swipeDelta, edge: edge), by: .swipe)
     }
     
     private func drag(_ operation: DragOperator) async throws {
-        try await send(.drag(operation.stroke, delta: Self.dragDelta, hold: Self.dragHold))
+        let edge = SimulatorHIDEdge(try await edge(near: operation.stroke.start))
+        
+        try await held.gesture(
+            .drag(operation.stroke, delta: Self.dragDelta, hold: Self.dragHold, edge: edge),
+            by: .drag
+        )
+    }
+    
+    private func twoFingerDrag(_ operation: TwoFingerDragOperator) async throws {
+        try await held.gesture(
+            .twoFingerDrag(
+                operation.first,
+                operation.second,
+                duration: operation.duration,
+                delta: Self.dragDelta,
+                hold: Self.dragHold
+            ),
+            by: .twoFingerDrag
+        )
+    }
+    
+    private func touch(_ operation: TouchOperator) async throws {
+        let edge = operation.phase == .down && operation.secondPoint == nil ? try await edge(near: operation.point) : nil
+        
+        try await held.touch(operation, from: edge)
     }
     
     private func typeText(_ operation: TypeTextOperator) async throws {
-        try await SoftwareKeyboard(simulator: simulator, hid: simulator.hid.connect()).type(operation.text)
+        try await held.refuseTyping()
+        
+        try await SoftwareKeyboard(simulator: simulator, held: held).type(operation.text)
     }
     
     private func pressKey(_ operation: PressKeyOperator) async throws {
-        let hid = try await simulator.hid.connect()
+        let shift = operation.press.shifted ? [Modifier.shift.code] : []
         
-        try await hold(operation.modifiers.map(\.code), on: hid) {
-            try await send(operation.press, on: hid)
-        }
+        try await held.press(
+            (operation.modifiers.map(\.code) + shift + [operation.press.code]).map(HardwareControl.key)
+        )
+    }
+    
+    private func key(_ operation: KeyOperator) async throws {
+        try await held.press(.key(operation.code), operation.phase)
+    }
+    
+    private func releaseInput(_: ReleaseInputOperator) async throws {
+        try await held.release()
     }
     
     private func pressButton(_ operation: PressButtonOperator) async throws {
-        try await send(.shortButtonPress(SimulatorHIDButton(operation.button)))
+        try await held.press([.button(operation.button)])
     }
     
+    private func longPressButton(_ operation: LongPressButtonOperator) async throws {
+        try await held.press([.button(operation.button)], for: .seconds(operation.duration))
+    }
+    
+    private func button(_ operation: ButtonOperator) async throws {
+        try await held.press(.button(operation.button), operation.phase)
+    }
+    
+    // The thumb is where it is, whatever edge it is near.
     private func moveSlider(_ operation: MoveSliderOperator) async throws {
         guard let stroke = try operation.travel() else { return }
         
-        try await send(.swipe(stroke, delta: Self.dragDelta))
+        try await held.gesture(.swipe(stroke, delta: Self.dragDelta), by: .moveSlider)
     }
     
     private func respondBiometric(
@@ -92,55 +148,9 @@ struct SimulatorInput {
         }
     }
     
-    private func send(_ event: SimulatorHIDEvent) async throws {
-        try await send(event, on: simulator.hid.connect())
-    }
-    
-    private func send(_ event: SimulatorHIDEvent, on hid: SimulatorHID) async throws {
-        try await hid.send(event: event, logger: simulator.logger)
-    }
-    
-    private func send(_ press: KeyPress, on hid: SimulatorHID) async throws {
-        try await hold(press.shifted ? [Modifier.shift.code] : [], on: hid) {
-            try await send(.shortKeyPress(press.code), on: hid)
-        }
-    }
-    
-    private func hold(
-        _ modifiers: [UInt32],
-        on hid: SimulatorHID,
-        _ body: () async throws -> Void
-    ) async throws {
-        var pressed: [UInt32] = []
+    private func edge(near point: Point) async throws -> ScreenEdge? {
+        let size = try await simulator.displays.configuration().activeGeometry().pointSize
         
-        do {
-            for modifier in modifiers {
-                try await send(.keyboard(direction: .down, keyCode: modifier), on: hid)
-                
-                pressed.append(modifier)
-            }
-            
-            try await body()
-        } catch {
-            _ = await release(pressed, on: hid)
-            
-            throw error
-        }
-        
-        if let failure = await release(pressed, on: hid) { throw failure }
-    }
-    
-    private func release(_ modifiers: [UInt32], on hid: SimulatorHID) async -> Error? {
-        var failure: Error?
-        
-        for modifier in modifiers.reversed() {
-            do {
-                try await send(.keyboard(direction: .up, keyCode: modifier), on: hid)
-            } catch {
-                failure = failure ?? error
-            }
-        }
-        
-        return failure
+        return try Screen(width: size.width, height: size.height).edge(near: point)
     }
 }

@@ -38,9 +38,6 @@ struct DragTowardAction: EnactAction {
     // MARK: - Property
     static let operations: Set<Digit.Operation> = [.describeScreen, .drag]
     
-    // A scroll view follows a finger only once it has moved about this far,
-    // and a shorter stroke can read as a press.
-    private static let hysteresis = 10.0
     private static let duration = 0.2
     
     // MARK: - Initializer
@@ -59,14 +56,14 @@ struct DragTowardAction: EnactAction {
             y: shift(element.frame.y, element.frame.height, into: shown.y, shown.height)
         )
         
-        guard hypot(move.x, move.y) >= Self.hysteresis else { return .null }
+        guard hypot(move.x, move.y) >= Screen.shortestStroke else { return .null }
         
         let middle = shown.center
-        let stroke = try Stroke(
+        let path = FingerPath(
             start: Point(x: (middle.x - move.x / 2).rounded(), y: (middle.y - move.y / 2).rounded()),
-            end: Point(x: (middle.x + move.x / 2).rounded(), y: (middle.y + move.y / 2).rounded()),
-            duration: Self.duration
+            end: Point(x: (middle.x + move.x / 2).rounded(), y: (middle.y + move.y / 2).rounded())
         )
+        let stroke = try container.stroke(path, duration: Self.duration, on: screen)
         
         try await environment.device.run(DragOperator(stroke))
         

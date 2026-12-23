@@ -66,4 +66,47 @@ struct SimulatorHIDEventTests {
         
         return interval
     }
+    
+    @Test("two fingers go down, move and lift together, each at the same part of its way, and the first and the second stay so")
+    func twoFingersMoveTogether() throws {
+        // Given
+        let first = FingerPath(start: Point(x: 100, y: 50), end: Point(x: 100, y: 50))
+        let second = FingerPath(start: Point(x: 0, y: 0), end: Point(x: 10, y: 0))
+        
+        // When
+        let sut = SimulatorHIDEvent.twoFingerDrag(first, second, duration: 1, delta: 5, hold: 0)
+        
+        // Then
+        let touches = (sut.subEvents ?? []).filter { event in
+            if case .delay = event { false } else { true }
+        }
+        
+        #expect(touches.prefix(3) == [
+            .twoFingerTouch(direction: .down, finger1: CGPoint(x: 100, y: 50), finger2: CGPoint(x: 0, y: 0)),
+            .twoFingerTouch(direction: .down, finger1: CGPoint(x: 100, y: 50), finger2: CGPoint(x: 5, y: 0)),
+            .twoFingerTouch(direction: .down, finger1: CGPoint(x: 100, y: 50), finger2: CGPoint(x: 10, y: 0))
+        ])
+        #expect(touches.last == .twoFingerTouch(direction: .up, finger1: CGPoint(x: 100, y: 50), finger2: CGPoint(x: 10, y: 0)))
+    }
+    
+    @Test("a stroke from an edge tells it with every touch")
+    func strokeFromAnEdge() throws {
+        // Given
+        let stroke = try Stroke(start: Point(x: 200, y: 799), end: Point(x: 200, y: 400), duration: 0.2)
+        
+        // When
+        let suts = [
+            SimulatorHIDEvent.swipe(stroke, delta: 10, edge: .bottom),
+            SimulatorHIDEvent.drag(stroke, delta: 10, hold: 0.1, edge: .bottom)
+        ]
+        
+        // Then
+        for sut in suts {
+            #expect((sut.subEvents ?? []).allSatisfy { event in
+                guard case let .touch(_, _, _, edge) = event else { return true }
+                
+                return edge == .bottom
+            })
+        }
+    }
 }

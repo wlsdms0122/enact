@@ -22,6 +22,8 @@ struct ScenarioRunnerTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     

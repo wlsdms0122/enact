@@ -99,6 +99,18 @@ enum Library {
                 procedure: Enact.Native.press_button
                 arguments: [ { ref: button } ]
         
+          long_press_button:
+            description: Holds a hardware button down for duration seconds. What the device does with it is its own, as a side button held is not one pressed.
+            access: public
+            parameters:
+              - button: Enact.Button
+              - duration: { type: "Double", default: 1.0, hint: "seconds the button is held" }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.long_press_button
+                arguments: [ { ref: button }, { ref: duration } ]
+        
           swipe:
             description: Swipes across the screen so its content moves in direction.
             access: public
@@ -175,6 +187,32 @@ enum Library {
                 procedure: Enact.Native.drag_toward
                 arguments: [ { ref: on }, { ref: element } ]
         
+          two_finger_drag:
+            description: Presses with two fingers at once, moves each from one point to another over the same time and lets both go at rest. A pinch, a spread, a rotation or a two-finger scroll, by where the fingers go.
+            access: public
+            parameters:
+              - first: { type: "Enact.Stroke", hint: "where the first finger goes, { struct: { from, to } }, each a point of the screen" }
+              - second: { type: "Enact.Stroke", hint: "where the second finger goes" }
+              - duration: { type: "Double", default: 0.5, hint: "seconds the move takes" }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.two_finger_drag
+                arguments: [ { ref: first }, { ref: second }, { ref: duration } ]
+        
+          pinch:
+            description: Spreads or closes two fingers over a snapshot, so the distance between them ends scale times what it began as, across the part of it the screen shows. An application can read a little less than scale, so what came of it is read from a look.
+            access: public
+            parameters:
+              - on: { type: "Enact.Snapshot", hint: "what to pinch, such as a map, from a look" }
+              - scale: { type: "Double", hint: "above 1 to spread, below 1 to close" }
+              - duration: { type: "Double", default: 0.5, hint: "seconds the move takes" }
+            failing: [device_refused, argument_refused, reference_unfit]
+            result:
+              call:
+                procedure: Enact.Native.pinch
+                arguments: [ { ref: on }, { ref: scale }, { ref: duration } ]
+        
           respond_biometric:
             description: Answers a Face ID or Touch ID prompt.
             access: public
@@ -199,6 +237,17 @@ enum Library {
               call:
                 procedure: Enact.Native.launch_app
                 arguments: [ { ref: bundle_id }, { ref: args }, { ref: locale }, { ref: language } ]
+        
+          activate_app:
+            description: Brings an app to the front as it is, or launches it where it is not running. It returns before the app is drawn in front, so wait_for what its screen shows.
+            access: public
+            parameters:
+              - bundle_id: String
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.activate_app
+                arguments: [ { ref: bundle_id } ]
         
           terminate_app:
             description: Terminates an app.
@@ -446,6 +495,17 @@ enum Library {
             result:
               call:
                 procedure: Enact.Native.disconnect_hardware_keyboard
+        
+          set_keyboard_language:
+            description: Sets the language of the hardware keyboard, a tag such as ko, en-US or zh-Hans, and what its keys type with it. An app already running may keep the layout it started with until it is launched again. A keyboard the device does not have yet is added to its keyboards.
+            access: public
+            parameters:
+              - language: String
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.set_keyboard_language
+                arguments: [ { ref: language } ]
         
           is_app_accessibility_enabled:
             description: Whether application accessibility is on. An app serves the elements a look reads only while it is.
@@ -970,6 +1030,10 @@ enum Library {
           (field track (optional Enact.Frame))
           (field value (optional String)))
         
+        (struct Enact.Stroke
+          (field from Enact.Point)
+          (field to Enact.Point))
+        
         (enum Enact.WifiMode
           (case active)
           (case failed)
@@ -999,11 +1063,11 @@ enum Library {
         (import Enact.PrivacyService)
         (import Enact.Screen)
         (import Enact.Snapshot)
+        (import Enact.Stroke)
         (import Enact.WifiMode)
         
-        (procedure Enact.Native.app_state
+        (procedure Enact.Native.activate_app
           (parameter bundle_id (type String))
-          (returns Enact.AppState)
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.add_certificate
@@ -1016,6 +1080,11 @@ enum Library {
         
         (procedure Enact.Native.add_root_certificate
           (parameter path (type String))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.app_state
+          (parameter bundle_id (type String))
+          (returns Enact.AppState)
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.clear_location
@@ -1099,6 +1168,11 @@ enum Library {
           (parameter duration (type Double))
           (failing argument_refused device_refused reference_unfit))
         
+        (procedure Enact.Native.long_press_button
+          (parameter button (type Enact.Button))
+          (parameter duration (type Double))
+          (failing argument_refused device_refused))
+        
         (procedure Enact.Native.look
           (returns Enact.Screen)
           (failing argument_refused device_refused))
@@ -1120,6 +1194,12 @@ enum Library {
         (procedure Enact.Native.open_url
           (parameter url (type String))
           (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.pinch
+          (parameter on (type Enact.Snapshot))
+          (parameter scale (type Double))
+          (parameter duration (type Double))
+          (failing argument_refused device_refused reference_unfit))
         
         (procedure Enact.Native.press_button
           (parameter button (type Enact.Button))
@@ -1186,6 +1266,10 @@ enum Library {
         
         (procedure Enact.Native.set_contrast
           (parameter value (type Enact.Contrast))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.set_keyboard_language
+          (parameter language (type String))
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.set_location
@@ -1261,6 +1345,12 @@ enum Library {
         
         (procedure Enact.Native.terminate_app
           (parameter bundle_id (type String))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.two_finger_drag
+          (parameter first (type Enact.Stroke))
+          (parameter second (type Enact.Stroke))
+          (parameter duration (type Double))
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.type_text

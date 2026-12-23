@@ -17,12 +17,19 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
     private static let modifierFlags: [(Modifier, UInt64)] = [
         (.shift, 1 << 17), (.control, 1 << 18), (.option, 1 << 19), (.command, 1 << 20)
     ]
-    // The characters AppKit makes for the keys press-key names.
+    // The characters the device makes for the keys press-key names. It makes one for
+    // every function key, so which was pressed is not told.
     private static let keyNames: [Character: String] = [
         "\r": "return", "\n": "return", "\u{3}": "return", "\t": "tab", "\u{19}": "tab", "\u{1B}": "escape",
-        "\u{7F}": "delete", "\u{8}": "delete", " ": "space",
-        "\u{F700}": "up", "\u{F701}": "down", "\u{F702}": "left", "\u{F703}": "right",
-        "\u{F729}": "home", "\u{F72B}": "end", "\u{F72C}": "page-up", "\u{F72D}": "page-down"
+        "\u{8}": "delete", "\u{7F}": "forward-delete", " ": "space",
+        "\u{1E}": "up", "\u{1F}": "down", "\u{1C}": "left", "\u{1D}": "right",
+        "\u{1}": "home", "\u{4}": "end", "\u{B}": "page-up", "\u{C}": "page-down",
+        "\u{10}": InputEvent.Key.function
+    ]
+    // How the recorder's name of an orientation ends, a longer one before the one it holds.
+    private static let orientations: [(String, Orientation)] = [
+        ("portraitupsidedown", .portraitUpsideDown), ("portrait", .portrait),
+        ("landscapeleft", .landscapeLeft), ("landscaperight", .landscapeRight)
     ]
     
     // Read and ended on the session's callback queue alone.
@@ -90,7 +97,10 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
     
     @objc(recordingSession:didRecordOrientationChange:)
     func recordingSession(_ session: AnyObject, didRecordOrientationChange orientation: NSString) {
-        sink?(.orientation(orientation as String))
+        let name = (orientation as String).lowercased().filter(\.isLetter)
+        let known = Self.orientations.first { ending, _ in name.hasSuffix(ending) }
+        
+        sink?(.orientation(known?.1.rawValue ?? orientation as String))
     }
     
     // The rest of what a session calls its delegate with, which it calls without

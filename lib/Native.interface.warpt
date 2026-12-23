@@ -19,11 +19,11 @@
 (import Enact.PrivacyService)
 (import Enact.Screen)
 (import Enact.Snapshot)
+(import Enact.Stroke)
 (import Enact.WifiMode)
 
-(procedure Enact.Native.app_state
+(procedure Enact.Native.activate_app
   (parameter bundle_id (type String))
-  (returns Enact.AppState)
   (failing argument_refused device_refused))
 
 (procedure Enact.Native.add_certificate
@@ -36,6 +36,11 @@
 
 (procedure Enact.Native.add_root_certificate
   (parameter path (type String))
+  (failing argument_refused device_refused))
+
+(procedure Enact.Native.app_state
+  (parameter bundle_id (type String))
+  (returns Enact.AppState)
   (failing argument_refused device_refused))
 
 (procedure Enact.Native.clear_location
@@ -119,6 +124,11 @@
   (parameter duration (type Double))
   (failing argument_refused device_refused reference_unfit))
 
+(procedure Enact.Native.long_press_button
+  (parameter button (type Enact.Button))
+  (parameter duration (type Double))
+  (failing argument_refused device_refused))
+
 (procedure Enact.Native.look
   (returns Enact.Screen)
   (failing argument_refused device_refused))
@@ -140,6 +150,12 @@
 (procedure Enact.Native.open_url
   (parameter url (type String))
   (failing argument_refused device_refused))
+
+(procedure Enact.Native.pinch
+  (parameter on (type Enact.Snapshot))
+  (parameter scale (type Double))
+  (parameter duration (type Double))
+  (failing argument_refused device_refused reference_unfit))
 
 (procedure Enact.Native.press_button
   (parameter button (type Enact.Button))
@@ -206,6 +222,10 @@
 
 (procedure Enact.Native.set_contrast
   (parameter value (type Enact.Contrast))
+  (failing argument_refused device_refused))
+
+(procedure Enact.Native.set_keyboard_language
+  (parameter language (type String))
   (failing argument_refused device_refused))
 
 (procedure Enact.Native.set_location
@@ -281,6 +301,12 @@
 
 (procedure Enact.Native.terminate_app
   (parameter bundle_id (type String))
+  (failing argument_refused device_refused))
+
+(procedure Enact.Native.two_finger_drag
+  (parameter first (type Enact.Stroke))
+  (parameter second (type Enact.Stroke))
+  (parameter duration (type Double))
   (failing argument_refused device_refused))
 
 (procedure Enact.Native.type_text

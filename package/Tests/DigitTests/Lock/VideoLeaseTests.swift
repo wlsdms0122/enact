@@ -24,6 +24,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -40,6 +42,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -58,6 +62,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -69,6 +75,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -84,6 +92,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -102,6 +112,8 @@ struct VideoLeaseTests {
         }
         
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     

@@ -23,6 +23,7 @@ struct SimulatorEnvironment {
             .perform(setOrientation),
             .perform(setHinge),
             .perform(setHardwareKeyboard),
+            .perform(setKeyboardLanguage),
             .perform(appAccessibility),
             .perform(setAppAccessibility),
             .perform(addMedia),
@@ -153,6 +154,18 @@ struct SimulatorEnvironment {
     
     private func setHardwareKeyboard(_ operation: SetHardwareKeyboardOperator) async throws {
         try simulator.device.setHardwareKeyboardEnabled(operation.keyboard == .connected, keyboardType: 0)
+    }
+    
+    private func setKeyboardLanguage(_ operation: SetKeyboardLanguageOperator) async throws {
+        do {
+            // CoreSimulator takes `zh_Hans` and refuses `zh-Hans`.
+            try simulator.device.setKeyboardLanguage(Locale.identifier(.icu, from: operation.language))
+        } catch {
+            throw DigitError.commandFailed(
+                command: SetKeyboardLanguageOperator.operation.rawValue,
+                message: "the device did not take '\(operation.language)' (\(error.localizedDescription))"
+            )
+        }
     }
     
     private func appAccessibility(_: AppAccessibilityOperator) throws -> AppAccessibility {

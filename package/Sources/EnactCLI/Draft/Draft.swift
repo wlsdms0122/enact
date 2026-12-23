@@ -85,11 +85,12 @@ struct Draft: AsyncParsableCommand {
     // MARK: - Private
     private func draftLines(on device: Device, seenBy observer: ScreenObserver, to file: URL) async throws {
         let interpreter = SessionInterpreter(udid: target.udid)
-        var draft = ScenarioDraft(for: file)
+        // Lines are answered one at a time, and the draft is read again once the last is.
+        nonisolated(unsafe) var draft = ScenarioDraft(for: file)
         
         save(draft, to: file)
         
-        try await StandardInput().forEachLine { line in
+        try await SessionReader().forEachLine(on: device) { line in
             let command: any DeviceCommand
             let operation: DraftOperation?
             
@@ -98,7 +99,7 @@ struct Draft: AsyncParsableCommand {
                 
                 command = read
             } catch {
-                SessionReply.error(error).write()
+                try SessionReply.error(error).write()
                 
                 return
             }
@@ -106,13 +107,13 @@ struct Draft: AsyncParsableCommand {
             do {
                 operation = try DraftOperation(command, line: String(decoding: line, as: UTF8.self))
             } catch {
-                SessionReply.error(SessionFailure(performing: error)).write()
+                try SessionReply.error(SessionFailure(performing: error)).write()
                 
                 return
             }
             
             guard let operation else {
-                await interpreter.perform(command, on: device).write()
+                try await interpreter.perform(command, on: device)?.write()
                 
                 return
             }
@@ -125,7 +126,7 @@ struct Draft: AsyncParsableCommand {
             let hit: ObservedElement? = if let point, let seen { try? await observer.element(at: point, on: seen.screen) } else { nil }
             let reply = await interpreter.perform(command, on: device)
             
-            reply.write()
+            try reply?.write()
             
             if case .result = reply { draft.write(operation, seen: seen, hit: hit) }
             

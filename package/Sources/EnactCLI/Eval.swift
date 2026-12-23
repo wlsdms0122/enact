@@ -39,6 +39,8 @@ struct Eval: AsyncParsableCommand {
     }
     
     func run() async throws {
+        let written = try written()
+        
         do {
             let engine = try Engine()
             let found = try await engine.query(
@@ -46,7 +48,7 @@ struct Eval: AsyncParsableCommand {
                 store: SearchPathStore(roots: paths.map { path in URL(fileURLWithPath: path, isDirectory: true) })
             )
             
-            print(try await engine.answer(found, of: try written()))
+            print(try await engine.answer(found, of: written))
         } catch let error as DecodingError {
             print("\(look) is no look a failure left: \(Self.reason(error))")
             

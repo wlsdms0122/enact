@@ -26,7 +26,7 @@ struct DirectionTests {
         let screen = try Screen(width: 100, height: 200)
         
         // When
-        let stroke = try sut.stroke(within: screen.frame, duration: 0.2)
+        let stroke = sut.path(within: screen.frame)
         
         // Then
         #expect(stroke.start.x == start.0)
@@ -36,12 +36,12 @@ struct DirectionTests {
     }
     
     @Test("inside an element, the stroke stays within its frame")
-    func aStrokeStaysWithinAnElement() throws {
+    func aStrokeStaysWithinAnElement() {
         // Given
         let frame = Element.Frame(x: 100, y: 200, width: 80, height: 40)
         
         // When
-        let stroke = try Direction.up.stroke(within: frame, duration: 0.2)
+        let stroke = Direction.up.path(within: frame)
         
         // Then
         #expect((stroke.start.x, stroke.start.y) == (140, 232))

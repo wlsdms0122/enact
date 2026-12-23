@@ -27,11 +27,10 @@ struct Check: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
+        let entry = try scenario.entry()
         let built: Scenario
         
         do {
-            let entry = try scenario.entry()
-            
             built = try await Engine().check(entry.name, store: entry.store)
         } catch {
             print("\(error)")

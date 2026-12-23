@@ -9,7 +9,7 @@ import ArgumentParser
 import Digit
 import Foundation
 
-public struct OutputOption: ParsableArguments {
+public struct OutputOption: ParsableArguments, Sendable {
     // MARK: - Property
     @Flag(name: .customLong("json"), help: "Emit JSON instead of the plain form.")
     public var json: Bool = false

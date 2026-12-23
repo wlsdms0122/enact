@@ -13,7 +13,7 @@ public struct InstalledApp: Sendable, Encodable {
     public let name: String
     public let bundlePath: String
     public let dataContainer: String?
-    public let installKind: String
+    public let installKind: InstallKind
     
     // MARK: - Initializer
     // MARK: - Public

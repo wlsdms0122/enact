@@ -59,13 +59,13 @@ struct MoveSliderAction: EnactAction {
     // fraction or a percentage.
     private func position(of snapshot: Snapshot) throws -> Double {
         let text = (snapshot.value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let position = text.hasSuffix("%") ? Double(text.dropLast()).map { percent in percent / 100 } : Double(text)
         
-        if text.hasSuffix("%"), let percent = Double(text.dropLast()) { return percent / 100 }
-        if let fraction = Double(text) { return fraction }
+        if let position, (0...1).contains(position) { return position }
         
         throw StepFailure(
             .referenceUnfit,
-            "the snapshot's value does not say where the slider is, a fraction or a percentage, but "
+            "the snapshot's value does not say where the slider is, a fraction from 0 to 1 or a percentage to 100, but "
                 + (text.isEmpty ? "nothing" : "'\(text)'")
         )
     }

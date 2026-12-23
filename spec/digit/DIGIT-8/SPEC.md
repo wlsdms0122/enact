@@ -1,0 +1,53 @@
+# DIGIT-8: The command line and the session
+
+Status: accepted
+
+## Summary
+
+Each operation is a command of `enact device` that does one thing to one device and exits. A session is one command that does many: it takes a command a line from standard input, through one connection to the device, and answers each with one line of JSON.
+
+## Motivation
+
+The usual caller is a program. It has to read an answer without parsing prose, and tell its own mistake from the device's. Each command opens the device anew, which costs more than most of what the commands do, and a caller that acts many times or reacts to what it sees pays that at every step.
+
+## Rules
+
+### A command
+
+A command that acts on a device takes `--udid <udid>` ([DIGIT-2](../DIGIT-2/SPEC.md#naming-a-device)). It prints what it answers in a plain form, or as JSON with `--json` where it has the option, and prints nothing where it answers nothing.
+
+Words are spelled as [DIGIT-1](../DIGIT-1/SPEC.md#its-own-words) spells them, a point as `<x>,<y>`, and a frame as `<x>,<y>,<width>,<height>`.
+
+| status | when |
+|---|---|
+| 0 | the operation was done |
+| 1 | it was not |
+| 64 | the command line does not read, or names a file to read that is not there |
+
+### The session
+
+`session --udid <udid>` reads lines from standard input until it ends, until SIGINT or SIGTERM, or until whoever reads its answers is gone.
+
+A line is a command with its arguments, without `--udid`, split and quoted into words as a shell does. A blank line is passed over and answered with nothing.
+
+A session carries every command that does one thing to a device. It does not carry the ones that make, start or end a device, nor the ones that run until they are stopped, nor the ones that only name a device or list them. Its standard input is its lines, so a command that would read `-` from it is refused, and its text is written on the line.
+
+Lines are done one at a time, and answered in the order they came, each by one line of JSON:
+
+- `{"result": <value>}`, with what the command answers, as `--json` prints it where it has the option, else as a JSON string or number, or `null` where it answers nothing;
+- `{"error": {"kind": <kind>, "detail": <text>}}`, with [the kind of the failure](../DIGIT-1/SPEC.md#failure). A line that does not read is `argument_refused`.
+
+A line that fails does not end the session. When the session ends, what its lines left down is let go of ([DIGIT-9](../DIGIT-9/SPEC.md#phases)).
+
+Sessions, commands, recordings and streams run beside each other on one device. Keeping their input apart is the callers'.
+
+## Interactions
+
+Each command is given in the spec of what it does, [DIGIT-2](../DIGIT-2/SPEC.md) to [DIGIT-7](../DIGIT-7/SPEC.md), [DIGIT-9](../DIGIT-9/SPEC.md) and [DIGIT-10](../DIGIT-10/SPEC.md).
+
+## Alternatives considered
+
+- **A server with a protocol of its own.** The commands would be spelled a second time, and every caller would need a client.
+- **Fractions of the screen for a place.** Whoever calls a command reads frames in points from `describe-ui`, and would have to divide by a size that has to be read first.
+
+## Notes

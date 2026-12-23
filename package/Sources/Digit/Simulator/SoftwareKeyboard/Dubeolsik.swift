@@ -29,6 +29,9 @@ struct Dubeolsik: InputMethod {
         "ㄹㅅ", "ㄹㅌ", "ㄹㅍ", "ㄹㅎ", "ㅁ", "ㅂ", "ㅂㅅ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ",
         "ㅋ", "ㅌ", "ㅍ", "ㅎ"
     ]
+    private static let compoundVowels: [String: Character] = [
+        "ㅗㅏ": "ㅘ", "ㅗㅐ": "ㅙ", "ㅗㅣ": "ㅚ", "ㅜㅓ": "ㅝ", "ㅜㅔ": "ㅞ", "ㅜㅣ": "ㅟ", "ㅡㅣ": "ㅢ"
+    ]
     
     // MARK: - Initializer
     // MARK: - Public
@@ -61,6 +64,35 @@ struct Dubeolsik: InputMethod {
         
         return isVowel
             && (Self.leading.contains(String(previous)) || Self.vowels.contains(String(previous) + String(jamo)))
+    }
+    
+    // The character a run of jamo typed in a row composes, the jamo themselves in it: a
+    // syllable, a compound vowel, or a jamo alone. Nil for a run that is more than one.
+    func composed(_ jamo: [Character]) -> Character? {
+        if jamo.count == 1 { return jamo[0] }
+        if let compound = Self.compoundVowels[String(jamo)] { return compound }
+        
+        guard let first = jamo.first, let lead = Self.leading.firstIndex(of: String(first)) else { return nil }
+        
+        let rest = jamo.dropFirst()
+        
+        for length in stride(from: min(rest.count, 2), through: 1, by: -1) {
+            guard let vowel = Self.vowels.firstIndex(of: String(rest.prefix(length))),
+                let final = Self.trailing.firstIndex(of: String(rest.dropFirst(length)))
+            else {
+                continue
+            }
+            
+            let index = (lead * Self.vowels.count + vowel) * Self.trailing.count + final
+            
+            return Unicode.Scalar(Self.syllables.lowerBound + UInt32(index)).map(Character.init)
+        }
+        
+        return nil
+    }
+    
+    func isJamo(_ character: Character) -> Bool {
+        Self.keys.contains(character)
     }
     
     // MARK: - Private

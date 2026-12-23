@@ -27,12 +27,14 @@ public enum DigitError: Error, CustomStringConvertible {
     case noSuchContainer(bundleID: String, container: String)
     case joinedJamo(Character, after: Character)
     case noSoftwareKeyboard
+    case outOfPhase(reason: String)
+    case noSuchKey(name: String, reason: String)
     
     // MARK: - Property
     public var refusesArgument: Bool {
         switch self {
         case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .nothingToDo, .tooFew,
-            .malformedPayload, .noSuchOption, .notPositive:
+            .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey:
             return true
         
         case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed,
@@ -115,6 +117,12 @@ public enum DigitError: Error, CustomStringConvertible {
                 + "into first; a connected hardware keyboard keeps the software keyboard away, "
                 + "and a device's first software keyboard stays behind its introduction until "
                 + "Continue is tapped"
+        
+        case let .outOfPhase(reason):
+            return reason
+        
+        case let .noSuchKey(name, reason):
+            return "no key '\(name)': \(reason)"
         }
     }
     

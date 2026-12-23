@@ -9,51 +9,88 @@ import Foundation
 import FBSimulatorControl
 
 extension SimulatorHIDEvent {
-    static func swipe(_ stroke: Stroke, delta: Double) -> SimulatorHIDEvent {
+    static func swipe(_ stroke: Stroke, delta: Double, edge: SimulatorHIDEdge = .none) -> SimulatorHIDEvent {
         .swipe(
             stroke.start.x,
             yStart: stroke.start.y,
             xEnd: stroke.end.x,
             yEnd: stroke.end.y,
             delta: delta,
-            duration: stroke.duration
+            duration: stroke.duration,
+            edge: edge
         )
     }
     
-    // The stroke traced a delta apart, then held at its end before the finger
-    // lifts. A scroll view flings at the speed of the last move it read, and a
-    // touch reported where it already is reads as no move, so the held finger
-    // is reported half a point across the stroke and back, at the rate a screen
-    // samples touches. It lifts at rest, and the content goes as far as the
-    // stroke and no further.
-    static func drag(_ stroke: Stroke, delta: Double, hold: TimeInterval) -> SimulatorHIDEvent {
-        let (width, height) = (stroke.end.x - stroke.start.x, stroke.end.y - stroke.start.y)
-        let length = hypot(width, height)
-        let steps = max(Int((length / delta).rounded(.up)), 1)
-        let moves = (1...steps).flatMap { step in
-            let progress = Double(step) / Double(steps)
+    static func drag(
+        _ stroke: Stroke,
+        delta: Double,
+        hold: TimeInterval,
+        edge: SimulatorHIDEdge = .none
+    ) -> SimulatorHIDEvent {
+        dragged(
+            FingerPath(start: stroke.start, end: stroke.end),
+            duration: stroke.duration,
+            delta: delta,
+            hold: hold
+        ) { direction, point in
+            .touch(direction: direction, x: point.x, y: point.y, edge: edge)
+        }
+    }
+    
+    // Both fingers are at the same part of their ways at every moment, so the longer
+    // way sets the steps.
+    static func twoFingerDrag(
+        _ first: FingerPath,
+        _ second: FingerPath,
+        duration: TimeInterval,
+        delta: Double,
+        hold: TimeInterval
+    ) -> SimulatorHIDEvent {
+        let (longer, shorter) = first.length >= second.length ? (first, second) : (second, first)
+        
+        return dragged(longer, duration: duration, delta: delta, hold: hold) { direction, point in
+            let progress = longer.progress(at: point)
+            let other = shorter.point(at: progress)
+            let (one, two) = first.length >= second.length ? (point, other) : (other, point)
             
-            return [
-                SimulatorHIDEvent.delay(stroke.duration / Double(steps)),
-                .touch(direction: .down, x: stroke.start.x + width * progress, y: stroke.start.y + height * progress)
+            return .twoFingerTouch(
+                direction: direction,
+                finger1: CGPoint(x: one.x, y: one.y),
+                finger2: CGPoint(x: two.x, y: two.y)
+            )
+        }
+    }
+    
+    // The path traced a delta apart, then held at its end before the finger lifts. A
+    // scroll view flings at the speed of the last move it read, and a touch reported
+    // where it already is reads as no move, so the held finger is reported half a
+    // point across the path and back, at the rate a screen samples touches. It lifts
+    // at rest, and the content goes as far as the path and no further.
+    private static func dragged(
+        _ path: FingerPath,
+        duration: TimeInterval,
+        delta: Double,
+        hold: TimeInterval,
+        _ touch: (SimulatorHIDDirection, Point) -> SimulatorHIDEvent
+    ) -> SimulatorHIDEvent {
+        let steps = max(Int((path.length / delta).rounded(.up)), 1)
+        let moves = (1...steps).flatMap { step in
+            [
+                SimulatorHIDEvent.delay(duration / Double(steps)),
+                touch(.down, path.point(at: Double(step) / Double(steps)))
             ]
         }
         let samples = max(Int((hold * 60).rounded(.up)), 1)
-        let across = (x: -height / length * 0.5, y: width / length * 0.5)
+        let across = path.across(by: 0.5)
         let rest = (0..<samples).flatMap { sample in
-            let side = (samples - sample) % 2 == 0 ? 1.0 : 0
+            let isAcross = (samples - sample) % 2 == 0
             
             return [
                 SimulatorHIDEvent.delay(hold / Double(samples)),
-                .touch(direction: .down, x: stroke.end.x + across.x * side, y: stroke.end.y + across.y * side)
+                touch(.down, isAcross ? across : path.end)
             ]
         }
         
-        return .composite(
-            [.touch(direction: .down, x: stroke.start.x, y: stroke.start.y)]
-                + moves
-                + rest
-                + [.touch(direction: .up, x: stroke.end.x, y: stroke.end.y)]
-        )
+        return .composite([touch(.down, path.start)] + moves + rest + [touch(.up, path.end)])
     }
 }

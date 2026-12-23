@@ -39,8 +39,10 @@ struct SwipeAction: EnactAction {
         let screen = try await environment.device.run(DescribeScreenOperator())
         let direction = try invocation.word(.direction, in: EnactVocabulary.direction)
         
+        let path = direction.path(within: screen.frame)
+        
         try await environment.device.run(
-            SwipeOperator(try direction.stroke(within: screen.frame, duration: try invocation.double(.duration)))
+            SwipeOperator(try Stroke(start: path.start, end: path.end, duration: try invocation.double(.duration)))
         )
         
         return .null

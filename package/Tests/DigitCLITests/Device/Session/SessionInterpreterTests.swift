@@ -7,10 +7,38 @@
 
 import Foundation
 import Testing
+@testable import Digit
 @testable import DigitCLI
 
 @Suite("A session reads each line as a command for the device it holds")
 struct SessionInterpreterTests {
+    // Fails a tap, in a task cancelled by then where it is stopping.
+    private final class FailingBackend: DeviceBackend, Sendable {
+        // MARK: - Property
+        let info = DeviceInfo(udid: "UDID", name: "stub", osVersion: "iOS 27.0", state: .booted)
+
+        var dispatchTable: DispatchTable { DispatchTable([.perform(tap)]) }
+
+        private let failure: DigitError
+        private let isStopping: Bool
+
+        // MARK: - Initializer
+        init(failure: DigitError, isStopping: Bool) {
+            self.failure = failure
+            self.isStopping = isStopping
+        }
+
+        // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
+        // MARK: - Private
+        private func tap(_: TapOperator) throws {
+            if isStopping { withUnsafeCurrentTask { task in task?.cancel() } }
+            
+            throw failure
+        }
+    }
+    
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
@@ -57,5 +85,31 @@ struct SessionInterpreterTests {
         
         // Then
         #expect(refusal?.kind == .argumentRefused)
+    }
+    
+    @Test("a line the end of the session stopped is answered by nothing, and one that was refused or failed by why", arguments: [
+        (DigitError.interrupted, true, nil),
+        (DigitError.commandFailed(command: "tap", message: "the connection closed"), true, nil),
+        (DigitError.outOfPhase(reason: "a touch is already down"), true, .argumentRefused),
+        (DigitError.commandFailed(command: "tap", message: "none"), false, .deviceRefused)
+    ] as [(DigitError, Bool, SessionFailure.Kind?)])
+    func stoppedLineIsNotAnswered(_ failure: DigitError, _ isStopped: Bool, _ expected: SessionFailure.Kind?) async throws {
+        // Given
+        let sut = SessionInterpreter(udid: "UDID")
+        let command = try #require(try sut.command(Data("tap --point 200,400".utf8)))
+        let device = Device(backend: FailingBackend(failure: failure, isStopping: isStopped))
+        
+        // When
+        let performing = Task { await sut.perform(command, on: device) }
+        let reply = await performing.value
+        
+        // Then
+        guard case let .error(told)? = reply else {
+            #expect(reply == nil)
+            #expect(expected == nil)
+            
+            return
+        }
+        #expect(told.kind == expected)
     }
 }
