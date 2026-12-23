@@ -5,6 +5,8 @@
 //  Created by JSilver on 10/31/26.
 //
 
+import ArgumentParser
+import Digit
 import Foundation
 import Testing
 @testable import EnactCLI
@@ -21,6 +23,26 @@ struct EnactCLITests {
         
         // Then
         #expect(sut == ["run", "eval", "draft", "check", "graph", "device"])
+    }
+    
+    @Test("a process ends with 64 for a refused argument alone, and with 1 for whatever else a command fails with", arguments: [
+        (DigitError.noSuchKey(name: "hyper", reason: "none"), 64),
+        (DigitError.notPositive(field: "duration", value: 0), 64),
+        (ValidationError("--stop-at and --stop-before: give one stop"), 64),
+        (ExitCode(1), 1),
+        (DigitError.targetNotFound(udid: "x"), 1),
+        (DigitError.deviceBusy(udid: "x"), 1),
+        (DigitError.recordingFailed(reason: "the device ended it"), 1),
+        (DigitError.commandFailed(command: "tap", message: "none"), 1),
+        (DigitError.interrupted, 1),
+        (CancellationError(), 1)
+    ] as [(any Error, Int32)])
+    func onlyARefusedArgumentExitsAsUsage(_ error: any Error, _ expected: Int32) {
+        // When
+        let sut = EnactCLI.refusal(in: error) ?? error
+        
+        // Then
+        #expect(EnactCLI.exitCode(for: sut).rawValue == expected)
     }
     
     // MARK: - Private

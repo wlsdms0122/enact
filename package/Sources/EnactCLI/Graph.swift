@@ -13,9 +13,10 @@ struct Graph: AsyncParsableCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: "graph",
-        abstract: "Show what a scenario calls, and what it can ask a device to do.",
+        abstract: "Show the scenarios a scenario reaches, and what each calls and can ask a device to do.",
         discussion: """
-            For a caller deciding whether to let a procedure run. It is not a \
+            A scenario reaches the ones it uses and the ones those use, called \
+            or not. For a caller deciding whether to let a procedure run. It is not a \
             risk assessment and cannot be made into one: money moving is three \
             taps, and no list of operations will ever show that.
             """

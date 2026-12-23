@@ -488,5 +488,29 @@ struct ScenarioRunnerTests {
         #expect(FileManager.default.fileExists(atPath: path))
     }
     
+    @Test("a report that cannot be written into the out dir says why, and how the run ended stays as it was")
+    func aReportNotWrittenSaysWhy() async throws {
+        // Given
+        let file = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true).appendingPathComponent("enact-test-\(UUID().uuidString)")
+        let sut = ScenarioRunner(vocabulary: try EnactVocabulary.shipped.get())
+        let report = Report(scenario: "test", device: "d", outcome: .completed, failures: [], durationMs: 1, steps: [], result: nil, recordings: [])
+        
+        defer { try? FileManager.default.removeItem(at: file) }
+        
+        try Data().write(to: file)
+        
+        // When
+        let written = await sut.written(report, in: OutputDirectory(url: file))
+        
+        // Then
+        let json = try written.json()
+        
+        #expect(json.contains(#""lostReport":"cannot write 'report' in --out-dir: "#), "\(json)")
+        #expect(!json.contains("reportPath"))
+        #expect(json.contains(#""outcome":"completed""#))
+        #expect(written.failures.isEmpty)
+        #expect(written.plain.contains("  lost      the report: cannot write 'report' in --out-dir: "), "\(written.plain)")
+    }
+    
     // MARK: - Private
 }

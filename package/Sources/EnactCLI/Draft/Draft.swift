@@ -24,7 +24,8 @@ struct Draft: AsyncParsableCommand {
             that only reads the device, a line that is refused, and a line that \
             fails are not written. What no verb does is written as a comment. \
             The file is written again after every line, so it is a scenario at \
-            any moment, named as the file is in upper camel case.
+            any moment, named as the file is in upper camel case, or Draft \
+            where no scenario is found under that name.
             
             A press (tap, long-press, the start of a swipe or a drag) is named \
             by what the screen shows under it, read with the library's look and \

@@ -29,10 +29,11 @@ struct EnactCommand {
     
     // MARK: - Initializer
     // MARK: - Public
-    // Carries it out to its end, with this on standard input.
-    func run(_ arguments: [String], input: Data = Data()) throws -> Ending {
+    // Carries it out to its end, in a folder, with this on standard input.
+    func run(_ arguments: [String], in folder: URL? = nil, input: Data = Data()) throws -> Ending {
         let (process, given, output, error) = (Process(), Pipe(), Pipe(), Pipe())
         
+        process.currentDirectoryURL = folder
         process.executableURL = executable
         process.arguments = arguments
         process.standardInput = given

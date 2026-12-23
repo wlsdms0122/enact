@@ -9,7 +9,7 @@ import EnactWarp
 import Foundation
 import Warp
 
-// A scenario built: the image of it and the scenarios it calls, the
+// A scenario built: the image of it and the scenarios it reaches, the
 // procedure a run starts from, and what each scenario calls and can ask a
 // device to do.
 public struct Scenario: Sendable {

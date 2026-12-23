@@ -23,14 +23,14 @@ public struct Engine: Sendable {
     }
     
     // MARK: - Public
-    // The scenario under the name and every one it calls, read and built as a
+    // The scenario under the name and every one it reaches, read and built as a
     // run reads and builds them first.
     public func check(_ name: String, store: ScenarioStore) async throws -> Scenario {
         try await Scenario(name: name, loader: ScenarioLoader(vocabulary: builder.vocabulary, store: store), builder: builder)
     }
     
     // The query of a screen under its qualified name, `Module.procedure`,
-    // from the scenario of that module and every one it calls.
+    // from the scenario of that module and every one it reaches.
     public func query(_ name: String, store: ScenarioStore) async throws -> ScreenQuery {
         guard let dot = name.firstIndex(of: ".") else {
             throw QueryRefused("\(name) names no module: a query is named as Module.procedure")

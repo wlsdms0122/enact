@@ -17,7 +17,7 @@ struct Eval: AsyncParsableCommand {
         discussion: """
             The query is a public, const and isolated procedure of one \
             Enact.Screen, named as Module.procedure and found in --path with \
-            every scenario it calls. The look is the JSON a failure leaves in \
+            every scenario it reaches. The look is the JSON a failure leaves in \
             --out-dir beside its screenshot. Prints what the query returns, as \
             JSON.
             """

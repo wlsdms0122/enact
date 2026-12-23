@@ -99,7 +99,7 @@ struct ScenarioRunner: Sendable {
         }
     }
     
-    // Writes the report into the out dir and says where.
+    // Writes the report into the out dir and says where, or why it could not.
     func written(_ report: Report, in outputDirectory: OutputDirectory) async -> Report {
         var written = report
         
@@ -110,6 +110,7 @@ struct ScenarioRunner: Sendable {
             }
         } catch {
             written.reportPath = nil
+            written.lostReport = StepFailure(failing: error).detail
         }
         
         return written
