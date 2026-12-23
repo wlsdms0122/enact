@@ -44,13 +44,14 @@ struct ScenarioDraft {
     }
     
     // MARK: - Initializer
-    // Named as the file it is written to, in upper camel case.
+    // Named as the file it is written to, in upper camel case, and not as a
+    // module of the vocabulary, under whose name no scenario is found.
     init(for file: URL) {
         let words = file.deletingPathExtension().lastPathComponent
             .split { character in !(character.isASCII && (character.isLetter || character.isNumber)) }
         let name = words.map { word in word.prefix(1).uppercased() + word.dropFirst() }.joined()
         
-        self.name = name.first?.isLetter == true ? name : "Draft"
+        self.name = name.first?.isLetter == true && !EnactVocabulary.modules.contains(name) ? name : "Draft"
     }
     
     // MARK: - Public
@@ -98,14 +99,7 @@ struct ScenarioDraft {
                 append(.call("wait_for", [DraftNode.Entry("where", pressed.catch.where)]), comments: comments(on: pressed))
             }
             
-            append(.call(
-                verb,
-                [
-                    DraftNode.Entry("from", .fraction(screen.fraction(of: stroke.start))),
-                    DraftNode.Entry("to", .fraction(screen.fraction(of: stroke.end))),
-                    DraftNode.Entry("duration", .number(stroke.duration))
-                ]
-            ))
+            draw(verb, from: shown(stroke.start, on: screen), to: shown(stroke.end, on: screen), duration: stroke.duration)
         
         case let .twoFingerDrag(first, second, duration):
             guard let screen = seen?.screen else {
@@ -120,14 +114,7 @@ struct ScenarioDraft {
                 append(.call("wait_for", [DraftNode.Entry("where", pressed.catch.where)]), comments: comments(on: pressed))
             }
             
-            append(.call(
-                "two_finger_drag",
-                [
-                    DraftNode.Entry("first", stroke(first, on: screen)),
-                    DraftNode.Entry("second", stroke(second, on: screen)),
-                    DraftNode.Entry("duration", .number(duration))
-                ]
-            ))
+            draw(first, second, on: screen, duration: duration)
         
         case let .swipe(point, direction, duration):
             guard let screen = seen?.screen else {
@@ -142,16 +129,9 @@ struct ScenarioDraft {
                 append(.call("wait_for", [DraftNode.Entry("where", pressed.catch.where)]), comments: comments(on: pressed))
             }
             
-            let start = screen.fraction(of: point)
+            let start = shown(point, on: screen)
             
-            append(.call(
-                "swipe_between",
-                [
-                    DraftNode.Entry("from", .fraction(start)),
-                    DraftNode.Entry("to", .fraction(direction.end(from: start))),
-                    DraftNode.Entry("duration", .number(duration))
-                ]
-            ))
+            draw("swipe_between", from: start, to: direction.end(from: start), duration: duration)
         
         case let .moveSlider(frame, to):
             if let pressed {
@@ -346,11 +326,57 @@ struct ScenarioDraft {
         return "\(place)\(suffix)"
     }
     
-    private func stroke(_ path: FingerPath, on screen: Screen) -> DraftNode {
-        .struct([
-            DraftNode.Entry("from", .fraction(screen.fraction(of: path.start))),
-            DraftNode.Entry("to", .fraction(screen.fraction(of: path.end)))
-        ])
+    // A stroke between two fractions of the screen, or a comment where they are
+    // written as one point, as those of a stroke that stays past an edge are.
+    private mutating func draw(_ verb: String, from start: Point, to end: Point, duration: Double) {
+        let (from, to) = (DraftNode.fraction(start), DraftNode.fraction(end))
+        
+        guard from != to else {
+            statements.append(DraftStatement(comment: "the screen shows nothing of this stroke to draw: \(verb) at \(from.flow)"))
+            
+            return
+        }
+        
+        append(.call(
+            verb,
+            [DraftNode.Entry("from", from), DraftNode.Entry("to", to), DraftNode.Entry("duration", .number(duration))]
+        ))
+    }
+    
+    // The strokes of two fingers, or a comment where as written neither moves
+    // or both begin or end at one point, which the verb refuses.
+    private mutating func draw(_ first: FingerPath, _ second: FingerPath, on screen: Screen, duration: Double) {
+        let (one, other) = (ends(of: first, on: screen), ends(of: second, on: screen))
+
+        guard one.from != one.to || other.from != other.to, one.from != other.from, one.to != other.to else {
+            statements.append(DraftStatement(
+                comment: "the screen shows no two strokes of this to draw: two_finger_drag from \(one.from.flow) to \(one.to.flow) and from \(other.from.flow) to \(other.to.flow)"
+            ))
+
+            return
+        }
+
+        append(.call(
+            "two_finger_drag",
+            [
+                DraftNode.Entry("first", .struct([DraftNode.Entry("from", one.from), DraftNode.Entry("to", one.to)])),
+                DraftNode.Entry("second", .struct([DraftNode.Entry("from", other.from), DraftNode.Entry("to", other.to)])),
+                DraftNode.Entry("duration", .number(duration))
+            ]
+        ))
+    }
+
+    private func ends(of path: FingerPath, on screen: Screen) -> (from: DraftNode, to: DraftNode) {
+        (from: .fraction(shown(path.start, on: screen)), to: .fraction(shown(path.end, on: screen)))
+    }
+
+    // Where a stroke's end is as fractions of the screen, one past an edge at
+    // that edge. A finger that comes from past an edge is told to the device
+    // as one going down at it is, and a verb takes no point past it.
+    private func shown(_ point: Point, on screen: Screen) -> Point {
+        let fraction = screen.fraction(of: point)
+        
+        return Point(x: min(max(fraction.x, 0), 1), y: min(max(fraction.y, 0), 1))
     }
     
     private func spelled(_ point: Point) -> String {

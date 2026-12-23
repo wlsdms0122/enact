@@ -31,7 +31,7 @@ struct DraftStatement: Equatable {
     // MARK: - Public
     // The lines it is written as, at an indent.
     func lines(indent: String) -> [String] {
-        let comments = comments.map { comment in "\(indent)# \(comment)" }
+        let comments = comments.map { comment in indent + DraftText(comment).comment }
         
         guard let value else { return comments }
         

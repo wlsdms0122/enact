@@ -37,7 +37,7 @@ indirect enum DraftNode: Equatable {
             text
         
         case let .quoted(text):
-            Self.quoting(text)
+            DraftText(text).quoted
         
         case let .sequence(items):
             items.isEmpty ? "[]" : "[ \(items.map(\.flow).joined(separator: ", ")) ]"
@@ -54,33 +54,6 @@ indirect enum DraftNode: Equatable {
     // MARK: - Private
     // A key the notation reads as it is written stays plain.
     private static func key(_ key: String) -> String {
-        key.wholeMatch(of: /[A-Za-z_][A-Za-z0-9_]*/) == nil ? quoting(key) : key
-    }
-    
-    // A double-quoted scalar, escaping what it cannot hold as it is.
-    private static func quoting(_ text: String) -> String {
-        let escaped = text.unicodeScalars.map { scalar in
-            switch scalar {
-            case "\\":
-                "\\\\"
-            
-            case "\"":
-                "\\\""
-            
-            case "\n":
-                "\\n"
-            
-            case "\t":
-                "\\t"
-            
-            case _ where scalar.value < 0x20 || scalar.value == 0x7F:
-                String(format: "\\u%04X", scalar.value)
-            
-            default:
-                String(scalar)
-            }
-        }
-        
-        return "\"\(escaped.joined())\""
+        key.wholeMatch(of: /[A-Za-z_][A-Za-z0-9_]*/) == nil ? DraftText(key).quoted : key
     }
 }

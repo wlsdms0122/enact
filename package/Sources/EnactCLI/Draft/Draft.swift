@@ -27,7 +27,7 @@ struct Draft: AsyncParsableCommand {
             any moment, named as the file is in upper camel case, or Draft \
             where no scenario is found under that name.
             
-            A press (tap, long-press, the start of a swipe or a drag) is named \
+            A press (tap, long-press, move-slider, the start of a swipe or a drag) is named \
             by what the screen shows under it, read with the library's look and \
             element_at before it is done: a wait_for that catches the element \
             by its label, else its identifier, else its role and the text it \
@@ -127,11 +127,11 @@ struct Draft: AsyncParsableCommand {
             let hit: ObservedElement? = if let point, let seen { try? await observer.element(at: point, on: seen.screen) } else { nil }
             let reply = await interpreter.perform(command, on: device)
             
-            try reply?.write()
-            
             if case .result = reply { draft.write(operation, seen: seen, hit: hit) }
             
+            // Whoever reads the answer finds what the line did in the file.
             save(draft, to: file)
+            try reply?.write()
         }
         
         if draft.awaitsScreen {
