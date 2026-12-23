@@ -42,12 +42,7 @@ struct InAreaQuery: Warp.Query {
     func evaluate(_ question: Question<Self>) async throws -> Warp.Value {
         let screen = try Screen(question[.screen])
         let area = try zone(question[.area], on: screen)
-        let met = try [Snapshot](question[.elements]).filter { snapshot in
-            let frame = snapshot.frame
-            
-            return frame.x < area.x + area.width && area.x < frame.x + frame.width
-                && frame.y < area.y + area.height && area.y < frame.y + frame.height
-        }
+        let met = try [Snapshot](question[.elements]).filter { snapshot in area.intersects(snapshot.frame) }
         
         return .array(try met.map(Warp.Value.init))
     }

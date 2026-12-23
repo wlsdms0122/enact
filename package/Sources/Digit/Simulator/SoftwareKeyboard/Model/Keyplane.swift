@@ -14,8 +14,11 @@ struct Keyplane: Equatable {
     let points: [SoftwareKey: Point]
     
     // MARK: - Initializer
+    // A key with no area is one no tap lands on.
     init(_ keys: [Element]) {
-        let named = keys.compactMap { key in SoftwareKey(key).map { software in (software, key) } }
+        let named = keys
+            .filter { key in !key.frame.isEmpty }
+            .compactMap { key in SoftwareKey(key).map { software in (software, key) } }
         let points = Dictionary(
             named.map { software, key in (software, key.frame.center) },
             uniquingKeysWith: { first, _ in first }

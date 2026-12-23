@@ -45,6 +45,11 @@ struct DragTowardAction: EnactAction {
     func act(_ invocation: Invocation<Self>, in environment: EnactEnvironment) async throws -> Warp.Value {
         let container = try invocation.snapshot(.on)
         let element = try invocation.snapshot(.element)
+        
+        guard !element.frame.isEmpty else {
+            throw StepFailure(.referenceUnfit, "\(element.named) has no width or no height, so nothing says which way it is")
+        }
+        
         let screen = try await environment.device.run(DescribeScreenOperator())
         
         guard let shown = screen.visible(container.frame) else {

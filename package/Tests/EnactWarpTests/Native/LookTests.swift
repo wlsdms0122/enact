@@ -153,6 +153,38 @@ struct LookTests {
         #expect(seen.map(\.label) == ["Volume", "Save", "Sheet", "Caption"])
     }
     
+    @Test("an element with no width or height is shown nowhere: no container shows it whole, no area holds it, and it is nearest to nothing")
+    func whatHasNoAreaIsNowhere() async throws {
+        // Given
+        let elements = [
+            Element(label: "Unplaced", role: .text, frame: Element.Frame(x: 0, y: 0, width: 0, height: 0)),
+            Element(label: "Flat", role: .text, frame: Element.Frame(x: 10, y: 10, width: 100, height: 0)),
+            Element(label: "Save", role: .button, frame: Element.Frame(x: 300, y: 700, width: 80, height: 40))
+        ]
+        let whole = snapshotLiteral(role: "container", frame: (0, 0, 400, 800))
+        
+        // When
+        let visible = try await asked(
+            "{ call: { procedure: fully_visible, arguments: { elements: { ref: seen.elements }, in: \(whole), screen: { ref: seen } } } }",
+            of: elements
+        )
+        let met = try await asked(
+            "{ call: { procedure: in_area, arguments: { elements: { ref: \"seen.elements\" }, "
+                + "area: { struct: { x: 0, y: 0, width: 1, height: 1 } }, screen: { ref: seen } } } }",
+            of: elements
+        )
+        let ordered = try await asked(
+            "{ call: { procedure: nearest, arguments: { elements: { ref: seen.elements }, "
+                + "to: { struct: { x: 0, y: 0 } }, screen: { ref: seen } } } }",
+            of: elements
+        )
+        
+        // Then
+        #expect(visible.map(\.label) == ["Save"])
+        #expect(met.map(\.label) == ["Save"])
+        #expect(ordered.map(\.label) == ["Save", "Unplaced", "Flat"])
+    }
+    
     @Test("an area or a point outside the screen's fractions is refused", arguments: [
         "{ call: { procedure: in_area, arguments: { elements: { ref: seen.elements }, area: { struct: { x: 0, y: 0, width: 400, height: 400 } }, screen: { ref: seen } } } }",
         "{ call: { procedure: in_area, arguments: { elements: { ref: seen.elements }, area: { struct: { x: 0, y: 0, width: 0, height: 1 } }, screen: { ref: seen } } } }",
@@ -203,8 +235,8 @@ struct LookTests {
     
     // MARK: - Private
     // Looks once and answers with what the question asked of it.
-    private func asked(_ question: String) async throws -> [Snapshot] {
-        let sut = try DeviceStage(elements: elements)
+    private func asked(_ question: String, of shown: [Element]? = nil) async throws -> [Snapshot] {
+        let sut = try DeviceStage(elements: shown ?? elements)
         let text = scenarioFile("""
         returns: "Array<Enact.Snapshot>"
         failing: anything

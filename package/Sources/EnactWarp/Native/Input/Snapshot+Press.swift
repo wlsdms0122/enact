@@ -12,7 +12,7 @@ extension Snapshot {
     // MARK: - Public
     // Where a press on this snapshot lands, at fractions of its frame or its
     // middle. A press is refused where it would do nothing, or touch nothing
-    // it was aimed at: on a disabled element, off the screen, or where the
+    // it was aimed at: on a disabled element, on one with no area, off the screen, or where the
     // element answering at that point is neither this one nor one inside it,
     // as when the screen moved since the look or an element reaching past it
     // is drawn over it. An element drawn within its frame, or one that
@@ -20,6 +20,10 @@ extension Snapshot {
     func pressed(at fraction: Point?, on device: Device) async throws -> Point {
         guard enabled else {
             throw StepFailure(.referenceUnfit, "\(named) is not enabled, so a press on it does nothing")
+        }
+        
+        guard !frame.isEmpty else {
+            throw StepFailure(.referenceUnfit, "\(named) has no width or no height, so there is no place on it to press")
         }
         
         let point = frame.point(at: fraction)

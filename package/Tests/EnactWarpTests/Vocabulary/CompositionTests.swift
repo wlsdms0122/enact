@@ -165,6 +165,49 @@ struct CompositionTests {
         #expect(sut.backend.performed.map(String.init(describing:)).first == "DragOperator(stroke: Digit.Stroke(\(stroke), duration: 0.2))")
     }
     
+    @Test("scroll_to drags in its direction while what it scrolls to has no width or height, though the list covers the corner of the screen", arguments: [
+        ((0.0, 0.0, 400.0, 800.0), "start: Digit.Point(x: 200.0, y: 640.0), end: Digit.Point(x: 200.0, y: 160.0)"),
+        ((0.0, 100.0, 400.0, 600.0), "start: Digit.Point(x: 200.0, y: 580.0), end: Digit.Point(x: 200.0, y: 220.0)")
+    ])
+    func scrollToPassesAMatchWithNoArea(_ frame: (Double, Double, Double, Double), _ stroke: String) async throws {
+        // Given
+        let sut = try DeviceStage(elements: [list([
+            Element(label: "Save", role: .button, frame: Element.Frame(x: 0, y: 0, width: 0, height: 0))
+        ])])
+        let arguments = "{ where: \(labeled("Save")), on: \(snapshotLiteral(role: "container", frame: frame, indexPath: [0])), direction: { case: up }, timeout: 0.5, debounce: 0.1 }"
+        
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            _ = try await sut.run(verbCall("scroll_to", arguments, returns: "Enact.Snapshot"))
+        }
+        
+        // Then
+        #expect(try #require(refusal).kind == .timedOut)
+        #expect(sut.backend.performed.map(String.init(describing:)).first == "DragOperator(stroke: Digit.Stroke(\(stroke), duration: 0.2))")
+    }
+    
+    @Test("scroll_to drags toward the first match that has a width and a height")
+    func scrollToDragsTowardTheFirstMatchWithAnArea() async throws {
+        // Given
+        let sut = try DeviceStage(elements: [list([
+            Element(label: "Save", role: .button, frame: Element.Frame(x: 0, y: 0, width: 0, height: 0)),
+            Element(label: "Save", role: .button, frame: Element.Frame(x: 10, y: 2000, width: 80, height: 40))
+        ])])
+        let arguments = "{ where: \(labeled("Save")), on: \(snapshotLiteral(role: "container", frame: (0, 100, 400, 600), indexPath: [0])), direction: { case: down }, timeout: 0.3, debounce: 0.1 }"
+        
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            _ = try await sut.run(verbCall("scroll_to", arguments, returns: "Enact.Snapshot"))
+        }
+        
+        // Then
+        #expect(try #require(refusal).kind == .timedOut)
+        #expect(
+            sut.backend.performed.map(String.init(describing:)).first
+                == "DragOperator(stroke: Digit.Stroke(start: Digit.Point(x: 200.0, y: 580.0), end: Digit.Point(x: 200.0, y: 220.0), duration: 0.2))"
+        )
+    }
+    
     @Test("scroll_to drags in its direction past a match outside what it drags in")
     func scrollToPassesAMatchOutsideIt() async throws {
         // Given

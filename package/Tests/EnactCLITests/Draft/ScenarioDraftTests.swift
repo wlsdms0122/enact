@@ -262,6 +262,24 @@ struct ScenarioDraftTests {
         #expect(!drafts.contains { line in line.contains("With") || line.contains("{ case: key }") })
     }
     
+    @Test("a key with no width or height does not say where the keyboard starts")
+    func anUnplacedKeyHidesNothing() {
+        // Given
+        let unplaced = ObservedElement(
+            Snapshot(Element(label: "w", role: .key, frame: Element.Frame(x: 0, y: 0, width: 0, height: 0)), at: [0]),
+            text: "w"
+        )
+        let hint = observed(label: "No results", role: .text, y: 300, at: [1])
+        let key = observed(label: "q", role: .key, y: 590, at: [2])
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.waitForScreen(before: look([]), after: look([unplaced, hint, key]))
+        
+        // Then
+        #expect(body(of: sut)[0].contains("is: \"No results\""))
+    }
+    
     @Test("a press that may lead on to another screen leaves a wait the next look settles, before what comes after it")
     func aPressLeavesAWaitTheNextLookSettles() {
         // Given

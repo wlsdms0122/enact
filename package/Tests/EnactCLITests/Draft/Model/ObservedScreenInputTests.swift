@@ -99,6 +99,25 @@ struct ObservedScreenInputTests {
         #expect(sut.keys.map(\.label) == ["q"])
     }
     
+    @Test("a key with no width or height is not on the keyboard, so a tap above the keys is a tap")
+    func anUnplacedKeyIsLeftOut() {
+        // Given
+        let key = Element(label: "q", role: .key, frame: Element.Frame(x: 5, y: 600, width: 40, height: 50))
+        let unplaced = Element(label: "w", role: .key, frame: Element.Frame(x: 0, y: 0, width: 0, height: 0))
+        let sut = look([unplaced, key])
+        var input = RecordedInput()
+        let tap = InputEvent.gesture(
+            InputEvent.Gesture(names: ["tap"], time: Date(), duration: 0.1, point: Point(x: 20, y: 300), element: nil, application: nil)
+        )
+        
+        // When
+        let written = input.written(tap, keys: sut.keys)
+        
+        // Then
+        #expect(sut.keys.map(\.label) == ["q"])
+        #expect(written.count == 1)
+    }
+    
     // MARK: - Private
     private func look(_ elements: [Element]) -> ObservedScreen {
         ObservedScreen(

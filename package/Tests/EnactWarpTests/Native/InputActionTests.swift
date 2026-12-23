@@ -225,7 +225,16 @@ struct InputActionTests {
             "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), element: \(snapshotLiteral(frame: (10, 1000, 80, 40))) }",
             "off the screen"
         ),
-        ("pinch", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), scale: 2 }", "off the screen")
+        ("pinch", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), scale: 2 }", "off the screen"),
+        ("tap", "{ on: \(snapshotLiteral(frame: (0, 0, 0, 0))) }", "no width or no height"),
+        ("long_press", "{ on: \(snapshotLiteral(frame: (0, 0, 0, 0))) }", "no width or no height"),
+        ("swipe_on", "{ on: \(snapshotLiteral(frame: (0, 0, 0, 0))), direction: { case: up } }", "off the screen"),
+        ("pinch", "{ on: \(snapshotLiteral(frame: (0, 0, 0, 0))), scale: 2 }", "off the screen"),
+        (
+            "drag_toward",
+            "{ on: \(snapshotLiteral(frame: (0, 100, 400, 600))), element: \(snapshotLiteral(frame: (0, 0, 0, 0))) }",
+            "no width or no height"
+        )
     ])
     func anUnfitPressIsRefused(_ procedure: String, _ arguments: String, _ said: String) async throws {
         // Given
@@ -299,6 +308,24 @@ struct InputActionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    @Test("a press is refused where what answers has no width or height, as nothing says it is inside the snapshot")
+    func aPressWhereAnUnplacedElementAnswersIsRefused() async throws {
+        // Given
+        let sut = try DeviceStage(elements: [
+            Element(label: "Unplaced", role: .text, frame: Element.Frame(x: 0, y: 0, width: 0, height: 0))
+        ])
+        let arguments = "{ on: \(snapshotLiteral(frame: (0, 0, 400, 400))), at: { struct: { x: 0, y: 0 } } }"
+        
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            _ = try await sut.run(verbCall("tap", arguments))
+        }
+        
+        // Then
+        #expect(try #require(refusal).kind == .referenceUnfit)
+        #expect(sut.backend.performed.isEmpty)
+    }
+    
     @Test("a press lands where an element inside its snapshot answers")
     func aPressLandsOnWhatItsSnapshotHolds() async throws {
         // Given
@@ -320,6 +347,7 @@ struct InputActionTests {
     
     @Test("a slider is moved along its rail from where its value says the thumb is", arguments: [
         snapshotLiteral(role: "slider", value: "50%"),
+        snapshotLiteral(role: "slider", value: "50%", track: (0, 0, 0, 0)),
         snapshotLiteral(role: "slider", value: "loud", track: (100, 210, 200, 20)),
         snapshotLiteral(role: "slider", value: "72", track: (100, 210, 200, 20)),
         snapshotLiteral(role: "slider", value: "150%", track: (100, 210, 200, 20))
@@ -335,6 +363,23 @@ struct InputActionTests {
         
         // Then
         #expect(try #require(refusal).kind == .referenceUnfit)
+    }
+    
+    @Test("a rail with no width or no height is not told as no rail", arguments: [
+        (snapshotLiteral(role: "slider", value: "50%"), "no slider rail"),
+        (snapshotLiteral(role: "slider", value: "50%", track: (100, 210, 200, 0)), "no width or no height")
+    ])
+    func aFlatRailIsToldApart(_ snapshot: String, _ expected: String) async throws {
+        // Given
+        let sut = try DeviceStage()
+        
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            _ = try await sut.run(verbCall("move_slider", "{ on: \(snapshot), value: 1 }"))
+        }
+        
+        // Then
+        #expect(try #require(refusal).detail.contains(expected))
     }
     
     // MARK: - Private

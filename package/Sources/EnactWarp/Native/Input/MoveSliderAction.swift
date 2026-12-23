@@ -39,7 +39,11 @@ struct MoveSliderAction: EnactAction {
         let snapshot = try invocation.snapshot(.on)
         
         guard let track = snapshot.track else {
-            throw StepFailure(.referenceUnfit, "the snapshot has no track: the look saw no slider rail there")
+            throw StepFailure(.referenceUnfit, "\(snapshot.named) has no track: the look saw no slider rail there")
+        }
+        
+        guard !track.isEmpty else {
+            throw StepFailure(.referenceUnfit, "the track of \(snapshot.named) has no width or no height, so there is no way along it")
         }
         
         try await environment.device.run(
