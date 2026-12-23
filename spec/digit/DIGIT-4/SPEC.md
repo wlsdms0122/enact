@@ -18,10 +18,12 @@ A list that is flung comes to rest where the device decides, while one that is d
 |---|---|
 | tap | goes down and lifts at one point |
 | long press | goes down at one point and lifts there after its duration |
-| swipe | goes down, moves to another point over its duration, and lifts moving, so content that scrolls goes on after it |
+| swipe | goes down, moves to another point over its duration, and lifts right after its last move, so content that scrolls goes on after it |
 | drag | goes down, moves to another point over its duration, comes to rest there, and lifts, so content that scrolls stops where the stroke does |
 
-A duration is in seconds and is positive, and a stroke's two ends differ. A gesture that breaks either is `argument_refused`.
+A duration is in seconds, more than 0 and at most 31,536,000, a year. A stroke's two ends differ, and are at most 10,000 points apart. A gesture that breaks any of these is `argument_refused`.
+
+A tap and a long press are on the screen, and one at a point off it is `argument_refused`. The screen is from 0 up to its width and its height, which are off it. A swipe and a drag may begin or end off the screen, as a finger that comes from beyond its edge does.
 
 A gesture touches whatever is at its points. What is there is not read, and nothing is refused for it.
 

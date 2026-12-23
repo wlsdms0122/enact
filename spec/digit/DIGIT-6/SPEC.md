@@ -43,7 +43,7 @@ What an application does depends on the ground it stands on: whether it may use 
 
 `set-orientation` turns the device. The interface follows where the application turns with it, and the caller waits for that.
 
-`set-hinge` returns once the screen the hinge brings up is on. A device that does not fold does not support it, and one without a biometric sensor does not support `respond-biometric`.
+`set-hinge` returns once the screen the hinge brings up is on, whether or not the hinge had to move, and fails where it does not come on. A device that does not fold does not support it, and one without a biometric sensor does not support `respond-biometric`.
 
 `set-status-bar --udid <udid>` overrides what the status bar shows, by the options it is given. A part it is not given stays as it was overridden, and given none it clears the override.
 
@@ -58,6 +58,10 @@ What an application does depends on the ground it stands on: whether it may use 
 | `--operator` | the text shown for the carrier |
 | `--battery-state` | `discharging`, `charging`, `charged` |
 | `--battery-level` | 0 to 100 |
+
+The device overrides some options only together: `--wifi-mode` and `--wifi-bars`; `--cellular-mode`, `--cellular-bars` and `--operator`; `--battery-state` and `--battery-level`. Where one is given, another it goes with stays as it was overridden, or where it was not, is overridden too: a mode with `active`, the bars with all of them, the carrier with no name, `--battery-state` with `charged` and `--battery-level` with 100.
+
+**Note.** The framework under Digit fills these in, not the device. They were read in its source, and what the device then draws was not looked at.
 
 ### Permissions
 
@@ -84,7 +88,7 @@ What an application does depends on the ground it stands on: whether it may use 
 
 ### What is refused
 
-A value outside its range, an empty list of services or of paths, an unknown route, a URL that is none and a payload with no `aps` are `argument_refused`.
+A value outside its range, an empty bundle id, an empty list of services or of paths, a file to read that is not there, an unknown route, a URL that is none, as a text with no scheme, and a payload with no `aps` are `argument_refused`.
 
 ## Interactions
 

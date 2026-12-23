@@ -54,7 +54,7 @@ A modifier is `command`, `control`, `option` or `shift`, the key on the left of 
 - Each character is typed by the key labeled with it, in whichever keyboards the device has. The layers and keyboards that hold a key are found by tapping shift, the number key and Next keyboard.
 - Korean is spelled with the keys of the two-set keyboard.
 - A return and a tab are presses of the hardware keys.
-- The keyboard is left on the one it was found on.
+- The keyboard is left on the one it was found on, however the typing ends. Where no keyboard that switches to another is on the screen by then, as once a return took the keyboard away, it is left as it is.
 
 Every character is found on a key before the first is typed. It is `argument_refused`, typing nothing, where the text is empty, or a character is on no keyboard of the device, or is a jamo the keyboard would compose into the character before it.
 
@@ -66,7 +66,7 @@ What the keyboard itself does with its keys stays in the text, as a period for t
 
 `set-hardware-keyboard --udid <udid> connected|disconnected` connects or disconnects the hardware keyboard of the device. A connected one keeps the software keyboard away.
 
-A [connection](../DIGIT-9/SPEC.md#what-is-down) that has given `connected` presses its keys on a keyboard of its own, attached to the device. It is attached before the first finger, key or button the connection puts down after that, or the first language it sets, and stays until the connection gives `disconnected` or ends, whatever another connection gives. A connection that has not given `connected` presses its keys with no keyboard attached, and so does one whose toolchain gives a simulator no keyboard to attach. Either `connected` or `disconnected` lets go of the keys the connection has down first. Where the keyboard cannot be attached for another reason, what needed it is `device_refused` and nothing is put down or set.
+A [connection](../DIGIT-9/SPEC.md#what-is-down) that has given `connected` presses its keys on a keyboard of its own, attached to the device. It is attached before the first finger, key or button the connection puts down after that, or the first language it sets, and stays until the connection gives `disconnected` or ends, whatever another connection gives. A connection that has not given `connected` presses its keys with no keyboard attached, and so does one whose toolchain gives a simulator no keyboard to attach. Given `connected` again it keeps the keyboard it has, and where the device does not take `disconnected` the keyboard stays. Either `connected` or `disconnected` lets go of the keys the connection has down first. Where the keyboard cannot be attached for another reason, what needed it is `device_refused` and nothing is put down or set.
 
 `set-keyboard-language --udid <udid> <language>` sets the language of the hardware keyboard, and so the layout its keys type by and how the device composes what they type. The language is a tag of BCP 47, such as `ko`, `en-US` or `zh-Hans`, read in any case. It is `argument_refused` where it is empty, and `device_refused` where the device does not take it. Which languages a device takes, and what it makes of a text that is no such tag, is the device's, and a tag is not shortened to one it might take.
 

@@ -16,9 +16,9 @@ What to do to a device next is chosen by what its screen shows, and a picture of
 
 | field | value |
 |---|---|
-| `id`, `label`, `value` | what accessibility gives the element, and none where it gives nothing |
+| `id`, `label`, `value` | what accessibility gives the element, and none where it gives nothing. A `value` given as a number is its text, and one given as a flag is `1` or `0` |
 | `role` | what kind of element it is: `alert`, `bar`, `button`, `container`, `field`, `heading`, `image`, `key`, `link`, `map`, `picker`, `progress`, `secure-field`, `slider`, `text`, `toggle`, `unknown` or `web` |
-| `frame` | where the screen shows it, whichever way the screen is turned: `x`, `y`, `width` and `height` in points |
+| `frame` | where the screen shows it, whichever way the screen is turned: `x`, `y`, `width` and `height` in points. All four are 0 for an element accessibility gives no finite frame, as it can one off the screen |
 | `enabled` | whether it takes a press |
 | `actions` | the accessibility actions it offers |
 | `children` | the elements inside it |

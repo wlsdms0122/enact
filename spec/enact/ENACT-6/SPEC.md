@@ -51,7 +51,7 @@ A scenario lays the ground its procedure stands on, enters text and answers what
 | `set_orientation` | `value: Enact.Orientation` | `set-orientation` |
 | `fold`, `unfold` | none | `set-hinge` |
 | `respond_biometric` | `outcome: Enact.BiometricOutcome = match` | `respond-biometric` |
-| `set_status_bar` | each optional: `time: String`, `data_network: Enact.DataNetwork`, `wifi_mode: Enact.WifiMode`, `wifi_bars: Int`, `cellular_mode: Enact.CellularMode`, `cellular_bars: Int`, `operator_name: String`, `battery_state: Enact.BatteryState`, `battery_level: Int` | `set-status-bar`, by the option of each |
+| `set_status_bar` | each optional: `time: String`, `data_network: Enact.DataNetwork`, `wifi_mode: Enact.WifiMode`, `wifi_bars: Int`, `cellular_mode: Enact.CellularMode`, `cellular_bars: Int`, `operator_name: String`, `battery_state: Enact.BatteryState`, `battery_level: Int` | `set-status-bar`, by the option of each. With none of them it is `argument_refused` |
 | `clear_status_bar` | none | `set-status-bar` with no option |
 | `set_privacy` | `action: Enact.PrivacyDecision`, `service: Array<Enact.PrivacyService>`, `bundle_id: String` | [`set-privacy`](../../digit/DIGIT-6/SPEC.md#permissions) |
 | `reset_privacy` | `service: Array<Enact.PrivacyService>` | `set-privacy` with `reset`, for every application |
