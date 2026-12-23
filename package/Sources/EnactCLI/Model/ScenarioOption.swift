@@ -21,33 +21,29 @@ struct ScenarioOption: ParsableArguments {
     
     // MARK: - Initializer
     // MARK: - Public
-    // The scenario a run starts from, by the name it is found under, and the
-    // store it and every scenario it uses are found in. The scenarios a run
-    // may use are those under --path alone, wherever the file run is. A file
-    // that is not there is a mistake of the command line, and one that is there
-    // and gives no text is a scenario that does not read.
-    func entry() throws -> (name: String, store: ScenarioStore) {
-        let roots = paths.map { URL(fileURLWithPath: $0, isDirectory: true) }
+    // The scenario a run starts from, and the store every scenario it uses is
+    // found in. The scenarios a run may use are those under --path alone,
+    // wherever the file run is. A file that is not there is a mistake of the
+    // command line, and one that is there and gives no text is a scenario that
+    // does not read.
+    func entry() throws -> (root: ScenarioRoot, store: ScenarioStore) {
+        let store = SearchPathStore(roots: paths.map { URL(fileURLWithPath: $0, isDirectory: true) })
         
         switch ScenarioReference(scenario) {
         case .stdin:
-            let store = PinnedStore(Self.standardInput(), rest: SearchPathStore(roots: roots))
-            
-            return (store.name, store)
+            return (.source(Self.standardInput()), store)
         
         case let .path(path):
             guard FileManager.default.fileExists(atPath: path) else { throw ValidationError("there is no file at \(path)") }
             
-            let store = PinnedStore(ScenarioSource(reading: path), rest: SearchPathStore(roots: roots))
-            
-            return (store.name, store)
+            return (.source(ScenarioSource(reading: path)), store)
         
         case let .name(name):
-            guard !roots.isEmpty else {
+            guard !paths.isEmpty else {
                 throw ValidationError("'\(name)' is a name, and a name resolves in --path")
             }
             
-            return (name, SearchPathStore(roots: roots))
+            return (.named(name), store)
         }
     }
     

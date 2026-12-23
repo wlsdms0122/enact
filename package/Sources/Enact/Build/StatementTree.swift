@@ -220,9 +220,9 @@ struct StatementTree: Sendable {
         // The name holds what is unwrapped while `then` runs.
         case "unwrap":
             let unwrapped = field("of", of: written)
-
+            
             if let name { inside.closures[name] = closure(unwrapped, in: scope) }
-
+            
             return frames(in: unwrapped, scope: scope)
                 + frames(running: field("then", of: written), scope: inside)
                 + frames(running: field("else", of: written), scope: scope)
@@ -312,11 +312,11 @@ struct StatementTree: Sendable {
         if case let .dictionary(form) = value, let procedure = form["closure"] {
             return Closure(procedure: procedure, captured: scope.closures)
         }
-
+        
         if case let .dictionary(form) = value, case let .dictionary(unwrap)? = form["unwrap"], unwrap["then"] == nil {
             return closure(field("of", of: .dictionary(unwrap)), in: scope)
         }
-
+        
         return text(field("ref", of: value)).flatMap { name in scope.closures[name] }
     }
     

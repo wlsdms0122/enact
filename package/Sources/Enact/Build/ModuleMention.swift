@@ -9,20 +9,22 @@ import Foundation
 import WarpYAML
 import Yams
 
-// The modules a text names where a refusal of it stands: `Login` of
-// `Login.main` in a call, or of `Login.Account` in a type. A refusal stands at
-// a key, for what the key writes and what is written under it, or at an
-// element of a list.
+// What a text writes where a refusal of it stands, and the modules named
+// there: `Login` of `Login.main` in a call, or of `Login.Account` in a type. A
+// refusal stands at a key, for what the key writes and what is written under
+// it, or at an element of a list.
 struct ModuleMention {
     // MARK: - Property
-    let modules: [String]
+    let written: [String]
+    
+    var modules: [String] { written.flatMap(Self.modules) }
     
     // MARK: - Initializer
-    // None for a text that is no YAML, or that writes no name there.
+    // Nothing for a text that is no YAML, or that writes no name there.
     init(in text: String, at position: Origin.Position) {
         let root = (try? Yams.compose(yaml: text)) ?? nil
         
-        self.modules = root.map { root in Self.written(at: position, in: root).flatMap(Self.modules) } ?? []
+        self.written = root.map { root in Self.written(at: position, in: root) } ?? []
     }
     
     // MARK: - Public

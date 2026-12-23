@@ -11,13 +11,14 @@ import WarpSyntax
 import WarpYAML
 
 // A scenario as the front end wrote it: its document and where in the text
-// each of its places stands, the module the build takes, the file its text
-// was read from, and every procedure it calls by name.
+// each of its places stands, the module the build takes, the name its text
+// declares, the file it was read from, and every procedure it calls by name.
 struct ScenarioDocument: Sendable {
     // MARK: - Property
     let document: Warp.Value
     let origin: Origin
     let module: Module
+    let name: String?
     let file: String
     let called: Set<String>
     
@@ -49,10 +50,11 @@ struct ScenarioDocument: Sendable {
     }
     
     // MARK: - Initializer
-    init(_ document: Warp.Value, origin: Origin, file: String) throws {
+    init(_ document: Warp.Value, origin: Origin, name: String?, file: String) throws {
         self.document = document
         self.origin = origin
         self.module = try Loader().load(document)
+        self.name = name
         self.file = file
         self.called = Self.strings(under: ["procedure"], in: document)
     }

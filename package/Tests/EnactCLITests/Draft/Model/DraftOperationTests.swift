@@ -124,7 +124,7 @@ struct DraftOperationTests {
         
         // Then
         #expect(draft.text.contains("procedure: push_notification"))
-        _ = try await Engine().check("Draft", store: PinnedStore(file: "-", text: draft.text, rest: SearchPathStore(roots: [])))
+        _ = try await Engine().check(.source(ScenarioSource(file: "-", text: draft.text)), store: SearchPathStore(roots: []))
     }
     
     @Test("each phase of what is held is a comment", arguments: [

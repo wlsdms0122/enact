@@ -31,7 +31,7 @@ struct Graph: AsyncParsableCommand {
         let built: Scenario
         
         do {
-            built = try await Engine().check(entry.name, store: entry.store)
+            built = try await Engine().check(entry.root, store: entry.store)
         } catch {
             print("\(error)")
             

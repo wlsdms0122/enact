@@ -634,7 +634,7 @@ struct StopAddressTests {
             try text.write(to: directory.appendingPathComponent("\(position).yaml"), atomically: true, encoding: .utf8)
         }
         
-        return try await Engine().check("Main", store: SearchPathStore(roots: [directory]))
+        return try await Engine().check(.named("Main"), store: SearchPathStore(roots: [directory]))
     }
     
     private func passage(of scenario: Scenario, stop: StopPoint? = nil) async throws -> Passage {

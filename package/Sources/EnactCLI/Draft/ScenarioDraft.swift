@@ -347,15 +347,15 @@ struct ScenarioDraft {
     // or both begin or end at one point, which the verb refuses.
     private mutating func draw(_ first: FingerPath, _ second: FingerPath, on screen: Screen, duration: Double) {
         let (one, other) = (ends(of: first, on: screen), ends(of: second, on: screen))
-
+        
         guard one.from != one.to || other.from != other.to, one.from != other.from, one.to != other.to else {
             statements.append(DraftStatement(
                 comment: "the screen shows no two strokes of this to draw: two_finger_drag from \(one.from.flow) to \(one.to.flow) and from \(other.from.flow) to \(other.to.flow)"
             ))
-
+            
             return
         }
-
+        
         append(.call(
             "two_finger_drag",
             [
@@ -365,11 +365,11 @@ struct ScenarioDraft {
             ]
         ))
     }
-
+    
     private func ends(of path: FingerPath, on screen: Screen) -> (from: DraftNode, to: DraftNode) {
         (from: .fraction(shown(path.start, on: screen)), to: .fraction(shown(path.end, on: screen)))
     }
-
+    
     // Where a stroke's end is as fractions of the screen, one past an edge at
     // that edge. A finger that comes from past an edge is told to the device
     // as one going down at it is, and a verb takes no point past it.

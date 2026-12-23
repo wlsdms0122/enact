@@ -35,7 +35,7 @@ func scenarioFile(_ body: String) -> String {
 func document(of text: String) throws -> ScenarioDocument {
     let written = try EnactVocabulary.shipped.get().frontend().document(from: text)
     
-    return try ScenarioDocument(try BinaryEncoding().value(from: written.document), origin: written.origin, file: "-")
+    return try ScenarioDocument(try BinaryEncoding().value(from: written.document), origin: written.origin, name: nil, file: "-")
 }
 
 // The statements a run of a scenario from `main` can reach.

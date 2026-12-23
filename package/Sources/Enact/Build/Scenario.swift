@@ -39,35 +39,40 @@ public struct Scenario: Sendable {
     let procedures: [Warp.Name: Procedure]
     
     // MARK: - Initializer
-    init(name: String, loader: ScenarioLoader, builder: ScenarioBuilder) async throws {
-        let documents = try loader.load(name)
+    init(root: ScenarioRoot, loader: ScenarioLoader, builder: ScenarioBuilder) async throws {
+        let (entry, used) = try loader.load(root)
+        
+        // By the name each is called, the root by the run's. A root that
+        // declares none may reach the scenario that declares that name.
+        let documents = ([entry] + used).sorted { one, other in
+            (one.name ?? root.name, one.name == nil ? 0 : 1) < (other.name ?? root.name, other.name == nil ? 0 : 1)
+        }
+        let modules = Set(documents.compactMap(\.name))
         
         let image: Image
         
         do {
-            image = try await builder.image(of: documents.keys.sorted().compactMap { found in documents[found]?.module })
+            image = try await builder.image(of: documents.map(\.module))
         } catch let refused as any WarpError {
             throw ScenarioRefused(refused, among: documents)
         }
         
-        self.name = name
-        self.scenarios = documents.keys.sorted()
-        self.graph = try documents.keys.sorted().map { found in
-            let document = documents[found]
-            let calls = Set((document?.called ?? []).compactMap { called in
-                loader.scenario(calledAs: called, among: documents.filter { other, _ in other != found })
-            })
-            let verbs = try document?.entry.map { entry in
+        self.name = root.name
+        self.scenarios = documents.map { document in document.name ?? root.name }
+        self.graph = try documents.map { document in
+            let calls = Set(document.called.compactMap { called in loader.scenario(calledAs: called, among: modules) })
+                .filter { called in called != document.name }
+            let verbs = try document.entry.map { entry in
                 Set(try EnactVocabulary.operations(reachedFrom: entry, in: image).values.joined())
             } ?? []
             
-            return Calls(scenario: found, calls: calls.sorted(), verbs: verbs.sorted())
+            return Calls(scenario: document.name ?? root.name, calls: calls.sorted(), verbs: verbs.sorted())
         }
         self.image = image
-        self.procedures = documents.values.reduce(into: [:]) { procedures, document in
+        self.procedures = documents.reduce(into: [:]) { procedures, document in
             procedures.merge(document.module.procedures) { declared, _ in declared }
         }
-        self.entry = ScenarioEntry(named: name, among: documents, vocabulary: loader.vocabulary)
+        self.entry = ScenarioEntry(of: entry, named: root.name, among: documents, vocabulary: loader.vocabulary)
     }
     
     // MARK: - Public

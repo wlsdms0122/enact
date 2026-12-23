@@ -132,7 +132,7 @@ struct Run: AsyncParsableCommand {
         let engine = try Engine()
         let work = Task { [entry, udid, outputDirectory, stop, report, keepCaughtEvidence] in
             await engine.run(
-                entry.name,
+                entry.root,
                 store: entry.store,
                 udid: udid,
                 inputs: inputs,

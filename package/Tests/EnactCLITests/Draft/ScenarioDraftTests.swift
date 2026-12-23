@@ -144,7 +144,7 @@ struct ScenarioDraftTests {
         #expect(lines.contains { line in line.contains("is: \"Read\(escaped)me\"") })
         #expect(lines.last == "# no verb does this: touch\(escaped)--phase down")
         
-        _ = try await Engine().check("Draft", store: PinnedStore(file: "-", text: sut.text, rest: SearchPathStore(roots: [])))
+        _ = try await Engine().check(.source(ScenarioSource(file: "-", text: sut.text)), store: SearchPathStore(roots: []))
     }
     
     @Test("a label more than one element shows gives way to the identifier when that catches the pressed one alone")
@@ -418,8 +418,8 @@ struct ScenarioDraftTests {
         
         // When
         let scenario = try await Engine().check(
-            "SettingsWalk",
-            store: PinnedStore(file: "-", text: sut.text, rest: SearchPathStore(roots: []))
+            .source(ScenarioSource(file: "-", text: sut.text)),
+            store: SearchPathStore(roots: [])
         )
         
         // Then
@@ -437,11 +437,11 @@ struct ScenarioDraftTests {
         // When
         sut.write(.call(.call("press_button", [DraftNode.Entry("button", .enumCase("home"))])), seen: nil, hit: nil)
         
-        let store = PinnedStore(file: "/tmp/\(file).yaml", text: sut.text, rest: SearchPathStore(roots: []))
+        let root = ScenarioRoot.source(ScenarioSource(file: "/tmp/\(file).yaml", text: sut.text))
         
         // Then
-        #expect(store.name == name)
-        #expect(try await Engine().check(store.name, store: store).entry != nil)
+        #expect(root.name == name)
+        #expect(try await Engine().check(root, store: SearchPathStore(roots: [])).entry != nil)
     }
     
     @Test("a recorded swipe waits for what it began on and swipes on from where it began, the way it went")
@@ -532,14 +532,14 @@ struct ScenarioDraftTests {
         let first = FingerPath(start: Point(x: one.0.0, y: one.0.1), end: Point(x: one.1.0, y: one.1.1))
         let second = FingerPath(start: Point(x: other.0.0, y: other.0.1), end: Point(x: other.1.0, y: other.1.1))
         var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
-
+        
         // When
         sut.write(.twoFingerDrag(first, second, duration: 0.5), seen: look([]), hit: nil)
-
+        
         // Then
         #expect(body(of: sut) == [written])
     }
-
+    
     @Test("a recorded swipe no look read the screen for is a comment")
     func aRecordedSwipeUnseen() {
         // Given
