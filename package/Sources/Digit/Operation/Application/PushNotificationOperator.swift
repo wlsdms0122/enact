@@ -26,7 +26,7 @@ public struct PushNotificationOperator: Operator {
             throw DigitError.malformedPayload(reason: "no aps key")
         }
         
-        self.bundleID = bundleID
+        self.bundleID = try BundleIdentifier(bundleID).text
         self.payload = payload
     }
     

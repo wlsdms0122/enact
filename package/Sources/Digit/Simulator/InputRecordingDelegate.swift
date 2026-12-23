@@ -65,7 +65,7 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
         let point = location.flatMap { location -> Point? in
             guard let x = (location["x"] as? NSNumber)?.doubleValue, let y = (location["y"] as? NSNumber)?.doubleValue else { return nil }
             
-            return Point(x: x, y: y)
+            return x.isFinite && y.isFinite ? Point(x: x, y: y) : nil
         }
         let gesture = InputEvent.Gesture(
             names: names,

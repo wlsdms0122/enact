@@ -32,12 +32,15 @@ public enum DigitError: Error, CustomStringConvertible {
     case noSuchKey(name: String, reason: String)
     case keyboardFailed(reason: String)
     case unwritable(path: String, reason: String)
+    case notURL(String)
+    case noSuchFile(path: String)
     
     // MARK: - Property
     public var refusesArgument: Bool {
         switch self {
         case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .offScreen, .nothingToDo, .tooFew,
-            .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey, .unwritable:
+            .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey, .unwritable, .notURL,
+            .noSuchFile:
             return true
         
         case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed,
@@ -136,6 +139,12 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .unwritable(path, reason):
             return "cannot write \(path): \(reason)"
+        
+        case let .notURL(text):
+            return "'\(text)' is not a URL: it has to begin with a scheme, as https: does"
+        
+        case let .noSuchFile(path):
+            return "no file is at '\(path)'"
         }
     }
     

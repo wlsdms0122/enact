@@ -5,7 +5,6 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import CoreGraphics
 import FBControlCore
 import FBSimulatorAX
 import FBSimulatorControl
@@ -44,16 +43,18 @@ struct SimulatorObservation {
     // MARK: - Private
     private func describeUI(_ operation: DescribeUIOperator) async throws -> [Element] {
         let reader = AccessibilityReader(simulator: simulator)
+        let asked: AccessibilityElementQuery? =
+            if let point = operation.point { try .element(at: point, on: try await Screen(of: simulator)) } else { nil }
         let frames = try await SpringBoard(simulator: simulator).frames()
         let found =
-            if let point = operation.point {
-                try await reader.read(.point(CGPoint(x: point.x, y: point.y)))
+            if let asked {
+                try await reader.read(asked)
             } else {
                 try await reader.read(.frontmost, remoteContent: Self.remoteContentSearch)
             }
         let elements = operation.point == nil ? try await content(found, by: reader) : found
         
-        return try elements.map { element in try Element(element, springBoardFrames: frames) }
+        return elements.map { element in Element(element, springBoardFrames: frames) }
     }
     
     // The frontmost application with the content other processes draw inside it, as a
@@ -75,9 +76,7 @@ struct SimulatorObservation {
     }
     
     private func describeScreen(_: DescribeScreenOperator) async throws -> Screen {
-        let size = try await simulator.displays.configuration().activeGeometry().pointSize
-        
-        return try Screen(width: size.width, height: size.height)
+        try await Screen(of: simulator)
     }
     
     private func screenshot(_ operation: ScreenshotOperator) async throws -> Data {

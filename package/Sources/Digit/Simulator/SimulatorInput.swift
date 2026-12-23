@@ -96,7 +96,7 @@ struct SimulatorInput {
         let keyboard = SoftwareKeyboard(
             read: {
                 TypingScreen(try await reader.read(.frontmost).map { element in
-                    try Element(element, springBoardFrames: frames)
+                    Element(element, springBoardFrames: frames)
                 })
             },
             tap: { [held] point in try await held.gesture(.tapAt(x: point.x, y: point.y), by: .typeText) },
@@ -174,8 +174,6 @@ struct SimulatorInput {
     }
     
     private func screen() async throws -> Screen {
-        let size = try await simulator.displays.configuration().activeGeometry().pointSize
-        
-        return try Screen(width: size.width, height: size.height)
+        try await Screen(of: simulator)
     }
 }

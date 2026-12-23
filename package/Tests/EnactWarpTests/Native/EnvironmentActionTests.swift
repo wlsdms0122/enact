@@ -47,9 +47,9 @@ struct EnvironmentActionTests {
             "{ time: \"9:41\", data_network: { case: fiveGPlus }, wifi_bars: 3, battery_state: { case: charging }, battery_level: 100 }",
             "SetStatusBarOperator(time: Optional(\"9:41\"), dataNetwork: Optional(Digit.DataNetwork.fiveGPlus), wifiMode: nil, wifiBars: Optional(3), cellularMode: nil, cellularBars: nil, operatorName: nil, batteryState: Optional(Digit.BatteryState.charging), batteryLevel: Optional(100))"
         ),
-        ("add_media", "{ paths: [/tmp/a.png] }", "AddMediaOperator(paths: [\"/tmp/a.png\"])"),
-        ("add_certificate", "{ path: /tmp/a.pem }", "AddCertificateOperator(path: \"/tmp/a.pem\", root: false)"),
-        ("add_root_certificate", "{ path: /tmp/proxy.pem }", "AddCertificateOperator(path: \"/tmp/proxy.pem\", root: true)")
+        ("add_media", "{ paths: [/etc/hosts] }", "AddMediaOperator(paths: [\"/etc/hosts\"])"),
+        ("add_certificate", "{ path: /etc/hosts }", "AddCertificateOperator(path: \"/etc/hosts\", root: false)"),
+        ("add_root_certificate", "{ path: /etc/hosts }", "AddCertificateOperator(path: \"/etc/hosts\", root: true)")
     ])
     func eachVerbHandsTheDeviceItsOperation(_ procedure: String, _ arguments: String, _ expected: String) async throws {
         // Given

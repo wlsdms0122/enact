@@ -26,8 +26,8 @@ public struct LaunchAppOperator: Operator {
         environment: [String: String] = [:],
         locale: String? = nil,
         language: String? = nil
-    ) {
-        self.bundleID = bundleID
+    ) throws {
+        self.bundleID = try BundleIdentifier(bundleID).text
         self.arguments = arguments
         self.environment = environment
         self.locale = locale

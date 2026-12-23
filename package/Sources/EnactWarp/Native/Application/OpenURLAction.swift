@@ -32,13 +32,7 @@ struct OpenURLAction: EnactAction {
     // MARK: - Initializer
     // MARK: - Public
     func act(_ invocation: Invocation<Self>, in environment: EnactEnvironment) async throws -> Warp.Value {
-        let written = try invocation.text(.url)
-        
-        guard !written.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let url = URL(string: written) else {
-            throw StepFailure(.argumentRefused, "url: '\(written)' is not a URL")
-        }
-        
-        try await environment.device.run(OpenURLOperator(url))
+        try await environment.device.run(OpenURLOperator(try invocation.text(.url)))
         
         return .null
     }

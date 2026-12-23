@@ -26,7 +26,7 @@ struct DescribeUI: DeviceCommand {
     )
     
     @OptionGroup var target: DeviceOption
-    @Option(help: "x,y of a single element to describe") var point: Point?
+    @Option(parsing: .unconditional, help: "x,y of a single element to describe") var point: Point?
     @OptionGroup var output: OutputOption
     
     // MARK: - Initializer

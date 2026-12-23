@@ -33,14 +33,19 @@ extension Element {
     init(snapshot: NSObject) {
         let type = (snapshot.value(forKey: "elementType") as? NSNumber)?.intValue
         let traits = (snapshot.value(forKey: "traits") as? NSNumber)?.uint64Value ?? 0
-        let frame = (snapshot.value(forKey: "frame") as? NSValue)?.rectValue ?? .zero
+        let frame = (snapshot.value(forKey: "frame") as? NSValue)?.rectValue
         
         self.init(
             id: Self.text(snapshot.value(forKey: "identifier")),
             label: Self.text(snapshot.value(forKey: "label")),
             value: Self.text(snapshot.value(forKey: "value")),
             role: Role(traits: AXExtractTraits(traits), type: type.flatMap { type in Self.types.indices.contains(type) ? Self.types[type] : nil }),
-            frame: Frame(x: frame.origin.x, y: frame.origin.y, width: frame.size.width, height: frame.size.height),
+            frame: Frame.read(
+                x: frame.map { frame in Double(frame.origin.x) },
+                y: frame.map { frame in Double(frame.origin.y) },
+                width: frame.map { frame in Double(frame.size.width) },
+                height: frame.map { frame in Double(frame.size.height) }
+            ) ?? .nowhere,
             enabled: (snapshot.value(forKey: "enabled") as? NSNumber)?.boolValue ?? true,
             actions: [],
             children: (snapshot.value(forKey: "children") as? [NSObject] ?? []).map(Element.init(snapshot:))
@@ -49,12 +54,7 @@ extension Element {
     
     // MARK: - Private
     private static func text(_ value: Any?) -> String? {
-        let text =
-            switch value {
-            case let string as String: string
-            case let number as NSNumber: number.stringValue
-            default: String?.none
-            }
+        let text = AccessibilityAttributeValue(value)?.text
         
         return text?.isEmpty == false ? text : nil
     }

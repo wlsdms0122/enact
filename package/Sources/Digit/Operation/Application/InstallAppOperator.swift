@@ -14,7 +14,9 @@ public struct InstallAppOperator: Operator {
     public let path: String
     
     // MARK: - Initializer
-    public init(path: String) { self.path = path }
+    public init(path: String) throws {
+        self.path = try ExistingFile(path).path
+    }
     
     // MARK: - Public
     // MARK: - Private
