@@ -15,10 +15,11 @@ package struct SetKeyboardLanguage: DeviceCommand {
         commandName: Operation.setKeyboardLanguage.rawValue,
         abstract: "Set the language of the hardware keyboard.",
         discussion: """
-            What a key types follows it: with ko, the key r types ㄱ. An app \
-            already running may keep the layout it started with until it is \
-            launched again. A keyboard the device does not have yet is added \
-            to its keyboards.
+            What a key types follows it: with ko, the key r types ㄱ. In a \
+            session that connected the hardware keyboard, the app in front \
+            follows. Elsewhere an app already running may keep the layout it \
+            had until it is launched again. A keyboard the device does not \
+            have yet is added to its keyboards.
             """
     )
     
