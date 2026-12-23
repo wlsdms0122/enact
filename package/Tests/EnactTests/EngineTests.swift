@@ -276,7 +276,7 @@ struct EngineTests {
         }
         
         // Then
-        #expect("\(try #require(refusal))" == "no scenario declares the name 'checkout'")
+        #expect("\(try #require(refusal))".hasPrefix("no scenario declares the name 'checkout'"))
     }
     
     @Test("a root that is no directory is refused, not passed over")
@@ -392,6 +392,279 @@ struct EngineTests {
         _ = try await sut.check("Checkout", store: SearchPathStore(roots: [directory]))
     }
     
+    @Test("two scenarios declaring one type stop no scenario that uses only one of them, or neither", arguments: ["Checkout", "Shop"])
+    func aScenarioIsReadBesideWhatItUses(_ name: String) async throws {
+        defer { cleanUp() }
+
+        // Given
+        try write("sign-in", Self.signIn)
+        try write("pay", """
+        name: Pay
+        uses: [Enact]
+        types:
+          Account: { struct: { number: String } }
+        procedures:
+          main:
+            access: public
+            body: [ { let: x, value: 1 } ]
+        """)
+        try write("shop", """
+        name: Shop
+        uses: [SignIn]
+        procedures:
+          greet:
+            access: public
+            parameters: [ who: Account ]
+            body: [ { let: x, value: 1 } ]
+        """)
+
+        // When / Then
+        _ = try await sut.check(name, store: SearchPathStore(roots: [directory]))
+    }
+
+    @Test("a scenario used for its types alone is built, and is not among those called")
+    func aUsedScenarioIsBuiltWithoutACall() async throws {
+        defer { cleanUp() }
+
+        // Given
+        try write("sign-in", Self.signIn)
+        try write("greeter", """
+        name: Greeter
+        uses: [Enact, SignIn]
+        procedures:
+          main:
+            access: public
+            parameters: [ who: "SignIn.Account?" ]
+            body: [ { let: x, value: 1 } ]
+        """)
+
+        // When
+        let scenario = try await sut.check("Greeter", store: SearchPathStore(roots: [directory]))
+
+        // Then
+        #expect(scenario.scenarios == ["Greeter", "SignIn"])
+        #expect(scenario.graph.map(\.calls) == [[], []])
+    }
+
+    @Test("a name no text declares is refused with the texts that do not read, run or used", arguments: ["Lost", "Caller"])
+    func aNameNotFoundNamesTheTextsThatDoNotRead(_ name: String) async throws {
+        defer { cleanUp() }
+
+        // Given
+        try write("lost", "name: Lost\nprocedures: [")
+        try write("caller", """
+        name: Caller
+        uses: [Enact, Lost]
+        procedures:
+          main:
+            access: public
+            body: [ { let: lost, value: { call: { procedure: Lost.main } } } ]
+        """)
+
+        // When
+        let refusal = await #expect(throws: ScenarioLookupError.self) {
+            _ = try await sut.check(name, store: SearchPathStore(roots: [directory]))
+        }
+
+        // Then
+        let said = "\(try #require(refusal))"
+
+        #expect(said.hasPrefix("no scenario declares the name 'Lost'"), "\(said)")
+        #expect(said.contains("\(file("lost")):3:1:"), "\(said)")
+    }
+
+    @Test("a name no text declares is refused with the files that are not UTF-8, and a folder named as a scenario is none of them", arguments: ["Lost", "Caller"])
+    func aNameNotFoundNamesTheFilesThatGiveNoText(_ name: String) async throws {
+        defer { cleanUp() }
+        
+        // Given
+        try Data("name: Lost # caf\u{E9}".unicodeScalars.map { scalar in UInt8(scalar.value) }).write(to: URL(fileURLWithPath: file("latin")))
+        try write("folder.yaml/inside", "name: Inside")
+        try write("caller", """
+        name: Caller
+        uses: [Enact, Lost]
+        procedures:
+          main:
+            access: public
+            body: [ { let: lost, value: { call: { procedure: Lost.main } } } ]
+        """)
+        
+        // When
+        let refusal = await #expect(throws: ScenarioLookupError.self) {
+            _ = try await sut.check(name, store: SearchPathStore(roots: [directory]))
+        }
+        
+        // Then
+        let said = "\(try #require(refusal))"
+        
+        #expect(said.hasPrefix("no scenario declares the name 'Lost'"), "\(said)")
+        #expect(said.contains("\(file("latin")): "), "\(said)")
+        #expect(!said.contains("\(file("folder")): "), "\(said)")
+    }
+    
+    @Test("a file that is not UTF-8 stops no scenario that does not need it")
+    func aFileThatGivesNoTextStopsNoOther() async throws {
+        defer { cleanUp() }
+        
+        // Given
+        try Data([0x6E, 0xE9]).write(to: URL(fileURLWithPath: file("latin")))
+        
+        // When / Then
+        _ = try await sut.check("Checkout", store: SearchPathStore(roots: [directory]))
+    }
+    
+    @Test("a scenario named without being used is refused with what to write under uses, in a call as in a type, and one the search does not find is not", arguments: [
+        ("body: [ { let: signIn, value: { call: { procedure: Login.main, arguments: { user: me } } } } ]", "Login"),
+        ("body:\n      - { let: one, value: { closure: { result: { Login.main: { user: me } } } } }", "Login"),
+        ("parameters: [ who: \"Array<SignIn.Account>\" ]\n    body: [ { let: x, value: 1 } ]", "SignIn"),
+        ("body: [ { let: gone, value: { call: { procedure: Gone.main } } } ]", nil)
+    ] as [(String, String?)])
+    func aScenarioNamedWithoutUsesIsPointedAt(_ written: String, _ unused: String?) async throws {
+        defer { cleanUp() }
+        
+        // Given
+        try write("sign-in", Self.signIn)
+        try write("caller", "name: Caller\nuses: [Enact]\nprocedures:\n  main:\n    access: public\n    failing: anything\n    \(written)\n")
+        
+        // When
+        let refusal = await #expect(throws: ScenarioRefused.self) {
+            _ = try await sut.check("Caller", store: SearchPathStore(roots: [directory]))
+        }
+        
+        // Then
+        let said = "\(try #require(refusal))"
+        
+        #expect(said.hasPrefix("\(file("caller")):"), "\(said)")
+        
+        guard let unused else {
+            #expect(!said.contains("under uses"), "\(said)")
+            
+            return
+        }
+        
+        #expect(said.hasSuffix("The search finds a scenario named \(unused): write \(unused) under uses"), "\(said)")
+    }
+    
+    @Test("a used scenario whose declarations do not read is refused in its own text")
+    func aUsedScenarioIsRefusedInItsOwnText() async throws {
+        defer { cleanUp() }
+
+        // Given
+        try write("mapped", """
+        name: Mapped
+        uses: [Enact]
+        procedures:
+          main:
+            access: public
+            parameters: { user: String }
+            body: [ { let: x, value: 1 } ]
+        """)
+        try write("caller", """
+        name: Caller
+        uses: [Enact, Mapped]
+        procedures:
+          main:
+            access: public
+            body: [ { let: mapped, value: { call: { procedure: Mapped.main, arguments: { user: me } } } } ]
+        """)
+
+        // When
+        let refusal = await #expect(throws: ScenarioRefused.self) {
+            _ = try await sut.check("Caller", store: SearchPathStore(roots: [directory]))
+        }
+
+        // Then
+        let said = "\(try #require(refusal))"
+
+        #expect(said.hasPrefix("\(file("mapped")):6:"), "\(said)")
+    }
+
+    @Test("two scenarios that use each other are refused as such")
+    func aCycleIsRefusedAsOne() async throws {
+        defer { cleanUp() }
+
+        // Given
+        for (name, other) in [("One", "Two"), ("Two", "One")] {
+            try write(name, """
+            name: \(name)
+            uses: [Enact, \(other)]
+            procedures:
+              main:
+                access: public
+                body: [ { let: called, value: { call: { procedure: \(other).main } } } ]
+            """)
+        }
+
+        // When
+        let refusal = await #expect(throws: ScenarioRefused.self) {
+            _ = try await sut.check("One", store: SearchPathStore(roots: [directory]))
+        }
+
+        // Then
+        let said = "\(try #require(refusal))"
+
+        #expect(said.contains("need each other"), "\(said)")
+    }
+
+    @Test("a name YAML once read as a flag is a name, where it is declared and where it is used")
+    func aNameThatWasAFlagIsAName() async throws {
+        defer { cleanUp() }
+
+        // Given
+        try write("off", """
+        name: Off
+        uses: [Enact]
+        procedures:
+          main:
+            access: public
+            body: [ { let: x, value: 1 } ]
+        """)
+        try write("caller", """
+        name: Caller
+        uses: [Enact, Off]
+        procedures:
+          main:
+            access: public
+            body: [ { let: off, value: { call: { procedure: Off.main } } } ]
+        """)
+
+        // When
+        let scenario = try await sut.check("Caller", store: SearchPathStore(roots: [directory]))
+
+        // Then
+        #expect(scenario.scenarios == ["Caller", "Off"])
+    }
+
+    @Test("a folder under a root reached by a link is not searched, and a file reached by one is, as a root is")
+    func aLinkedFolderIsNotSearched() async throws {
+        defer { cleanUp() }
+
+        // Given
+        let root = directory.appendingPathComponent("flows")
+        let rootLink = directory.appendingPathComponent("root-link")
+
+        try write("common/sign-in", Self.signIn)
+        try write("single", "name: Single")
+        try write("flows/inside", "name: Inside")
+        try FileManager.default.createSymbolicLink(
+            at: root.appendingPathComponent("shared"),
+            withDestinationURL: directory.appendingPathComponent("common")
+        )
+        try FileManager.default.createSymbolicLink(
+            at: root.appendingPathComponent("linked.yaml"),
+            withDestinationURL: URL(fileURLWithPath: file("single"))
+        )
+        try FileManager.default.createSymbolicLink(at: rootLink, withDestinationURL: root)
+
+        // When
+        let sources = try SearchPathStore(roots: [root]).sources()
+        let linked = try SearchPathStore(roots: [rootLink]).sources()
+
+        // Then
+        #expect(sources.map(\.name) == ["Inside", "Single"])
+        #expect(linked.map(\.name) == ["Inside", "Single"])
+    }
+
     @Test("a build refusal names the file it stands in, at the line and column of its text")
     func aBuildRefusalIsPlacedInTheText() async throws {
         defer { cleanUp() }
@@ -510,6 +783,17 @@ struct EngineTests {
     }
     
     // MARK: - Private
+    private static let signIn = """
+        name: SignIn
+        uses: [Enact]
+        types:
+          Account: { struct: { user: String } }
+        procedures:
+          main:
+            access: public
+            body: [ { let: x, value: 1 } ]
+        """
+
     private static let home = """
         name: Home
         uses: [Enact]

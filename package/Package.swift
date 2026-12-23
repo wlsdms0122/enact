@@ -73,8 +73,7 @@ let package = Package(
                 .product(name: "Warp", package: "warp-runtime-swift"),
                 .product(name: "WarpSyntax", package: "warp-runtime-swift"),
                 .product(name: "WarpStandard", package: "warp-runtime-swift"),
-                .product(name: "WarpYAML", package: "warp-frontend-yaml"),
-                .product(name: "Yams", package: "Yams")
+                .product(name: "WarpYAML", package: "warp-frontend-yaml")
             ]
         ),
         .target(
@@ -84,7 +83,8 @@ let package = Package(
                 "EnactWarp",
                 .product(name: "Warp", package: "warp-runtime-swift"),
                 .product(name: "WarpSyntax", package: "warp-runtime-swift"),
-                .product(name: "WarpYAML", package: "warp-frontend-yaml")
+                .product(name: "WarpYAML", package: "warp-frontend-yaml"),
+                .product(name: "Yams", package: "Yams")
             ]
         ),
         .target(

@@ -23,27 +23,22 @@ struct ScenarioOption: ParsableArguments {
     // MARK: - Public
     // The scenario a run starts from, by the name it is found under, and the
     // store it and every scenario it calls are found in. The scenarios a run
-    // may call are those under --path alone, wherever the file run is.
+    // may call are those under --path alone, wherever the file run is. A file
+    // that is not there is a mistake of the command line, and one that is there
+    // and gives no text is a scenario that does not read.
     func entry() throws -> (name: String, store: ScenarioStore) {
         let roots = paths.map { URL(fileURLWithPath: $0, isDirectory: true) }
         
         switch ScenarioReference(scenario) {
         case .stdin:
-            let text = try StandardInput().text(as: "scenario")
-            let store = PinnedStore(file: "-", text: text, rest: SearchPathStore(roots: roots))
+            let store = PinnedStore(Self.standardInput(), rest: SearchPathStore(roots: roots))
             
             return (store.name, store)
         
         case let .path(path):
-            let text: String
+            guard FileManager.default.fileExists(atPath: path) else { throw ValidationError("there is no file at \(path)") }
             
-            do {
-                text = try String(contentsOf: URL(fileURLWithPath: path), encoding: .utf8)
-            } catch {
-                throw ValidationError("cannot read \(path): \(error.localizedDescription)")
-            }
-            
-            let store = PinnedStore(file: path, text: text, rest: SearchPathStore(roots: roots))
+            let store = PinnedStore(ScenarioSource(reading: path), rest: SearchPathStore(roots: roots))
             
             return (store.name, store)
         
@@ -57,4 +52,11 @@ struct ScenarioOption: ParsableArguments {
     }
     
     // MARK: - Private
+    private static func standardInput() -> ScenarioSource {
+        do {
+            return ScenarioSource(file: "-", text: try StandardInput().text(as: "a scenario"))
+        } catch {
+            return ScenarioSource(file: "-", unread: "\(error)")
+        }
+    }
 }

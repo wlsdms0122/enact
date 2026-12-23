@@ -197,13 +197,14 @@ package struct EnactVocabulary: Sendable {
         Dictionary(uniqueKeysWithValues: try lookQueries.map { verb, query in (try native(verb), query) })
     }
     
-    // The front end a scenario is read with: depending on the module `Enact`,
-    // the library and the types beside it, and on the scenarios it may call,
-    // each the module of the name it declares.
+    // The front end a scenario is read with: depending on the scenarios it may
+    // use, each the module of the name it declares, and on the module `Enact`,
+    // the library and the types beside it. The scenarios come first, so the
+    // text a refusal says it stands in is a position among them.
     package func frontend(dependingOn scenarios: [(module: String, text: String)] = []) throws -> YAMLFrontend {
         try YAMLFrontend().depending(
-            on: [.text(Library.text, module: "Enact"), Self.typeDeclarations]
-                + scenarios.map { scenario in .text(scenario.text, module: try WarpYAML.Name(scenario.module)) }
+            on: scenarios.map { scenario in .text(scenario.text, module: try WarpYAML.Name(scenario.module)) }
+                + [.text(Library.text, module: "Enact"), Self.typeDeclarations]
         )
     }
     
