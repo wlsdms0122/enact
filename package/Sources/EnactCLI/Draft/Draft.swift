@@ -160,19 +160,11 @@ struct Draft: AsyncParsableCommand {
         
         // The recording ends before the input does, so what was given up to the
         // stop is still written.
-        let stopping = Task {
+        let keeping = Task {
             defer { received.finish() }
             
-            await signals.wait()
-            try await recording.stop()
-        }
-        // A recording the device ended is stopped without waiting for a signal.
-        let losing = Task {
-            let lost = await recording.lost()
-            
-            if lost != nil { stopping.cancel() }
-            
-            return lost
+            try await LiveRecording(lost: { await recording.lost() }, stop: { try await recording.stop() })
+                .keep { await signals.wait() }
         }
         
         for await (event, told) in events {
@@ -205,9 +197,7 @@ struct Draft: AsyncParsableCommand {
         
         draft.settle(on: seen)
         save(draft, to: file)
-        try await stopping.value
-        
-        if let lost = await losing.value { throw lost }
+        try await keeping.value
     }
     
     // When an input was given: a gesture tells when it began, and anything else

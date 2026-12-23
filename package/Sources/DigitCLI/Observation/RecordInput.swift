@@ -18,7 +18,8 @@ struct RecordInput: AsyncParsableCommand {
             Each input is a line of JSON on standard output, or in --output, as \
             the device tells it, and the command runs until interrupted (Ctrl-C, \
             or SIGTERM from whoever started it), or fails once the device ends \
-            the recording, as one shut down does. A person's touch in the \
+            the recording, as one shut down does, a write fails, or whoever \
+            reads standard output is gone. A person's touch in the \
             simulator's window and one this tool sends are alike. A gesture \
             carries the names the device recognized it by (tap, long press, \
             swipe up, …), where it began, the element accessibility answered \
@@ -42,32 +43,28 @@ struct RecordInput: AsyncParsableCommand {
         let signals = SignalWaiter([SIGINT, SIGTERM])
         defer { signals.disarm() }
         
-        try destination.open()
+        try destination.refuseUnwritable()
         
-        let recording = try await device.run(
+        let input = try await device.run(
             RecordInputOperator { event in
                 Self.write(event, to: destination)
             }
         )
         
-        defer { try? destination.close() }
+        let recording = LiveRecording(
+            lost: { await input.lost() },
+            stop: { try await input.stop() },
+            to: destination
+        )
         
-        try await LiveRecording(lost: { await recording.lost() }, stop: { try await recording.stop() })
-            .keep { await signals.wait() }
+        try await recording.keep { await signals.wait() }
     }
     
     // MARK: - Private
-    // A write that fails means whoever reads the lines is gone, so the recording ends
-    // with it, as a pipe's SIGPIPE would end it.
     private static func write(_ event: InputEvent, to destination: OutputFile) {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         
-        do {
-            try destination.write(try encoder.encode(event) + Data("\n".utf8))
-        } catch {
-            FileHandle.standardError.write(Data("enact: writing the input: \(error)\n".utf8))
-            Foundation.exit(EXIT_FAILURE)
-        }
+        destination.write(try encoder.encode(event) + Data("\n".utf8))
     }
 }
