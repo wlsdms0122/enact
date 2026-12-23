@@ -31,9 +31,9 @@ struct ScenarioOptionTests {
         let named = try ScenarioOption.parse(["Login", "--path", directory.path]).entry()
         
         // Then
-        #expect(declared.name == "Login")
-        #expect(undeclared.name == "walk")
-        #expect(named.name == "Login")
+        #expect(declared.root.name == "Login")
+        #expect(undeclared.root.name == "walk")
+        #expect(named.root.name == "Login")
     }
     
     @Test("a file run finds the scenarios under --path alone, not those beside it")
@@ -51,7 +51,8 @@ struct ScenarioOptionTests {
         let entry = try ScenarioOption.parse([directory.appendingPathComponent("checkout.yaml").path]).entry()
         
         // Then
-        #expect(try entry.store.sources().map(\.name) == ["Checkout"])
+        #expect(entry.root.name == "Checkout")
+        #expect(try entry.store.sources().isEmpty)
     }
     
     @Test("a name with nowhere to resolve, and a file not there, are refused up front", arguments: ["login", "not/there.yaml"])

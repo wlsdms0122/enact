@@ -35,8 +35,8 @@ package struct Touch: DeviceCommand {
     
     @OptionGroup package var target: DeviceOption
     @Option(help: "down, move or up") package var phase: TouchPhase
-    @Option(help: "x,y of the finger") package var point: Point
-    @Option(name: .customLong("second-point"), help: "x,y of a second finger") package var secondPoint: Point?
+    @Option(parsing: .unconditional, help: "x,y of the finger") package var point: Point
+    @Option(name: .customLong("second-point"), parsing: .unconditional, help: "x,y of a second finger") package var secondPoint: Point?
     
     // MARK: - Initializer
     package init() {}

@@ -21,7 +21,9 @@ What a device did between two reads of its screen is in no read. A person or a p
 | `record-log --udid <udid> --output <file> [--predicate <predicate>]` | what `log stream` prints on the device, only the lines the predicate holds of where it is given |
 | `stream-video --udid <udid> [--format h264\|fmp4] [--fps <fps>] [--output <file>]` | the screen as it changes, to standard output or a file |
 
-The last three run until SIGINT or SIGTERM and close what they write before they exit.
+The last three run until SIGINT or SIGTERM and close what they write before they exit. One that the device ends, as one that shuts down does, fails the command, with what was written until then kept. `stream-video` ends as well once a write of it fails or, to standard output, once whoever reads it is gone, and either fails the command. However it ends, what the device streams is stopped before what is written is closed.
+
+A file that is there is written over. `stream-video` and `record-input` leave it as it was where the device does not start what they write. A path that is a folder, or a new file in no folder that can be written in, is `argument_refused`, and for `record-video` and `record-log` so is any file in a folder that cannot be written in. A video of which nothing was written, or whose file could not be finished, fails the command.
 
 `stream-video` writes `h264`, an Annex B elementary stream, where the format is left out, and `fmp4` is the same video in fragmented MP4. A frame is sent each time the screen changes, or `--fps` a second, a positive number, where it is given. Without `--output` it is refused where standard output is a terminal.
 
@@ -29,7 +31,7 @@ The last three run until SIGINT or SIGTERM and close what they write before they
 
 A device records one video at a time, whichever program records it. A log is kept beside a video and beside other logs, and a stream beside all of them.
 
-Whoever records a video holds `<udid>.video.lock` in [the lock folder](../DIGIT-2/SPEC.md#holding-a-device) while it does, and keeps the file `<udid>.video.open` beside it until the video is known to be closed. Where that file is left, the next video is refused, with where the file is, until it is removed.
+Whoever records a video holds `<udid>.video.lock` in [the lock folder](../DIGIT-2/SPEC.md#holding-a-device) while it does, and keeps the file `<udid>.video.open` beside it until the video is known to be closed, which it is once its stream has stopped, whether or not its file could be finished. Where that file is left, the next video is refused, with where the file is, until it is removed.
 
 ### Recorded input
 
@@ -52,7 +54,7 @@ Of a gesture:
 
 A touch that moved is told by the direction in its name. Where it ended is not told.
 
-A recording that the device ends, as one that shuts down does, fails the command. Only a simulator can be recorded.
+A recording that the device ends, as one that shuts down does, fails the command. So does one that a write fails in, and one to standard output that whoever reads it has left, which end then as a stream does. Only a simulator can be recorded.
 
 ## Interactions
 

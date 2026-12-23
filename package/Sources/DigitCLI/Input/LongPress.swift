@@ -17,7 +17,7 @@ package struct LongPress: DeviceCommand {
     )
     
     @OptionGroup package var target: DeviceOption
-    @Option(help: "x,y to press") package var point: Point
+    @Option(parsing: .unconditional, help: "x,y to press") package var point: Point
     @Option(help: "how long to hold") package var duration: Double = 0.5
     
     // MARK: - Initializer

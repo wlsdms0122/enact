@@ -36,17 +36,19 @@ Each is pure: it reads no device and the same values give the same answer. A que
 | procedure | returns |
 |---|---|
 | `within(elements, in)` | the elements inside the container `in` at any depth, by the tree of the look they came from. A snapshot that stands in no look holds none |
-| `in_area(elements, area, screen)` | the elements whose frame overlaps `area`, an `Enact.Frame` of fractions of the screen. One with a side outside 0 to 1, or with no width or height, is `argument_refused` |
+| `in_area(elements, area, screen)` | the elements whose frame overlaps `area`, an `Enact.Frame` of fractions of the screen. One whose left, top, right or bottom side lies outside 0 to 1, or with no width or height, is `argument_refused` |
 | `nearest(elements, to, screen)` | the elements ordered by the distance from the middle of each to the point `to`, the nearest first, and those as near as each other in the order they were given |
 | `fully_visible(elements, in, screen)` | the elements that lie whole inside the part of the container `in` that the screen shows |
 | `displayed_text(of)` | the text the element shows: a `field`'s or a `secureField`'s `value`; a `heading`'s or a `text`'s `label`, or its `value` where the label is empty; anything else's `label`; and the empty text where that is none |
 | `screen_point(on, at, screen)` | the point at fractions `at` of the frame of `on`, as fractions of the screen, for `element_at` and `tap_point` |
 
+An element whose frame has no width or no height, as one that accessibility gives no finite frame has ([DIGIT-3](../../digit/DIGIT-3/SPEC.md#an-element)), is shown nowhere. `in_area` and `fully_visible` leave it out, and `nearest` puts it after the others, in the order given.
+
 Every other question is the language's, over the collection `elements` is.
 
 ### The element at a point
 
-`element_at(at)` returns the snapshot of the element that answers at a point of the screen, or none where nothing answers. It stands in no look, so its `index_path` is empty.
+`element_at(at)` returns the snapshot of the element that answers at a point of the screen, or none where nothing answers. At a far edge, a fraction of 1, the point is off the screen and `argument_refused`. It stands in no look, so its `index_path` is empty.
 
 ## Interactions
 

@@ -26,7 +26,7 @@ struct DescribeUI: DeviceCommand {
     )
     
     @OptionGroup var target: DeviceOption
-    @Option(help: "x,y of a single element to describe") var point: Point?
+    @Option(parsing: .unconditional, help: "x,y of a single element to describe") var point: Point?
     @OptionGroup var output: OutputOption
     
     // MARK: - Initializer
@@ -48,12 +48,17 @@ struct DescribeUI: DeviceCommand {
         if let value = element.value, !value.isEmpty { line += "  =\(value)" }
         if let id = element.id, !id.isEmpty { line += "  #\(id)" }
         
-        line += "  (\(Int(element.frame.center.x)),\(Int(element.frame.center.y)))"
+        line += "  (\(whole(element.frame.center.x)),\(whole(element.frame.center.y)))"
         
         if !element.enabled { line += "  [disabled]" }
         if !element.actions.isEmpty { line += "  {\(element.actions.joined(separator: ","))}" }
         
         return ([line] + element.children.map { plain($0, depth: depth + 1) })
             .joined(separator: "\n")
+    }
+    
+    // A coordinate without its fraction, or as it is where no Int holds it.
+    private func whole(_ coordinate: Double) -> String {
+        Int(exactly: coordinate.rounded(.towardZero)).map(String.init) ?? String(coordinate)
     }
 }

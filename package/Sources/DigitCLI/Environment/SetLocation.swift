@@ -24,11 +24,11 @@ package struct SetLocation: DeviceCommand {
     )
     
     @OptionGroup package var target: DeviceOption
-    @Option package var latitude: Double?
-    @Option package var longitude: Double?
+    @Option(parsing: .unconditional) package var latitude: Double?
+    @Option(parsing: .unconditional) package var longitude: Double?
     @Option(help: "a named route, e.g. freeway-drive (the device lists its own)")
     package var scenario: String?
-    @Option(help: "latitude,longitude to move through, in order (repeatable, two or more)")
+    @Option(parsing: .unconditionalSingleValue, help: "latitude,longitude to move through, in order (repeatable, two or more)")
     package var waypoint: [Coordinate] = []
     @Option(help: "metres per second along the waypoints") package var speed: Double?
     @Flag(help: "stop simulating a location") package var clear: Bool = false

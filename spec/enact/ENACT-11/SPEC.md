@@ -36,20 +36,20 @@ The usual caller of enact is another program. It has to tell a scenario that fai
 | holds a `/`, or ends in `.yaml` or `.yml` | that file, as given and never searched for |
 | anything else | the scenario that declares this name, found in the search list, which is then required |
 
-A file and a text on standard input run under the name their text declares, or where it declares none, the file's name without its ending, or `-`.
+A file and a text on standard input run under the name their text declares, or where it declares none, the file's name without its ending, or `-`. One that is there and cannot be read, or is not UTF-8, is a scenario that does not read.
 
 ### Options of a run
 
 | option | what it does |
 |---|---|
 | `--udid <udid>` | the device, `booted` where it is left out |
-| `--input <name>=<text>` | an input, as often as there are inputs, and each name once |
+| `--input <name>=<text>` | an input, the option written once for each, and each name once |
 | `--stop-at <address>`, `--stop-before <address>` | a stop, one of the two |
 | `--out-dir <folder>` | where screenshots, recordings and evidence land. A folder of the system's temporary directory where it is left out |
 | `--keep-caught-evidence` | keeps the evidence of failures a `try` caught |
 | `--verbose`, `-v` | prints every statement, and not only the failures and what they were inside |
 | `--json` | prints the report as one line of JSON, and not in the plain form |
-| `--report` | also writes the whole record to the out dir as `report.json`, with a counter where that is taken. `reportPath` says where |
+| `--report` | also writes the whole record to the out dir as `report.json`, with a counter where that is taken. `reportPath` says where, or `lostReport` why it could not be |
 | `--stream` | also writes the journal's events to standard error as they happen, one JSON object a line |
 
 Standard output holds the report and nothing else.
@@ -58,9 +58,9 @@ Standard output holds the report and nothing else.
 
 | status | when |
 |---|---|
-| 0 | the command did what it was asked. For `run`, the run completed and nothing failed |
-| 1 | it did not: a run that failed, was aborted or was refused, a scenario that does not build |
-| 64 | the command line itself does not read: an option it does not have, a file that is not there, a name with no search list |
+| 0 | the command did what it was asked. For `run`, the run completed, nothing failed, and the record `--report` asks for was written |
+| 1 | it did not: a run that failed, was aborted or was refused, or whose record could not be written, a scenario that does not read or build |
+| 64 | the command line itself does not read: an option it does not have, a file that is not there, a name with no search list. So does one that gives an operation what is [`argument_refused`](../../digit/DIGIT-1/SPEC.md#failure). A statement of a run that is refused so fails the run, which is 1 |
 
 The status of a run is this command's reading of the report, for a shell. The report judges nothing.
 

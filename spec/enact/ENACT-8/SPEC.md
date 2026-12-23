@@ -23,7 +23,7 @@ A recording lives only in the connection that opened it, so one that a later sta
 `record` and `record_log` run `body` inside the recording, close the recording when the body is done, however it went, and return what the body returned. A failure of the body goes on as it was.
 
 - A recording that landed is in the report's `recordings`, also where the body failed.
-- One that could not be closed is in `lostRecordings` with why, and leaves no empty file. After a body that went well the call is `recording_failed`.
+- One that could not be closed, or that the device ended, is in `lostRecordings` with why, and leaves no empty file. After a body that went well the call is `recording_failed`.
 - One that could not start runs no body and is `recording_failed`: a predicate `log stream` cannot parse, or a `record` inside a `record`, since a device records [one video at a time](../../digit/DIGIT-7/SPEC.md#one-video-at-a-time).
 
 ### Files

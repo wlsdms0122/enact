@@ -52,12 +52,9 @@ enum InputRecorder {
             throw error
         }
         
-        // The recording ends once, lost with the daemon or stopped.
-        let (losses, losing) = AsyncStream<DigitError>.makeStream()
-        let lost = Task { await losses.first { _ in true } }
+        let loss = RecordingLoss()
         let delegate = InputRecordingDelegate(sink: sink) {
-            losing.yield(.recordingFailed(reason: "the device's test daemon ended the recording"))
-            losing.finish()
+            loss.lose(.recordingFailed(reason: "the device's test daemon ended the recording"))
         }
         nonisolated(unsafe) let held = (session, delegate)
         let close: @Sendable () -> Void = {
@@ -83,7 +80,7 @@ enum InputRecorder {
         }
         
         return InputRecording {
-            await lost.value
+            await loss.reason()
         } end: {
             held.0.stopRecording()
             
@@ -97,7 +94,7 @@ enum InputRecorder {
             }
             
             close()
-            losing.finish()
+            loss.end()
         }
     }
     

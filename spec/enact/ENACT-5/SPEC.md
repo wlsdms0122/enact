@@ -27,23 +27,24 @@ The screen can move between the look a scenario chose from and the press it make
 
 A direction is `up`, `down`, `left` or `right`, the way the content moves: `up` brings what is below into view. A stroke given by a direction runs along the middle of what it crosses, from a fifth of the way across it to four fifths.
 
-A stroke given by a direction, and that of `drag_toward`, moves content. Where it would begin at an edge of the screen that it runs away from ([DIGIT-9](../../digit/DIGIT-9/SPEC.md#the-edge-of-the-screen)), it begins just clear of that edge instead, and where that leaves it less than 10 points it is `reference_unfit`. One that runs along an edge it is at is the system's, as a finger's there is.
+A stroke inside an element, that of `swipe_on`, `drag_on` and `drag_toward`, moves its content. Where it would begin at an edge of the screen that it runs away from ([DIGIT-9](../../digit/DIGIT-9/SPEC.md#the-edge-of-the-screen)), it begins just clear of that edge instead. One that is then shorter than 10 points, too short to be read as a drag, is `reference_unfit`, whether the edge shortened it or what it crosses is small. One that runs along an edge it is at is the system's, as a finger's there is.
 
-`drag_toward` moves the element along each way it is not already inside the part shown and is shorter than that part. One stroke goes no further than a `drag_on` does, and a move shorter than 10 points, too short to be read as a drag, is not made.
+`drag_toward` moves the element along each way it is not already inside the part shown and is shorter than that part. One stroke goes no further than a `drag_on` does, and a move that is itself shorter than 10 points is not made, and is no failure.
 
-`move_slider` reads where the thumb stands from the slider's `value`, a fraction from 0 to 1 or a percentage from 0 to 100. A snapshot with no `track`, or whose value says neither, is `reference_unfit`. The slider is not read again before it is moved.
+`move_slider` reads where the thumb stands from the slider's `value`, a fraction from 0 to 1 or a percentage from 0 to 100, with or without white space before its `%`. Its decimal mark is a point. A snapshot with no `track`, or one with no width or no height, or whose value says neither, is `reference_unfit`. The slider is not read again before it is moved.
 
 ### Aiming
 
 A press lands where the screen shows what was aimed at, or not at all. `tap` and `long_press` are `reference_unfit`, and touch nothing, where:
 
 - the snapshot is disabled;
+- its frame has no width or no height;
 - the point is off the screen, whose far edges are not on it;
-- read just before the press, nothing answers at the point, or the frame of the element that answers does not lie within the snapshot's.
+- read just before the press, nothing answers at the point, or the frame of the element that answers does not lie within the snapshot's, as one with no width or no height does not.
 
-`swipe_on`, `drag_on` and `drag_toward` are `reference_unfit` where the screen shows nothing of `on`.
+`swipe_on`, `drag_on` and `drag_toward` are `reference_unfit` where the screen shows nothing of `on`, and `drag_toward` where the frame of `element` has no width or no height.
 
-`tap_point` is for what no look can name, and is checked against nothing.
+`tap_point` is for what no look can name, and is checked against nothing but the screen: at a far edge, a fraction of 1, it is off it and `argument_refused`.
 
 ## Interactions
 

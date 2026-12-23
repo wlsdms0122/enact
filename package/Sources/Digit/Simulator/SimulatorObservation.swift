@@ -5,7 +5,6 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import CoreGraphics
 import FBControlCore
 import FBSimulatorAX
 import FBSimulatorControl
@@ -44,31 +43,18 @@ struct SimulatorObservation {
     // MARK: - Private
     private func describeUI(_ operation: DescribeUIOperator) async throws -> [Element] {
         let reader = AccessibilityReader(simulator: simulator)
-        let geometry = try await simulator.displays.configuration().activeGeometry()
+        let asked: AccessibilityElementQuery? =
+            if let point = operation.point { try .element(at: point, on: try await Screen(of: simulator)) } else { nil }
+        let frames = try await SpringBoard(simulator: simulator).frames()
         let found =
-            if let point = operation.point {
-                try await reader.read(.point(CGPoint(x: point.x, y: point.y)))
+            if let asked {
+                try await reader.read(asked)
             } else {
                 try await reader.read(.frontmost, remoteContent: Self.remoteContentSearch)
             }
-        let rotated = geometry.rotation != .upright
-        let springBoard =
-            if rotated || (operation.point == nil && found.contains(where: \.holdsRemoteContent)) {
-                try await springBoardProcess()
-            } else {
-                Int64?.none
-            }
-        let elements =
-            if operation.point == nil {
-                try await content(found, by: reader, springBoard: springBoard)
-            } else {
-                found
-            }
-        let frames = springBoard.flatMap { process in
-            rotated ? SpringBoardFrames(process: process, rotation: geometry.rotation, upright: geometry.unrotatedPointSize) : nil
-        }
+        let elements = operation.point == nil ? try await content(found, by: reader) : found
         
-        return try elements.map { element in try Element(element, springBoardFrames: frames) }
+        return elements.map { element in Element(element, springBoardFrames: frames) }
     }
     
     // The frontmost application with the content other processes draw inside it, as a
@@ -76,9 +62,11 @@ struct SimulatorObservation {
     // application's own elements. SpringBoard's status bar is not the application's.
     private func content(
         _ found: [AccessibilityDocumentElement],
-        by reader: AccessibilityReader,
-        springBoard: Int64?
+        by reader: AccessibilityReader
     ) async throws -> [AccessibilityDocumentElement] {
+        guard found.contains(where: \.holdsRemoteContent) else { return found }
+        
+        let springBoard = try await SpringBoard(simulator: simulator).process()
         let content = found.map { element in element.removingRemoteContent(of: springBoard) }
         
         guard content.contains(where: \.holdsRemoteContent) else { return content }
@@ -87,19 +75,8 @@ struct SimulatorObservation {
             .map { element in element.removingRemoteContent(of: springBoard) }
     }
     
-    private func springBoardProcess() async throws -> Int64? {
-        let launchctl = SimulatorLaunchCtlCommands(simulator: simulator)
-        let services = try await launchctl.serviceNamesAndProcessIdentifiers(
-            matching: try NSRegularExpression(pattern: "com\\.apple\\.SpringBoard")
-        )
-        
-        return services["com.apple.SpringBoard"].map(Int64.init)
-    }
-    
     private func describeScreen(_: DescribeScreenOperator) async throws -> Screen {
-        let size = try await simulator.displays.configuration().activeGeometry().pointSize
-        
-        return try Screen(width: size.width, height: size.height)
+        try await Screen(of: simulator)
     }
     
     private func screenshot(_ operation: ScreenshotOperator) async throws -> Data {
@@ -109,16 +86,29 @@ struct SimulatorObservation {
     }
     
     private func recordVideo(_ operation: RecordVideoOperator) async throws -> Recording {
-        nonisolated(unsafe) let recording = try await simulator.videoRecording
-            .start(toFile: operation.path)
-        
-        return Recording {
-            _ = try await recording.stop()
+        try await whileBooted { _ in
+            let file = VideoFile(path: operation.path)
+            nonisolated(unsafe) let recording = try await simulator.videoRecording
+                .start(toFile: operation.path)
+            
+            return Recording {
+                // The stream is stopped before the file is finished, so a failure is the file's.
+                do {
+                    _ = try await recording.stop()
+                } catch {
+                    throw UnkeptRecording(reason: .recordingFailed(reason: "closing the recording: \(error)"))
+                }
+                
+                try file.refuseUnwritten()
+            }
         }
     }
     
     private func recordLog(_ operation: RecordLogOperator) async throws -> Recording {
-        try await LogStream(udid: simulator.udid).start(to: operation.path, matching: operation.predicate)
+        try await whileBooted { loss in
+            try await LogStream(udid: simulator.udid)
+                .start(to: operation.path, matching: operation.predicate, losing: loss)
+        }
     }
     
     private func streamVideo(_ operation: StreamVideoOperator) async throws -> VideoStream {
@@ -129,13 +119,44 @@ struct SimulatorObservation {
             scaleFactor: nil,
             keyFrameRate: nil
         )
-        let stream = try await simulator.videoStream.create(
-            configuration: configuration,
-            to: SynchronousDataConsumer(consumer: operation.sink)
-        )
+        let recording = try await whileBooted { _ in
+            let stream = try await simulator.videoStream.create(
+                configuration: configuration,
+                to: SynchronousDataConsumer(consumer: operation.sink)
+            )
+            
+            return Recording { try await stream.stopStreaming() }
+        }
         
-        return VideoStream {
-            try await stream.stopStreaming()
+        return VideoStream(loss: { await recording.lost() }, end: { try await recording.stop() })
+    }
+    
+    // What is started, lost once the device is no longer booted: nothing in the
+    // framework tells a video or a stream that its device has gone.
+    private func whileBooted(_ start: (RecordingLoss) async throws -> Recording) async throws -> Recording {
+        let loss = RecordingLoss()
+        let watching = Task { [simulator] in
+            guard (try? await simulator.lifecycle.resolveLeavesState(.booted)) != nil else { return }
+            
+            loss.lose(.recordingFailed(reason: "the device ended the recording: it is no longer booted"))
+        }
+        let settle: @Sendable () -> Void = {
+            watching.cancel()
+            loss.end()
+        }
+        
+        do {
+            let recording = try await start(loss)
+            
+            return Recording(loss: { await loss.reason() }) {
+                defer { settle() }
+                
+                try await recording.stop()
+            }
+        } catch {
+            settle()
+            
+            throw error
         }
     }
     
@@ -144,7 +165,7 @@ struct SimulatorObservation {
     private func recordInput(_ operation: RecordInputOperator) async throws -> InputRecording {
         let frontmost = try await AccessibilityReader(simulator: simulator).read(.frontmost)
         let found = frontmost.lazy.compactMap { element in element.pid ?? nil }.first
-        let process = if let found { found } else { try await springBoardProcess() }
+        let process = if let found { found } else { try await SpringBoard(simulator: simulator).process() }
         
         guard let process else {
             throw DigitError.recordingFailed(reason: "no process is in front to record")

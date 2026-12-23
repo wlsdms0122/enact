@@ -22,7 +22,9 @@ Words are spelled as [DIGIT-1](../DIGIT-1/SPEC.md#its-own-words) spells them, a 
 |---|---|
 | 0 | the operation was done |
 | 1 | it was not |
-| 64 | the command line does not read, or names a file to read that is not there |
+| 64 | the command line does not read, or the operation was [`argument_refused`](../DIGIT-1/SPEC.md#failure) |
+
+A command that does one thing to a device lets go of what it has down where SIGINT or SIGTERM stops it, and exits 1. A second signal ends it at once.
 
 ### The session
 
@@ -37,7 +39,7 @@ Lines are done one at a time, and answered in the order they came, each by one l
 - `{"result": <value>}`, with what the command answers, as `--json` prints it where it has the option, else as a JSON string or number, or `null` where it answers nothing;
 - `{"error": {"kind": <kind>, "detail": <text>}}`, with [the kind of the failure](../DIGIT-1/SPEC.md#failure). A line that does not read is `argument_refused`.
 
-A line that fails does not end the session. When the session ends, what its lines left down is let go of ([DIGIT-9](../DIGIT-9/SPEC.md#phases)).
+A line that fails does not end the session. A line that a signal stopped did not fail, and is answered with nothing. When the session ends, what its lines left down is let go of ([DIGIT-9](../DIGIT-9/SPEC.md#phases)).
 
 Sessions, commands, recordings and streams run beside each other on one device. Keeping their input apart is the callers'.
 

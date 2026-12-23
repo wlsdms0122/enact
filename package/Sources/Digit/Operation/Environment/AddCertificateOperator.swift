@@ -17,8 +17,8 @@ public struct AddCertificateOperator: Operator {
     public let root: Bool
     
     // MARK: - Initializer
-    public init(path: String, root: Bool) {
-        self.path = path
+    public init(path: String, root: Bool) throws {
+        self.path = try ExistingFile(path).path
         self.root = root
     }
     

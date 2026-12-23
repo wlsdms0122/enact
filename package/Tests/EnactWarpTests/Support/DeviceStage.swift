@@ -19,10 +19,15 @@ struct DeviceStage {
     let environment: EnactEnvironment
     
     // MARK: - Initializer
-    init(elements: [Element] = [], failure: (any Error)? = nil, closing: (any Error)? = nil) throws {
+    init(
+        elements: [Element] = [],
+        after earlier: [[Element]] = [],
+        failure: (any Error)? = nil,
+        closing: (any Error)? = nil
+    ) throws {
         let directory = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
             .appendingPathComponent("enact-test-\(UUID().uuidString)", isDirectory: true)
-        let backend = try RecordingBackend(elements: elements, failure: failure, closing: closing)
+        let backend = try RecordingBackend(elements: elements, after: earlier, failure: failure, closing: closing)
         
         self.backend = backend
         self.directory = directory

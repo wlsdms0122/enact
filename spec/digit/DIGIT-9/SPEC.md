@@ -22,7 +22,7 @@ Digit keeps, for each connection to a device, the fingers, the keys and the butt
 
 - A thing is down from when its down is tried until its up has been sent. Where a down fails its up is tried at once. One whose up failed is still down, and can be let go of again.
 - A whole operation lets go of all it put down and of nothing else, however it ends.
-- An operation that needs the finger is refused while a finger is down.
+- An operation that needs the finger is refused while a finger is down, or while another operation has it. The finger of a whole gesture is moved and lifted by the gesture alone.
 - An operation that puts a key or a button down is refused while that one is down: for `press-key`, the key, each modifier and the shift its name takes. `type-text` is refused while any key is down.
 
 A refusal is `argument_refused`, and nothing is sent.
@@ -34,7 +34,7 @@ A refusal is `argument_refused`, and nothing is sent.
 | `touch --udid <udid> --phase down\|move\|up --point <x,y> [--second-point <x,y>]` | puts a finger down, moves it or lifts it, or two together |
 | `key --udid <udid> --phase down\|up --key <key>` | puts a key down or lets it go |
 | `button --udid <udid> --phase down\|up <button>` | the same for a hardware button |
-| `release-input --udid <udid>` | lets go of everything its connection has down, each whatever became of the others, and fails where one could not be let go of. It does nothing where nothing is down |
+| `release-input --udid <udid>` | lets go of everything its connection has down, each whatever became of the others, and fails where one could not be let go of. It does nothing where nothing is down, and is done though its caller was stopped |
 
 - A touch is a `down`, any number of `move`s and an `up`, and a key or a button is a `down` and an `up`. A phase out of its order is refused, and so is one with another number of fingers than went down.
 - A key is named as [DIGIT-5](../DIGIT-5/SPEC.md#naming-a-key) names one, a modifier and the keys on the right among them. A name that takes shift, such as `A` or `!`, is two keys and is refused.
@@ -50,7 +50,7 @@ A finger that is to move comes from beyond the edge of the screen where it goes 
 
 ### Holding a button
 
-`long-press-button --udid <udid> <button> [--duration <seconds>]` holds a button down for a duration, in seconds and positive, 1 where it is left out, and lets it go. What the device does with it is its own: a side button pressed locks the screen, and one held does not.
+`long-press-button --udid <udid> <button> [--duration <seconds>]` holds a button down for a duration, bounded as [a gesture's](../DIGIT-4/SPEC.md#gestures) is, 1 second where it is left out, and lets it go. What the device does with it is its own: a side button pressed locks the screen, and one held does not.
 
 ## Interactions
 

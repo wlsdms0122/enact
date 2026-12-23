@@ -35,4 +35,17 @@ struct StrokeTests {
             try Stroke(start: spot, end: Point(x: spot.x, y: spot.y + 1), duration: 0.3)
         }
     }
+    
+    @Test("a stroke longer than a finger goes, or that lasts for no number of seconds, is refused", arguments: [
+        (1e300, 0.3), (10_001, 0.3), (.infinity, 0.3), (.nan, 0.3), (10, .infinity), (10, 1e21)
+    ] as [(Double, Double)])
+    func aStrokeHasBounds(_ x: Double, _ duration: Double) {
+        // When
+        let refusal = #expect(throws: DigitError.self) {
+            try Stroke(start: Point(x: 0, y: 0), end: Point(x: x, y: 0), duration: duration)
+        }
+        
+        // Then
+        #expect(refusal?.refusesArgument == true)
+    }
 }

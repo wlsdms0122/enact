@@ -9,16 +9,14 @@ import Foundation
 import FBSimulatorControl
 
 extension SimulatorHIDEvent {
+    // The finger lifts right after its last move, so content that scrolls goes on.
     static func swipe(_ stroke: Stroke, delta: Double, edge: SimulatorHIDEdge = .none) -> SimulatorHIDEvent {
-        .swipe(
-            stroke.start.x,
-            yStart: stroke.start.y,
-            xEnd: stroke.end.x,
-            yEnd: stroke.end.y,
-            delta: delta,
-            duration: stroke.duration,
-            edge: edge
-        )
+        let path = FingerPath(start: stroke.start, end: stroke.end)
+        let touch = { (direction: SimulatorHIDDirection, point: Point) -> SimulatorHIDEvent in
+            .touch(direction: direction, x: point.x, y: point.y, edge: edge)
+        }
+        
+        return .composite(traced(path, duration: stroke.duration, delta: delta, touch) + [touch(.up, path.end)])
     }
     
     static func drag(
@@ -73,13 +71,6 @@ extension SimulatorHIDEvent {
         hold: TimeInterval,
         _ touch: (SimulatorHIDDirection, Point) -> SimulatorHIDEvent
     ) -> SimulatorHIDEvent {
-        let steps = max(Int((path.length / delta).rounded(.up)), 1)
-        let moves = (1...steps).flatMap { step in
-            [
-                SimulatorHIDEvent.delay(duration / Double(steps)),
-                touch(.down, path.point(at: Double(step) / Double(steps)))
-            ]
-        }
         let samples = max(Int((hold * 60).rounded(.up)), 1)
         let across = path.across(by: 0.5)
         let rest = (0..<samples).flatMap { sample in
@@ -91,6 +82,25 @@ extension SimulatorHIDEvent {
             ]
         }
         
-        return .composite([touch(.down, path.start)] + moves + rest + [touch(.up, path.end)])
+        return .composite(traced(path, duration: duration, delta: delta, touch) + rest + [touch(.up, path.end)])
+    }
+    
+    // The finger put down at the start of a path and moved to its end over the duration,
+    // a delta at a time.
+    private static func traced(
+        _ path: FingerPath,
+        duration: TimeInterval,
+        delta: Double,
+        _ touch: (SimulatorHIDDirection, Point) -> SimulatorHIDEvent
+    ) -> [SimulatorHIDEvent] {
+        let steps = max(Int((path.length / delta).rounded(.up)), 1)
+        let moves = (1...steps).flatMap { step in
+            [
+                SimulatorHIDEvent.delay(duration / Double(steps)),
+                touch(.down, path.point(at: Double(step) / Double(steps)))
+            ]
+        }
+        
+        return [touch(.down, path.start)] + moves
     }
 }

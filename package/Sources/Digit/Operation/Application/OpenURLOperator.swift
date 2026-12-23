@@ -14,7 +14,16 @@ public struct OpenURLOperator: Operator {
     public let url: URL
     
     // MARK: - Initializer
-    public init(_ url: URL) { self.url = url }
+    public init(_ url: URL) throws {
+        try self.init(url.absoluteString)
+    }
+    
+    // A text with no scheme reads as a URL relative to another, which names nothing to open.
+    public init(_ text: String) throws {
+        guard let url = URL(string: text), url.scheme?.isEmpty == false else { throw DigitError.notURL(text) }
+        
+        self.url = url
+    }
     
     // MARK: - Public
     // MARK: - Private

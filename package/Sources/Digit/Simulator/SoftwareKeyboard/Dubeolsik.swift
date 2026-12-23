@@ -96,9 +96,12 @@ struct Dubeolsik: InputMethod {
     }
     
     // MARK: - Private
+    // A syllable may be written as its conjoining jamo, which is the same character.
     private func syllableIndex(of character: Character) -> Int? {
-        guard let scalar = character.unicodeScalars.first,
-            character.unicodeScalars.count == 1,
+        let scalars = String(character).precomposedStringWithCanonicalMapping.unicodeScalars
+        
+        guard let scalar = scalars.first,
+            scalars.count == 1,
             Self.syllables.contains(scalar.value)
         else {
             return nil

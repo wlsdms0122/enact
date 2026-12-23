@@ -50,16 +50,25 @@ struct InputRecordingDelegateTests {
         "a key is named as press-key names it, with the modifiers held but a shift its character holds",
         arguments: [
             ("a", "a", 0, InputEvent.Key(key: "a", modifiers: [])),
-            ("A", "A", 1 << 17, InputEvent.Key(key: "A", modifiers: [])),
+            ("A", "A", 1 << 1, InputEvent.Key(key: "A", modifiers: [])),
             ("\r", "\r", 0, InputEvent.Key(key: "return", modifiers: [])),
             ("\u{1}", "\u{1}", 0, InputEvent.Key(key: "home", modifiers: [])),
-            ("\u{1C}", "\u{1C}", 1 << 17, InputEvent.Key(key: "left", modifiers: [.shift])),
+            ("\u{1C}", "\u{1C}", 1 << 1, InputEvent.Key(key: "left", modifiers: [.shift])),
             ("\u{8}", "\u{8}", 0, InputEvent.Key(key: "delete", modifiers: [])),
             ("\u{7F}", "\u{7F}", 0, InputEvent.Key(key: "forward-delete", modifiers: [])),
             ("\u{10}", "\u{10}", 0, InputEvent.Key(key: InputEvent.Key.function, modifiers: [])),
-            ("\u{1}", "a", 1 << 18, InputEvent.Key(key: "a", modifiers: [.control])),
-            ("\u{19}", "\u{19}", 1 << 17, InputEvent.Key(key: "tab", modifiers: [.shift])),
-            ("ç", "c", 1 << 19 | 1 << 20, InputEvent.Key(key: "c", modifiers: [.option, .command]))
+            ("\u{1}", "a", 1 << 2, InputEvent.Key(key: "a", modifiers: [.control])),
+            ("\u{19}", "\u{19}", 1 << 1, InputEvent.Key(key: "tab", modifiers: [.shift])),
+            ("ç", "c", 1 << 3 | 1 << 4, InputEvent.Key(key: "c", modifiers: [.option, .command])),
+            ("A", "A", 1 << 1 | 1 << 4, InputEvent.Key(key: "A", modifiers: [.command])),
+            ("!", "!", 1 << 1 | 1 << 2, InputEvent.Key(key: "!", modifiers: [.control])),
+            ("a", "a", 1 << 1 | 1 << 4, InputEvent.Key(key: "a", modifiers: [.shift, .command])),
+            ("\u{1C}", "\u{1C}", 1 << 1 | 1 << 4, InputEvent.Key(key: "left", modifiers: [.shift, .command])),
+            // As a device told them.
+            ("c", "c", 16, InputEvent.Key(key: "c", modifiers: [.command])),
+            ("D", "d", 2, InputEvent.Key(key: "D", modifiers: [])),
+            ("\u{5}", "e", 4, InputEvent.Key(key: "e", modifiers: [.control])),
+            ("ƒ", "f", 8, InputEvent.Key(key: "f", modifiers: [.option]))
         ] as [(String, String, UInt64, InputEvent.Key)]
     )
     func keysAreNamed(characters: String, unmodified: String, flags: UInt64, key: InputEvent.Key) {

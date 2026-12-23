@@ -18,10 +18,10 @@ A run is refused, and nothing of it is carried out, for the first of these that 
 
 | reason | when |
 |---|---|
-| `load_failed` | the scenario, or one it calls, does not read or build, or it has no public `main` |
+| `load_failed` | the scenario, or one it reaches, does not read or build, or it has no public `main` |
 | `inputs_rejected` | an input is unknown, missing, or does not spell its parameter's type |
 | `device_unavailable` | the device is not there, or it or its lock file cannot be opened |
-| `stop_unknown` | the scenario has no statement at the address a stop names |
+| `stop_unknown` | the scenario is not known to have a statement at the address a stop names |
 | `unsupported_device` | the scenario can ask the device for an operation it does not support |
 | `device_busy` | the device is held |
 
@@ -43,16 +43,18 @@ An input is text, read as the type its parameter of `main` declares: `true` or `
 
 There is no clean-up step. What must hold after a failure belongs to the caller.
 
-An interrupted run starts no further operation on the device.
+An interrupted run starts no further operation on the device. A signal that comes before the scenario is read ends the command, with no run to report.
 
 ### Bounding a run
 
 A run may be given one stop, the address of a statement ([ENACT-10](../ENACT-10/SPEC.md#statements)).
 
-- `--stop-at` ends the run once that statement has completed, the first time it does.
+- `--stop-at` ends the run once that statement has completed, the first time it does. One that a return, a break or a continue leaves has completed.
 - `--stop-before` ends it before that statement starts, the first time it would. Nothing of the statement reaches the device, and it is not in the record.
 
-A run that reached its stop is `completed`, and has no result. One that never came to it ends as it would have, and the report says it was not reached. An address the scenario does not have is refused with the addresses of the statements that end in the same name.
+A run that reached its stop is `completed`, and has no result. What fails after the stop, as a recording that cannot be closed, is no failure of the run. One that never came to its stop ends as it would have, and the report says it was not reached.
+
+A stop is taken only at an address the scenario is known to have before it runs. The statements of a closure stand where it is called, so they have a known address where the closure is handed to a verb or a procedure of the library, or is called under a name that a `let`, an `unwrap` or a parameter gives it. Those of a closure kept any other way, in a variable, inside a value or as what a call returned, have none, and neither do those of a procedure called through a contract. An address that is not known is refused with the known addresses of the statements that end in the same name.
 
 ### The device is an argument
 

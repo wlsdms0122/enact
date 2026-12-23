@@ -23,6 +23,8 @@ struct Screenshot: DeviceCommand {
     // MARK: - Initializer
     // MARK: - Public
     func perform(on device: Device) async throws -> Empty {
+        try OutputFile(path: output).refuseUnwritable()
+        
         let image = try await device.run(ScreenshotOperator(format: format))
         
         try image.write(to: URL(fileURLWithPath: output))

@@ -16,6 +16,10 @@ struct RecordVideoOperator: Operator {
     let path: String
     
     // MARK: - Initializer
+    init(path: String) throws {
+        self.path = try RecordingFile(path).path
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

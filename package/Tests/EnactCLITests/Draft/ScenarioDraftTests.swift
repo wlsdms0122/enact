@@ -119,6 +119,34 @@ struct ScenarioDraftTests {
         #expect(lines[5] == "- let: editButton2")
     }
     
+    @Test("text that would end its line is escaped wherever a draft writes it, in a comment as in a string, and the draft still builds", arguments: [
+        ("\n", "\\n"), ("\r", "\\u000D"), ("\u{85}", "\\u0085"), ("\u{2028}", "\\u2028"), ("\u{2029}", "\\u2029"),
+        ("\u{0}", "\\u0000"), ("\u{9B}", "\\u009B")
+    ])
+    func whatEndsALineIsEscaped(_ broken: String, _ escaped: String) async throws {
+        // Given
+        let first = observed(label: "Edit", role: .button, y: 100, at: [0])
+        let account = observed(label: "Account\(broken)Balance", role: .container, y: 500, at: [1])
+        let second = observed(label: "Edit", role: .button, y: 500, at: [1, 0])
+        let note = observed(label: "Read\(broken)me", role: .button, y: 300, at: [2])
+        let seen = look([first, account, second, note])
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.write(.tap(second.snapshot.frame.center), seen: seen, hit: hit(second))
+        sut.write(.tap(note.snapshot.frame.center), seen: seen, hit: hit(note))
+        sut.write(.comment("no verb does this: touch\(broken)--phase down"), seen: nil, hit: nil)
+        
+        // Then
+        let lines = body(of: sut)
+        
+        #expect(lines.first == "# this catches 2 elements; the one pressed is the 2nd in reading order, inside \"Account\(escaped)Balance\"")
+        #expect(lines.contains { line in line.contains("is: \"Read\(escaped)me\"") })
+        #expect(lines.last == "# no verb does this: touch\(escaped)--phase down")
+        
+        _ = try await Engine().check(.source(ScenarioSource(file: "-", text: sut.text)), store: SearchPathStore(roots: []))
+    }
+    
     @Test("a label more than one element shows gives way to the identifier when that catches the pressed one alone")
     func aSharedLabelGivesWayToAnIdentifier() {
         // Given
@@ -234,6 +262,24 @@ struct ScenarioDraftTests {
         #expect(!drafts.contains { line in line.contains("With") || line.contains("{ case: key }") })
     }
     
+    @Test("a key with no width or height does not say where the keyboard starts")
+    func anUnplacedKeyHidesNothing() {
+        // Given
+        let unplaced = ObservedElement(
+            Snapshot(Element(label: "w", role: .key, frame: Element.Frame(x: 0, y: 0, width: 0, height: 0)), at: [0]),
+            text: "w"
+        )
+        let hint = observed(label: "No results", role: .text, y: 300, at: [1])
+        let key = observed(label: "q", role: .key, y: 590, at: [2])
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.waitForScreen(before: look([]), after: look([unplaced, hint, key]))
+        
+        // Then
+        #expect(body(of: sut)[0].contains("is: \"No results\""))
+    }
+    
     @Test("a press that may lead on to another screen leaves a wait the next look settles, before what comes after it")
     func aPressLeavesAWaitTheNextLookSettles() {
         // Given
@@ -318,14 +364,13 @@ struct ScenarioDraftTests {
     func aWaitIsSettledAtTheEnd() {
         // Given
         let general = observed(label: "General", role: .button, y: 400, at: [0])
-        let slider = observed(label: "Brightness", role: .slider, y: 600, at: [1])
-        let seen = look([general, slider])
+        let seen = look([general])
         var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
         
         // When
-        sut.write(.moveSlider(slider.snapshot.frame, to: 0.5), seen: seen, hit: hit(slider))
+        sut.write(.call(.call("type_text", [DraftNode.Entry("text", .quoted("wifi"))])), seen: seen, hit: nil)
         
-        let afterSlider = sut.awaitsScreen
+        let afterTyping = sut.awaitsScreen
         
         sut.write(.tap(general.snapshot.frame.center), seen: seen, hit: hit(general))
         sut.settle(on: nil)
@@ -333,10 +378,33 @@ struct ScenarioDraftTests {
         // Then
         let lines = body(of: sut)
         
-        #expect(!afterSlider)
+        #expect(!afterTyping)
         #expect(!sut.awaitsScreen)
         #expect(lines.last == "# the screen after this showed nothing new to wait for")
         #expect(lines.filter { line in line.hasPrefix("#") }.count == 1)
+    }
+    
+    @Test("what a slider moved brought up is waited for")
+    func whatASliderBroughtUpIsWaitedFor() {
+        // Given
+        let slider = observed(label: "Brightness", role: .slider, y: 600, at: [0])
+        let apply = observed(label: "Apply", role: .button, y: 700, at: [1])
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.write(.moveSlider(slider.snapshot.frame, to: 0.5), seen: look([slider]), hit: hit(slider))
+        
+        let opened = sut.awaitsScreen
+        
+        sut.settle(on: look([slider, apply]))
+        
+        // Then
+        let lines = body(of: sut)
+        
+        #expect(opened)
+        #expect(lines.count == 4)
+        #expect(lines[2].contains("procedure: move_slider,"))
+        #expect(lines.last?.contains("is: \"Apply\"") == true)
     }
     
     @Test("a draft of a walk builds as a scenario")
@@ -368,12 +436,30 @@ struct ScenarioDraftTests {
         
         // When
         let scenario = try await Engine().check(
-            "SettingsWalk",
-            store: PinnedStore(file: "-", text: sut.text, rest: SearchPathStore(roots: []))
+            .source(ScenarioSource(file: "-", text: sut.text)),
+            store: SearchPathStore(roots: [])
         )
         
         // Then
         #expect(scenario.entry != nil)
+    }
+    
+    @Test("a draft builds under the name its file gives, and as Draft where that is no name a scenario is found under", arguments: [
+        ("enact", "Draft"), ("native", "Draft"), ("standard", "Draft"), ("2-taps", "Draft"), ("열기", "Draft"),
+        ("enact-walk", "EnactWalk"), ("string", "String"), ("self", "Self"), ("null", "Null"), ("true", "True")
+    ])
+    func aDraftIsFoundUnderItsName(_ file: String, _ name: String) async throws {
+        // Given
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/\(file).yaml"))
+        
+        // When
+        sut.write(.call(.call("press_button", [DraftNode.Entry("button", .enumCase("home"))])), seen: nil, hit: nil)
+        
+        let root = ScenarioRoot.source(ScenarioSource(file: "/tmp/\(file).yaml", text: sut.text))
+        
+        // Then
+        #expect(root.name == name)
+        #expect(try await Engine().check(root, store: SearchPathStore(roots: [])).entry != nil)
     }
     
     @Test("a recorded swipe waits for what it began on and swipes on from where it began, the way it went")
@@ -391,6 +477,85 @@ struct ScenarioDraftTests {
         #expect(sut.awaitsScreen)
         #expect(lines.last == "- value: { call: { procedure: swipe_between, arguments: { from: { struct: { x: 0.5, y: 0.513 } }, to: { struct: { x: 0.5, y: 0.0 } }, duration: 0.3 } } }")
         #expect(lines.first?.contains(#"is: "General""#) == true)
+    }
+    
+    @Test("a stroke is cut at the edges of the screen, and one that stays past an edge is a comment", arguments: [
+        (
+            ((200, 810), (200, 400)),
+            "- value: { call: { procedure: swipe_between, arguments: { from: { struct: { x: 0.5, y: 1.0 } }, to: { struct: { x: 0.5, y: 0.5 } }, duration: 0.2 } } }"
+        ),
+        (
+            ((-8, 400), (440, 400)),
+            "- value: { call: { procedure: swipe_between, arguments: { from: { struct: { x: 0.0, y: 0.5 } }, to: { struct: { x: 1.0, y: 0.5 } }, duration: 0.2 } } }"
+        ),
+        (
+            ((200, 810), (200, 860)),
+            "# the screen shows nothing of this stroke to draw: swipe_between at { struct: { x: 0.5, y: 1.0 } }"
+        )
+    ] as [(((Double, Double), (Double, Double)), String)])
+    func aStrokeIsCutAtTheEdges(_ ends: ((Double, Double), (Double, Double)), _ written: String) throws {
+        // Given
+        let (start, end) = (Point(x: ends.0.0, y: ends.0.1), Point(x: ends.1.0, y: ends.1.1))
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.write(.stroke(verb: "swipe_between", try Stroke(start: start, end: end, duration: 0.2)), seen: look([]), hit: nil)
+        
+        // Then
+        #expect(body(of: sut) == [written])
+    }
+    
+    @Test("a recorded swipe and each finger of a two-finger drag that begin past an edge begin at it")
+    func whatBeginsPastAnEdgeBeginsAtIt() {
+        // Given
+        let first = FingerPath(start: Point(x: 100, y: 804), end: Point(x: 100, y: 400))
+        let second = FingerPath(start: Point(x: 300, y: 804), end: Point(x: 300, y: 400))
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.write(.swipe(Point(x: 200, y: 804), direction: .up, duration: 0.3), seen: look([]), hit: nil)
+        sut.write(.twoFingerDrag(first, second, duration: 0.5), seen: look([]), hit: nil)
+        
+        // Then
+        #expect(body(of: sut) == [
+            "- value: { call: { procedure: swipe_between, arguments: { from: { struct: { x: 0.5, y: 1.0 } }, to: { struct: { x: 0.5, y: 0.4 } }, duration: 0.3 } } }",
+            "- value: { call: { procedure: two_finger_drag, arguments: { first: { struct: { from: { struct: { x: 0.25, y: 1.0 } }, to: { struct: { x: 0.25, y: 0.5 } } } }, second: { struct: { from: { struct: { x: 0.75, y: 1.0 } }, to: { struct: { x: 0.75, y: 0.5 } } } }, duration: 0.5 } } }"
+        ])
+    }
+    
+    @Test("a two-finger drag the edges leave with no finger moving, or both at one point, is a comment, and one finger may stay", arguments: [
+        (
+            ((100, 810), (100, 860)), ((300, 810), (300, 860)),
+            "# the screen shows no two strokes of this to draw: two_finger_drag from { struct: { x: 0.25, y: 1.0 } } to { struct: { x: 0.25, y: 1.0 } } and from { struct: { x: 0.75, y: 1.0 } } to { struct: { x: 0.75, y: 1.0 } }"
+        ),
+        (
+            ((100, 804), (100, 400)), ((100, 830), (300, 400)),
+            "# the screen shows no two strokes of this to draw: two_finger_drag from { struct: { x: 0.25, y: 1.0 } } to { struct: { x: 0.25, y: 0.5 } } and from { struct: { x: 0.25, y: 1.0 } } to { struct: { x: 0.75, y: 0.5 } }"
+        ),
+        (
+            ((100, 400), (100, 804)), ((300, 400), (100, 830)),
+            "# the screen shows no two strokes of this to draw: two_finger_drag from { struct: { x: 0.25, y: 0.5 } } to { struct: { x: 0.25, y: 1.0 } } and from { struct: { x: 0.75, y: 0.5 } } to { struct: { x: 0.25, y: 1.0 } }"
+        ),
+        (
+            ((100, 810), (100, 860)), ((300, 810), (300, 400)),
+            "- value: { call: { procedure: two_finger_drag, arguments: { first: { struct: { from: { struct: { x: 0.25, y: 1.0 } }, to: { struct: { x: 0.25, y: 1.0 } } } }, second: { struct: { from: { struct: { x: 0.75, y: 1.0 } }, to: { struct: { x: 0.75, y: 0.5 } } } }, duration: 0.5 } } }"
+        )
+    ] as [(((Double, Double), (Double, Double)), ((Double, Double), (Double, Double)), String)])
+    func aTwoFingerDragTheEdgesLeaveNothingOf(
+        _ one: ((Double, Double), (Double, Double)),
+        _ other: ((Double, Double), (Double, Double)),
+        _ written: String
+    ) {
+        // Given
+        let first = FingerPath(start: Point(x: one.0.0, y: one.0.1), end: Point(x: one.1.0, y: one.1.1))
+        let second = FingerPath(start: Point(x: other.0.0, y: other.0.1), end: Point(x: other.1.0, y: other.1.1))
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.write(.twoFingerDrag(first, second, duration: 0.5), seen: look([]), hit: nil)
+        
+        // Then
+        #expect(body(of: sut) == [written])
     }
     
     @Test("a recorded swipe no look read the screen for is a comment")

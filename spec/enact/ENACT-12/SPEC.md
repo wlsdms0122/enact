@@ -12,13 +12,13 @@ Most of the work of a first scenario is naming what is pressed and what to wait 
 
 ## Rules
 
-`enact draft --udid <udid> --output <file>` writes a scenario to the file, named as the file is in upper camel case, or `Draft` where that gives no name that starts with an ASCII letter, with one procedure, a public `main`. The file is written again after every input, so it can be run at any moment.
+`enact draft --udid <udid> --output <file>` writes a scenario to the file, named as the file is in upper camel case, or `Draft` where that gives no name that starts with an ASCII letter or gives [a name no scenario is found under](../ENACT-2/SPEC.md#calling-another-scenario), `Enact`, `Native` or `Standard`, with one procedure, a public `main`. The file is written again after every input, so it can be run at any moment. Text the draft is given, a label, what was typed or a line of the session, is written so that it stays on its line, in a comment as in a string: a character that would end the line, or that YAML does not hold, is escaped as in a double-quoted scalar.
 
 ### From the lines of a session
 
-Without `--record-input` the command is a session ([DIGIT-8](../../digit/DIGIT-8/SPEC.md#the-session)): it takes the same lines and gives the same answers. Each line that does something to the device becomes a statement, in the order the lines came, by the verb that does the same.
+Without `--record-input` the command is a session ([DIGIT-8](../../digit/DIGIT-8/SPEC.md#the-session)): it takes the same lines and gives the same answers. Each line that does something to the device becomes a statement, in the order the lines came, by the verb that does the same. A line is answered once the file holds its statement.
 
-A line that only reads the device, one that is refused and one that fails are not written. What no verb does is written as a comment, and nothing is waited for after it.
+A line that only reads the device, one that is refused and one that fails are not written. What no verb does is written as a comment, and nothing is waited for after it. A push whose payload holds an integer past a scenario's `Int` is among these, as a scenario cannot say that payload.
 
 ### Naming what is pressed
 
@@ -32,6 +32,8 @@ A press is named by what a look and `element_at` read under it before it is made
 
 A press made where no look could be read is a comment.
 
+An end of a stroke past the edge of the screen is written at the edge, since a verb takes no point past it, and the device takes a finger going down at the edge as one that came from beyond it ([DIGIT-9](../../digit/DIGIT-9/SPEC.md#the-edge-of-the-screen)). A swipe or a drag whose ends are then one point is a comment, and so is a two-finger drag in which neither finger then moves, or both begin or end at one point.
+
 The `wait_for` catches the element by the first of these that catches it alone:
 
 1. its `label`;
@@ -42,7 +44,7 @@ Where none does, it is the first under which the element is the first in reading
 
 ### Waiting for what a press led to
 
-The look before the next input is the screen the press led to. What it newly shows is waited for after the press: a heading, else a field or a button, else a text, and never anything of the keyboard, and among several the first whose text the screen shows once, else the first in reading order. Where it shows nothing new, or could not be read, a comment stands in place of the wait.
+Whatever presses the screen may lead to another, a tap, a long press, a stroke and a slider moved alike. The look before the next input is the screen the press led to. What it newly shows is waited for after the press: a heading, else a field or a button, else a text, and never anything of the keyboard, and among several the first whose text the screen shows once, else the first in reading order. Where it shows nothing new, or could not be read, a comment stands in place of the wait.
 
 ### From recorded input
 
@@ -52,7 +54,8 @@ With `--record-input` the draft is written from the input the device is given ([
 - Keys of the software keyboard tapped in a row are one `type_text` of the text they compose, or a comment where typing that text would compose it otherwise. A delete takes back what was typed, the keys that only change the keyboard are left out, and a key that types no text is a tap on it.
 - A hardware key is a `press_key` and the home button a `press_button`.
 - A gesture no verb does is a comment, as are a function key, an application coming to the front and the interface turning.
-- A press is named by the look taken after the input before it, once that look holds still, and only where the application showed the same element there when it was pressed. Any other is a `tap_point`.
+- A press is named by the look taken after the input before it, and only where the application showed the same element there when it was pressed. Any other is a `tap_point`.
+- That look is taken again, up to five times, until two in a row agree, and the last one taken is the one used, whether or not two agreed. The look the recording begins with, and the one after an input that writes nothing yet, as a key of a text being typed, is taken once.
 - An input given before that look began leaves a comment where the wait would stand.
 
 A recording the device ends fails the command, with what was given so far written.

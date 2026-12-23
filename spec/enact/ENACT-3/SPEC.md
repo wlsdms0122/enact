@@ -36,7 +36,7 @@ A verb whose parameters are all optional or defaulted, or that has none, is call
 
 A verb is one call of the native procedure of its name, in the module `Native`, which only the library uses. A composition calls verbs and never a native, so it says nothing a scenario could not say itself.
 
-A native takes, gives and fails as its declaration says, and one whose implementation differs from its declaration is refused when the library is built.
+A native takes, gives and fails as its declaration says. One whose implementation reads other parameters than its declaration has is refused when the library is built. What an implementation returns and fails with is not seen by a build, and is the library's to keep.
 
 ### Words
 
@@ -69,19 +69,23 @@ What a signature cannot say is a fact about a value, and the verb refuses it whe
 
 ### Failure
 
-A step fails with one of these kinds. The first two are [Digit's](../../digit/DIGIT-1/SPEC.md#failure). A `try` takes any but `interrupted`, and reads the kind as the failure's type.
+A step fails with one of these kinds. The first two are [Digit's](../../digit/DIGIT-1/SPEC.md#failure).
 
 | kind | what happened |
 |---|---|
 | `device_refused` | the device did not do what it was asked |
-| `argument_refused` | what the scenario handed does not fit, by its value |
+| `argument_refused` | what the scenario handed does not fit, by its value, a calculation refused for its operands among them, as a division by zero |
 | `timed_out` | what was waited for did not come in time |
-| `reference_unfit` | what a value refers to is not there, or is not what it is used as, a refused cast among them |
-| `recording_failed` | a recording could not start or could not be closed |
+| `reference_unfit` | what a value refers to is not there, as an element past the end of a list, or is not what it is used as, a refused cast among them |
+| `recording_failed` | a recording could not start or could not be closed, or the device ended it |
 | `interrupted` | the run was stopped from outside |
 | `aborted` | the scenario ended itself with Warp's `abort` |
 
 A kind is a mechanical cause that a reader branches on. It does not say whether the application or the scenario is at fault.
+
+What a `try` takes is the language's to say. It takes what a verb fails with, a refused cast and an `abort`. It does not take an interruption, nor what the language holds to be a mistake of the text: a reference to what is not there and a refused calculation go past it and end the run.
+
+A `catch` and a `failing` name a failure by its type. For what a verb fails with, the type is the kind. For what the language itself fails with, the type is the language's own word, which the report translates to a kind, so the two can differ: a refused cast is `cast_refused` in a scenario and `reference_unfit` in the report.
 
 A verb declares the kinds it may fail with, and the build refuses a scenario that declares less than what it calls.
 

@@ -17,7 +17,7 @@ An action returns when the device has taken it, not when the application has ans
 `repeat(timeout: Double, debounce: Double?, body: () throws -> some Result, until: (some Result) throws -> Bool)` runs `body` round after round, with a short pause between rounds, until `until` holds of what a round returned, and returns it.
 
 - With `debounce`, what held must also come back the same for that many seconds.
-- Past `timeout` seconds it is `timed_out`.
+- `timeout` is read between rounds. No round begins once that many seconds have passed, and it is then `timed_out`. A round that began in time runs to its end, however long that is, and what it returned is taken.
 - `timeout` and `debounce` are positive, and `argument_refused` where they are not.
 
 ### Waiting for an element
@@ -35,14 +35,14 @@ An action returns when the device has taken it, not when the application has ans
 
 `scroll_to(where, on: Enact.Snapshot, direction: Enact.Direction, timeout: Double = 30, debounce: Double = 0.5)`, with the `where` of `wait_for`, drags inside the snapshot `on` until an element that `where` holds of is shown whole in it and stays put, and returns the first in reading order. Each round in which none is:
 
-- where the tree holds matches inside `on`, `drag_toward` the first of them;
-- where it holds none, `drag_on` in `direction`.
+- where the tree holds matches inside `on` whose frames have a width and a height, `drag_toward` the first of them;
+- where it holds none such, `drag_on` in `direction`.
 
 `on` keeps its place in the tree while its content scrolls. An element about as large as what `on` shows, or larger, is never shown whole and runs to `timed_out`.
 
 ### Waiting for time
 
-`sleep(sec: Double, because: String)` waits `sec` seconds. `because` says what the wait is for, and a blank one, or a negative `sec`, is `argument_refused`.
+`sleep(sec: Double, because: String)` waits `sec` seconds. `because` says what the wait is for, and a blank one, or a `sec` that is negative or longer than a year, is `argument_refused`.
 
 ### Waiting from the shell
 

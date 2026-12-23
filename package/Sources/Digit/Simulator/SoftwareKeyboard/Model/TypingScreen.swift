@@ -5,7 +5,6 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import FBSimulatorAX
 import Foundation
 
 // One read of the screen as typing sees it: the keys the software keyboard shows, and
@@ -17,8 +16,9 @@ struct TypingScreen {
     let fieldValues: [String?]
 
     // MARK: - Initializer
-    init(_ tree: [AccessibilityDocumentElement]) throws {
-        let elements = try tree.map { element in try Element(element) }.flatMap(Self.flattened)
+    // The elements stand where a tap lands on them.
+    init(_ tree: [Element]) {
+        let elements = tree.flatMap(Self.flattened)
 
         self.keyplane = Keyplane(elements.filter { element in element.role == .key })
         self.fieldValues = elements

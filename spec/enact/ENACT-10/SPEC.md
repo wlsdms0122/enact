@@ -18,11 +18,22 @@ The record is the scenario's statements. A statement is recorded when the body i
 
 A statement holds the statements that ran under it, through the procedures it called. The ones a round of a `repeat` or of a loop ran are held under that round.
 
-A statement's address is the names of the recorded statements down to it, joined with `/`, as `login/name`. A statement with no name is addressed by its position, `[2]`, counted from 0. A `set` is named by what it sets, so two statements may have one address.
+A return, a break or a continue under which no statement runs, a verb's own included, is not recorded, and neither is a statement it leaves that would hold nothing: what a return says is returned by the statement that called its body.
+
+A statement's address is the names of the scenario's statements it ran under, outermost first, and its own, joined with `/`, as `login/name`. A closure's statements stand under the statement that called it. A statement with no name is addressed by its position in its body, `[2]`, counted from 0. A `set` is named by what it sets, so two statements may have one address.
+
+The statements are those of the document the notation is read into, so a shorthand is addressed as what it stands for.
+
+| written | read as | addresses |
+|---|---|---|
+| a parameter with a `default` | a statement of the parameter's name at the head of the body, one for each in the order of the parameters | `app`, and after one such parameter the first statement written is at position 1 |
+| `result` | a return at the end of the body | `[n]`, `n` being how many statements stand before it |
+| `cases` | a conditional, each arm after the first in the `else` of the one before | `x` of the first arm is `[n]/x`, of the second `[n]/[0]/x`, of the third `[n]/[0]/[0]/x`. An `else` arm stands beside the arm before it |
+| `let: walk` over an `each` `as: one` | a conditional holding the array, `one`, and the loop, `walk`, whose every round begins with `one`, then the `index` where it is named | `[n]`, `[n]/one`, `[n]/walk`, `[n]/walk/one`, and `x` of the body `[n]/walk/x` |
 
 ### The journal
 
-The journal writes an event as each thing happens, an object whose `event` names it.
+The journal writes an event as each thing happens, an object whose `event` names it. A statement begins in it when the first statement under it runs, a verb's own included, and where none does, when it ends.
 
 | event | fields |
 |---|---|
@@ -42,18 +53,19 @@ The journal writes an event as each thing happens, an object whose `event` names
 | `durationMs` | how long it took |
 | `steps` | the statements |
 | `result` | what `main` returned, for a run that finished |
-| `recordings`, `lostRecordings` | where each recording landed, and each that could not be closed, as its `path` and the `reason` |
+| `recordings`, `lostRecordings` | where each recording landed, and each that could not be closed or that the device ended, as its `path` and the `reason` |
 | `refused`, `detail` | why a run was refused, or what aborted it |
 | `stop` | `at`, `before` and `reached`, for a run given one |
 | `reportPath` | where the report was written, when it was |
+| `lostReport` | why it could not be written, where it was asked for and was not. The rest of the report says how the run went, whether or not it was written |
 
 A step is an object of these, and those that do not apply are left out.
 
 | field | value |
 |---|---|
 | `id`, `path` | the statement's name and its address |
-| `kind` | the procedure it called, by its qualified name, `Enact.tap` or `Login.main` |
-| `status` | `ok` or `failed`. One that a return, a break or a stop left is `ok` |
+| `kind` | the procedure it called, by its qualified name, `Enact.tap` or `Login.main`. Where it called several, as one in another's arguments, the last it entered |
+| `status` | `ok` or `failed`. One that a return, a break, a continue or a stop left is `ok` |
 | `ms` | how long it took |
 | `returned` | what it returned |
 | `failure` | its `kind` ([ENACT-3](../ENACT-3/SPEC.md#failure)) and `detail` |

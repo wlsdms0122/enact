@@ -13,9 +13,9 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
     // MARK: - Property
     private static let buttonEvent = "XCUIEventType"
     private static let buttons: [String: Button] = ["MenuButtonDown": .home]
-    // AppKit's modifier flags.
+    // XCTest's modifier flags, which are not AppKit's.
     private static let modifierFlags: [(Modifier, UInt64)] = [
-        (.shift, 1 << 17), (.control, 1 << 18), (.option, 1 << 19), (.command, 1 << 20)
+        (.shift, 1 << 1), (.control, 1 << 2), (.option, 1 << 3), (.command, 1 << 4)
     ]
     // The characters the device makes for the keys press-key names. It makes one for
     // every function key, so which was pressed is not told.
@@ -65,7 +65,7 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
         let point = location.flatMap { location -> Point? in
             guard let x = (location["x"] as? NSNumber)?.doubleValue, let y = (location["y"] as? NSNumber)?.doubleValue else { return nil }
             
-            return Point(x: x, y: y)
+            return x.isFinite && y.isFinite ? Point(x: x, y: y) : nil
         }
         let gesture = InputEvent.Gesture(
             names: names,
@@ -79,7 +79,7 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
         sink?(.gesture(gesture))
     }
     
-    // Keys come as AppKit tells them: the characters made, the ones made without
+    // Keys come as XCTest tells them: the characters made, the ones made without
     // the modifiers, and the modifier flags.
     @objc(recordingSession:didRecordKeyEvents:)
     func recordingSession(_ session: AnyObject, didRecordKeyEvents keys: NSObject) {
@@ -127,8 +127,8 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
     }
     
     // MARK: - Private
-    // A character made with no modifier but shift holds the shift itself; a key
-    // press-key names makes none to hold it.
+    // A character that takes shift to make holds the shift itself, and so does any made
+    // with no modifier but shift; a key press-key names makes none to hold it.
     private static func key(characters: String, unmodified: String, flags: UInt64) -> InputEvent.Key {
         let held = modifierFlags.filter { _, flag in flags & flag != 0 }.map { modifier, _ in modifier }
         let shiftOnly = held.allSatisfy { modifier in modifier == .shift }
@@ -138,6 +138,8 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
             return InputEvent.Key(key: name, modifiers: held)
         }
         
-        return InputEvent.Key(key: made, modifiers: shiftOnly ? [] : held)
+        let saysShift = shiftOnly || (KeyboardLayout().press(named: made)?.shifted ?? false)
+        
+        return InputEvent.Key(key: made, modifiers: held.filter { modifier in modifier != .shift || !saysShift })
     }
 }

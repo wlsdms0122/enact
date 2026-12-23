@@ -12,6 +12,7 @@ public enum DigitError: Error, CustomStringConvertible {
     case untypeableCharacter(Character, keyboards: [String])
     case outOfRange(field: String, value: Int, allowed: ClosedRange<Int>)
     case outOfInterval(field: String, value: Double, allowed: ClosedRange<Double>)
+    case offScreen(Point, screen: Screen)
     case nothingToDo(field: String)
     case tooFew(field: String, count: Int, least: Int)
     case malformedPayload(reason: String)
@@ -30,12 +31,16 @@ public enum DigitError: Error, CustomStringConvertible {
     case outOfPhase(reason: String)
     case noSuchKey(name: String, reason: String)
     case keyboardFailed(reason: String)
+    case unwritable(path: String, reason: String)
+    case notURL(String)
+    case noSuchFile(path: String)
     
     // MARK: - Property
     public var refusesArgument: Bool {
         switch self {
-        case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .nothingToDo, .tooFew,
-            .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey:
+        case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .offScreen, .nothingToDo, .tooFew,
+            .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey, .unwritable, .notURL,
+            .noSuchFile:
             return true
         
         case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed,
@@ -79,6 +84,9 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .outOfInterval(field, value, allowed):
             return "\(field) is \(value), outside \(allowed.lowerBound)…\(allowed.upperBound)"
+        
+        case let .offScreen(point, screen):
+            return "the point \(point.x),\(point.y) is off the screen, which is \(screen.width) by \(screen.height)"
         
         case let .deviceBusy(udid):
             return "\(udid) is in use"
@@ -128,6 +136,15 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .noSuchKey(name, reason):
             return "no key '\(name)': \(reason)"
+        
+        case let .unwritable(path, reason):
+            return "cannot write \(path): \(reason)"
+        
+        case let .notURL(text):
+            return "'\(text)' is not a URL: it has to begin with a scheme, as https: does"
+        
+        case let .noSuchFile(path):
+            return "no file is at '\(path)'"
         }
     }
     

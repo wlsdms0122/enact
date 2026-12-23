@@ -17,7 +17,9 @@ public struct ActivateAppOperator: Operator {
     public let bundleID: String
     
     // MARK: - Initializer
-    public init(bundleID: String) { self.bundleID = bundleID }
+    public init(bundleID: String) throws {
+        self.bundleID = try BundleIdentifier(bundleID).text
+    }
     
     // MARK: - Public
     // MARK: - Private

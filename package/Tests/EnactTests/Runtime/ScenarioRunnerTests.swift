@@ -103,6 +103,155 @@ struct ScenarioRunnerTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    @Test("a run stopped at its last statement has no result, as one stopped at any other has none", arguments: ["two", "three"])
+    func aStoppedRunHasNoResult(_ address: String) async throws {
+        // Given
+        let sut = try DeviceStage()
+        
+        // When
+        let report = try await sut.report(threeSteps, stop: .after(address))
+        
+        // Then
+        #expect(report.stop?.reached == true)
+        #expect(report.result == nil)
+        #expect(try !report.json().contains("\"result\""))
+    }
+    
+    @Test("a stop at a return that only says a value is reached, where the run goes on after it and where it ends", arguments: [
+        ("made/[0]", 0),
+        ("[2]", 1)
+    ])
+    func aStopAtAReturnIsReached(_ address: String, _ performed: Int) async throws {
+        // Given
+        let sut = try DeviceStage()
+        let text = """
+        uses: [Enact]
+        procedures:
+          main:
+            access: public
+            returns: Int
+            failing: anything
+            body:
+              - let: made
+                value: { call: { procedure: number } }
+              - let: pay
+                value: { call: { procedure: type_text, arguments: { text: a } } }
+            result: { ref: made }
+          number:
+            returns: Int
+            result: 1
+        """
+        
+        // When
+        let report = try await sut.report(text, stop: .after(address))
+        
+        // Then
+        #expect(report.outcome == .completed)
+        #expect(report.stop?.reached == true)
+        #expect(report.result == nil)
+        #expect(sut.backend.performed.count == performed)
+    }
+    
+    @Test("a video lost after the stop is reported lost, and is no failure of the run")
+    func aVideoLostAfterTheStopFailsNothing() async throws {
+        // Given
+        let sut = try DeviceStage(closing: NSError(domain: "FBSimulatorError", code: 2))
+        let text = scenarioFile("""
+        failing: anything
+        body:
+          - let: recorded
+            value: { call: { procedure: record, arguments: { name: walk, body: { closure: { returns: Int, body: [ { let: inner, value: 1 } ], result: 1 } } } } }
+        """)
+        
+        // When
+        let report = try await sut.report(text, stop: .after("recorded/[1]"))
+        
+        // Then
+        #expect(report.outcome == .completed)
+        #expect(report.stop?.reached == true)
+        #expect(report.failures.isEmpty)
+        #expect(report.lostRecordings.count == 1)
+    }
+    
+    @Test("what is left down is let go of once, where a run ends and where a stop ends it", arguments: [nil, "two"] as [String?])
+    func aRunLetsGoOnce(_ address: String?) async throws {
+        // Given
+        let sut = try DeviceStage()
+        
+        // When
+        _ = try await sut.report(threeSteps, stop: address.map { address in .after(address) })
+        
+        // Then
+        #expect(sut.backend.releases == 1)
+    }
+    
+    @Test("an interrupted run is aborted, starts no further operation and keeps no evidence", .timeLimit(.minutes(1)))
+    func anInterruptedRunIsAborted() async throws {
+        // Given
+        let sut = try DeviceStage()
+        let text = scenarioFile("""
+        failing: anything
+        body:
+          - let: one
+            value: { call: { procedure: type_text, arguments: { text: a } } }
+          - let: wait
+            value: { call: { procedure: sleep, arguments: { sec: 600, because: the run is interrupted here } } }
+          - let: two
+            value: { call: { procedure: type_text, arguments: { text: b } } }
+        """)
+        let heard = Heard()
+        let running = Task {
+            try await sut.report(text, sink: { event in heard.append("\(event.event) \(event.path ?? "")") })
+        }
+        
+        while !heard.events.contains("step_begin wait") { try await Task.sleep(for: .milliseconds(5)) }
+        
+        // When
+        running.cancel()
+        
+        let report = try await running.value
+        
+        // Then
+        #expect(report.outcome == .aborted)
+        #expect(report.detail?.hasPrefix("interrupted") == true, "\(report.detail ?? "")")
+        #expect(report.steps.map(\.path) == ["one", "wait"])
+        #expect(report.steps.last?.failure?.kind == .interrupted)
+        #expect(report.steps.last?.evidence == nil)
+        #expect(sut.backend.performed.count == 1)
+    }
+    
+    @Test("a lock file that does not open is refused before a stop the scenario does not have")
+    func aLockFileThatDoesNotOpenComesFirst() async throws {
+        // Given
+        let sut = try DeviceStage()
+        
+        // When
+        let report = try await sut.report(
+            threeSteps,
+            stop: .after("nowhere"),
+            lock: DeviceLock(directory: URL(fileURLWithPath: "/dev/null/lock", isDirectory: true))
+        )
+        
+        // Then
+        #expect(report.refused == .deviceUnavailable)
+        #expect(sut.backend.performed.isEmpty)
+    }
+    
+    @Test("a stop the scenario does not have is refused before a device another run holds")
+    func anUnknownStopComesBeforeABusyDevice() async throws {
+        // Given
+        let sut = try DeviceStage()
+        let lock = DeviceLock(directory: sut.directory.appendingPathComponent("held"))
+        
+        // When
+        let report = try await lock.withExclusiveAccess(to: "udid-enact") {
+            try await sut.report(threeSteps, stop: .after("nowhere"), lock: lock)
+        }
+        
+        // Then
+        #expect(report.refused == .stopUnknown)
+    }
+    
     @Test("a stop in a branch nobody takes never arrives, and the run goes to its end")
     func aStopInAnUntakenBranchNeverArrives() async throws {
         // Given
@@ -188,7 +337,7 @@ struct ScenarioRunnerTests {
             try await image(of: threeSteps),
             entry: entry,
             scenario: "test",
-            statements: StatementTree(procedures: try document(of: threeSteps).procedures, entry: entry),
+            statements: try statements(of: threeSteps),
             device: device,
             lock: lock,
             outputDirectory: OutputDirectory(url: directory)
@@ -337,6 +486,30 @@ struct ScenarioRunnerTests {
         
         #expect(path == directory.appendingPathComponent("report.json").path)
         #expect(FileManager.default.fileExists(atPath: path))
+    }
+    
+    @Test("a report that cannot be written into the out dir says why, and how the run ended stays as it was")
+    func aReportNotWrittenSaysWhy() async throws {
+        // Given
+        let file = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true).appendingPathComponent("enact-test-\(UUID().uuidString)")
+        let sut = ScenarioRunner(vocabulary: try EnactVocabulary.shipped.get())
+        let report = Report(scenario: "test", device: "d", outcome: .completed, failures: [], durationMs: 1, steps: [], result: nil, recordings: [])
+        
+        defer { try? FileManager.default.removeItem(at: file) }
+        
+        try Data().write(to: file)
+        
+        // When
+        let written = await sut.written(report, in: OutputDirectory(url: file))
+        
+        // Then
+        let json = try written.json()
+        
+        #expect(json.contains(#""lostReport":"cannot write 'report' in --out-dir: "#), "\(json)")
+        #expect(!json.contains("reportPath"))
+        #expect(json.contains(#""outcome":"completed""#))
+        #expect(written.failures.isEmpty)
+        #expect(written.plain.contains("  lost      the report: cannot write 'report' in --out-dir: "), "\(written.plain)")
     }
     
     // MARK: - Private

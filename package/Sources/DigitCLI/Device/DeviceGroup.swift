@@ -17,12 +17,9 @@ public struct DeviceGroup: AsyncParsableCommand {
         discussion: """
             These take no lock. Whoever holds a device does the work from its \
             own process, and a command that locked would block that process. \
-            So a scenario in progress keeps out other holders, not a stray \
+            So whoever holds one keeps out other holders, not a stray \
             `enact device tap`. A caller that has to keep others out takes the \
             lock itself; lock-path says where it is.
-            
-            `enact run` holds the device for a whole scenario, and a device \
-            already held that way is reported busy rather than waited for.
             """,
         subcommands: operations
     )

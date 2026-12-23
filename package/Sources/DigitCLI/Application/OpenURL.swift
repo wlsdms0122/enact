@@ -24,9 +24,7 @@ package struct OpenURL: DeviceCommand {
     
     // MARK: - Public
     package func perform(on device: Device) async throws -> Empty {
-        guard let parsed = URL(string: url) else { throw ValidationError("not a url: \(url)") }
-        
-        try await device.run(OpenURLOperator(parsed))
+        try await device.run(OpenURLOperator(url))
         
         return Empty()
     }

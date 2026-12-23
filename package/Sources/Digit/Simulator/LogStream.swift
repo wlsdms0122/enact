@@ -25,7 +25,8 @@ struct LogStream {
     }
     
     // MARK: - Public
-    func start(to path: String, matching predicate: String?) async throws -> Recording {
+    // A stream that fails while it runs is lost.
+    func start(to path: String, matching predicate: String?, losing loss: RecordingLoss) async throws -> Recording {
         guard FileManager.default.createFile(atPath: path, contents: nil) else {
             throw DigitError.recordingFailed(reason: "could not create \(path)")
         }
@@ -38,6 +39,11 @@ struct LogStream {
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = file
         process.standardError = failure
+        process.terminationHandler = { ended in
+            guard ended.terminationStatus != 0 else { return }
+            
+            loss.lose(.recordingFailed(reason: "log stream exited \(ended.terminationStatus)"))
+        }
         
         do {
             try process.run()

@@ -10,7 +10,8 @@ import Warp
 
 // Runs its body round after round until what a round returns is what until
 // waits for, and returns it. With debounce, what until took must also come
-// back the same for that many seconds. Out of time, it is timed_out.
+// back the same for that many seconds. No round begins out of time: it is then
+// timed_out, and a round begun in time is run to its end and taken.
 struct RepeatAction: Warp.Effect {
     enum Parameters: Int, ParameterSet {
         case timeout
@@ -86,15 +87,16 @@ struct RepeatAction: Warp.Effect {
                 stable = nil
             }
             
+            try await Task.sleep(for: Self.cadence)
+
             guard clock.now < deadline else {
                 throw StepFailure(
                     .timedOut,
                     heldOnce ? "it held, but never held still for \(debounce ?? 0)s" : "\(timeout)s spent, and it never held"
                 )
             }
-            
+
             round += 1
-            try await Task.sleep(for: Self.cadence)
         }
     }
     

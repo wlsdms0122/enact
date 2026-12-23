@@ -24,11 +24,6 @@ extension Screen {
         Element.Frame(x: 0, y: 0, width: width, height: height)
     }
     
-    // Whether a point lands on the screen.
-    func contains(_ point: Point) -> Bool {
-        point.x >= 0 && point.x < width && point.y >= 0 && point.y < height
-    }
-    
     // The part of a frame the screen shows, nil where it shows none of it.
     func visible(_ frame: Element.Frame) -> Element.Frame? {
         let (left, top) = (max(frame.x, 0), max(frame.y, 0))

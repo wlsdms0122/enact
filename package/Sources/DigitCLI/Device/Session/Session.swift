@@ -27,8 +27,7 @@ struct Session: AsyncParsableCommand {
             (null for one that answers nothing), or {"error": {"kind": …, "detail": …}}. \
             The kind is argument_refused when the line is at fault (a line that \
             does not read, a command that is not there, an argument the command \
-            or the device refuses) and device_refused otherwise, as a scenario's \
-            steps name them. A blank line \
+            or the device refuses) and device_refused otherwise. A blank line \
             is skipped and answered by nothing. The session ends with standard \
             input, or when it is interrupted (Ctrl-C, or SIGTERM), and lets go of \
             any finger, key or button its lines left down. A line the interrupt \

@@ -18,7 +18,7 @@ struct StatementTreeTests {
     @Test("a closure a verb runs, a branch, a try and a procedure called stand under the statement that holds them")
     func everyHeldBodyStandsUnderItsStatement() throws {
         // Given
-        let scenario = try document(of: """
+        let scenario = """
         uses: [Enact]
         procedures:
           main:
@@ -54,10 +54,10 @@ struct StatementTreeTests {
             body:
               - let: name
                 value: 1
-        """)
+        """
         
         // When
-        let sut = StatementTree(procedures: scenario.procedures, entry: entry).addresses.map(\.description)
+        let sut = try statements(of: scenario).addresses.map(\.description)
         
         // Then
         #expect(Set(sut).isSuperset(of: [
@@ -70,7 +70,7 @@ struct StatementTreeTests {
     @Test("a statement writing into a path is called by the path's head, as the run calls it")
     func aWriteIsCalledByItsHead() throws {
         // Given
-        let scenario = try document(of: """
+        let scenario = """
         uses: [Enact]
         procedures:
           main:
@@ -81,10 +81,10 @@ struct StatementTreeTests {
                 value: { dictionary: [] }
               - set: 'tally["a"]'
                 value: 1
-        """)
+        """
         
         // When
-        let sut = StatementTree(procedures: scenario.procedures, entry: entry).addresses.map(\.description)
+        let sut = try statements(of: scenario).addresses.map(\.description)
         
         // Then
         #expect(Set(sut) == ["tally"])
@@ -93,7 +93,7 @@ struct StatementTreeTests {
     @Test("the statements of a procedure called inside itself stand under every call of it")
     func aRecursiveCallHoldsItsProcedure() throws {
         // Given
-        let scenario = try document(of: """
+        let scenario = """
         uses: [Enact]
         procedures:
           main:
@@ -107,10 +107,10 @@ struct StatementTreeTests {
                 value: 1
               - let: again
                 value: { call: { procedure: walk } }
-        """)
+        """
         
         // When
-        let sut = StatementTree(procedures: scenario.procedures, entry: entry)
+        let sut = try statements(of: scenario)
         
         // Then
         #expect(sut.contains(StatementAddress(["first", "again", "again", "step"])))
@@ -121,7 +121,7 @@ struct StatementTreeTests {
     @Test("a procedure its result calls again holds no more than it stands under, so an address off the tree is refused")
     func aRecursiveResultEnds() throws {
         // Given
-        let scenario = try document(of: """
+        let scenario = """
         uses: [Enact]
         procedures:
           main:
@@ -136,10 +136,10 @@ struct StatementTreeTests {
             result: { call: { procedure: bounce } }
           bounce:
             result: { call: { procedure: walk } }
-        """)
+        """
         
         // When
-        let sut = StatementTree(procedures: scenario.procedures, entry: entry)
+        let sut = try statements(of: scenario)
         
         // Then
         #expect(sut.contains(StatementAddress(["first", "step"])))
@@ -149,7 +149,7 @@ struct StatementTreeTests {
     @Test("a statement calling two procedures inside themselves holds the statements of both")
     func twoRecursiveCallsAtOneStatement() throws {
         // Given
-        let scenario = try document(of: """
+        let scenario = """
         uses: [Enact]
         procedures:
           main:
@@ -165,10 +165,10 @@ struct StatementTreeTests {
             body:
               - let: both
                 value: { call: { procedure: one, arguments: [ { call: { procedure: two } } ] } }
-        """)
+        """
         
         // When
-        let sut = StatementTree(procedures: scenario.procedures, entry: entry)
+        let sut = try statements(of: scenario)
         
         // Then
         #expect(sut.contains(StatementAddress(["first", "inner", "both", "inner"])))
@@ -178,7 +178,7 @@ struct StatementTreeTests {
     @Test("a call inside itself under another one's arguments leaves the outer call's statements reachable")
     func aRecursiveCallInsideAnotherOnesArguments() throws {
         // Given
-        let scenario = try document(of: """
+        let scenario = """
         uses: [Enact]
         procedures:
           main:
@@ -202,10 +202,10 @@ struct StatementTreeTests {
                   call:
                     procedure: walk
                     arguments: [ { closure: { body: [ { let: s, value: { call: { procedure: walk } } } ] } } ]
-        """)
+        """
         
         // When
-        let sut = StatementTree(procedures: scenario.procedures, entry: entry)
+        let sut = try statements(of: scenario)
         
         // Then
         #expect(sut.contains(StatementAddress(["first", "a", "s", "x"])))

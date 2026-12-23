@@ -29,11 +29,9 @@ public struct SearchPathStore: ScenarioStore {
     
     // MARK: - Private
     // A hidden file or folder is not the author's scenario, so the search
-    // does not go into one, and a file that does not read is no text.
+    // does not go into one.
     private static func sources(under root: URL) throws -> [ScenarioSource] {
-        var isDirectory: ObjCBool = false
-        
-        guard FileManager.default.fileExists(atPath: root.path, isDirectory: &isDirectory), isDirectory.boolValue,
+        guard isFolder(root.path),
               let found = FileManager.default.enumerator(atPath: root.path) else {
             throw ScenarioLookupError.noDirectory(path: root.relativePath)
         }
@@ -48,11 +46,15 @@ public struct SearchPathStore: ScenarioStore {
             }
         }
         
-        return files.sorted().compactMap { file in
-            let url = root.appendingPathComponent(file)
-            guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-            
-            return ScenarioSource(name: ScenarioHeader(text).module, file: url.relativePath, text: text)
-        }
+        return files.sorted()
+            .map { file in root.appendingPathComponent(file).relativePath }
+            .filter { file in !isFolder(file) }
+            .map { file in ScenarioSource(reading: file) }
+    }
+    
+    private static func isFolder(_ path: String) -> Bool {
+        var isDirectory: ObjCBool = false
+        
+        return FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) && isDirectory.boolValue
     }
 }

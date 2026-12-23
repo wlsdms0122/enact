@@ -27,17 +27,16 @@ public struct ScenarioEntry: Sendable {
     
     // MARK: - Initializer
     // None where the scenario declares no public `main`.
-    init?(named scenario: String, among documents: [String: ScenarioDocument], vocabulary: EnactVocabulary) {
-        guard let root = documents[scenario], let entry = root.entry, let procedure = root.module.procedures[entry] else {
-            return nil
-        }
+    init?(of root: ScenarioDocument, named scenario: String, among documents: [ScenarioDocument], vocabulary: EnactVocabulary) {
+        guard let entry = root.entry, let procedure = root.module.procedures[entry] else { return nil }
         
         self.scenario = scenario
         self.name = entry
         self.statements = StatementTree(
-            procedures: documents.values.reduce(into: [:]) { procedures, document in
+            procedures: documents.reduce(into: [:]) { procedures, document in
                 procedures.merge(document.procedures) { declared, _ in declared }
             },
+            library: vocabulary.linkables,
             entry: entry
         )
         self.parameters = procedure.signature.parameters

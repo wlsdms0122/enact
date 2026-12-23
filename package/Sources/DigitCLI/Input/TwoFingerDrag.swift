@@ -22,10 +22,12 @@ package struct TwoFingerDrag: DeviceCommand {
     )
     
     @OptionGroup package var target: DeviceOption
-    @Option(help: "x,y the first finger starts at") package var from: Point
-    @Option(help: "x,y the first finger ends at") package var to: Point
-    @Option(name: .customLong("second-from"), help: "x,y the second finger starts at") package var secondFrom: Point
-    @Option(name: .customLong("second-to"), help: "x,y the second finger ends at") package var secondTo: Point
+    @Option(parsing: .unconditional, help: "x,y the first finger starts at") package var from: Point
+    @Option(parsing: .unconditional, help: "x,y the first finger ends at") package var to: Point
+    @Option(name: .customLong("second-from"), parsing: .unconditional, help: "x,y the second finger starts at")
+    package var secondFrom: Point
+    @Option(name: .customLong("second-to"), parsing: .unconditional, help: "x,y the second finger ends at")
+    package var secondTo: Point
     @Option(help: "how long the gesture takes") package var duration: Double = 0.5
     
     // MARK: - Initializer

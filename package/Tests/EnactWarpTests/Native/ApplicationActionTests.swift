@@ -25,7 +25,7 @@ struct ApplicationActionTests {
         ("activate_app", "{ bundle_id: com.example.app }", "ActivateAppOperator(bundleID: \"com.example.app\")"),
         ("terminate_app", "{ bundle_id: com.example.app }", "TerminateAppOperator(bundleID: \"com.example.app\")"),
         ("uninstall_app", "{ bundle_id: com.example.app }", "UninstallAppOperator(bundleID: \"com.example.app\")"),
-        ("install_app", "{ path: /tmp/App.app }", "InstallAppOperator(path: \"/tmp/App.app\")"),
+        ("install_app", "{ path: /etc/hosts }", "InstallAppOperator(path: \"/etc/hosts\")"),
         ("open_url", "{ url: \"myapp://home\" }", "OpenURLOperator(url: myapp://home)"),
         (
             "push_notification",
@@ -94,6 +94,8 @@ struct ApplicationActionTests {
     
     @Test("what the device refuses of an argument is the scenario's refusal", arguments: [
         ("open_url", "{ url: \"\" }"),
+        ("open_url", "{ url: \"hello world\" }"),
+        ("terminate_app", "{ bundle_id: \"\" }"),
         ("push_notification", "{ bundle_id: com.example.app, payload: {} }")
     ])
     func aRefusedArgument(_ procedure: String, _ arguments: String) async throws {

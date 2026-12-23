@@ -24,7 +24,7 @@ package struct MoveSlider: DeviceCommand {
     )
     
     @OptionGroup package var target: DeviceOption
-    @Option(help: "the slider's frame as x,y,width,height") package var frame: Element.Frame
+    @Option(parsing: .unconditional, help: "the slider's frame as x,y,width,height") package var frame: Element.Frame
     @Option(help: "where it stands now, 0…1") package var from: Double
     @Option(help: "where to leave it, 0…1") package var to: Double
     @Option(help: "how long the drag takes") package var duration: Double = 0.4

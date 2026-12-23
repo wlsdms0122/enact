@@ -10,7 +10,8 @@ import Foundation
 import Warp
 
 // The snapshots ordered by how far the middle of each is from a point of the
-// screen, given as fractions of its width and height, the nearest first.
+// screen, given as fractions of its width and height, the nearest first. One with no
+// area stands nowhere, and comes after the others.
 struct NearestQuery: Warp.Query {
     enum Parameters: Int, ParameterSet {
         case elements
@@ -71,6 +72,8 @@ struct NearestQuery: Warp.Query {
     }
     
     private func distance(of snapshot: Snapshot, to point: Point) -> Double {
+        guard !snapshot.frame.isEmpty else { return .infinity }
+        
         let middle = snapshot.frame.center
         
         return (middle.x - point.x) * (middle.x - point.x) + (middle.y - point.y) * (middle.y - point.y)

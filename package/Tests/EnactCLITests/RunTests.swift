@@ -7,9 +7,10 @@
 
 import Foundation
 import Testing
+@testable import Enact
 @testable import EnactCLI
 
-@Suite("run reads each input once")
+@Suite("run reads each input once, and says whether it did what it was asked")
 struct RunTests {
     // MARK: - Property
     // MARK: - Initializer
@@ -33,6 +34,56 @@ struct RunTests {
         
         // When / Then
         #expect(throws: (any Error).self) { try Run.read(sut) }
+    }
+    
+    @Test("an input takes one value, so the scenario may be written after it", arguments: [
+        ["--input", "user=me", "Login", "--path", "flows"],
+        ["--input=user=me", "Login", "--path", "flows"],
+        ["Login", "--path", "flows", "--input", "user=me"]
+    ])
+    func anInputTakesOneValue(_ arguments: [String]) throws {
+        // When
+        let sut = try Run.parse(arguments)
+        
+        // Then
+        #expect(sut.scenario.scenario == "Login")
+        #expect(try Run.read(sut.inputs) == ["user": "me"])
+    }
+    
+    @Test("an input is given as often as there are inputs")
+    func anInputIsRepeated() throws {
+        // When
+        let sut = try Run.parse(["--input", "user=me", "--input", "pin=-1", "Login"])
+        
+        // Then
+        #expect(try Run.read(sut.inputs) == ["user": "me", "pin": "-1"])
+    }
+    
+    @Test("a run succeeded where it completed, nothing failed and no record was lost", arguments: [
+        (.completed, [], nil, true),
+        (.completed, ["pay"], nil, false),
+        (.completed, [], "no room", false),
+        (.aborted, ["pay"], nil, false),
+        (.aborted, [], nil, false),
+        (.refused, [], nil, false)
+    ] as [(Report.Outcome, [String], String?, Bool)])
+    func aRunSucceeded(_ outcome: Report.Outcome, _ failures: [String], _ lost: String?, _ succeeded: Bool) {
+        // Given
+        var report = Report(
+            scenario: "Pay",
+            device: "d",
+            outcome: outcome,
+            failures: failures,
+            durationMs: 1,
+            steps: [],
+            result: nil,
+            recordings: []
+        )
+        
+        report.lostReport = lost
+        
+        // When / Then
+        #expect(Run.succeeded(report) == succeeded)
     }
     
     // MARK: - Private

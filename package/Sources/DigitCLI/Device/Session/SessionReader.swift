@@ -9,8 +9,8 @@ import Digit
 import Foundation
 
 // Hands a session's lines over one at a time until standard input ends, an
-// interrupt or a termination signal arrives, or a line cannot be answered, and
-// lets go of what the lines left down on the device.
+// interrupt or a termination signal arrives, or whoever reads the answers is
+// gone, and lets go of what the lines left down on the device.
 package struct SessionReader: Sendable {
     // MARK: - Property
     // MARK: - Initializer
@@ -19,6 +19,7 @@ package struct SessionReader: Sendable {
     // MARK: - Public
     package func forEachLine(
         of handle: FileHandle = .standardInput,
+        answeringTo output: FileHandle = .standardOutput,
         on device: Device,
         _ body: @escaping @Sendable (Data) async throws -> Void
     ) async throws {
@@ -46,6 +47,11 @@ package struct SessionReader: Sendable {
                     
                     try await body(line)
                 }
+                
+                return !Task.isCancelled
+            }
+            let leaving = Task {
+                if await OutputReader(of: output).goes() { answering.cancel() }
             }
             let stopping = Task {
                 await signals.wait()
@@ -57,9 +63,14 @@ package struct SessionReader: Sendable {
                 signals.disarm()
                 answering.cancel()
             }
-            defer { stopping.cancel() }
+            defer {
+                stopping.cancel()
+                leaving.cancel()
+            }
             
-            try await answering.value
+            guard try await answering.value || signals.hasArrived else {
+                throw UnansweredLine(reason: "whoever reads the answers is gone")
+            }
         }
     }
     

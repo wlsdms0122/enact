@@ -49,6 +49,9 @@ extension Report {
         if let reportPath {
             lines.append("")
             lines.append("  report    \(reportPath)")
+        } else if let lostReport {
+            lines.append("")
+            lines.append("  lost      the report: \(lostReport)")
         }
         
         return lines.joined(separator: "\n")

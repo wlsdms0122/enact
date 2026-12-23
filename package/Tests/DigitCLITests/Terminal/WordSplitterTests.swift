@@ -28,8 +28,12 @@ struct WordSplitterTests {
             (#"type-text a\ b"#, ["type-text", "a b"]),
             (#"type-text pre"mid dle"'post'"#, ["type-text", "premid dlepost"]),
             (#"type-text "" ''"#, ["type-text", "", ""]),
-            ("type-text 닭값 '꽃밭에 왔어요'", ["type-text", "닭값", "꽃밭에 왔어요"])
-        ]
+            ("type-text 닭값 '꽃밭에 왔어요'", ["type-text", "닭값", "꽃밭에 왔어요"]),
+            (#"set-pasteboard "\$5 \`a\`""#, ["set-pasteboard", "$5 `a`"]),
+            ("type-text a\u{3000}b\u{A0}c", ["type-text", "a\u{3000}b\u{A0}c"]),
+            ("tap --point 1,2\r", ["tap", "--point", "1,2"]),
+            ("\r", [])
+        ] as [(String, [String])]
     )
     func lineSplitsIntoWords(line: String, words: [String]) throws {
         // When

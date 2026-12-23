@@ -60,9 +60,8 @@ struct ScreenChange {
     // takes in the row of predicted words above the keys, nil where it does
     // not show.
     private static func keyboardTop(of screen: ObservedScreen) -> Double? {
-        let topmost = screen.elements
-            .filter { element in element.snapshot.role == .key }
-            .map(\.snapshot.frame)
+        let topmost = screen.keys
+            .map(\.frame)
             .min { one, other in one.y < other.y }
         
         return topmost.map { frame in frame.y - frame.height }

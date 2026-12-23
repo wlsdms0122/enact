@@ -24,10 +24,18 @@ struct ElementSnapshotTests {
         @objc let children: [Node]
         
         // MARK: - Initializer
-        init(type: Int, traits: UInt64 = 0, label: String? = nil, identifier: String? = nil, value: Any? = nil, children: [Node] = []) {
+        init(
+            type: Int,
+            traits: UInt64 = 0,
+            frame: NSRect = NSRect(x: 1, y: 2, width: 3, height: 4),
+            label: String? = nil,
+            identifier: String? = nil,
+            value: Any? = nil,
+            children: [Node] = []
+        ) {
             self.elementType = NSNumber(value: type)
             self.traits = NSNumber(value: traits)
-            self.frame = NSValue(rect: NSRect(x: 1, y: 2, width: 3, height: 4))
+            self.frame = NSValue(rect: frame)
             self.identifier = identifier
             self.label = label
             self.value = value
@@ -54,6 +62,19 @@ struct ElementSnapshotTests {
         #expect(sut.frame == Element.Frame(x: 1, y: 2, width: 3, height: 4))
         #expect(sut.children.map(\.role) == [.button])
         #expect(sut.children.map(\.label) == ["General"])
+    }
+    
+    @Test("an element off the screen, whose frame is not finite, stands nowhere and can be written")
+    func anInfiniteFrameIsNowhere() {
+        // Given
+        let cell = Node(type: 75, frame: .null, label: "General")
+        
+        // When
+        let sut = Element(snapshot: cell)
+        
+        // Then
+        #expect(sut.frame == Element.Frame(x: 0, y: 0, width: 0, height: 0))
+        #expect(throws: Never.self) { try JSONEncoder().encode(sut) }
     }
     
     @Test("a value the snapshot holds as a number is its text")

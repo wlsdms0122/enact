@@ -46,14 +46,13 @@ struct DeviceStage {
         defer { try? FileManager.default.removeItem(at: directory) }
         
         let vocabulary = try EnactVocabulary.shipped.get()
-        let scenario = try document(of: text)
         
         return await ScenarioRunner(vocabulary: vocabulary).run(
             try await image(of: text),
             entry: entry,
             arguments: arguments,
             scenario: "test",
-            statements: StatementTree(procedures: scenario.procedures, entry: entry),
+            statements: try statements(of: text),
             device: environment.device,
             lock: lock ?? DeviceLock(directory: directory.appendingPathComponent("run-lock")),
             outputDirectory: environment.outputDirectory,

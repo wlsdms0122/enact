@@ -12,9 +12,10 @@ import Foundation
 
 extension ObservedScreen {
     // MARK: - Property
-    // The software keyboard's keys the look shows.
+    // The software keyboard's keys the look shows. One with no area says nothing of where
+    // the keyboard is.
     var keys: [Snapshot] {
-        elements.map(\.snapshot).filter { snapshot in snapshot.role == .key }
+        elements.map(\.snapshot).filter { snapshot in snapshot.role == .key && !snapshot.frame.isEmpty }
     }
     
     // MARK: - Public

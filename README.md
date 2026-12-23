@@ -26,7 +26,7 @@ enact run … --stop-before <address>    # end before a statement, carrying out 
 enact run … --keep-caught-evidence     # keep the evidence of a failure a try caught, which goes by default
 enact eval <Module.query> --path <dir> --look <failed.json>   # a query of a screen against a look a failure left, no device
 enact check <scenario>                 # read and build only, no device: the same code as a run's first moment
-enact graph <scenario>                 # what it calls, and what it can ask a device to do
+enact graph <scenario>                 # the scenarios it reaches, and what each calls and can ask a device to do
 enact device <op> --udid <udid>        # direct device ops (tap, describe-ui, …)
 enact device stream-video --udid <udid> | ffplay -f h264 -
                                        # the screen live

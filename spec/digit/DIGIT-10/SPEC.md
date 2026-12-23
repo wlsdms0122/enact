@@ -14,7 +14,7 @@ The gestures of [DIGIT-4](../DIGIT-4/SPEC.md) move one finger, and two of them s
 
 `two-finger-drag --udid <udid> --from <x,y> --to <x,y> --second-from <x,y> --second-to <x,y> [--duration <seconds>]` is the gesture. The duration is 0.5 where it is left out.
 
-Both fingers go down at once, move in a straight line over the duration, come to rest, and lift at once, as in a [drag](../DIGIT-4/SPEC.md#gestures). One of the two may stay where it is. The duration is positive, and a gesture in which neither finger moves, or in which both begin or both end at one point, is `argument_refused`.
+Both fingers go down at once, move in a straight line over the duration, come to rest, and lift at once, as in a [drag](../DIGIT-4/SPEC.md#gestures). One of the two may stay where it is. The duration and how far each finger goes are bounded as [a stroke's](../DIGIT-4/SPEC.md#gestures) are, and a gesture in which neither finger moves, or in which both begin or both end at one point, is `argument_refused`.
 
 A touch of two fingers does not come from an edge ([DIGIT-9](../DIGIT-9/SPEC.md#the-edge-of-the-screen)).
 

@@ -35,6 +35,16 @@ struct InputActionTests {
             "MoveSliderOperator(frame: Digit.Element.Frame(x: 100.0, y: 210.0, width: 200.0, height: 20.0), from: 0.5, to: 0.75, duration: 0.4)"
         ),
         (
+            "move_slider",
+            "{ on: \(snapshotLiteral(role: "slider", value: "50 %", track: (100, 210, 200, 20))), value: 0.75 }",
+            "MoveSliderOperator(frame: Digit.Element.Frame(x: 100.0, y: 210.0, width: 200.0, height: 20.0), from: 0.5, to: 0.75, duration: 0.4)"
+        ),
+        (
+            "move_slider",
+            "{ on: \(snapshotLiteral(role: "slider", value: "50\u{00A0}%", track: (100, 210, 200, 20))), value: 0.75 }",
+            "MoveSliderOperator(frame: Digit.Element.Frame(x: 100.0, y: 210.0, width: 200.0, height: 20.0), from: 0.5, to: 0.75, duration: 0.4)"
+        ),
+        (
             "press_key",
             "{ key: return, modifiers: [ { case: command }, { case: shift } ] }",
             "PressKeyOperator(press: Digit.KeyPress(code: 40, shifted: false), modifiers: [Digit.Modifier.command, Digit.Modifier.shift])"
@@ -73,8 +83,13 @@ struct InputActionTests {
         ),
         (
             "drag_on",
-            "{ on: \(snapshotLiteral(frame: (100, 300, 80, 10))), direction: { case: up } }",
-            "DragOperator(stroke: Digit.Stroke(start: Digit.Point(x: 140.0, y: 308.0), end: Digit.Point(x: 140.0, y: 302.0), duration: 0.2))"
+            "{ on: \(snapshotLiteral(frame: (100, 300, 80, 20))), direction: { case: up } }",
+            "DragOperator(stroke: Digit.Stroke(start: Digit.Point(x: 140.0, y: 316.0), end: Digit.Point(x: 140.0, y: 304.0), duration: 0.2))"
+        ),
+        (
+            "drag_toward",
+            "{ on: \(snapshotLiteral(frame: (0, 100, 400, 600))), element: \(snapshotLiteral(frame: (500, 300, 80, 40))) }",
+            "DragOperator(stroke: Digit.Stroke(start: Digit.Point(x: 320.0, y: 400.0), end: Digit.Point(x: 80.0, y: 400.0), duration: 0.2))"
         ),
         (
             "drag",
@@ -165,6 +180,21 @@ struct InputActionTests {
         #expect([pinch.first.start, pinch.first.end, pinch.second.start, pinch.second.end].allSatisfy { point in point.y == 700 })
     }
     
+    @Test("a pinch over what the edge of the screen cuts is measured by the width it shows")
+    func aPinchIsByTheWidthShown() async throws {
+        // Given
+        let sut = try DeviceStage()
+
+        // When
+        _ = try await sut.run(verbCall("pinch", "{ on: \(snapshotLiteral(frame: (200, 100, 400, 200))), scale: 2 }"))
+
+        // Then
+        let pinch = try #require(sut.backend.performed.first as? TwoFingerDragOperator)
+
+        #expect(abs(pinch.second.end.x - pinch.first.end.x - 120) < 1e-9)
+        #expect(abs((pinch.first.end.x + pinch.second.end.x) / 2 - 300) < 1e-9)
+    }
+
     @Test("a pinch by no scale is refused, and the device is not touched", arguments: [0.0, -1, 1])
     func aPinchByNoScaleIsRefused(_ scale: Double) async throws {
         // Given
@@ -188,7 +218,23 @@ struct InputActionTests {
         ("swipe_on", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), direction: { case: up } }", "off the screen"),
         ("drag_on", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), direction: { case: up } }", "off the screen"),
         ("drag_on", "{ on: \(snapshotLiteral(frame: (0, 770, 400, 30))), direction: { case: up } }", "clear of the edge"),
-        ("pinch", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), scale: 2 }", "off the screen")
+        ("drag_on", "{ on: \(snapshotLiteral(frame: (100, 300, 80, 10))), direction: { case: up } }", "too little"),
+        ("swipe_on", "{ on: \(snapshotLiteral(frame: (100, 300, 10, 80))), direction: { case: left } }", "too little"),
+        (
+            "drag_toward",
+            "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), element: \(snapshotLiteral(frame: (10, 1000, 80, 40))) }",
+            "off the screen"
+        ),
+        ("pinch", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), scale: 2 }", "off the screen"),
+        ("tap", "{ on: \(snapshotLiteral(frame: (0, 0, 0, 0))) }", "no width or no height"),
+        ("long_press", "{ on: \(snapshotLiteral(frame: (0, 0, 0, 0))) }", "no width or no height"),
+        ("swipe_on", "{ on: \(snapshotLiteral(frame: (0, 0, 0, 0))), direction: { case: up } }", "off the screen"),
+        ("pinch", "{ on: \(snapshotLiteral(frame: (0, 0, 0, 0))), scale: 2 }", "off the screen"),
+        (
+            "drag_toward",
+            "{ on: \(snapshotLiteral(frame: (0, 100, 400, 600))), element: \(snapshotLiteral(frame: (0, 0, 0, 0))) }",
+            "no width or no height"
+        )
     ])
     func anUnfitPressIsRefused(_ procedure: String, _ arguments: String, _ said: String) async throws {
         // Given
@@ -207,6 +253,39 @@ struct InputActionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    @Test("drag_toward makes no stroke for an element already inside, or one whose move is too short to be read as a drag", arguments: [
+        (10.0, 300.0, 80.0, 40.0),
+        (10.0, 97.0, 80.0, 590.0)
+    ])
+    func aNeedlessDragIsNotMade(_ x: Double, _ y: Double, _ width: Double, _ height: Double) async throws {
+        // Given
+        let sut = try DeviceStage()
+        let element = snapshotLiteral(frame: (x, y, width, height))
+
+        // When
+        let result = try await sut.run(
+            verbCall("drag_toward", "{ on: \(snapshotLiteral(frame: (0, 100, 400, 600))), element: \(element) }")
+        )
+
+        // Then
+        #expect(result == .null)
+        #expect(sut.backend.performed.isEmpty)
+    }
+
+    @Test("a press far past any screen is refused as one off the screen")
+    func aPressFarOffTheScreenIsRefused() async throws {
+        // Given
+        let sut = try DeviceStage()
+
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            _ = try await sut.run(verbCall("tap", "{ on: \(snapshotLiteral(frame: (1e19, 200, 80, 40))) }"))
+        }
+
+        // Then
+        #expect(try #require(refusal).kind == .referenceUnfit)
+    }
+
     @Test("a press is refused where an element other than its snapshot, or none, answers, and the device is not touched", arguments: [
         ("tap", [Element(label: "Pay", role: .button, frame: Element.Frame(x: 100, y: 210, width: 80, height: 40))], "'Pay' answers there"),
         ("tap", [Element(label: "Sheet", role: .container, frame: Element.Frame(x: 90, y: 190, width: 100, height: 60))], "'Sheet' answers there"),
@@ -226,6 +305,24 @@ struct InputActionTests {
         
         #expect(failure.kind == .referenceUnfit)
         #expect(failure.detail.contains(said), "\(failure.detail)")
+        #expect(sut.backend.performed.isEmpty)
+    }
+    
+    @Test("a press is refused where what answers has no width or height, as nothing says it is inside the snapshot")
+    func aPressWhereAnUnplacedElementAnswersIsRefused() async throws {
+        // Given
+        let sut = try DeviceStage(elements: [
+            Element(label: "Unplaced", role: .text, frame: Element.Frame(x: 0, y: 0, width: 0, height: 0))
+        ])
+        let arguments = "{ on: \(snapshotLiteral(frame: (0, 0, 400, 400))), at: { struct: { x: 0, y: 0 } } }"
+        
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            _ = try await sut.run(verbCall("tap", arguments))
+        }
+        
+        // Then
+        #expect(try #require(refusal).kind == .referenceUnfit)
         #expect(sut.backend.performed.isEmpty)
     }
     
@@ -250,6 +347,7 @@ struct InputActionTests {
     
     @Test("a slider is moved along its rail from where its value says the thumb is", arguments: [
         snapshotLiteral(role: "slider", value: "50%"),
+        snapshotLiteral(role: "slider", value: "50%", track: (0, 0, 0, 0)),
         snapshotLiteral(role: "slider", value: "loud", track: (100, 210, 200, 20)),
         snapshotLiteral(role: "slider", value: "72", track: (100, 210, 200, 20)),
         snapshotLiteral(role: "slider", value: "150%", track: (100, 210, 200, 20))
@@ -265,6 +363,23 @@ struct InputActionTests {
         
         // Then
         #expect(try #require(refusal).kind == .referenceUnfit)
+    }
+    
+    @Test("a rail with no width or no height is not told as no rail", arguments: [
+        (snapshotLiteral(role: "slider", value: "50%"), "no slider rail"),
+        (snapshotLiteral(role: "slider", value: "50%", track: (100, 210, 200, 0)), "no width or no height")
+    ])
+    func aFlatRailIsToldApart(_ snapshot: String, _ expected: String) async throws {
+        // Given
+        let sut = try DeviceStage()
+        
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            _ = try await sut.run(verbCall("move_slider", "{ on: \(snapshot), value: 1 }"))
+        }
+        
+        // Then
+        #expect(try #require(refusal).detail.contains(expected))
     }
     
     // MARK: - Private
