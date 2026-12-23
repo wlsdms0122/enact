@@ -9,15 +9,16 @@ import ArgumentParser
 import Foundation
 
 // Splits a line into words as a POSIX shell does, with quoting and escapes and
-// nothing expanded: blanks separate words, single quotes keep everything
-// literally, double quotes keep everything but `\"` and `\\`, and a backslash
-// outside quotes keeps the next character.
+// nothing expanded: spaces and tabs separate words, single quotes keep everything
+// literally, double quotes keep everything but a backslash before `"`, `\`, `$` or
+// a backquote, and a backslash outside quotes keeps the next character. A carriage
+// return at the end is the line's, as one of a file from elsewhere ends.
 struct WordSplitter {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Public
     func split(_ line: String) throws -> [String] {
-        let characters = Array(line)
+        let characters = Array(line.hasSuffix("\r") ? line.dropLast() : line[...])
         var words: [String] = []
         var word: String?
         var index = 0
@@ -26,7 +27,7 @@ struct WordSplitter {
             let character = characters[index]
             index += 1
             
-            if character.isWhitespace {
+            if character == " " || character == "\t" {
                 if let word { words.append(word) }
                 
                 word = nil
@@ -83,7 +84,7 @@ struct WordSplitter {
             case "\"":
                 return (quoted, index)
             
-            case "\\" where index < characters.count && ["\"", "\\"].contains(characters[index]):
+            case "\\" where index < characters.count && ["\"", "\\", "$", "`"].contains(characters[index]):
                 quoted.append(characters[index])
                 index += 1
             

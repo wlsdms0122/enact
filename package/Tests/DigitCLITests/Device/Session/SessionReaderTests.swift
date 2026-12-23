@@ -74,6 +74,56 @@ struct SessionReaderTests {
         try pipe.fileHandleForWriting.close()
     }
     
+    @Test("whoever reads the answers going ends it while its input is still open", .timeLimit(.minutes(1)))
+    func goneReaderReleases() async throws {
+        // Given
+        let backend = ReleaseBackend()
+        let pipe = Pipe()
+        let answers = Pipe()
+        let reading = answers.fileHandleForReading
+        pipe.fileHandleForWriting.write(Data("a\n".utf8))
+        
+        // When / Then
+        await #expect(throws: UnansweredLine.self) {
+            try await sut.forEachLine(
+                of: pipe.fileHandleForReading,
+                answeringTo: answers.fileHandleForWriting,
+                on: Device(backend: backend)
+            ) { _ in
+                try reading.close()
+            }
+        }
+        #expect(backend.releases == 1)
+        
+        try pipe.fileHandleForWriting.close()
+    }
+    
+    @Test("a caller on one socket that has sent its last line and still reads has every line answered")
+    func halfClosedSocketIsStillRead() async throws {
+        // Given
+        let backend = ReleaseBackend()
+        var ends: [Int32] = [0, 0]
+        
+        try #require(socketpair(AF_UNIX, SOCK_STREAM, 0, &ends) == 0)
+        
+        let session = FileHandle(fileDescriptor: ends[0], closeOnDealloc: true)
+        let caller = FileHandle(fileDescriptor: ends[1], closeOnDealloc: true)
+        
+        try caller.write(contentsOf: Data("a\nb\n".utf8))
+        shutdown(caller.fileDescriptor, SHUT_WR)
+        
+        // When
+        try await sut.forEachLine(of: session, answeringTo: session, on: Device(backend: backend)) { line in
+            // Longer than the reader is left unasked about.
+            try await Task.sleep(for: .milliseconds(400))
+            try session.write(contentsOf: line + Data("\n".utf8))
+        }
+        
+        // Then
+        #expect(String(decoding: caller.availableData, as: UTF8.self) == "a\nb\n")
+        #expect(backend.releases == 1)
+    }
+    
     @Test("a termination signal ends it while its input is still open, and the lines after the one in hand are not done")
     func signalReleases() async throws {
         // Given

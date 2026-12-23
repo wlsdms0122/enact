@@ -87,6 +87,35 @@ struct SessionInterpreterTests {
         #expect(refusal?.kind == .argumentRefused)
     }
     
+    @Test("a session carries every command that does one thing to a device, and no other")
+    func theCommandsASessionCarries() throws {
+        // Given
+        let left: Set<String> = [
+            "list", "resolve", "lock-path", "create", "clone", "delete", "boot", "shutdown", "reboot", "erase",
+            "record-video", "record-log", "stream-video", "record-input", "session"
+        ]
+        let carried: Set<String> = [
+            "capabilities", "install-app", "uninstall-app", "launch-app", "activate-app", "terminate-app", "app-state",
+            "list-apps", "app-container", "app-groups", "push-notification", "open-url", "describe-ui", "describe-screen",
+            "screenshot", "tap", "long-press", "swipe", "drag", "two-finger-drag", "touch", "type-text", "press-key", "key",
+            "press-button", "long-press-button", "button", "release-input", "move-slider", "respond-biometric",
+            "set-appearance", "set-content-size", "set-contrast", "set-privacy", "set-location", "set-status-bar",
+            "set-orientation", "set-hinge", "set-hardware-keyboard", "set-keyboard-language", "app-accessibility",
+            "set-app-accessibility", "add-media", "add-certificate", "reset-keychain", "read-pasteboard", "set-pasteboard"
+        ]
+        let sut = SessionInterpreter(udid: "UDID")
+        let commands = Set(DeviceGroup.configuration.subcommands.compactMap { command in command.configuration.commandName })
+        
+        // When
+        let refusal = #expect(throws: SessionFailure.self) { _ = try sut.command(Data("fly".utf8)) }
+        let detail = try #require(refusal).detail
+        let told = detail.components(separatedBy: "These are: ").last?.components(separatedBy: ", ") ?? []
+        
+        // Then
+        #expect(Set(told) == carried)
+        #expect(commands == carried.union(left))
+    }
+    
     @Test("a line the end of the session stopped is answered by nothing, and one that was refused or failed by why", arguments: [
         (DigitError.interrupted, true, nil),
         (DigitError.commandFailed(command: "tap", message: "the connection closed"), true, nil),
