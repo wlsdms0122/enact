@@ -14,7 +14,7 @@ public struct KeyOperator: Operator {
     public static let operation = Operation.key
     
     public let phase: PressPhase
-    public let code: UInt32
+    let code: UInt32
     
     // MARK: - Initializer
     public init(_ phase: PressPhase, named name: String) throws {

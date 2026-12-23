@@ -154,7 +154,7 @@ extension Invocation {
             throw StepFailure(
                 .argumentRefused,
                 "\(key.declared.name): no key called '\(written)', a character or one of "
-                    + KeyboardLayout.named.keys.sorted().joined(separator: ", ")
+                    + KeyboardLayout.names.joined(separator: ", ")
             )
         }
         

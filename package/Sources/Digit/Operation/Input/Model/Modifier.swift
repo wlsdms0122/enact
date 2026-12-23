@@ -14,7 +14,7 @@ public enum Modifier: String, Sendable, CaseIterable {
     case command
     
     // MARK: - Property
-    public var code: UInt32 {
+    var code: UInt32 {
         switch self {
         case .control:
             return 224

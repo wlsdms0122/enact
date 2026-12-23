@@ -25,6 +25,19 @@ struct KeyPressTests {
         #expect(KeyPress(code: code) != nil)
     }
     
+    @Test("a press is of the key its name says, and a name no key has is refused with the names there are")
+    func aPressIsNamed() throws {
+        // When
+        let sut = try PressKeyOperator(named: "Return", modifiers: [.command])
+        let refusal = #expect(throws: DigitError.self) { try PressKeyOperator(named: "hyper") }
+        
+        // Then
+        #expect(sut.press == KeyboardLayout().press(named: "return"))
+        #expect(sut.modifiers == [.command])
+        #expect(refusal?.refusesArgument == true)
+        #expect(refusal?.description.contains("page-up") == true)
+    }
+    
     @Test("every modifier has a spelling of its own")
     func everyModifierIsSpelled() {
         // When / Then

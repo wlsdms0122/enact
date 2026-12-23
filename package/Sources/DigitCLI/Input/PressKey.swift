@@ -37,10 +37,6 @@ package struct PressKey: DeviceCommand {
     
     // MARK: - Private
     private func `operator`() throws -> PressKeyOperator {
-        guard let press = KeyboardLayout().press(named: key) else {
-            throw ValidationError("unknown key: \(key)")
-        }
-        
-        return PressKeyOperator(press: press, modifiers: modifiers)
+        try PressKeyOperator(named: key, modifiers: modifiers)
     }
 }
