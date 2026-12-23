@@ -115,6 +115,7 @@ struct DeviceTests {
                 .perform(note as (SetOrientationOperator) -> Void),
                 .perform(note as (SetHingeOperator) -> Void),
                 .perform(note as (SetHardwareKeyboardOperator) -> Void),
+                .perform(note as (SetKeyboardLanguageOperator) -> Void),
                 .perform(note as (SetAppAccessibilityOperator) -> Void),
                 .perform({ (operation: AppAccessibilityOperator) in self.note(operation); return .enabled }),
                 .perform(note as (AddMediaOperator) -> Void),
@@ -394,6 +395,7 @@ struct DeviceTests {
         try await sut.run(SetOrientationOperator(.landscapeLeft))
         try await sut.run(SetHingeOperator(.unfolded))
         try await sut.run(SetHardwareKeyboardOperator(.disconnected))
+        try await sut.run(try SetKeyboardLanguageOperator("ko"))
         try await sut.run(SetAppAccessibilityOperator(.enabled))
         _ = try await sut.run(AppAccessibilityOperator())
         try await sut.run(try AddMediaOperator(paths: ["/tmp/a.png"]))

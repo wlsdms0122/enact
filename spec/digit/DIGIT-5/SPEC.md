@@ -8,7 +8,7 @@ Text goes into a device in three ways: tapped on the keys of the software keyboa
 
 ## Motivation
 
-A hardware key says a letter of one layout, so text in another script cannot be pressed key by key, and a field that formats as it is typed into behaves differently when text is pasted. Whoever stands for a person needs the keyboard a person sees. What each way costs and what it cannot do differ, so each is an operation of its own. And some of what a person does to a device is on no screen: its buttons.
+A hardware key types by one layout at a time, so text of more than one script cannot be pressed key by key as it reads, and a field that formats as it is typed into behaves differently when text is pasted. Whoever stands for a person needs the keyboard a person sees. What each way costs and what it cannot do differ, so each is an operation of its own. And some of what a person does to a device is on no screen: its buttons.
 
 ## Rules
 
@@ -33,7 +33,7 @@ A key is named by a word or by the one character it types.
 | `volume-up`, `volume-down`, `volume-mute`, `power`, `context-menu`, `open`, `help`, `select`, `again`, `undo`, `cut`, `copy`, `paste`, `find`, `abort`, `props` | |
 | a letter, a digit or a mark of the US layout | the key that types it, with shift where it takes shift |
 
-A key is a place on the keyboard, named by what it types in the US layout. What it types on the device is by the layout the device has for its hardware keyboard, so the key `r` types ㄱ where that is Korean.
+A key is a place on the keyboard, named by what it types in the US layout. What it types on the device is by the layout of [the language its hardware keyboard has](#the-hardware-keyboard), so the key `r` types ㄱ where that is Korean.
 
 Where a key has two names, both are taken and the first is given. A word is read in any case. A name that is no key is `argument_refused`.
 
@@ -60,7 +60,11 @@ It is `device_refused` where no software keyboard is on the screen, or where a t
 
 What the keyboard itself does with its keys stays in the text, as a period for two spaces.
 
+### The hardware keyboard
+
 `set-hardware-keyboard --udid <udid> connected|disconnected` connects or disconnects the hardware keyboard. A connected one keeps the software keyboard away.
+
+`set-keyboard-language --udid <udid> <language>` sets the language of the hardware keyboard, and so the layout its keys type by and how the device composes what they type. The language is a tag of BCP 47, such as `ko`, `en-US` or `zh-Hans`, read in any case. It is `argument_refused` where it is empty, and `device_refused` where the device does not take it. Which languages a device takes is the device's, and a tag is not shortened to one it might take. An application launched after it is set types by it. One already running may follow in part or not at all until it is launched again.
 
 ### The pasteboard
 
@@ -73,13 +77,17 @@ A key and a button can be held down ([DIGIT-9](../DIGIT-9/SPEC.md)).
 ## Alternatives considered
 
 - **Taking a key by the name another vocabulary gives it**, such as the `code` a browser tells or the number a desktop does. Which vocabulary a caller has is the caller's, and a key would have two names. They also cross: the `Delete` of UI Events is `forward-delete` here, and `delete` is its `Backspace`.
+- **Following the language of the machine Digit runs on.** Which language a keyboard has is its caller's to choose, and that machine's keyboard is not the device's.
+- **The language as an option of `set-hardware-keyboard connected`.** Being connected and having a language change apart, and the option would mean nothing beside `disconnected`.
 - **Typing into an element given to the operation**, tapping it first and reading the text back. Whether the text is right depends on the field: one formats what is typed and another hides it.
-- **Typing by hardware keys alone.** It types one layout, and takes the software keyboard off the screen that a person would see.
+- **Typing by hardware keys alone.** It types one layout at a time, and takes the software keyboard off the screen that a person would see.
 
 ## Notes
 
 **Note.** Every key of the keyboard page of USB HID that the W3C's UI Events gives a `code` has a name here.
 
 **Note.** On a device where the software keyboard has never been shown, its first showing stands behind an introduction until `Continue` is tapped, and typing fails until then. Nothing tells whether a hardware keyboard is connected.
+
+**Note.** Measured on iOS 27.0: a device never told a language types by the US layout, and `caps-lock` alone brings no Korean. An application already running keeps typing by the layout it started with: neither another field, nor connecting the keyboard again, nor leaving the application and coming back, nor a key that switches languages changed it, and launching it again did. How it composes may change all the same, so an application launched with Korean types loose jamo once English is set. A language whose keyboard the device does not have is added to its keyboards and stays there when another is set. A region or a script may keep a tag from being taken, as `zh-Hans` is and `zh-CN` is not, and one that is refused leaves the keyboards as they were.
 
 **Note.** A tap per key is slow. Pasting is the fast way, and the way for text no keyboard of the device types.
