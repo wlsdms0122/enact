@@ -66,12 +66,17 @@ struct ScenarioRunner: Sendable {
             return journal.refuse(.loadFailed, "\(error)")
         }
         
-        if let missing = asked.keys.sorted(by: { one, other in one.rawValue < other.rawValue }).first(where: { operation in
-            !device.capabilities.contains(operation)
-        }) {
-            let verbs = (asked[missing] ?? []).sorted().joined(separator: ", ")
-            
-            return journal.refuse(.unsupportedDevice, "\(verbs): \(missing.rawValue) is not available on this device")
+        do {
+            for (operation, verbs) in asked.sorted(by: { one, other in one.key.rawValue < other.key.rawValue }) {
+                guard try await !device.supports(operation) else { continue }
+                
+                return journal.refuse(
+                    .unsupportedDevice,
+                    "\(verbs.sorted().joined(separator: ", ")): \(operation.rawValue) is not available on this device"
+                )
+            }
+        } catch {
+            return journal.refuse(.deviceUnavailable, "\(error)")
         }
         
         do {
@@ -153,9 +158,16 @@ struct ScenarioRunner: Sendable {
         }
         journal.began()
         
-        let ran = await running.run {
-            try await Executor(observer: journal, environment: environment).run(image, entry: entry, arguments: arguments)
+        var ran: Result<Warp.Value, any Error> = .failure(CancellationError())
+        
+        // A verb lets go of what it presses, so only what it could not is left, and the
+        // run has ended as it did whether or not that is let go of.
+        try? await environment.device.releasingInput {
+            ran = await running.run {
+                try await Executor(observer: journal, environment: environment).run(image, entry: entry, arguments: arguments)
+            }
         }
+        
         let stop = stop.map { stop in Report.Stop(at: stop.address, before: stop.before, reached: journal.reachedStop) }
         
         switch ran {

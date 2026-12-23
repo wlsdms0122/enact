@@ -22,6 +22,7 @@ public struct KeyboardLayout {
     public static let pageUp: UInt32 = 75
     public static let end: UInt32 = 77
     public static let pageDown: UInt32 = 78
+    public static let forwardDelete: UInt32 = 76
     static let letters: ClosedRange<UInt32> = 4...29
     
     public static let named: [String: UInt32] = [
@@ -30,8 +31,19 @@ public struct KeyboardLayout {
         "delete": delete, "backspace": delete,
         "tab": tab, "space": space,
         "right": rightArrow, "left": leftArrow, "down": downArrow, "up": upArrow,
-        "home": home, "end": end, "page-up": pageUp, "page-down": pageDown
+        "home": home, "end": end, "page-up": pageUp, "page-down": pageDown,
+        "forward-delete": forwardDelete,
+        "f1": 58, "f2": 59, "f3": 60, "f4": 61, "f5": 62, "f6": 63,
+        "f7": 64, "f8": 65, "f9": 66, "f10": 67, "f11": 68, "f12": 69
     ]
+    
+    // The keys held for another, the ones on the right named for their side.
+    private static let holding: [String: UInt32] = Dictionary(
+        uniqueKeysWithValues: Modifier.allCases.flatMap { modifier in
+            [(modifier.rawValue, modifier.code), ("right-\(modifier.rawValue)", modifier.code + rightOffset)]
+        }
+    )
+    private static let rightOffset: UInt32 = 4
     
     private static let unshifted: [Character: UInt32] = [
         " ": space, "\t": tab, "\n": returnKey,
@@ -73,6 +85,38 @@ public struct KeyboardLayout {
         if name.count == 1, let character = name.first { return press(for: character) }
         
         return nil
+    }
+    
+    // The one key a name says, for a key held by itself.
+    func key(named name: String) throws -> UInt32 {
+        if let code = Self.holding[name.lowercased()] { return code }
+        
+        guard let press = press(named: name) else {
+            throw DigitError.noSuchKey(
+                name: name,
+                reason: "a key is a character of the US layout or one of "
+                    + (Self.named.keys.sorted() + Self.holding.keys.sorted()).joined(separator: ", ")
+            )
+        }
+        
+        guard !press.shifted else {
+            throw DigitError.noSuchKey(name: name, reason: "it takes shift, which is a key of its own")
+        }
+        
+        return press.code
+    }
+    
+    // The name of a key, its first where it has two.
+    func name(of code: UInt32) -> String {
+        if let held = Self.holding.first(where: { _, held in held == code }) { return held.key }
+        
+        let synonyms: Set<String> = ["enter", "esc", "backspace"]
+        
+        if let named = Self.named.first(where: { name, named in named == code && !synonyms.contains(name) }) { return named.key }
+        
+        return (Array("abcdefghijklmnopqrstuvwxyz1234567890") + Self.unshifted.keys)
+            .first { character in press(for: character)?.code == code }
+            .map(String.init) ?? "\(code)"
     }
     
     // MARK: - Private

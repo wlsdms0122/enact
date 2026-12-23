@@ -33,13 +33,13 @@ struct SoftwareKeyboard {
     private static let pollInterval: Duration = .milliseconds(100)
     
     private let simulator: Simulator
-    private let hid: SimulatorHID
+    private let held: HeldInput
     private let inputMethod: any InputMethod = Dubeolsik()
     
     // MARK: - Initializer
-    init(simulator: Simulator, hid: SimulatorHID) {
+    init(simulator: Simulator, held: HeldInput) {
         self.simulator = simulator
-        self.hid = hid
+        self.held = held
     }
     
     // MARK: - Public
@@ -118,7 +118,7 @@ struct SoftwareKeyboard {
                 }
             
             case let .press(code):
-                try await hid.send(event: .shortKeyPress(code), logger: simulator.logger)
+                try await held.press([.key(code)])
                 
                 controlTapped = nil
                 screen = try await read(after: screen, waiting: check != .unchecked)
@@ -338,7 +338,7 @@ struct SoftwareKeyboard {
     }
     
     private func tap(at point: Point) async throws {
-        try await hid.send(event: .tapAt(x: point.x, y: point.y), logger: simulator.logger)
+        try await held.gesture(.tapAt(x: point.x, y: point.y), by: .typeText)
     }
 }
 

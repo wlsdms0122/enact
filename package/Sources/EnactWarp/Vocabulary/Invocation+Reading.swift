@@ -81,21 +81,17 @@ extension Invocation {
     
     // An `Enact.Point`, each coordinate a fraction from 0 to 1.
     func fraction(_ key: P.Parameters) throws -> Point {
-        guard case let .struct(held) = self[key],
-            case let .double(x) = held["x"],
-            case let .double(y) = held["y"]
-        else {
-            throw unbuilt(key)
-        }
+        try fraction(self[key], of: key, named: key.declared.name.spelling)
+    }
+    
+    // An `Enact.Stroke`, the way a finger goes on a screen.
+    func path(_ key: P.Parameters, on screen: Screen) throws -> FingerPath {
+        guard case let .struct(held) = self[key], let from = held["from"], let to = held["to"] else { throw unbuilt(key) }
         
-        guard (0...1).contains(x), (0...1).contains(y) else {
-            throw StepFailure(
-                .argumentRefused,
-                "\(key.declared.name) is { x: \(x), y: \(y) }, and a point is fractions from 0 to 1"
-            )
-        }
-        
-        return Point(x: x, y: y)
+        return FingerPath(
+            start: screen.point(at: try fraction(from, of: key, named: "\(key.declared.name).from")),
+            end: screen.point(at: try fraction(to, of: key, named: "\(key.declared.name).to"))
+        )
     }
     
     // Each an `Enact.Coordinate`, held to the latitude and longitude there are.
@@ -163,6 +159,24 @@ extension Invocation {
         }
         
         return press
+    }
+    
+    private func fraction(_ value: Warp.Value, of key: P.Parameters, named name: String) throws -> Point {
+        guard case let .struct(held) = value,
+            case let .double(x) = held["x"],
+            case let .double(y) = held["y"]
+        else {
+            throw unbuilt(key)
+        }
+        
+        guard (0...1).contains(x), (0...1).contains(y) else {
+            throw StepFailure(
+                .argumentRefused,
+                "\(name) is { x: \(x), y: \(y) }, and a point is fractions from 0 to 1"
+            )
+        }
+        
+        return Point(x: x, y: y)
     }
     
     private func jsonObject(of value: Warp.Value, at path: String) throws -> Any {

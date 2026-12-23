@@ -10,7 +10,6 @@ import Foundation
 public struct Device: @unchecked Sendable {
     // MARK: - Property
     public var info: DeviceInfo { backend.info }
-    public var capabilities: Set<Operation> { dispatchTable.operations }
     
     private let backend: DeviceBackend
     private let dispatchTable: DispatchTable
@@ -24,6 +23,20 @@ public struct Device: @unchecked Sendable {
     }
     
     // MARK: - Public
+    public func supports(_ operation: Operation) async throws -> Bool {
+        guard dispatchTable.operations.contains(operation) else { return false }
+        
+        return try await backend.supports(operation)
+    }
+    
+    public func capabilities() async throws -> Set<Operation> {
+        var supported: Set<Operation> = []
+        
+        for operation in dispatchTable.operations where try await supports(operation) { supported.insert(operation) }
+        
+        return supported
+    }
+    
     public func run<O: Operator>(_ operation: O) async throws -> O.Result {
         guard let perform = dispatchTable.body(for: O.self) else {
             throw CapabilityError(operation: O.operation, target: backend.info)

@@ -30,7 +30,8 @@ enact graph <scenario>                 # what it calls, and what it can ask a de
 enact device <op> --udid <udid>        # direct device ops (tap, describe-ui, …)
 enact device stream-video --udid <udid> | ffplay -f h264 -
                                        # the screen live
-enact device session --udid <udid>     # one device op per stdin line (tap --point 200,400), a JSON line back
+enact device session --udid <udid>     # one device op per stdin line (tap --point 200,400), a JSON line back;
+                                       # touch, key and button hold what they press from line to line
 enact device record-input --udid <udid>
                                        # the input the device is given, a person's included, a JSON line each
 enact draft --udid <udid> --output <draft.yaml>

@@ -38,5 +38,24 @@ struct DraftOperationTests {
         #expect(call.flow == "{ call: { procedure: type_text, arguments: { text: \"wifi\" } } }")
     }
     
+    @Test("each phase of what is held is a comment", arguments: [
+        "touch --phase down --point 1,2", "touch --phase move --point 1,2", "touch --phase up --point 1,2",
+        "key --phase down --key shift", "button --phase down side", "release-input"
+    ])
+    func aPhaseIsAComment(_ line: String) throws {
+        // Given
+        let command = try #require(try SessionInterpreter(udid: "probe").command(Data(line.utf8)))
+        
+        // When
+        let sut = try DraftOperation(command, line: line)
+        
+        // Then
+        guard case .comment = sut else {
+            Issue.record("\(String(describing: sut)) is not a comment")
+            
+            return
+        }
+    }
+    
     // MARK: - Private
 }

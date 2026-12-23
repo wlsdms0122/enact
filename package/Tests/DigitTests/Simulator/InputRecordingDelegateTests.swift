@@ -52,8 +52,12 @@ struct InputRecordingDelegateTests {
             ("a", "a", 0, InputEvent.Key(key: "a", modifiers: [])),
             ("A", "A", 1 << 17, InputEvent.Key(key: "A", modifiers: [])),
             ("\r", "\r", 0, InputEvent.Key(key: "return", modifiers: [])),
-            ("\u{F729}", "\u{F729}", 0, InputEvent.Key(key: "home", modifiers: [])),
-            ("\u{F702}", "\u{F702}", 1 << 17, InputEvent.Key(key: "left", modifiers: [.shift])),
+            ("\u{1}", "\u{1}", 0, InputEvent.Key(key: "home", modifiers: [])),
+            ("\u{1C}", "\u{1C}", 1 << 17, InputEvent.Key(key: "left", modifiers: [.shift])),
+            ("\u{8}", "\u{8}", 0, InputEvent.Key(key: "delete", modifiers: [])),
+            ("\u{7F}", "\u{7F}", 0, InputEvent.Key(key: "forward-delete", modifiers: [])),
+            ("\u{10}", "\u{10}", 0, InputEvent.Key(key: InputEvent.Key.function, modifiers: [])),
+            ("\u{1}", "a", 1 << 18, InputEvent.Key(key: "a", modifiers: [.control])),
             ("\u{19}", "\u{19}", 1 << 17, InputEvent.Key(key: "tab", modifiers: [.shift])),
             ("ç", "c", 1 << 19 | 1 << 20, InputEvent.Key(key: "c", modifiers: [.option, .command]))
         ] as [(String, String, UInt64, InputEvent.Key)]
@@ -76,6 +80,28 @@ struct InputRecordingDelegateTests {
         }
         
         #expect(read == key)
+    }
+    
+    @Test("the interface turning is told as set-orientation names it, and as the recorder does where it is none", arguments: [
+        ("UIInterfaceOrientationLandscapeLeft", "landscape-left"), ("portraitUpsideDown", "portrait-upside-down"),
+        ("Portrait", "portrait"), ("faceUp", "faceUp")
+    ])
+    func orientationIsNamed(_ told: String, _ name: String) {
+        // Given
+        let received = Mutex<[InputEvent]>([])
+        let sut = InputRecordingDelegate(sink: { event in received.withLock { events in events.append(event) } }, disconnected: {})
+        
+        // When
+        sut.recordingSession(NSObject(), didRecordOrientationChange: told as NSString)
+        
+        // Then
+        guard case let .orientation(orientation) = received.withLock({ events in events.first }) else {
+            Issue.record("no orientation was told")
+            
+            return
+        }
+        
+        #expect(orientation == name)
     }
     
     @Test("once ended, nothing more is told")

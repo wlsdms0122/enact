@@ -107,6 +107,28 @@ struct ScenarioDraft {
                 ]
             ))
         
+        case let .twoFingerDrag(first, second, duration):
+            guard let screen = seen?.screen else {
+                statements.append(DraftStatement(
+                    comment: "no look read the screen to give the strokes as fractions of: two_finger_drag from \(spelled(first.start)) and \(spelled(second.start))"
+                ))
+                
+                return
+            }
+            
+            if let pressed {
+                append(.call("wait_for", [DraftNode.Entry("where", pressed.catch.where)]), comments: comments(on: pressed))
+            }
+            
+            append(.call(
+                "two_finger_drag",
+                [
+                    DraftNode.Entry("first", stroke(first, on: screen)),
+                    DraftNode.Entry("second", stroke(second, on: screen)),
+                    DraftNode.Entry("duration", .number(duration))
+                ]
+            ))
+        
         case let .swipe(point, direction, duration):
             guard let screen = seen?.screen else {
                 statements.append(DraftStatement(
@@ -322,6 +344,13 @@ struct ScenarioDraft {
         }
         
         return "\(place)\(suffix)"
+    }
+    
+    private func stroke(_ path: FingerPath, on screen: Screen) -> DraftNode {
+        .struct([
+            DraftNode.Entry("from", .fraction(screen.fraction(of: path.start))),
+            DraftNode.Entry("to", .fraction(screen.fraction(of: path.end)))
+        ])
     }
     
     private func spelled(_ point: Point) -> String {

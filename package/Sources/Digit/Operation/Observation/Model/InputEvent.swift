@@ -42,6 +42,9 @@ public enum InputEvent: Sendable, Encodable {
     // modifiers held, shift left out where the character already holds it.
     public struct Key: Sendable, Equatable {
         // MARK: - Property
+        // What a function key is told as, since the device does not say which it was.
+        public static let function = "function"
+        
         public let key: String
         public let modifiers: [Modifier]
         

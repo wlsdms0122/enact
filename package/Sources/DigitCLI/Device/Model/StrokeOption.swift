@@ -9,7 +9,7 @@ import ArgumentParser
 import Digit
 import Foundation
 
-package struct StrokeOption: ParsableArguments {
+package struct StrokeOption: ParsableArguments, Sendable {
     // MARK: - Property
     @Option(help: "x,y the gesture starts at") package var from: Point
     @Option(help: "x,y the gesture ends at") package var to: Point

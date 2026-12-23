@@ -26,7 +26,7 @@ struct Capabilities: DeviceCommand {
     // MARK: - Initializer
     // MARK: - Public
     func perform(on device: Device) async throws -> [String] {
-        device.capabilities.map(\.rawValue).sorted()
+        try await device.capabilities().map(\.rawValue).sorted()
     }
     
     func show(_ answer: [String]) throws {

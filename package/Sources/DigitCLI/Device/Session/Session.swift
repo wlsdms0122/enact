@@ -30,7 +30,9 @@ struct Session: AsyncParsableCommand {
             or the device refuses) and device_refused otherwise, as a scenario's \
             steps name them. A blank line \
             is skipped and answered by nothing. The session ends with standard \
-            input.
+            input, or when it is interrupted (Ctrl-C, or SIGTERM), and lets go of \
+            any finger, key or button its lines left down. A line the interrupt \
+            stopped is answered by nothing.
             
             The commands are the ones that do one thing to a device. Ones that \
             make, boot or end a device, and ones that run until stopped, are not.
@@ -45,8 +47,8 @@ struct Session: AsyncParsableCommand {
         let device = try target.device()
         let interpreter = SessionInterpreter(udid: target.udid)
         
-        try await StandardInput().forEachLine { line in
-            let reply: SessionReply
+        try await SessionReader().forEachLine(on: device) { line in
+            let reply: SessionReply?
             
             do throws(SessionFailure) {
                 guard let command = try interpreter.command(line) else { return }
@@ -56,7 +58,7 @@ struct Session: AsyncParsableCommand {
                 reply = .error(error)
             }
             
-            reply.write()
+            try reply?.write()
         }
     }
     

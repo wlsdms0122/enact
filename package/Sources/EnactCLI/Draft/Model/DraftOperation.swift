@@ -17,6 +17,7 @@ enum DraftOperation {
     case tap(Point)
     case longPress(Point, duration: Double)
     case stroke(verb: String, Stroke)
+    case twoFingerDrag(FingerPath, FingerPath, duration: Double)
     // A stroke known by where it began and the way it went, as a recorded swipe is,
     // written as one that goes on from there as far as a swipe reaches.
     case swipe(Point, direction: Direction, duration: Double)
@@ -49,6 +50,9 @@ enum DraftOperation {
         case let .stroke(_, stroke):
             stroke.start
         
+        case let .twoFingerDrag(first, _, _):
+            first.start
+        
         case let .swipe(point, _, _):
             point
         
@@ -64,7 +68,7 @@ enum DraftOperation {
     // waits for.
     var leadsOn: Bool {
         switch self {
-        case .tap, .longPress, .stroke, .swipe:
+        case .tap, .longPress, .stroke, .twoFingerDrag, .swipe:
             true
         
         case .moveSlider, .call, .comment:
@@ -97,6 +101,9 @@ enum DraftOperation {
         case let drag as Drag:
             .stroke(verb: "drag", try drag.operator().stroke)
         
+        case let drag as TwoFingerDrag:
+            try .twoFingerDrag(drag.operator().first, drag.operator().second, duration: drag.duration)
+        
         case let slider as MoveSlider:
             .moveSlider(slider.frame, to: slider.to)
         
@@ -113,6 +120,12 @@ enum DraftOperation {
         case let press as PressButton:
             .call(.call("press_button", [entry("button", word(press.button, of: EnactVocabulary.button))]))
         
+        case let press as LongPressButton:
+            .call(.call(
+                "long_press_button",
+                [entry("button", word(press.button, of: EnactVocabulary.button)), entry("duration", .number(press.duration))]
+            ))
+        
         case let response as RespondBiometric:
             .call(.call("respond_biometric", [entry("outcome", word(response.outcome, of: EnactVocabulary.biometricOutcome))]))
         
@@ -124,6 +137,9 @@ enum DraftOperation {
                     + [launch.locale.map { locale in entry("locale", .quoted(locale)) }].compactMap { entry in entry }
                     + [launch.language.map { language in entry("language", .quoted(language)) }].compactMap { entry in entry }
             ))
+        
+        case let activate as ActivateApp:
+            .call(.call("activate_app", [entry("bundle_id", .quoted(activate.bundleID))]))
         
         case let terminate as TerminateApp:
             .call(.call("terminate_app", [entry("bundle_id", .quoted(terminate.bundleID))]))

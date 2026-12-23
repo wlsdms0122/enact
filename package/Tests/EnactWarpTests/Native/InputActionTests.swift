@@ -40,6 +40,12 @@ struct InputActionTests {
             "PressKeyOperator(press: Digit.KeyPress(code: 40, shifted: false), modifiers: [Digit.Modifier.command, Digit.Modifier.shift])"
         ),
         ("press_button", "{ button: { case: applePay } }", "PressButtonOperator(button: Digit.Button.applePay)"),
+        ("long_press_button", "{ button: { case: side } }", "LongPressButtonOperator(button: Digit.Button.side, duration: 1.0)"),
+        (
+            "two_finger_drag",
+            "{ first: { struct: { from: { struct: { x: 0.5, y: 0.5 } }, to: { struct: { x: 0.25, y: 0.5 } } } }, second: { struct: { from: { struct: { x: 0.75, y: 0.5 } }, to: { struct: { x: 1, y: 0.5 } } } } }",
+            "TwoFingerDragOperator(first: Digit.FingerPath(start: Digit.Point(x: 200.0, y: 400.0), end: Digit.Point(x: 100.0, y: 400.0)), second: Digit.FingerPath(start: Digit.Point(x: 300.0, y: 400.0), end: Digit.Point(x: 400.0, y: 400.0)), duration: 0.5)"
+        ),
         (
             "swipe",
             "{ direction: { case: up } }",
@@ -58,12 +64,17 @@ struct InputActionTests {
         (
             "swipe_on",
             "{ on: \(snapshotLiteral(frame: (0, 700, 400, 200))), direction: { case: up } }",
-            "SwipeOperator(stroke: Digit.Stroke(start: Digit.Point(x: 200.0, y: 780.0), end: Digit.Point(x: 200.0, y: 720.0), duration: 0.2))"
+            "SwipeOperator(stroke: Digit.Stroke(start: Digit.Point(x: 200.0, y: 779.0), end: Digit.Point(x: 200.0, y: 720.0), duration: 0.2))"
         ),
         (
             "drag_on",
             "{ on: \(snapshotLiteral(frame: (0, 700, 400, 200))), direction: { case: up } }",
-            "DragOperator(stroke: Digit.Stroke(start: Digit.Point(x: 200.0, y: 780.0), end: Digit.Point(x: 200.0, y: 720.0), duration: 0.2))"
+            "DragOperator(stroke: Digit.Stroke(start: Digit.Point(x: 200.0, y: 779.0), end: Digit.Point(x: 200.0, y: 720.0), duration: 0.2))"
+        ),
+        (
+            "drag_on",
+            "{ on: \(snapshotLiteral(frame: (100, 300, 80, 10))), direction: { case: up } }",
+            "DragOperator(stroke: Digit.Stroke(start: Digit.Point(x: 140.0, y: 308.0), end: Digit.Point(x: 140.0, y: 302.0), duration: 0.2))"
         ),
         (
             "drag",
@@ -135,13 +146,49 @@ struct InputActionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    @Test("a pinch parts or nears two fingers about the middle of what the screen shows, by its scale and across three fifths of it at most", arguments: [2, 0.5, 20])
+    func aPinchIsByItsScale(_ scale: Double) async throws {
+        // Given
+        let sut = try DeviceStage()
+        
+        // When
+        _ = try await sut.run(verbCall("pinch", "{ on: \(snapshotLiteral(frame: (0, 600, 400, 400))), scale: \(scale) }"))
+        
+        // Then
+        let pinch = try #require(sut.backend.performed.first as? TwoFingerDragOperator)
+        let start = pinch.second.start.x - pinch.first.start.x
+        let end = pinch.second.end.x - pinch.first.end.x
+        
+        #expect(abs(end / start - scale) < 1e-9)
+        #expect(abs(max(start, end) - 240) < 1e-9)
+        #expect(abs((pinch.first.start.x + pinch.second.start.x) / 2 - 200) < 1e-9)
+        #expect([pinch.first.start, pinch.first.end, pinch.second.start, pinch.second.end].allSatisfy { point in point.y == 700 })
+    }
+    
+    @Test("a pinch by no scale is refused, and the device is not touched", arguments: [0.0, -1, 1])
+    func aPinchByNoScaleIsRefused(_ scale: Double) async throws {
+        // Given
+        let sut = try DeviceStage()
+        
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            _ = try await sut.run(verbCall("pinch", "{ on: \(snapshotLiteral()), scale: \(scale) }"))
+        }
+        
+        // Then
+        #expect(try #require(refusal).kind == .argumentRefused)
+        #expect(sut.backend.performed.isEmpty)
+    }
+    
     @Test("a press on a disabled snapshot, or one landing off the screen, is refused, and the device is not touched", arguments: [
         ("tap", "{ on: \(snapshotLiteral(enabled: false)) }", "not enabled"),
         ("tap", "{ on: \(snapshotLiteral(frame: (100, 900, 80, 40))) }", "off the screen"),
         ("tap", "{ on: \(snapshotLiteral(frame: (380, 200, 80, 40))), at: { struct: { x: 0.75, y: 0.5 } } }", "off the screen"),
         ("long_press", "{ on: \(snapshotLiteral(frame: (100, -100, 80, 40))) }", "off the screen"),
         ("swipe_on", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), direction: { case: up } }", "off the screen"),
-        ("drag_on", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), direction: { case: up } }", "off the screen")
+        ("drag_on", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), direction: { case: up } }", "off the screen"),
+        ("drag_on", "{ on: \(snapshotLiteral(frame: (0, 770, 400, 30))), direction: { case: up } }", "clear of the edge"),
+        ("pinch", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), scale: 2 }", "off the screen")
     ])
     func anUnfitPressIsRefused(_ procedure: String, _ arguments: String, _ said: String) async throws {
         // Given
@@ -203,7 +250,9 @@ struct InputActionTests {
     
     @Test("a slider is moved along its rail from where its value says the thumb is", arguments: [
         snapshotLiteral(role: "slider", value: "50%"),
-        snapshotLiteral(role: "slider", value: "loud", track: (100, 210, 200, 20))
+        snapshotLiteral(role: "slider", value: "loud", track: (100, 210, 200, 20)),
+        snapshotLiteral(role: "slider", value: "72", track: (100, 210, 200, 20)),
+        snapshotLiteral(role: "slider", value: "150%", track: (100, 210, 200, 20))
     ])
     func aSliderNeedsItsRailAndPosition(_ snapshot: String) async throws {
         // Given

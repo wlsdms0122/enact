@@ -17,20 +17,22 @@ struct RecordedInput {
     // that change the keyboard type nothing of their own, as type_text presses them
     // itself to reach a character.
     enum KeyTap: Equatable {
-        case character(String)
+        case character(Character)
         case erase
         case changesKeyboard
+        case switchesKeyboard
     }
     
     // MARK: - Property
-    // The keys that change which keys the keyboard shows, by the start of their
-    // labels.
-    private static let keyboardChanging = ["shift", "more", "numbers", "letters", "symbols", "next keyboard", "emoji", "dictate"]
+    // The keys that change which keys the keyboard shows, by their identifiers, which
+    // are the same in every language, and by the start of the labels of those that have
+    // none.
+    private static let keyboardChanging = ["shift", "more", "numbers", "letters", "symbols", "emoji", "dictate"]
     
     // What the device names a swipe by, before the way it went.
     private static let swipe = "swipe "
     
-    private var typed = ""
+    private var typed = TypedText()
     
     // MARK: - Initializer
     // MARK: - Public
@@ -40,16 +42,21 @@ struct RecordedInput {
     mutating func written(_ event: InputEvent, keys: [Snapshot]) -> [DraftOperation] {
         switch Self.keyTap(event, keys: keys) {
         case let .character(character):
-            typed += character
+            typed.append(character)
             
             return []
         
         case .erase where !typed.isEmpty:
-            typed.removeLast()
+            typed.delete()
             
             return []
         
         case .changesKeyboard:
+            return []
+        
+        case .switchesKeyboard:
+            typed.commit()
+            
             return []
         
         case .erase, nil:
@@ -61,9 +68,13 @@ struct RecordedInput {
     mutating func remaining() -> [DraftOperation] {
         guard !typed.isEmpty else { return [] }
         
-        defer { typed = "" }
+        defer { typed = TypedText() }
         
-        return [.call(.call("type_text", [DraftNode.Entry("text", .quoted(typed))]))]
+        guard typed.isRetypable else {
+            return [.comment("typing does not give this again, as the keyboard joins its letters: \(typed.text)")]
+        }
+        
+        return [.call(.call("type_text", [DraftNode.Entry("text", .quoted(typed.text))]))]
     }
     
     // MARK: - Private
@@ -77,21 +88,23 @@ struct RecordedInput {
         // An element of another role with a name of its own is no key drawn over.
         if let element = gesture.element, element.role != .key, element.label != nil || element.id != nil { return nil }
         
-        let answered = gesture.element.flatMap { element in element.role == .key ? element.label : nil }
-        let label = answered ?? keys.last { key in contains(key.frame, point) }?.label
+        let under = keys.last { key in contains(key.frame, point) }
+        let answered = gesture.element.flatMap { element in element.role == .key && element.label != nil ? element : nil }
         
-        guard let label else {
+        guard let label = answered?.label ?? under?.label else {
             guard let keyboard = bounds(of: keys.map(\.frame)), contains(keyboard, point) else { return nil }
             
             return .changesKeyboard
         }
         
-        if label.count == 1 { return .character(label) }
-        if label == "space" { return .character(" ") }
-        if label == "delete" { return .erase }
-        if keyboardChanging.contains(where: { prefix in label.lowercased().hasPrefix(prefix) }) { return .changesKeyboard }
+        let name = ((answered == nil ? under?.id : answered?.id) ?? label).lowercased()
         
-        return nil
+        if name == "space" { return .character(" ") }
+        if name == "delete" { return .erase }
+        if name.hasPrefix("next keyboard") { return .switchesKeyboard }
+        if keyboardChanging.contains(where: { prefix in name.hasPrefix(prefix) }) { return .changesKeyboard }
+        
+        return label.count == 1 ? label.first.map(KeyTap.character) : nil
     }
     
     private static func bounds(of frames: [Element.Frame]) -> Element.Frame? {
@@ -117,6 +130,9 @@ struct RecordedInput {
         
         case let .button(button):
             [.call(.call("press_button", [DraftNode.Entry("button", .enumCase(EnactVocabulary.button.caseName(of: button)))]))]
+        
+        case let .key(key) where key.key == InputEvent.Key.function:
+            [.comment("a function key was pressed, and the device does not say which")]
         
         case let .key(key):
             [.call(.call(

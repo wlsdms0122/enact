@@ -17,6 +17,7 @@ struct SimulatorApplication {
             .perform(installApp),
             .perform(uninstallApp),
             .perform(launchApp),
+            .perform(activateApp),
             .perform(terminateApp),
             .perform(appState),
             .perform(listApps),
@@ -68,6 +69,19 @@ struct SimulatorApplication {
         return try await simulator.application.launch(configuration).processIdentifier
     }
     
+    private func activateApp(_ operation: ActivateAppOperator) async throws -> Int32 {
+        let configuration = ApplicationLaunchConfiguration(
+            bundleID: operation.bundleID,
+            bundleName: nil,
+            arguments: [],
+            environment: [:],
+            waitForDebugger: false,
+            launchMode: .foregroundIfRunning
+        )
+        
+        return try await simulator.application.launch(configuration).processIdentifier
+    }
+    
     // An app that is not running is already where terminating it leaves it, and
     // so is one that ends between the look and the kill.
     private func terminateApp(_ operation: TerminateAppOperator) async throws {
@@ -104,7 +118,7 @@ struct SimulatorApplication {
                 name: app.bundle.name,
                 bundlePath: app.bundle.path,
                 dataContainer: app.dataContainer,
-                installKind: app.installTypeString
+                installKind: InstallKind(app.installType)
             )
         }
     }

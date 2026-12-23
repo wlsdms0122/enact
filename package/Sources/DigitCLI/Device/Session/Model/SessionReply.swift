@@ -31,16 +31,21 @@ package enum SessionReply: Encodable, Sendable {
     }
     
     // Written straight to the descriptor as one line, since whoever reads a
-    // line is waiting for it and a buffered print would hold it back.
-    package func write() {
+    // line is waiting for it and a buffered print would hold it back. A reader
+    // that is gone fails the write rather than ending the process, which may
+    // still have to let go of what the session holds.
+    package func write() throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         
+        let line = try encoder.encode(self) + Data("\n".utf8)
+        
+        _ = fcntl(STDOUT_FILENO, F_SETNOSIGPIPE, 1)
+        
         do {
-            try FileHandle.standardOutput.write(contentsOf: encoder.encode(self) + Data("\n".utf8))
+            try FileHandle.standardOutput.write(contentsOf: line)
         } catch {
-            FileHandle.standardError.write(Data("enact: writing a reply: \(error)\n".utf8))
-            Foundation.exit(EXIT_FAILURE)
+            throw UnansweredLine(reason: "\((error as NSError).userInfo[NSUnderlyingErrorKey] ?? error)")
         }
     }
     
