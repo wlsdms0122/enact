@@ -224,6 +224,10 @@
   (parameter value (type Enact.Contrast))
   (failing argument_refused device_refused))
 
+(procedure Enact.Native.set_keyboard_language
+  (parameter language (type String))
+  (failing argument_refused device_refused))
+
 (procedure Enact.Native.set_location
   (parameter lat (type Double))
   (parameter lon (type Double))

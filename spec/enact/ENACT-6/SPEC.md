@@ -19,7 +19,8 @@ A scenario lays the ground its procedure stands on, enters text and answers what
 | `press_key` | `key: String`, `modifiers: Array<Enact.Modifier> = []` | [`press-key`](../../digit/DIGIT-5/SPEC.md#pressing). Spaces and underscores in a key's name are read as hyphens, and a refusal of a name gives the names there are |
 | `press_button` | `button: Enact.Button` | `press-button` |
 | `type_text` | `text: String` | [`type-text`](../../digit/DIGIT-5/SPEC.md#typing-text) |
-| `connect_hardware_keyboard`, `disconnect_hardware_keyboard` | none | `set-hardware-keyboard` |
+| `connect_hardware_keyboard`, `disconnect_hardware_keyboard` | none | [`set-hardware-keyboard`](../../digit/DIGIT-5/SPEC.md#the-hardware-keyboard) |
+| `set_keyboard_language` | `language: String` | `set-keyboard-language` |
 | `set_pasteboard` | `text: String` | [`set-pasteboard`](../../digit/DIGIT-5/SPEC.md#the-pasteboard) |
 | `read_pasteboard` | none, returns `String` | `read-pasteboard` |
 
@@ -78,5 +79,7 @@ How a word of an operation is spelled in a scenario is [ENACT-3](../ENACT-3/SPEC
 ## Notes
 
 **Note.** `launch_app` and `activate_app` return before the application has drawn in front, so a scenario waits for what its screen shows. Nothing tells whether a hardware keyboard is connected, so a scenario that types disconnects it first. `paste_text` is the fast way to enter text, and the way for text no keyboard of the device types.
+
+**Note.** `paste_text` and `clear_text` press V and A by their places in the US layout. In a language whose layout has other letters there, as French has Q in the place of A, they press another command.
 
 **Note.** What is typed into a web page is not checked as it is typed, so a scenario that needs it there waits for it.

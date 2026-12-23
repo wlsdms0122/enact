@@ -38,6 +38,25 @@ struct DraftOperationTests {
         #expect(call.flow == "{ call: { procedure: type_text, arguments: { text: \"wifi\" } } }")
     }
     
+    @Test("the language of the hardware keyboard is the verb that sets it")
+    func keyboardLanguageIsAVerb() throws {
+        // Given
+        let line = "set-keyboard-language ko"
+        let command = try #require(try SessionInterpreter(udid: "probe").command(Data(line.utf8)))
+        
+        // When
+        let sut = try DraftOperation(command, line: line)
+        
+        // Then
+        guard case let .call(call) = sut else {
+            Issue.record("\(String(describing: sut)) is not a call")
+            
+            return
+        }
+        
+        #expect(call.flow == "{ call: { procedure: set_keyboard_language, arguments: { language: \"ko\" } } }")
+    }
+    
     @Test("each phase of what is held is a comment", arguments: [
         "touch --phase down --point 1,2", "touch --phase move --point 1,2", "touch --phase up --point 1,2",
         "key --phase down --key shift", "button --phase down side", "release-input"

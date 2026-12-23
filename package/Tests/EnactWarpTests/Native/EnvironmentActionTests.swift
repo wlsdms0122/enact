@@ -20,6 +20,7 @@ struct EnvironmentActionTests {
         ("set_content_size", "{ value: { case: extraLarge } }", "SetContentSizeOperator(size: Digit.ContentSize.extraLarge)"),
         ("set_contrast", "{ value: { case: increased } }", "SetContrastOperator(contrast: Digit.Contrast.increased)"),
         ("set_orientation", "{ value: { case: landscapeLeft } }", "SetOrientationOperator(orientation: Digit.Orientation.landscapeLeft)"),
+        ("set_keyboard_language", "{ language: zh-Hans }", "SetKeyboardLanguageOperator(language: \"zh-Hans\")"),
         (
             "set_privacy",
             "{ action: { case: grant }, service: [ { case: photos } ], bundle_id: com.example.app }",

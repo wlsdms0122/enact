@@ -496,6 +496,17 @@ enum Library {
               call:
                 procedure: Enact.Native.disconnect_hardware_keyboard
         
+          set_keyboard_language:
+            description: Sets the language of the hardware keyboard, a tag such as ko, en-US or zh-Hans, and what its keys type with it. An app already running may keep the layout it started with until it is launched again. A keyboard the device does not have yet is added to its keyboards.
+            access: public
+            parameters:
+              - language: String
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.set_keyboard_language
+                arguments: [ { ref: language } ]
+        
           is_app_accessibility_enabled:
             description: Whether application accessibility is on. An app serves the elements a look reads only while it is.
             access: public
@@ -1255,6 +1266,10 @@ enum Library {
         
         (procedure Enact.Native.set_contrast
           (parameter value (type Enact.Contrast))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.set_keyboard_language
+          (parameter language (type String))
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.set_location

@@ -105,6 +105,7 @@ package struct EnactVocabulary: Sendable {
         "unfold": UnfoldAction.self,
         "connect_hardware_keyboard": ConnectHardwareKeyboardAction.self,
         "disconnect_hardware_keyboard": DisconnectHardwareKeyboardAction.self,
+        "set_keyboard_language": SetKeyboardLanguageAction.self,
         "is_app_accessibility_enabled": IsAppAccessibilityEnabledAction.self,
         "enable_app_accessibility": EnableAppAccessibilityAction.self,
         "disable_app_accessibility": DisableAppAccessibilityAction.self,

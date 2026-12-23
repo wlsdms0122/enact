@@ -185,6 +185,9 @@ enum DraftOperation {
         case let keyboard as SetHardwareKeyboard:
             .call(.call(keyboard.keyboard == .connected ? "connect_hardware_keyboard" : "disconnect_hardware_keyboard"))
         
+        case let keyboard as SetKeyboardLanguage:
+            .call(.call("set_keyboard_language", [entry("language", .quoted(keyboard.language))]))
+        
         case let accessibility as SetAppAccessibility:
             .call(.call(accessibility.accessibility == .enabled ? "enable_app_accessibility" : "disable_app_accessibility"))
         
