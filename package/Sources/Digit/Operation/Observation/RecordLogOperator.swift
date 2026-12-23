@@ -17,6 +17,11 @@ struct RecordLogOperator: Operator {
     let predicate: String?
     
     // MARK: - Initializer
+    init(path: String, predicate: String?) throws {
+        self.path = try RecordingFile(path).path
+        self.predicate = predicate
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

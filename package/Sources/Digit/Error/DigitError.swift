@@ -31,12 +31,13 @@ public enum DigitError: Error, CustomStringConvertible {
     case outOfPhase(reason: String)
     case noSuchKey(name: String, reason: String)
     case keyboardFailed(reason: String)
+    case unwritable(path: String, reason: String)
     
     // MARK: - Property
     public var refusesArgument: Bool {
         switch self {
         case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .offScreen, .nothingToDo, .tooFew,
-            .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey:
+            .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey, .unwritable:
             return true
         
         case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed,
@@ -132,6 +133,9 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .noSuchKey(name, reason):
             return "no key '\(name)': \(reason)"
+        
+        case let .unwritable(path, reason):
+            return "cannot write \(path): \(reason)"
         }
     }
     

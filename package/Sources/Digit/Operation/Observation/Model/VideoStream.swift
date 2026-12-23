@@ -9,14 +9,25 @@ import Foundation
 
 public struct VideoStream: Sendable {
     // MARK: - Property
+    private let loss: @Sendable () async -> DigitError?
     private let end: @Sendable () async throws -> Void
     
     // MARK: - Initializer
-    init(end: @escaping @Sendable () async throws -> Void) {
+    init(
+        loss: @escaping @Sendable () async -> DigitError? = { nil },
+        end: @escaping @Sendable () async throws -> Void
+    ) {
+        self.loss = loss
         self.end = end
     }
     
     // MARK: - Public
+    // Waits for the stream to end: why it was lost where the device ended it, nil once
+    // it is stopped.
+    public func lost() async -> DigitError? {
+        await loss()
+    }
+    
     public func stop() async throws {
         try await end()
     }

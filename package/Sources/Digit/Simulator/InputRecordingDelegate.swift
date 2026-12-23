@@ -13,9 +13,9 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
     // MARK: - Property
     private static let buttonEvent = "XCUIEventType"
     private static let buttons: [String: Button] = ["MenuButtonDown": .home]
-    // AppKit's modifier flags.
+    // XCTest's modifier flags, which are not AppKit's.
     private static let modifierFlags: [(Modifier, UInt64)] = [
-        (.shift, 1 << 17), (.control, 1 << 18), (.option, 1 << 19), (.command, 1 << 20)
+        (.shift, 1 << 1), (.control, 1 << 2), (.option, 1 << 3), (.command, 1 << 4)
     ]
     // The characters the device makes for the keys press-key names. It makes one for
     // every function key, so which was pressed is not told.
@@ -79,7 +79,7 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
         sink?(.gesture(gesture))
     }
     
-    // Keys come as AppKit tells them: the characters made, the ones made without
+    // Keys come as XCTest tells them: the characters made, the ones made without
     // the modifiers, and the modifier flags.
     @objc(recordingSession:didRecordKeyEvents:)
     func recordingSession(_ session: AnyObject, didRecordKeyEvents keys: NSObject) {

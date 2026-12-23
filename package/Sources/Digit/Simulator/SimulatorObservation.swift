@@ -87,16 +87,29 @@ struct SimulatorObservation {
     }
     
     private func recordVideo(_ operation: RecordVideoOperator) async throws -> Recording {
-        nonisolated(unsafe) let recording = try await simulator.videoRecording
-            .start(toFile: operation.path)
-        
-        return Recording {
-            _ = try await recording.stop()
+        try await whileBooted { _ in
+            let file = VideoFile(path: operation.path)
+            nonisolated(unsafe) let recording = try await simulator.videoRecording
+                .start(toFile: operation.path)
+            
+            return Recording {
+                // The stream is stopped before the file is finished, so a failure is the file's.
+                do {
+                    _ = try await recording.stop()
+                } catch {
+                    throw UnkeptRecording(reason: .recordingFailed(reason: "closing the recording: \(error)"))
+                }
+                
+                try file.refuseUnwritten()
+            }
         }
     }
     
     private func recordLog(_ operation: RecordLogOperator) async throws -> Recording {
-        try await LogStream(udid: simulator.udid).start(to: operation.path, matching: operation.predicate)
+        try await whileBooted { loss in
+            try await LogStream(udid: simulator.udid)
+                .start(to: operation.path, matching: operation.predicate, losing: loss)
+        }
     }
     
     private func streamVideo(_ operation: StreamVideoOperator) async throws -> VideoStream {
@@ -107,13 +120,44 @@ struct SimulatorObservation {
             scaleFactor: nil,
             keyFrameRate: nil
         )
-        let stream = try await simulator.videoStream.create(
-            configuration: configuration,
-            to: SynchronousDataConsumer(consumer: operation.sink)
-        )
+        let recording = try await whileBooted { _ in
+            let stream = try await simulator.videoStream.create(
+                configuration: configuration,
+                to: SynchronousDataConsumer(consumer: operation.sink)
+            )
+            
+            return Recording { try await stream.stopStreaming() }
+        }
         
-        return VideoStream {
-            try await stream.stopStreaming()
+        return VideoStream(loss: { await recording.lost() }, end: { try await recording.stop() })
+    }
+    
+    // What is started, lost once the device is no longer booted: nothing in the
+    // framework tells a video or a stream that its device has gone.
+    private func whileBooted(_ start: (RecordingLoss) async throws -> Recording) async throws -> Recording {
+        let loss = RecordingLoss()
+        let watching = Task { [simulator] in
+            guard (try? await simulator.lifecycle.resolveLeavesState(.booted)) != nil else { return }
+            
+            loss.lose(.recordingFailed(reason: "the device ended the recording: it is no longer booted"))
+        }
+        let settle: @Sendable () -> Void = {
+            watching.cancel()
+            loss.end()
+        }
+        
+        do {
+            let recording = try await start(loss)
+            
+            return Recording(loss: { await loss.reason() }) {
+                defer { settle() }
+                
+                try await recording.stop()
+            }
+        } catch {
+            settle()
+            
+            throw error
         }
     }
     
