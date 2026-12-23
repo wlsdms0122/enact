@@ -1,0 +1,75 @@
+# ENACT-9: A run
+
+Status: draft
+
+## Summary
+
+A run carries out one scenario on one device. It is refused before it touches the device where it could not be carried out, it holds the device from its first statement to its last, and it ends completed, aborted or, where it never started, refused. It can be bounded to end at a statement.
+
+## Motivation
+
+A scenario is one sequence, and it is not one if another's tap can land in the middle of it. One that fails forty statements in, over something that was known before the first, has left the device halfway through what it was doing.
+
+## Rules
+
+### Refusing a run
+
+A run is refused, and nothing of it is carried out, for the first of these that holds.
+
+| reason | when |
+|---|---|
+| `load_failed` | the scenario, or one it calls, does not read or build, or it has no public `main` |
+| `inputs_rejected` | an input is unknown, missing, or does not spell its parameter's type |
+| `device_unavailable` | the device is not there, or it or its lock file cannot be opened |
+| `stop_unknown` | the scenario has no statement at the address a stop names |
+| `unsupported_device` | the scenario can ask the device for an operation it does not support |
+| `device_busy` | the device is held |
+
+What a scenario can ask of a device is read from everything the program can reach, and not only from what would certainly run. A verb that could not work if it were reached is a defect of the program whether or not this run arrives at it.
+
+A run holds [the lock of its device](../../digit/DIGIT-2/SPEC.md#holding-a-device) from its first statement to its last. A device that is held is reported and not waited for.
+
+### Inputs
+
+An input is text, read as the type its parameter of `main` declares: `true` or `false` for a `Bool`, a number for an `Int` or a `Double`, the name of a case for an enum whose case carries nothing, where the enum is the library's or the scenario's own, and the text itself for a `String`, a name the scenario gives `String`, or an `Any`. A parameter of any other type cannot be given. A parameter that is optional or defaulted may be left out.
+
+### How a run ends
+
+| outcome | when |
+|---|---|
+| `completed` | `main` returned, or the run reached the stop it was given |
+| `aborted` | a failure left `main`, or the run was interrupted |
+| `refused` | the run did not start |
+
+There is no clean-up step. What must hold after a failure belongs to the caller.
+
+An interrupted run starts no further operation on the device.
+
+### Bounding a run
+
+A run may be given one stop, the address of a statement ([ENACT-10](../ENACT-10/SPEC.md#statements)).
+
+- `--stop-at` ends the run once that statement has completed, the first time it does.
+- `--stop-before` ends it before that statement starts, the first time it would. Nothing of the statement reaches the device, and it is not in the record.
+
+A run that reached its stop is `completed`, and has no result. One that never came to it ends as it would have, and the report says it was not reached. An address the scenario does not have is refused with the addresses of the statements that end in the same name.
+
+### The device is an argument
+
+A run is given its device and a scenario does not name one. A scenario is given the application it talks to as an input.
+
+A command of `enact device` acts on a device whether or not a run holds it, and what it does then lands in the middle of the run. Keeping the two apart is the caller's.
+
+An application's logged-in state is kept as a device: one logged in once and shut down is [cloned](../../digit/DIGIT-2/SPEC.md#the-device-set) for each run.
+
+## Interactions
+
+What the run leaves behind is [ENACT-10](../ENACT-10/SPEC.md).
+
+## Alternatives considered
+
+- **Refusing only what certainly runs.** The same program would be refused or not by the values it was given.
+- **A verb that saves and restores an application's login.** The keychain is one database for the whole device, so one application's login cannot be lifted out of it alone.
+- **A clean-up section that runs after a failure.** It would run on a device in a state nobody described, and its own failure would have to be reported beside the first.
+
+## Notes
