@@ -1,6 +1,6 @@
 # ENACT-1: Digit, Enact and what is above them
 
-Status: draft
+Status: accepted
 
 ## Summary
 

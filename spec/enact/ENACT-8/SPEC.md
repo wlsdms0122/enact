@@ -1,6 +1,6 @@
 # ENACT-8: Recording a span
 
-Status: draft
+Status: accepted
 
 ## Summary
 

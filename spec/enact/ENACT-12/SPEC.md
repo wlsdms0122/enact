@@ -1,6 +1,6 @@
 # ENACT-12: Drafts
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -18,7 +18,7 @@ Most of the work of a first scenario is naming what is pressed and what to wait 
 
 Without `--record-input` the command is a session ([DIGIT-8](../../digit/DIGIT-8/SPEC.md#the-session)): it takes the same lines and gives the same answers. Each line that does something to the device becomes a statement, in the order the lines came, by the verb that does the same.
 
-A line that only reads the device, one that is refused and one that fails are not written. What no verb does is written as a comment.
+A line that only reads the device, one that is refused and one that fails are not written. What no verb does is written as a comment, and nothing is waited for after it.
 
 ### Naming what is pressed
 
@@ -28,7 +28,7 @@ A press is named by what a look and `element_at` read under it before it is made
 |---|---|---|
 | a tap | a `wait_for`, and `tap` on what it returns | a `tap_point`, after `element_at` finds the label or the `id` of what answered there, or with a comment to confirm what is there where nothing it can be checked by did |
 | a long press, a slider moved | a `wait_for`, and the verb on what it returns | a comment |
-| a swipe, a drag | a `wait_for`, then `swipe_between` or `drag` from point to point | the stroke alone |
+| a swipe, a drag, a two-finger drag | a `wait_for` by what the first finger went down on, then `swipe_between`, `drag` or `two_finger_drag` from point to point | the stroke alone |
 
 A press made where no look could be read is a comment.
 
@@ -49,9 +49,9 @@ The look before the next input is the screen the press led to. What it newly sho
 With `--record-input` the draft is written from the input the device is given ([DIGIT-7](../../digit/DIGIT-7/SPEC.md#recorded-input)), a person's as much as any other, until SIGINT or SIGTERM. The rules above hold, and beside them:
 
 - A swipe is a `swipe_between` from where it began, the way it went, as far as a `swipe` reaches and no further than the edge of the screen.
-- Keys of the software keyboard tapped in a row are one `type_text` of the text they compose. A delete takes back what was typed, the keys that only change the keyboard are left out, and a key that types no text is a tap on it.
+- Keys of the software keyboard tapped in a row are one `type_text` of the text they compose, or a comment where typing that text would compose it otherwise. A delete takes back what was typed, the keys that only change the keyboard are left out, and a key that types no text is a tap on it.
 - A hardware key is a `press_key` and the home button a `press_button`.
-- A gesture no verb does is a comment, as are an application coming to the front and the interface turning.
+- A gesture no verb does is a comment, as are a function key, an application coming to the front and the interface turning.
 - A press is named by the look taken after the input before it, once that look holds still, and only where the application showed the same element there when it was pressed. Any other is a `tap_point`.
 - An input given before that look began leaves a comment where the wait would stand.
 

@@ -1,6 +1,6 @@
 # DIGIT-5: Keys, buttons and text
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -24,11 +24,13 @@ A key is named by a word or by the one character it types.
 | `tab`, `space` | |
 | `up`, `down`, `left`, `right` | the arrows |
 | `home`, `end`, `page-up`, `page-down` | |
+| `forward-delete` | the character after the caret |
+| `f1` to `f12` | the function keys |
 | a letter, a digit or a mark of the US layout | the key that types it, with shift where it takes shift |
 
 Where a key has two names, both are taken and the first is given. A word is read in any case. A name that is no key is `argument_refused`.
 
-A modifier is `command`, `control`, `option` or `shift`.
+A modifier is `command`, `control`, `option` or `shift`, the key on the left of the keyboard. The keys on the right, `right-command`, `right-control`, `right-option` and `right-shift`, are no modifiers of a press, and are named only where [a key is held down by itself](../DIGIT-9/SPEC.md#phases).
 
 ### Pressing
 
@@ -58,6 +60,8 @@ What the keyboard itself does with its keys stays in the text, as a period for t
 `set-pasteboard --udid <udid> <text>` puts text on the pasteboard, and is `device_refused` where the pasteboard does not read it back. `-` in place of the text reads it from standard input. `read-pasteboard --udid <udid>` prints the text on it.
 
 ## Interactions
+
+A key and a button can be held down ([DIGIT-9](../DIGIT-9/SPEC.md)).
 
 ## Alternatives considered
 

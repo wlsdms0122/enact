@@ -1,6 +1,6 @@
 # ENACT-10: The record
 
-Status: draft
+Status: accepted
 
 ## Summary
 

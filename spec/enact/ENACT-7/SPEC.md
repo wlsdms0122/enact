@@ -1,6 +1,6 @@
 # ENACT-7: Waiting and scrolling
 
-Status: draft
+Status: accepted
 
 ## Summary
 

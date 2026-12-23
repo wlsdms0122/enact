@@ -1,6 +1,6 @@
 # ENACT-2: Scenarios
 
-Status: draft
+Status: accepted
 
 ## Summary
 

@@ -1,6 +1,6 @@
 # DIGIT-2: Devices
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -27,7 +27,7 @@ A device is named by its udid. `booted` names the device that is booted, and is 
 | `boot`, `reboot --udid <udid>` | boots it, and returns once its screen answers a read. It fails where the screen does not answer in time | |
 | `shutdown --udid <udid>` | shuts it down | |
 | `erase --udid <udid>` | returns it to a clean state | |
-| `capabilities --udid <udid> [--json]` | nothing | the operations the device supports, by their names |
+| `capabilities --udid <udid> [--json]` | nothing | the operations the device supports, by their names. In JSON, an array of them. `set-hinge` is among them for a device that is not booted, since only a booted one tells whether it folds |
 
 A device in JSON is an object of `udid`, `name`, `osVersion` and `state`, one of `creating`, `shutdown`, `booting`, `booted`, `shutting-down` and `unknown`.
 

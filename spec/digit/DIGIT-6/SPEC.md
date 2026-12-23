@@ -1,10 +1,10 @@
 # DIGIT-6: Applications and the environment
 
-Status: draft
+Status: accepted
 
 ## Summary
 
-The operations that change what a device runs and what surrounds an application: installing, launching and ending applications, opening URLs, delivering notifications, and setting appearance, permissions, location, the status bar, orientation, the hinge, media, certificates and the keychain.
+The operations that change what a device runs and what surrounds an application: installing, launching, activating and ending applications, opening URLs, delivering notifications, and setting appearance, permissions, location, the status bar, orientation, the hinge, media, certificates and the keychain.
 
 ## Motivation
 
@@ -19,15 +19,16 @@ What an application does depends on the ground it stands on: whether it may use 
 | `install-app --udid <udid> --path <path>` | installs an `.app` or an `.ipa` |
 | `uninstall-app --udid <udid> --bundle-id <id>` | removes one |
 | `launch-app --udid <udid> --bundle-id <id> [--locale <locale>] [--language <language>] [<argument>]...` | launches one, ending it first where it is running, and prints its process id |
+| `activate-app --udid <udid> --bundle-id <id>` | brings one to the front as it is, launching it where it is not running, and prints its process id |
 | `terminate-app --udid <udid> --bundle-id <id>` | ends one. Nothing happens to one that is not running |
 | `app-state --udid <udid> --bundle-id <id>` | prints `not-running`, `background`, or `foreground` for the application the screen shows |
 | `open-url --udid <udid> <url>` | opens a URL, a web page or a deep link |
 | `push-notification --udid <udid> --bundle-id <id> --payload <json>` | delivers a notification. The APNs payload has an `aps`, and `-` reads it from standard input |
-| `list-apps --udid <udid> [--json]` | prints each installed application. In JSON, an object of `bundleID`, `name`, `bundlePath`, `dataContainer` and `installKind` |
+| `list-apps --udid <udid> [--json]` | prints each installed application. In JSON, an object of `bundleID`, `name`, `bundlePath`, `dataContainer` and `installKind`, one of `user`, `user-development`, `user-enterprise`, `system`, `mac` and `unknown` |
 | `app-container --udid <udid> --bundle-id <id> [--container <container>]` | prints the folder of one container: `app`, the default, `data`, or the identifier of an App Group |
 | `app-groups --udid <udid> --bundle-id <id> [--json]` | prints the App Groups an application is in, each with its folder. In JSON, an object of the folders by group |
 
-`launch-app` returns once the process starts, which may be before the application draws, and a read of the screen may then give the application that was in front.
+`launch-app` and `activate-app` return once the process is there, which may be before the application draws in front, and a read of the screen may then give the application that was in front.
 
 ### Settings
 
@@ -42,7 +43,7 @@ What an application does depends on the ground it stands on: whether it may use 
 
 `set-orientation` turns the device. The interface follows where the application turns with it, and the caller waits for that.
 
-`set-hinge` returns once the screen the hinge brings up is on, and is `device_refused` on a device that does not fold. A device without a biometric sensor does not support `respond-biometric`.
+`set-hinge` returns once the screen the hinge brings up is on. A device that does not fold does not support it, and one without a biometric sensor does not support `respond-biometric`.
 
 `set-status-bar --udid <udid>` overrides what the status bar shows, by the options it is given. A part it is not given stays as it was overridden, and given none it clears the override.
 
@@ -89,6 +90,7 @@ A value outside its range, an empty list of services or of paths, an unknown rou
 
 ## Alternatives considered
 
+- **An option of `launch-app` that keeps a running application.** Its arguments, its locale and its language can only be given to a process that starts, so the option would leave them without effect.
 - **`launch-app` returning once the application is ready.** What ready means is each application's.
 
 ## Notes

@@ -1,6 +1,6 @@
 # DIGIT-1: What Digit is
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -32,7 +32,7 @@ An operation that fails is one of two kinds.
 
 | kind | what happened |
 |---|---|
-| `argument_refused` | what it was given does not fit, whatever the device: a value outside its range, a word that is none, text that is empty where text is needed. Nothing was done |
+| `argument_refused` | what it was given does not fit: a value outside its range, a word that is none, text that is empty where text is needed, or input that what is already down does not allow ([DIGIT-9](../DIGIT-9/SPEC.md#what-is-down)). Nothing was done |
 | `device_refused` | the device did not do it, or does not have what was named |
 
 ## Interactions

@@ -1,6 +1,6 @@
 # DIGIT-7: Recordings, streams and recorded input
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -38,10 +38,10 @@ Whoever records a video holds `<udid>.video.lock` in [the lock folder](../DIGIT-
 | `kind` | fields | what it tells |
 |---|---|---|
 | `gesture` | `names`, `time`, `duration`, and `point`, `element` and `application` where the device tells them | a touch the device recognized |
-| `key` | `key`, `modifiers` | a key of a hardware keyboard, named as [DIGIT-5](../DIGIT-5/SPEC.md#naming-a-key) names it. A shift that the character already says is left out of `modifiers` |
+| `key` | `key`, `modifiers` | a key of a hardware keyboard, named as [DIGIT-5](../DIGIT-5/SPEC.md#naming-a-key) names it. A shift that the character already says is left out of `modifiers`. A function key is `function`, since the device does not say which |
 | `button` | `button` | the home button, `home`. No other button is told |
 | `activation` | `bundle_id` | an application coming to the front |
-| `orientation` | `orientation` | the interface turning, named as `set-orientation` takes it |
+| `orientation` | `orientation` | the interface turning, named as `set-orientation` takes it, and as the device does where it is none of those |
 
 Of a gesture:
 

@@ -1,6 +1,6 @@
 # DIGIT-3: Reading the screen
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -23,6 +23,8 @@ What to do to a device next is chosen by what its screen shows, and a picture of
 | `actions` | the accessibility actions it offers |
 | `children` | the elements inside it |
 
+The rail of a slider is the frame of the innermost `slider` inside it, or its own where there is none. The value of one says where its thumb stands, most often as a percentage.
+
 The status bar of the system is left out of the tree.
 
 ### What another process draws
@@ -33,8 +35,8 @@ What another process draws inside the application, as the content of a web view,
 
 | command | prints |
 |---|---|
-| `describe-ui --udid <udid> [--point <x,y>] [--json]` | the tree of the screen, or the element that answers at a point. In JSON, an array of the elements at its top, each an object of the fields above without an `id`, a `label` or a `value` that is none |
-| `describe-screen --udid <udid> [--json]` | the size of the screen |
+| `describe-ui --udid <udid> [--point <x,y>] [--json]` | the tree of the screen, or the element that answers at a point. In JSON, an array of the elements at its top, each an object of the fields above without an `id`, a `label` or a `value` that is none. It is empty where nothing answers. A point off the screen is refused |
+| `describe-screen --udid <udid> [--json]` | the size of the screen, in JSON an object of `width` and `height`. A point at the width or the height is off the screen |
 
 ## Interactions
 

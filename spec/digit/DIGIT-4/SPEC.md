@@ -1,6 +1,6 @@
 # DIGIT-4: Touch gestures
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -27,7 +27,7 @@ A gesture touches whatever is at its points. What is there is not read, and noth
 
 ### Moving a slider
 
-A slider is moved by a drag that takes hold of its thumb, so where the thumb stands is given with where it is to go, each a fraction from 0 to 1 of the rail. Nothing is done where the two are one. A rail of 30 points or less is `argument_refused`.
+A slider is moved by a drag that takes hold of its thumb, so where the thumb stands is given with where it is to go, each a fraction from 0 to 1 of the rail ([DIGIT-3](../DIGIT-3/SPEC.md#an-element)), whose frame is given. Nothing is done where the two are one. A rail of 30 points or less is `argument_refused`.
 
 ### Commands
 
@@ -40,6 +40,8 @@ A slider is moved by a drag that takes hold of its thumb, so where the thumb sta
 | `move-slider --udid <udid> --frame <x,y,width,height> --from <fraction> --to <fraction> [--duration <seconds>]` | 0.4 |
 
 ## Interactions
+
+A gesture that begins at an edge of the screen comes from beyond it, and none is made while a finger is down ([DIGIT-9](../DIGIT-9/SPEC.md)). A gesture of two fingers is [DIGIT-10](../DIGIT-10/SPEC.md).
 
 ## Alternatives considered
 

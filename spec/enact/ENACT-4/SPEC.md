@@ -1,6 +1,6 @@
 # ENACT-4: Looking
 
-Status: draft
+Status: accepted
 
 ## Summary
 

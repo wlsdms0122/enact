@@ -1,6 +1,6 @@
 # ENACT-11: The commands on scenarios
 
-Status: draft
+Status: accepted
 
 ## Summary
 

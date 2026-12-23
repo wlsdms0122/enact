@@ -1,6 +1,6 @@
 # ENACT-5: Touching what was seen
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -26,6 +26,8 @@ The screen can move between the look a scenario chose from and the press it make
 | `move_slider` | `on: Enact.Snapshot`, `value: Double` | moves the thumb of a slider to the fraction `value` of its rail |
 
 A direction is `up`, `down`, `left` or `right`, the way the content moves: `up` brings what is below into view. A stroke given by a direction runs along the middle of what it crosses, from a fifth of the way across it to four fifths.
+
+A stroke given by a direction, and that of `drag_toward`, moves content. Where it would begin at an edge of the screen that it runs away from ([DIGIT-9](../../digit/DIGIT-9/SPEC.md#the-edge-of-the-screen)), it begins just clear of that edge instead, and where that leaves it less than 10 points it is `reference_unfit`. One that runs along an edge it is at is the system's, as a finger's there is.
 
 `drag_toward` moves the element along each way it is not already inside the part shown and is shorter than that part. One stroke goes no further than a `drag_on` does, and a move shorter than 10 points, too short to be read as a drag, is not made.
 

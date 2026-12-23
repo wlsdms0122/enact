@@ -1,6 +1,6 @@
 # ENACT-9: A run
 
-Status: draft
+Status: accepted
 
 ## Summary
 

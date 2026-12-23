@@ -1,6 +1,6 @@
 # ENACT-3: The verb library
 
-Status: draft
+Status: accepted
 
 ## Summary
 
@@ -21,6 +21,7 @@ The library grows as Digit grows: an operation of Digit that acts on a device or
 | `describe-ui`, `describe-screen` | `look` and `element_at` are the verbs over them ([ENACT-4](../ENACT-4/SPEC.md)) |
 | `record-video`, `record-log` | `record` and `record_log` are the verbs over them ([ENACT-8](../ENACT-8/SPEC.md)) |
 | `stream-video`, `record-input` | watching is no step of a scenario |
+| `touch`, `key`, `button`, `release-input` | a scenario writes a gesture whole ([ENACT-13](../ENACT-13/SPEC.md#phases-are-not-verbs)) |
 | `session` | a run already holds its device |
 | `list-apps`, `app-container`, `app-groups` | they answer what is on this machine and not on the screen |
 | the device set, its power and its lock ([DIGIT-2](../../digit/DIGIT-2/SPEC.md)) | a run is given a device that is on, and holds it |
@@ -86,7 +87,7 @@ A verb declares the kinds it may fail with, and the build refuses a scenario tha
 
 | procedure | kinds |
 |---|---|
-| a verb aimed by a snapshot: `tap`, `long_press`, `move_slider`, `swipe_on`, `drag_on`, `drag_toward` | `device_refused`, `argument_refused`, `reference_unfit` |
+| a verb aimed by a snapshot: `tap`, `long_press`, `move_slider`, `swipe_on`, `drag_on`, `drag_toward`, `pinch` | `device_refused`, `argument_refused`, `reference_unfit` |
 | every other verb that acts on the device or reads it, `paste_text` and `clear_text` | `device_refused`, `argument_refused` |
 | `sleep`, `in_area`, `nearest` | `argument_refused` |
 | `record`, `record_log`, `repeat`, `wait_for`, `scroll_to` | anything, since they run what they are handed |
