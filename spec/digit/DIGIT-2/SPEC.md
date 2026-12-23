@@ -1,6 +1,7 @@
 # DIGIT-2: Devices
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

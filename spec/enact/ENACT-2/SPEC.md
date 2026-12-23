@@ -1,6 +1,7 @@
 # ENACT-2: Scenarios
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

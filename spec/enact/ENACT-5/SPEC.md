@@ -1,6 +1,7 @@
 # ENACT-5: Touching what was seen
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

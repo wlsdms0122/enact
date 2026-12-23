@@ -1,6 +1,7 @@
 # ENACT-7: Waiting and scrolling
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

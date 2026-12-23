@@ -1,6 +1,7 @@
 # DIGIT-4: Touch gestures
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

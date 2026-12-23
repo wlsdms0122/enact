@@ -1,6 +1,7 @@
 # ENACT-8: Recording a span
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

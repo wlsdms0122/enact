@@ -1,6 +1,7 @@
 # ENACT-13: Two fingers and held buttons
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

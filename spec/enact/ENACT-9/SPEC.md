@@ -1,6 +1,7 @@
 # ENACT-9: A run
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

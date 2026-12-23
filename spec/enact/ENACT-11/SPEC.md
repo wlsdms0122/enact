@@ -1,6 +1,7 @@
 # ENACT-11: The commands on scenarios
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

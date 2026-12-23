@@ -1,6 +1,7 @@
 # DIGIT-8: The command line and the session
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

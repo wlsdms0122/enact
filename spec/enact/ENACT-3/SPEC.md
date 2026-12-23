@@ -1,6 +1,7 @@
 # ENACT-3: The verb library
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 
