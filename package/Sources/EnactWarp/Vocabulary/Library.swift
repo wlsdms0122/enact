@@ -481,7 +481,7 @@ enum Library {
                 procedure: Enact.Native.unfold
         
           connect_hardware_keyboard:
-            description: Connects the hardware keyboard, which hides the software keyboard.
+            description: Connects the hardware keyboard, which hides the software keyboard, until it is disconnected or the run ends.
             access: public
             failing: [device_refused, argument_refused]
             result:
@@ -497,7 +497,7 @@ enum Library {
                 procedure: Enact.Native.disconnect_hardware_keyboard
         
           set_keyboard_language:
-            description: Sets the language of the hardware keyboard, a tag such as ko, en-US or zh-Hans, and what its keys type with it. An app already running may keep the layout it started with until it is launched again. A keyboard the device does not have yet is added to its keyboards.
+            description: Sets the language of the hardware keyboard, a tag such as ko, en-US or zh-Hans, and what its keys type with it. The app in front follows where the scenario connected the hardware keyboard; without one an app already running may keep the layout it had. A keyboard the device does not have yet is added to its keyboards.
             access: public
             parameters:
               - language: String
