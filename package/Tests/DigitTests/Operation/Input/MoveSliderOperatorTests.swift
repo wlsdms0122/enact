@@ -24,6 +24,15 @@ struct MoveSliderOperatorTests {
         }
     }
     
+    @Test("a move that takes no time, or no number of seconds, is refused", arguments: [0, .infinity] as [Double])
+    func aMoveTakesTime(_ duration: Double) {
+        // Given
+        let frame = Element.Frame(x: 0, y: 0, width: 100, height: 40)
+        
+        // When / Then
+        #expect(throws: DigitError.self) { try MoveSliderOperator(frame: frame, from: 0, to: 1, duration: duration) }
+    }
+    
     @Test("a track no wider than the knob is refused")
     func slidersNeedRoomForTheKnobToMove() {
         // Given

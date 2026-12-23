@@ -29,5 +29,9 @@ struct TwoFingerDragOperatorTests {
         }
         #expect(throws: DigitError.self) { try TwoFingerDragOperator(still, meeting, duration: 0.5) }
         #expect(throws: DigitError.self) { try TwoFingerDragOperator(moving, moving, duration: 0.5) }
+        #expect(throws: DigitError.self) { try TwoFingerDragOperator(still, moving, duration: .infinity) }
+        #expect(throws: DigitError.self) {
+            try TwoFingerDragOperator(still, FingerPath(start: Point(x: 5, y: 1), end: Point(x: 1e300, y: 1)), duration: 0.5)
+        }
     }
 }

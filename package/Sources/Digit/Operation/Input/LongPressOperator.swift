@@ -16,12 +16,8 @@ public struct LongPressOperator: Operator {
     
     // MARK: - Initializer
     public init(at point: Point, duration: TimeInterval) throws {
-        guard duration > 0 else {
-            throw DigitError.notPositive(field: "duration", value: duration)
-        }
-        
         self.point = point
-        self.duration = duration
+        self.duration = try InputDuration(duration).seconds
     }
     
     // MARK: - Public

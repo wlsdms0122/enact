@@ -12,6 +12,7 @@ public enum DigitError: Error, CustomStringConvertible {
     case untypeableCharacter(Character, keyboards: [String])
     case outOfRange(field: String, value: Int, allowed: ClosedRange<Int>)
     case outOfInterval(field: String, value: Double, allowed: ClosedRange<Double>)
+    case offScreen(Point, screen: Screen)
     case nothingToDo(field: String)
     case tooFew(field: String, count: Int, least: Int)
     case malformedPayload(reason: String)
@@ -34,7 +35,7 @@ public enum DigitError: Error, CustomStringConvertible {
     // MARK: - Property
     public var refusesArgument: Bool {
         switch self {
-        case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .nothingToDo, .tooFew,
+        case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .offScreen, .nothingToDo, .tooFew,
             .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey:
             return true
         
@@ -79,6 +80,9 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .outOfInterval(field, value, allowed):
             return "\(field) is \(value), outside \(allowed.lowerBound)…\(allowed.upperBound)"
+        
+        case let .offScreen(point, screen):
+            return "the point \(point.x),\(point.y) is off the screen, which is \(screen.width) by \(screen.height)"
         
         case let .deviceBusy(udid):
             return "\(udid) is in use"

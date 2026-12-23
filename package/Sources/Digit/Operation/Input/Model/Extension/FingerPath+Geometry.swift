@@ -8,7 +8,17 @@
 import Foundation
 
 extension FingerPath {
+    // The longest way a finger goes, in points. It is past any screen and beyond its
+    // edges, and a path is sent a point at a time.
+    static let longest: Double = 10_000
+    
     var length: Double { hypot(end.x - start.x, end.y - start.y) }
+    
+    func refuseTooLong() throws {
+        guard length <= Self.longest else {
+            throw DigitError.outOfInterval(field: "distance between the ends", value: length, allowed: 0...Self.longest)
+        }
+    }
     
     // The point a part of the way along, from 0 at the start to 1 at the end.
     func point(at progress: Double) -> Point {

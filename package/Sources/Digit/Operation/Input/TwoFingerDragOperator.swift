@@ -19,10 +19,6 @@ public struct TwoFingerDragOperator: Operator {
     
     // MARK: - Initializer
     public init(_ first: FingerPath, _ second: FingerPath, duration: TimeInterval) throws {
-        guard duration > 0 else {
-            throw DigitError.notPositive(field: "duration", value: duration)
-        }
-        
         guard first.start != first.end || second.start != second.end else {
             throw DigitError.nothingToDo(field: "distance between the ends")
         }
@@ -31,9 +27,12 @@ public struct TwoFingerDragOperator: Operator {
             throw DigitError.nothingToDo(field: "distance between the fingers")
         }
         
+        try first.refuseTooLong()
+        try second.refuseTooLong()
+        
         self.first = first
         self.second = second
-        self.duration = duration
+        self.duration = try InputDuration(duration).seconds
     }
     
     // MARK: - Public

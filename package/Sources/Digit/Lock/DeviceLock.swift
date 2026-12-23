@@ -35,8 +35,11 @@ public struct DeviceLock: Sendable {
     }
     
     public init() {
-        if let override = ProcessInfo.processInfo.environment["DIGIT_LOCK_DIR"],
-            !override.isEmpty {
+        self.init(environment: ProcessInfo.processInfo.environment)
+    }
+    
+    init(environment: [String: String]) {
+        if let override = environment["DIGIT_LOCK_DIR"], !override.isEmpty {
             self.init(directory: URL(fileURLWithPath: override, isDirectory: true))
         } else {
             self.init(
