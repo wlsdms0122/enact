@@ -139,14 +139,16 @@ struct EnvironmentActionTests {
         #expect(sut.backend.performed.map(String.init(describing:)) == ["AppAccessibilityOperator()"])
     }
     
-    @Test("a bar past its count is refused")
-    func aRefusedArgument() async throws {
+    @Test("a status bar with a bar past its count, or given nothing to show, is refused", arguments: [
+        "{ wifi_bars: 9 }", "{ time: null }", nil
+    ])
+    func aRefusedArgument(_ arguments: String?) async throws {
         // Given
         let sut = try DeviceStage()
-        
+
         // When
         let refusal = await #expect(throws: StepFailure.self) {
-            _ = try await sut.run(verbCall("set_status_bar", "{ wifi_bars: 9 }"))
+            _ = try await sut.run(verbCall("set_status_bar", arguments))
         }
         
         // Then

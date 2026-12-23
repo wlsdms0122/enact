@@ -24,7 +24,7 @@ extension Snapshot {
         guard let clear = screen.clear(path) else {
             throw StepFailure(
                 .referenceUnfit,
-                "\(named) shows too little clear of the edge of the screen, where a stroke is the system's"
+                "\(named) shows too little for a stroke of \(Int(Screen.shortestStroke)) points clear of the edge of the screen"
             )
         }
         

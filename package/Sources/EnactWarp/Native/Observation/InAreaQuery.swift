@@ -63,11 +63,11 @@ struct InAreaQuery: Warp.Query {
             throw RunRefused("\(value) is not an \(EnactVocabulary.frameType)")
         }
         
-        guard [x, y, width, height].allSatisfy({ number in (0...1).contains(number) }), width > 0, height > 0 else {
+        guard x >= 0, y >= 0, width > 0, height > 0, x + width <= 1, y + height <= 1 else {
             throw StepFailure(
                 .argumentRefused,
                 "area is { x: \(x), y: \(y), width: \(width), height: \(height) }, and an area is fractions of the screen, "
-                    + "with a width and a height"
+                    + "with a width and a height and no side past 1"
             )
         }
         

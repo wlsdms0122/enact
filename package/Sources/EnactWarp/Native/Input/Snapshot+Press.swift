@@ -60,5 +60,5 @@ extension Snapshot {
 
 private extension Double {
     // A coordinate in points, whole where it is whole.
-    var spelled: String { rounded() == self ? String(Int(self)) : String(self) }
+    var spelled: String { Int(exactly: self).map(String.init) ?? String(self) }
 }

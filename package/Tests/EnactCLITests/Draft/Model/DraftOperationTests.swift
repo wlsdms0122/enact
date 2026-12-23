@@ -57,6 +57,27 @@ struct DraftOperationTests {
         #expect(call.flow == "{ call: { procedure: set_keyboard_language, arguments: { language: \"ko\" } } }")
     }
     
+    @Test("a status bar given options is set, and one given none is cleared", arguments: [
+        ("set-status-bar --time 9:41", "{ call: { procedure: set_status_bar, arguments: { time: \"9:41\" } } }"),
+        ("set-status-bar", "{ call: { procedure: clear_status_bar } }")
+    ])
+    func aStatusBarIsSetOrCleared(_ line: String, _ written: String) throws {
+        // Given
+        let command = try #require(try SessionInterpreter(udid: "probe").command(Data(line.utf8)))
+
+        // When
+        let sut = try DraftOperation(command, line: line)
+
+        // Then
+        guard case let .call(call) = sut else {
+            Issue.record("\(String(describing: sut)) is not a call")
+
+            return
+        }
+
+        #expect(call.flow == written)
+    }
+
     @Test("each phase of what is held is a comment", arguments: [
         "touch --phase down --point 1,2", "touch --phase move --point 1,2", "touch --phase up --point 1,2",
         "key --phase down --key shift", "button --phase down side", "release-input"

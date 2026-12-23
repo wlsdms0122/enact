@@ -244,7 +244,7 @@ enum DraftOperation {
     }
     
     private static func statusBarCall(_ statusBar: SetStatusBar) -> DraftNode {
-        let given: [DraftNode.Entry?] = [
+        let options: [DraftNode.Entry?] = [
             statusBar.time.map { time in entry("time", .quoted(time)) },
             statusBar.dataNetwork.map { network in entry("data_network", word(network, of: EnactVocabulary.dataNetwork)) },
             statusBar.wifiMode.map { mode in entry("wifi_mode", word(mode, of: EnactVocabulary.wifiMode)) },
@@ -256,7 +256,9 @@ enum DraftOperation {
             statusBar.batteryLevel.map { level in entry("battery_level", .integer(level)) }
         ]
         
-        return .call("set_status_bar", given.compactMap { entry in entry })
+        let given = options.compactMap { entry in entry }
+
+        return given.isEmpty ? .call("clear_status_bar") : .call("set_status_bar", given)
     }
     
     // The payload as a dictionary literal, nil for one that is no JSON object.

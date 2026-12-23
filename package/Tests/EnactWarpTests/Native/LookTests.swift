@@ -55,6 +55,19 @@ struct LookTests {
         #expect(seen.map(\.role) == [.container, .text, .button, .slider])
     }
     
+    @Test("a look reads the size of the screen once and its elements once")
+    func aLookReadsTheScreenOnce() async throws {
+        // Given
+        let sut = try DeviceStage(elements: elements)
+
+        // When
+        _ = try await sut.run(verbCall("look", returns: "Enact.Screen"))
+
+        // Then
+        #expect(sut.backend.reads.count { read in read is DescribeScreenOperator } == 1)
+        #expect(sut.backend.reads.count { read in read is DescribeUIOperator } == 1)
+    }
+
     @Test("a question over the look is a filter, and its answer a snapshot a verb takes")
     func aQuestionIsAFilter() async throws {
         // Given
@@ -143,6 +156,8 @@ struct LookTests {
     @Test("an area or a point outside the screen's fractions is refused", arguments: [
         "{ call: { procedure: in_area, arguments: { elements: { ref: seen.elements }, area: { struct: { x: 0, y: 0, width: 400, height: 400 } }, screen: { ref: seen } } } }",
         "{ call: { procedure: in_area, arguments: { elements: { ref: seen.elements }, area: { struct: { x: 0, y: 0, width: 0, height: 1 } }, screen: { ref: seen } } } }",
+        "{ call: { procedure: in_area, arguments: { elements: { ref: seen.elements }, area: { struct: { x: 0.5, y: 0, width: 0.8, height: 1 } }, screen: { ref: seen } } } }",
+        "{ call: { procedure: in_area, arguments: { elements: { ref: seen.elements }, area: { struct: { x: 0, y: 0.5, width: 1, height: 0.8 } }, screen: { ref: seen } } } }",
         "{ call: { procedure: nearest, arguments: { elements: { ref: seen.elements }, to: { struct: { x: 2, y: 0 } }, screen: { ref: seen } } } }"
     ])
     func outsideTheFractionsIsRefused(_ question: String) async throws {

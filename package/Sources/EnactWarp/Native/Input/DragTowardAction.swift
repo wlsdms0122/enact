@@ -56,13 +56,14 @@ struct DragTowardAction: EnactAction {
             y: shift(element.frame.y, element.frame.height, into: shown.y, shown.height)
         )
         
-        guard hypot(move.x, move.y) >= Screen.shortestStroke else { return .null }
-        
         let middle = shown.center
         let path = FingerPath(
             start: Point(x: (middle.x - move.x / 2).rounded(), y: (middle.y - move.y / 2).rounded()),
             end: Point(x: (middle.x + move.x / 2).rounded(), y: (middle.y + move.y / 2).rounded())
         )
+
+        guard hypot(path.end.x - path.start.x, path.end.y - path.start.y) >= Screen.shortestStroke else { return .null }
+
         let stroke = try container.stroke(path, duration: Self.duration, on: screen)
         
         try await environment.device.run(DragOperator(stroke))

@@ -70,6 +70,23 @@ struct CompositionTests {
         #expect(frame["x"] == .double(110))
     }
     
+    @Test("wait_for returns an element once it has stopped moving")
+    func waitForWaitsOutAMove() async throws {
+        // Given
+        func save(at x: Double) -> [Element] {
+            [Element(label: "Save", role: .button, frame: Element.Frame(x: x, y: 300, width: 80, height: 40))]
+        }
+        let sut = try DeviceStage(elements: save(at: 60), after: [10, 20, 30, 40, 50].map(save))
+
+        // When
+        let result = try await sut.run(
+            verbCall("wait_for", "{ where: \(labeled("Save")), debounce: 0.3 }", returns: "Enact.Snapshot")
+        )
+
+        // Then
+        #expect(try Snapshot(result).frame.x == 60)
+    }
+
     @Test("wait_for that never sees what it waits for is timed_out")
     func waitForTimesOut() async throws {
         // Given

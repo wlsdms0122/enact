@@ -56,10 +56,12 @@ struct MoveSliderAction: EnactAction {
     
     // MARK: - Private
     // Where the thumb stands, read off the value the screen gives a slider: a
-    // fraction or a percentage.
+    // fraction or a percentage. Some languages write a space before the `%`.
     private func position(of snapshot: Snapshot) throws -> Double {
         let text = (snapshot.value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let position = text.hasSuffix("%") ? Double(text.dropLast()).map { percent in percent / 100 } : Double(text)
+        let position = text.hasSuffix("%")
+            ? Double(text.dropLast().trimmingCharacters(in: .whitespaces)).map { percent in percent / 100 }
+            : Double(text)
         
         if let position, (0...1).contains(position) { return position }
         
