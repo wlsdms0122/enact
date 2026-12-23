@@ -17,6 +17,7 @@ enum DraftOperation {
     case tap(Point)
     case longPress(Point, duration: Double)
     case stroke(verb: String, Stroke)
+    case twoFingerDrag(FingerPath, FingerPath, duration: Double)
     // A stroke known by where it began and the way it went, as a recorded swipe is,
     // written as one that goes on from there as far as a swipe reaches.
     case swipe(Point, direction: Direction, duration: Double)
@@ -49,6 +50,9 @@ enum DraftOperation {
         case let .stroke(_, stroke):
             stroke.start
         
+        case let .twoFingerDrag(first, _, _):
+            first.start
+        
         case let .swipe(point, _, _):
             point
         
@@ -64,10 +68,10 @@ enum DraftOperation {
     // waits for.
     var leadsOn: Bool {
         switch self {
-        case .tap, .longPress, .stroke, .swipe:
+        case .tap, .longPress, .stroke, .twoFingerDrag, .swipe, .moveSlider:
             true
         
-        case .moveSlider, .call, .comment:
+        case .call, .comment:
             false
         }
     }
@@ -97,6 +101,9 @@ enum DraftOperation {
         case let drag as Drag:
             .stroke(verb: "drag", try drag.operator().stroke)
         
+        case let drag as TwoFingerDrag:
+            try .twoFingerDrag(drag.operator().first, drag.operator().second, duration: drag.duration)
+        
         case let slider as MoveSlider:
             .moveSlider(slider.frame, to: slider.to)
         
@@ -113,6 +120,12 @@ enum DraftOperation {
         case let press as PressButton:
             .call(.call("press_button", [entry("button", word(press.button, of: EnactVocabulary.button))]))
         
+        case let press as LongPressButton:
+            .call(.call(
+                "long_press_button",
+                [entry("button", word(press.button, of: EnactVocabulary.button)), entry("duration", .number(press.duration))]
+            ))
+        
         case let response as RespondBiometric:
             .call(.call("respond_biometric", [entry("outcome", word(response.outcome, of: EnactVocabulary.biometricOutcome))]))
         
@@ -124,6 +137,9 @@ enum DraftOperation {
                     + [launch.locale.map { locale in entry("locale", .quoted(locale)) }].compactMap { entry in entry }
                     + [launch.language.map { language in entry("language", .quoted(language)) }].compactMap { entry in entry }
             ))
+        
+        case let activate as ActivateApp:
+            .call(.call("activate_app", [entry("bundle_id", .quoted(activate.bundleID))]))
         
         case let terminate as TerminateApp:
             .call(.call("terminate_app", [entry("bundle_id", .quoted(terminate.bundleID))]))
@@ -168,6 +184,9 @@ enum DraftOperation {
         
         case let keyboard as SetHardwareKeyboard:
             .call(.call(keyboard.keyboard == .connected ? "connect_hardware_keyboard" : "disconnect_hardware_keyboard"))
+        
+        case let keyboard as SetKeyboardLanguage:
+            .call(.call("set_keyboard_language", [entry("language", .quoted(keyboard.language))]))
         
         case let accessibility as SetAppAccessibility:
             .call(.call(accessibility.accessibility == .enabled ? "enable_app_accessibility" : "disable_app_accessibility"))
@@ -225,7 +244,7 @@ enum DraftOperation {
     }
     
     private static func statusBarCall(_ statusBar: SetStatusBar) -> DraftNode {
-        let given: [DraftNode.Entry?] = [
+        let options: [DraftNode.Entry?] = [
             statusBar.time.map { time in entry("time", .quoted(time)) },
             statusBar.dataNetwork.map { network in entry("data_network", word(network, of: EnactVocabulary.dataNetwork)) },
             statusBar.wifiMode.map { mode in entry("wifi_mode", word(mode, of: EnactVocabulary.wifiMode)) },
@@ -237,37 +256,52 @@ enum DraftOperation {
             statusBar.batteryLevel.map { level in entry("battery_level", .integer(level)) }
         ]
         
-        return .call("set_status_bar", given.compactMap { entry in entry })
+        let given = options.compactMap { entry in entry }
+
+        return given.isEmpty ? .call("clear_status_bar") : .call("set_status_bar", given)
     }
     
-    // The payload as a dictionary literal, nil for one that is no JSON object.
-    // The push refuses such a payload when it is performed, so the line is not
-    // written.
+    // The payload as a dictionary literal, nil for one no literal says: one that
+    // is no JSON object, which the push refuses when it is performed, and one
+    // with an integer past what a scenario's Int holds.
     private static func payload(_ json: String) -> DraftNode? {
         guard let object = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return nil }
         
         return literal(object)
     }
     
-    private static func literal(_ value: Any) -> DraftNode {
+    private static func literal(_ value: Any) -> DraftNode? {
         switch value {
         case let object as [String: Any]:
-            .dictionary(object.keys.sorted().map { key in entry(key, literal(object[key] as Any)) })
+            let entries = object.keys.sorted().compactMap { key in
+                literal(object[key] as Any).map { value in entry(key, value) }
+            }
+            
+            return entries.count == object.count ? .dictionary(entries) : nil
         
         case let array as [Any]:
-            .sequence(array.map(literal))
+            let items = array.compactMap(literal)
+            
+            return items.count == array.count ? .sequence(items) : nil
         
         case let text as String:
-            .quoted(text)
+            return .quoted(text)
         
         case let number as NSNumber where CFGetTypeID(number) == CFBooleanGetTypeID():
-            .bool(number.boolValue)
+            return .bool(number.boolValue)
+        
+        // An integer too wide for the machine's is read as a decimal.
+        case let number as NSDecimalNumber where number.decimalValue.exponent >= 0:
+            return nil
+        
+        case let number as NSNumber where CFNumberIsFloatType(number):
+            return .number(number.doubleValue)
         
         case let number as NSNumber:
-            CFNumberIsFloatType(number) ? .number(number.doubleValue) : .integer(number.intValue)
+            return Int(exactly: number).map(DraftNode.integer)
         
         default:
-            .plain("null")
+            return .plain("null")
         }
     }
     

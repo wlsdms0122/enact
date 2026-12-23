@@ -23,20 +23,20 @@ public struct Engine: Sendable {
     }
     
     // MARK: - Public
-    // The scenario under the name and every one it calls, read and built as a
+    // The scenario and every one it reaches in the store, read and built as a
     // run reads and builds them first.
-    public func check(_ name: String, store: ScenarioStore) async throws -> Scenario {
-        try await Scenario(name: name, loader: ScenarioLoader(vocabulary: builder.vocabulary, store: store), builder: builder)
+    public func check(_ root: ScenarioRoot, store: ScenarioStore) async throws -> Scenario {
+        try await Scenario(root: root, loader: ScenarioLoader(vocabulary: builder.vocabulary, store: store), builder: builder)
     }
     
     // The query of a screen under its qualified name, `Module.procedure`,
-    // from the scenario of that module and every one it calls.
+    // from the scenario of that module and every one it reaches.
     public func query(_ name: String, store: ScenarioStore) async throws -> ScreenQuery {
         guard let dot = name.firstIndex(of: ".") else {
             throw QueryRefused("\(name) names no module: a query is named as Module.procedure")
         }
         
-        return try ScreenQuery(named: name, in: try await check(String(name[..<dot]), store: store))
+        return try ScreenQuery(named: name, in: try await check(.named(String(name[..<dot])), store: store))
     }
     
     // What a query answers of a look written down, as a failure leaves one.
@@ -45,7 +45,7 @@ public struct Engine: Sendable {
     }
     
     public func run(
-        _ name: String,
+        _ root: ScenarioRoot,
         store: ScenarioStore,
         udid: String,
         inputs: [String: String] = [:],
@@ -55,7 +55,7 @@ public struct Engine: Sendable {
         events: Journal.Sink? = nil,
         record: Bool = false
     ) async -> Report {
-        let refusing = Journal(scenario: name, device: udid, vocabulary: [], enums: [], sink: events)
+        let refusing = Journal(scenario: root.name, device: udid, vocabulary: [], enums: [], sink: events)
         let directory = OutputDirectory(url: outputDirectory)
         let runner = ScenarioRunner(vocabulary: builder.vocabulary)
         let scenario: Scenario
@@ -63,13 +63,13 @@ public struct Engine: Sendable {
         let device: Device
         
         do {
-            scenario = try await check(name, store: store)
+            scenario = try await check(root, store: store)
         } catch {
             return await finished(refusing.refuse(.loadFailed, "\(error)"), record: record, in: directory, by: runner)
         }
         
         guard let entry = scenario.entry else {
-            let missing = ScenarioLookupError.entryMissing(name: name)
+            let missing = ScenarioLookupError.entryMissing(name: root.name)
             
             return await finished(refusing.refuse(.loadFailed, "\(missing)"), record: record, in: directory, by: runner)
         }
@@ -93,7 +93,7 @@ public struct Engine: Sendable {
             scenario.image,
             entry: entry.name,
             arguments: arguments,
-            scenario: name,
+            scenario: root.name,
             statements: entry.statements,
             device: device,
             lock: DeviceLock(),

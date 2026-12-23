@@ -49,7 +49,10 @@ public struct Report: Sendable, Encodable {
     public let refused: Refusal?
     public let detail: String?
     public let stop: Stop?
+    // Where the report was written, or why it could not be. A report nobody asked
+    // to have written has neither.
     public internal(set) var reportPath: String?
+    public internal(set) var lostReport: String?
     
     // MARK: - Initializer
     init(

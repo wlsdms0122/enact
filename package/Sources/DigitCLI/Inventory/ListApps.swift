@@ -35,6 +35,6 @@ struct ListApps: DeviceCommand {
     
     // MARK: - Private
     private func plain(_ apps: [InstalledApp]) -> String {
-        TerminalTable().render(apps.map { [$0.installKind, $0.bundleID, $0.name] })
+        TerminalTable().render(apps.map { [$0.installKind.rawValue, $0.bundleID, $0.name] })
     }
 }

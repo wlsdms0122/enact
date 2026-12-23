@@ -97,6 +97,19 @@ struct DeviceLockTests {
         #expect(path == directory.appendingPathComponent("udid-a.lock"))
     }
     
+    @Test("locks are in the folder DIGIT_LOCK_DIR names, and in one of the home folder where it names none", arguments: [
+        (["DIGIT_LOCK_DIR": "/var/locks"], "/var/locks"),
+        (["DIGIT_LOCK_DIR": ""], NSHomeDirectory() + "/.config/digit/lock"),
+        ([:], NSHomeDirectory() + "/.config/digit/lock")
+    ] as [([String: String], String)])
+    func theFolderIsWhereEveryoneLooks(_ environment: [String: String], _ expected: String) {
+        // When
+        let sut = DeviceLock(environment: environment)
+        
+        // Then
+        #expect(sut.directory.path == expected)
+    }
+    
     @Test("the device and its video have separate lock files")
     func eachHeldThingHasItsOwnFile() throws {
         // When

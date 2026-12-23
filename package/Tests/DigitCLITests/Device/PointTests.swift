@@ -24,8 +24,8 @@ struct PointTests {
         #expect(point.y == 200)
     }
     
-    @Test("an empty field is refused", arguments: [",100,200", "100,,200", "100,200,"])
-    func anEmptyFieldIsRefused(argument: String) {
+    @Test("an empty field, and one that is no place, is refused", arguments: [",100,200", "100,,200", "100,200,", "nan,1", "1,inf"])
+    func aFieldThatIsNoPlaceIsRefused(argument: String) {
         // When / Then
         #expect(Point(argument: argument) == nil)
     }

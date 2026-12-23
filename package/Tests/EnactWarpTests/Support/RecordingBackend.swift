@@ -11,6 +11,7 @@ import Foundation
 // A device that performs every operation by writing it down, or fails each
 // with the error it was given. It looks at a screen of 400 by 800 holding the
 // elements it was given, and its videos fail to close with the error given for that.
+// Given the screens before those elements, each read of the whole tree takes the next.
 final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     // MARK: - Property
     let info = DeviceInfo(udid: "udid-enact", name: "stub", osVersion: "iOS 26.0", state: .booted)
@@ -18,9 +19,12 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     let elements: [Element]
     let failure: (any Error)?
     let closing: (any Error)?
-    
+
     var performed: [any Operator] { lock.withLock { written } }
-    
+
+    // Every read of the screen, its size and its elements.
+    var reads: [any Operator] { lock.withLock { read } }
+
     var dispatchTable: DispatchTable {
         DispatchTable([
             .perform { [self] (operation: TapOperator) in try record(operation) },
@@ -29,10 +33,17 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
             .perform { [self] (operation: MoveSliderOperator) in try record(operation) },
             .perform { [self] (operation: PressKeyOperator) in try record(operation) },
             .perform { [self] (operation: PressButtonOperator) in try record(operation) },
+            .perform { [self] (operation: LongPressButtonOperator) in try record(operation) },
             .perform { [self] (operation: SwipeOperator) in try record(operation) },
             .perform { [self] (operation: DragOperator) in try record(operation) },
+            .perform { [self] (operation: TwoFingerDragOperator) in try record(operation) },
             .perform { [self] (operation: RespondBiometricOperator) in try record(operation) },
             .perform { [self] (operation: LaunchAppOperator) in
+                try record(operation)
+                
+                return 1
+            },
+            .perform { [self] (operation: ActivateAppOperator) in
                 try record(operation)
                 
                 return 1
@@ -56,6 +67,7 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
             .perform { [self] (operation: SetOrientationOperator) in try record(operation) },
             .perform { [self] (operation: SetHingeOperator) in try record(operation) },
             .perform { [self] (operation: SetHardwareKeyboardOperator) in try record(operation) },
+            .perform { [self] (operation: SetKeyboardLanguageOperator) in try record(operation) },
             .perform { [self] (operation: SetAppAccessibilityOperator) in try record(operation) },
             .perform { [self] (operation: AppAccessibilityOperator) in
                 try record(operation)
@@ -90,10 +102,18 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
                     if let closing { throw closing }
                 }
             },
-            .perform { [self] (_: DescribeScreenOperator) in screen },
+            .perform { [self] (operation: DescribeScreenOperator) in
+                lock.withLock { read.append(operation) }
+
+                return screen
+            },
             .perform { [self] (operation: DescribeUIOperator) in
-                guard let point = operation.point else { return elements }
-                
+                lock.withLock { read.append(operation) }
+
+                guard let point = operation.point else {
+                    return lock.withLock { earlier.isEmpty ? elements : earlier.removeFirst() }
+                }
+
                 return hit(at: point, in: elements).map { element in [element] } ?? []
             }
         ])
@@ -101,16 +121,26 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     
     private let lock = NSLock()
     private var written: [any Operator] = []
-    
+    private var read: [any Operator] = []
+    private var earlier: [[Element]]
+
     // MARK: - Initializer
-    init(elements: [Element] = [], failure: (any Error)? = nil, closing: (any Error)? = nil) throws {
+    init(
+        elements: [Element] = [],
+        after earlier: [[Element]] = [],
+        failure: (any Error)? = nil,
+        closing: (any Error)? = nil
+    ) throws {
         self.screen = try Screen(width: 400, height: 800)
         self.elements = elements
+        self.earlier = earlier
         self.failure = failure
         self.closing = closing
     }
     
     // MARK: - Public
+    func supports(_: Digit.Operation) async throws -> Bool { true }
+    
     // MARK: - Private
     // The innermost element whose frame holds the point, read without what it
     // holds, as a device answers a read at a point.

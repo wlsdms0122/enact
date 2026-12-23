@@ -22,13 +22,17 @@ struct DeviceTests {
         private(set) var bootCalls = 0
         
         private let bootable: Bool
+        private let supporting: Bool
         
         // MARK: - Initializer
-        init(bootable: Bool) {
+        init(bootable: Bool, supporting: Bool = true) {
             self.bootable = bootable
+            self.supporting = supporting
         }
         
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { supporting }
+        
         // MARK: - Private
         private func boot(_: BootOperator) { bootCalls += 1 }
     }
@@ -49,6 +53,8 @@ struct DeviceTests {
         }
         
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
         private func boot(_: BootOperator) throws { throw error }
     }
@@ -68,6 +74,7 @@ struct DeviceTests {
                 .perform(note as (InstallAppOperator) -> Void),
                 .perform(note as (UninstallAppOperator) -> Void),
                 .perform({ (operation: LaunchAppOperator) in self.note(operation); return 1 }),
+                .perform({ (operation: ActivateAppOperator) in self.note(operation); return 1 }),
                 .perform(note as (TerminateAppOperator) -> Void),
                 .perform({ (operation: AppStateOperator) in self.note(operation); return .foreground }),
                 .perform({ (operation: ListAppsOperator) in self.note(operation); return [] }),
@@ -88,9 +95,15 @@ struct DeviceTests {
                 .perform(note as (LongPressOperator) -> Void),
                 .perform(note as (SwipeOperator) -> Void),
                 .perform(note as (DragOperator) -> Void),
+                .perform(note as (TwoFingerDragOperator) -> Void),
+                .perform(note as (TouchOperator) -> Void),
                 .perform(note as (TypeTextOperator) -> Void),
                 .perform(note as (PressKeyOperator) -> Void),
+                .perform(note as (KeyOperator) -> Void),
+                .perform(note as (ReleaseInputOperator) -> Void),
                 .perform(note as (PressButtonOperator) -> Void),
+                .perform(note as (LongPressButtonOperator) -> Void),
+                .perform(note as (ButtonOperator) -> Void),
                 .perform(note as (MoveSliderOperator) -> Void),
                 .perform(note as (RespondBiometricOperator) -> Void),
                 .perform(note as (SetAppearanceOperator) -> Void),
@@ -102,6 +115,7 @@ struct DeviceTests {
                 .perform(note as (SetOrientationOperator) -> Void),
                 .perform(note as (SetHingeOperator) -> Void),
                 .perform(note as (SetHardwareKeyboardOperator) -> Void),
+                .perform(note as (SetKeyboardLanguageOperator) -> Void),
                 .perform(note as (SetAppAccessibilityOperator) -> Void),
                 .perform({ (operation: AppAccessibilityOperator) in self.note(operation); return .enabled }),
                 .perform(note as (AddMediaOperator) -> Void),
@@ -116,6 +130,8 @@ struct DeviceTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
         private func note<O: Operator>(_: O) { reached.insert(O.operation) }
     }
@@ -156,6 +172,49 @@ struct DeviceTests {
             return
         }
         #expect(backend.bootCalls == 0)
+    }
+    
+    @Test("a cancelled task still lets go of what is down")
+    func aCancelledTaskReleases() async throws {
+        // Given
+        let backend = NotingBackend()
+        let sut = Device(backend: backend)
+        
+        // When
+        let releasing = Task {
+            withUnsafeCurrentTask { task in task?.cancel() }
+            
+            try await sut.run(ReleaseInputOperator())
+        }
+        
+        try await releasing.value
+        
+        // Then
+        #expect(backend.reached == [.releaseInput])
+    }
+    
+    @Test("what work left down is let go of however the work ends, and the work's own end is told", arguments: [false, true])
+    func releasingInputFollowsTheWork(_ isCancelled: Bool) async {
+        // Given
+        let backend = NotingBackend()
+        let sut = Device(backend: backend)
+        
+        // When
+        let working = Task {
+            try await sut.releasingInput {
+                if isCancelled { withUnsafeCurrentTask { task in task?.cancel() } }
+                
+                try await sut.run(TapOperator(at: Point(x: 1, y: 2)))
+                
+                return 7
+            }
+        }
+        let result = await working.result
+        
+        // Then
+        #expect((try? result.get()) == (isCancelled ? nil : 7))
+        #expect(backend.reached.contains(.releaseInput))
+        #expect(backend.reached.contains(.tap) == !isCancelled)
     }
     
     @Test("an operation with a result is refused the same way")
@@ -254,13 +313,15 @@ struct DeviceTests {
         #expect(backend.bootCalls == 1)
     }
     
-    @Test("capabilities are the operations the dispatch table holds")
-    func capabilityIsDerivedFromImplementations() {
+    @Test("capabilities are the operations of the dispatch table the device can do", arguments: [true, false])
+    func capabilityIsWhatTheDeviceCanDo(_ canBoot: Bool) async throws {
         // Given
-        let sut = Device(backend: BootBackend(bootable: true))
+        let sut = Device(backend: BootBackend(bootable: true, supporting: canBoot))
         
         // When / Then
-        #expect(sut.capabilities == [.boot])
+        #expect(try await sut.capabilities() == (canBoot ? [.boot] : []))
+        #expect(try await sut.supports(.boot) == canBoot)
+        #expect(try await sut.supports(.tap) == false)
     }
     
     @Test("every operation reaches the implementation written for it")
@@ -279,9 +340,10 @@ struct DeviceTests {
         try await sut.run(ShutdownOperator())
         try await sut.run(RebootOperator())
         try await sut.run(EraseOperator())
-        try await sut.run(InstallAppOperator(path: "/tmp/app"))
+        try await sut.run(InstallAppOperator(path: "/etc/hosts"))
         try await sut.run(UninstallAppOperator(bundleID: "com.example"))
         _ = try await sut.run(LaunchAppOperator(bundleID: "com.example"))
+        _ = try await sut.run(ActivateAppOperator(bundleID: "com.example"))
         try await sut.run(TerminateAppOperator(bundleID: "com.example"))
         _ = try await sut.run(AppStateOperator(bundleID: "com.example"))
         _ = try await sut.run(ListAppsOperator())
@@ -298,9 +360,21 @@ struct DeviceTests {
         try await sut.run(try LongPressOperator(at: Point(x: 1, y: 2), duration: 0.5))
         try await sut.run(SwipeOperator(line))
         try await sut.run(DragOperator(line))
+        try await sut.run(
+            try TwoFingerDragOperator(
+                FingerPath(start: line.start, end: line.end),
+                FingerPath(start: Point(x: 5, y: 5), end: Point(x: 6, y: 6)),
+                duration: 0.5
+            )
+        )
+        try await sut.run(TouchOperator(.down, at: Point(x: 1, y: 2)))
         try await sut.run(try TypeTextOperator("a"))
         try await sut.run(PressKeyOperator(press: try #require(KeyPress(code: 4))))
+        try await sut.run(try KeyOperator(.down, named: "a"))
+        try await sut.run(ReleaseInputOperator())
         try await sut.run(PressButtonOperator(.home))
+        try await sut.run(try LongPressButtonOperator(.home, duration: 1))
+        try await sut.run(ButtonOperator(.down, .home))
         try await sut.run(
             try MoveSliderOperator(
                 frame: Element.Frame(x: 0, y: 0, width: 100, height: 40),
@@ -321,10 +395,11 @@ struct DeviceTests {
         try await sut.run(SetOrientationOperator(.landscapeLeft))
         try await sut.run(SetHingeOperator(.unfolded))
         try await sut.run(SetHardwareKeyboardOperator(.disconnected))
+        try await sut.run(try SetKeyboardLanguageOperator("ko"))
         try await sut.run(SetAppAccessibilityOperator(.enabled))
         _ = try await sut.run(AppAccessibilityOperator())
-        try await sut.run(try AddMediaOperator(paths: ["/tmp/a.png"]))
-        try await sut.run(AddCertificateOperator(path: "/tmp/proxy.pem", root: true))
+        try await sut.run(try AddMediaOperator(paths: ["/etc/hosts"]))
+        try await sut.run(AddCertificateOperator(path: "/etc/hosts", root: true))
         try await sut.run(ResetKeychainOperator())
         try await sut.run(OpenURLOperator(try #require(URL(string: "https://example.com"))))
         try await sut.run(

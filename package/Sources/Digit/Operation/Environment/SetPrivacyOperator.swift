@@ -30,7 +30,7 @@ public struct SetPrivacyOperator: Operator {
         }
         
         self.decision = decision
-        self.bundleID = bundleID
+        self.bundleID = try bundleID.map { bundleID in try BundleIdentifier(bundleID).text }
         self.services = services
     }
     

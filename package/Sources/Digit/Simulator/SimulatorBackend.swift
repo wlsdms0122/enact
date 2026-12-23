@@ -32,5 +32,12 @@ final class SimulatorBackend: DeviceBackend {
     }
     
     // MARK: - Public
+    func supports(_ operation: Operation) async throws -> Bool {
+        // Only a booted device tells whether it folds.
+        guard operation == .setHinge, info.state == .booted else { return true }
+        
+        return try await simulator.capabilities().hingeAngle
+    }
+    
     // MARK: - Private
 }

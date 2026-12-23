@@ -15,6 +15,7 @@ public enum Operation: String, CaseIterable, Sendable {
     case installApp = "install-app"
     case uninstallApp = "uninstall-app"
     case launchApp = "launch-app"
+    case activateApp = "activate-app"
     case terminateApp = "terminate-app"
     case appState = "app-state"
     case listApps = "list-apps"
@@ -33,9 +34,15 @@ public enum Operation: String, CaseIterable, Sendable {
     case longPress = "long-press"
     case swipe
     case drag
+    case twoFingerDrag = "two-finger-drag"
+    case touch
     case typeText = "type-text"
     case pressKey = "press-key"
+    case key
+    case releaseInput = "release-input"
     case pressButton = "press-button"
+    case longPressButton = "long-press-button"
+    case button
     case moveSlider = "move-slider"
     case respondBiometric = "respond-biometric"
     case setAppearance = "set-appearance"
@@ -47,6 +54,7 @@ public enum Operation: String, CaseIterable, Sendable {
     case setOrientation = "set-orientation"
     case setHinge = "set-hinge"
     case setHardwareKeyboard = "set-hardware-keyboard"
+    case setKeyboardLanguage = "set-keyboard-language"
     case appAccessibility = "app-accessibility"
     case setAppAccessibility = "set-app-accessibility"
     case addMedia = "add-media"

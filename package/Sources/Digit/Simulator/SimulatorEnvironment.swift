@@ -22,7 +22,6 @@ struct SimulatorEnvironment {
             .perform(setStatusBar),
             .perform(setOrientation),
             .perform(setHinge),
-            .perform(setHardwareKeyboard),
             .perform(appAccessibility),
             .perform(setAppAccessibility),
             .perform(addMedia),
@@ -138,21 +137,13 @@ struct SimulatorEnvironment {
             throw CapabilityError(operation: SetHingeOperator.operation, target: DeviceInfo(simulator))
         }
         
-        let angle = try SimulatorHingeAngle(operation.hinge)
-        
-        guard try await simulator.hinge.current() != angle else { return }
-        
-        let before = try await simulator.displays.configuration().activeGeometry()
-        
-        _ = try await simulator.hinge.set(angle, confirmingWithin: Self.settleTimeout)
+        // The angle can be there while its screen is not, so both are asked for whatever
+        // the angle is now.
+        _ = try await simulator.hinge.set(SimulatorHingeAngle(operation.hinge), confirmingWithin: Self.settleTimeout)
         
         if capabilities.multipleDisplays {
-            try await waitForScreen(leaving: before)
+            try await waitForScreen(of: operation.hinge)
         }
-    }
-    
-    private func setHardwareKeyboard(_ operation: SetHardwareKeyboardOperator) async throws {
-        try simulator.device.setHardwareKeyboardEnabled(operation.keyboard == .connected, keyboardType: 0)
     }
     
     private func appAccessibility(_: AppAccessibilityOperator) throws -> AppAccessibility {
@@ -163,10 +154,10 @@ struct SimulatorEnvironment {
         try await ApplePrivate(simulator: simulator).setApplicationAccessibility(enabled: operation.accessibility == .enabled)
     }
     
-    private func waitForScreen(leaving before: SimulatorDisplayGeometry) async throws {
+    private func waitForScreen(of hinge: Hinge) async throws {
         let deadline = ContinuousClock.now + Self.settleTimeout
         
-        while try await isShowing(before, settlingBy: deadline) {
+        while try await !isShowing(hinge, settlingBy: deadline) {
             guard ContinuousClock.now < deadline else {
                 throw DigitError.commandFailed(
                     command: Operation.setHinge.rawValue,
@@ -178,17 +169,20 @@ struct SimulatorEnvironment {
         }
     }
     
-    // A transition still running when the time left is spent has not left the screen yet.
+    // A device between its screens, with none of them or both on, does not show it yet.
     private func isShowing(
-        _ geometry: SimulatorDisplayGeometry,
+        _ hinge: Hinge,
         settlingBy deadline: ContinuousClock.Instant
     ) async throws -> Bool {
         let left = max(deadline - ContinuousClock.now, .zero)
         
         do {
-            return try await simulator.displays.configuration(settledWithin: left).activeGeometry() == geometry
-        } catch SimulatorDisplayError.transitioning {
-            return true
+            let configuration = try await simulator.displays.configuration(settledWithin: left)
+            let screens = configuration.displays.filter(\.isIntegrated).map(\.geometry.pointSize)
+            
+            return hinge.shows(on: try configuration.activeDisplay().geometry.pointSize, of: screens)
+        } catch is SimulatorDisplayError {
+            return false
         }
     }
     

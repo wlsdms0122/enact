@@ -17,12 +17,9 @@ public struct DeviceGroup: AsyncParsableCommand {
         discussion: """
             These take no lock. Whoever holds a device does the work from its \
             own process, and a command that locked would block that process. \
-            So a scenario in progress keeps out other holders, not a stray \
+            So whoever holds one keeps out other holders, not a stray \
             `enact device tap`. A caller that has to keep others out takes the \
             lock itself; lock-path says where it is.
-            
-            `enact run` holds the device for a whole scenario, and a device \
-            already held that way is reported busy rather than waited for.
             """,
         subcommands: operations
     )
@@ -42,6 +39,7 @@ public struct DeviceGroup: AsyncParsableCommand {
         InstallApp.self,
         UninstallApp.self,
         LaunchApp.self,
+        ActivateApp.self,
         TerminateApp.self,
         ReadAppState.self,
         ListApps.self,
@@ -61,9 +59,15 @@ public struct DeviceGroup: AsyncParsableCommand {
         LongPress.self,
         Swipe.self,
         Drag.self,
+        TwoFingerDrag.self,
+        Touch.self,
         TypeText.self,
         PressKey.self,
+        Key.self,
         PressButton.self,
+        LongPressButton.self,
+        HoldButton.self,
+        ReleaseInput.self,
         MoveSlider.self,
         RespondBiometric.self,
         SetAppearance.self,
@@ -75,6 +79,7 @@ public struct DeviceGroup: AsyncParsableCommand {
         SetOrientation.self,
         SetHinge.self,
         SetHardwareKeyboard.self,
+        SetKeyboardLanguage.self,
         ReadAppAccessibility.self,
         SetAppAccessibility.self,
         AddMedia.self,

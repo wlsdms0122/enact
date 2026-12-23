@@ -21,6 +21,8 @@ struct EnactActionTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -116,5 +118,32 @@ struct EnactActionTests {
         #expect(result == .string("device_refused"))
     }
     
+    @Test("a scenario's catch takes an out dir that cannot be made")
+    func aCatchTakesAnOutDirectoryThatCannotBeMade() async throws {
+        // Given
+        let sut = try DeviceStage()
+
+        try FileManager.default.createDirectory(at: sut.directory, withIntermediateDirectories: true)
+        try Data().write(to: sut.directory.appendingPathComponent("out"))
+
+        // When
+        let result = try await sut.run(scenarioFile("""
+        returns: String
+        body:
+          - var: kind
+            type: String
+            value: none
+          - let: failure
+            value:
+              try:
+                body: [ { value: { call: { procedure: screenshot } } } ]
+                catch: [ { set: kind, value: { ref: failure.type } } ]
+        result: { ref: kind }
+        """))
+
+        // Then
+        #expect(result == .string("device_refused"))
+    }
+
     // MARK: - Private
 }

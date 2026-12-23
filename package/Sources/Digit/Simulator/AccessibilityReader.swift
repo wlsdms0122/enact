@@ -44,6 +44,8 @@ struct AccessibilityReader {
         
         do {
             return try await describe(query, remoteContent: remoteContent)
+        } catch AccessibilityError.noTranslationObject(.point) {
+            return []
         } catch let AccessibilityError.noTranslationObject(failed) where failed == .frontmost {
             throw DigitError.unreadableOutput(
                 of: "accessibility tree",

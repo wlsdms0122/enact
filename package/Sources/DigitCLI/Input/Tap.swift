@@ -17,7 +17,7 @@ package struct Tap: DeviceCommand {
     )
     
     @OptionGroup package var target: DeviceOption
-    @Option(help: "x,y to tap") package var point: Point
+    @Option(parsing: .unconditional, help: "x,y to tap") package var point: Point
     
     // MARK: - Initializer
     package init() {}

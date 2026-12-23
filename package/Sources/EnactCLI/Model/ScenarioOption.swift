@@ -21,40 +21,38 @@ struct ScenarioOption: ParsableArguments {
     
     // MARK: - Initializer
     // MARK: - Public
-    // The scenario a run starts from, by the name it is found under, and the
-    // store it and every scenario it calls are found in. The scenarios a run
-    // may call are those under --path alone, wherever the file run is.
-    func entry() throws -> (name: String, store: ScenarioStore) {
-        let roots = paths.map { URL(fileURLWithPath: $0, isDirectory: true) }
+    // The scenario a run starts from, and the store every scenario it uses is
+    // found in. The scenarios a run may use are those under --path alone,
+    // wherever the file run is. A file that is not there is a mistake of the
+    // command line, and one that is there and gives no text is a scenario that
+    // does not read.
+    func entry() throws -> (root: ScenarioRoot, store: ScenarioStore) {
+        let store = SearchPathStore(roots: paths.map { URL(fileURLWithPath: $0, isDirectory: true) })
         
         switch ScenarioReference(scenario) {
         case .stdin:
-            let text = try StandardInput().text(as: "scenario")
-            let store = PinnedStore(file: "-", text: text, rest: SearchPathStore(roots: roots))
-            
-            return (store.name, store)
+            return (.source(Self.standardInput()), store)
         
         case let .path(path):
-            let text: String
+            guard FileManager.default.fileExists(atPath: path) else { throw ValidationError("there is no file at \(path)") }
             
-            do {
-                text = try String(contentsOf: URL(fileURLWithPath: path), encoding: .utf8)
-            } catch {
-                throw ValidationError("cannot read \(path): \(error.localizedDescription)")
-            }
-            
-            let store = PinnedStore(file: path, text: text, rest: SearchPathStore(roots: roots))
-            
-            return (store.name, store)
+            return (.source(ScenarioSource(reading: path)), store)
         
         case let .name(name):
-            guard !roots.isEmpty else {
+            guard !paths.isEmpty else {
                 throw ValidationError("'\(name)' is a name, and a name resolves in --path")
             }
             
-            return (name, SearchPathStore(roots: roots))
+            return (.named(name), store)
         }
     }
     
     // MARK: - Private
+    private static func standardInput() -> ScenarioSource {
+        do {
+            return ScenarioSource(file: "-", text: try StandardInput().text(as: "a scenario"))
+        } catch {
+            return ScenarioSource(file: "-", unread: "\(error)")
+        }
+    }
 }

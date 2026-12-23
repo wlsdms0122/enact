@@ -42,12 +42,7 @@ struct InAreaQuery: Warp.Query {
     func evaluate(_ question: Question<Self>) async throws -> Warp.Value {
         let screen = try Screen(question[.screen])
         let area = try zone(question[.area], on: screen)
-        let met = try [Snapshot](question[.elements]).filter { snapshot in
-            let frame = snapshot.frame
-            
-            return frame.x < area.x + area.width && area.x < frame.x + frame.width
-                && frame.y < area.y + area.height && area.y < frame.y + frame.height
-        }
+        let met = try [Snapshot](question[.elements]).filter { snapshot in area.intersects(snapshot.frame) }
         
         return .array(try met.map(Warp.Value.init))
     }
@@ -63,11 +58,11 @@ struct InAreaQuery: Warp.Query {
             throw RunRefused("\(value) is not an \(EnactVocabulary.frameType)")
         }
         
-        guard [x, y, width, height].allSatisfy({ number in (0...1).contains(number) }), width > 0, height > 0 else {
+        guard x >= 0, y >= 0, width > 0, height > 0, x + width <= 1, y + height <= 1 else {
             throw StepFailure(
                 .argumentRefused,
                 "area is { x: \(x), y: \(y), width: \(width), height: \(height) }, and an area is fractions of the screen, "
-                    + "with a width and a height"
+                    + "with a width and a height and no side past 1"
             )
         }
         

@@ -71,14 +71,18 @@ package struct EnactVocabulary: Sendable {
         "move_slider": MoveSliderAction.self,
         "press_key": PressKeyAction.self,
         "press_button": PressButtonAction.self,
+        "long_press_button": LongPressButtonAction.self,
         "swipe": SwipeAction.self,
         "swipe_between": SwipeBetweenAction.self,
         "swipe_on": SwipeOnAction.self,
         "drag": DragAction.self,
         "drag_on": DragOnAction.self,
         "drag_toward": DragTowardAction.self,
+        "two_finger_drag": TwoFingerDragAction.self,
+        "pinch": PinchAction.self,
         "respond_biometric": RespondBiometricAction.self,
         "launch_app": LaunchAppAction.self,
+        "activate_app": ActivateAppAction.self,
         "terminate_app": TerminateAppAction.self,
         "app_state": AppStateAction.self,
         "uninstall_app": UninstallAppAction.self,
@@ -101,6 +105,7 @@ package struct EnactVocabulary: Sendable {
         "unfold": UnfoldAction.self,
         "connect_hardware_keyboard": ConnectHardwareKeyboardAction.self,
         "disconnect_hardware_keyboard": DisconnectHardwareKeyboardAction.self,
+        "set_keyboard_language": SetKeyboardLanguageAction.self,
         "is_app_accessibility_enabled": IsAppAccessibilityEnabledAction.self,
         "enable_app_accessibility": EnableAppAccessibilityAction.self,
         "disable_app_accessibility": DisableAppAccessibilityAction.self,
@@ -192,13 +197,14 @@ package struct EnactVocabulary: Sendable {
         Dictionary(uniqueKeysWithValues: try lookQueries.map { verb, query in (try native(verb), query) })
     }
     
-    // The front end a scenario is read with: depending on the module `Enact`,
-    // the library and the types beside it, and on the scenarios it may call,
-    // each the module of the name it declares.
+    // The front end a scenario is read with: depending on the scenarios it may
+    // use, each the module of the name it declares, and on the module `Enact`,
+    // the library and the types beside it. The scenarios come first, so the
+    // text a refusal says it stands in is a position among them.
     package func frontend(dependingOn scenarios: [(module: String, text: String)] = []) throws -> YAMLFrontend {
         try YAMLFrontend().depending(
-            on: [.text(Library.text, module: "Enact"), Self.typeDeclarations]
-                + scenarios.map { scenario in .text(scenario.text, module: try WarpYAML.Name(scenario.module)) }
+            on: scenarios.map { scenario in .text(scenario.text, module: try WarpYAML.Name(scenario.module)) }
+                + [.text(Library.text, module: "Enact"), Self.typeDeclarations]
         )
     }
     

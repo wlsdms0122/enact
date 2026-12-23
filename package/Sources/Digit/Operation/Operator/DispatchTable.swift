@@ -23,12 +23,12 @@ struct DispatchTable {
     
     // MARK: - Public
     // Every operation a device starts passes here, and a cancelled task
-    // starts none.
+    // starts none but the one that lets go of what the others left down.
     func body<O: Operator>(for _: O.Type) -> ((O) async throws -> O.Result)? {
         guard let body = byType[ObjectIdentifier(O.self)] as? (O) async throws -> O.Result else { return nil }
         
         return { operation in
-            try Task.checkCancellation()
+            if O.operation != .releaseInput { try Task.checkCancellation() }
             
             return try await body(operation)
         }

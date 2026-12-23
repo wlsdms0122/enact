@@ -54,10 +54,6 @@ struct ScenarioRunner: Sendable {
             StatementAddress(stop.address.split(separator: "/", omittingEmptySubsequences: false).map(String.init))
         }
         
-        if let stop, let address, !statements.contains(address) {
-            return journal.refuse(.stopUnknown, unknownStop(stop, at: address, in: statements, of: scenario))
-        }
-        
         let asked: [Digit.Operation: Set<String>]
         
         do {
@@ -66,35 +62,44 @@ struct ScenarioRunner: Sendable {
             return journal.refuse(.loadFailed, "\(error)")
         }
         
-        if let missing = asked.keys.sorted(by: { one, other in one.rawValue < other.rawValue }).first(where: { operation in
-            !device.capabilities.contains(operation)
-        }) {
-            let verbs = (asked[missing] ?? []).sorted().joined(separator: ", ")
+        // What this device and this scenario cannot do, asked once the lock file
+        // has opened: a lock file that does not open is refused before it, and a
+        // device that is held after it.
+        let refusal = { () async throws -> Report? in
+            let unsupported = try await unsupportedOperation(among: asked, on: device)
             
-            return journal.refuse(.unsupportedDevice, "\(verbs): \(missing.rawValue) is not available on this device")
+            if let stop, let address, !statements.contains(address) {
+                return journal.refuse(.stopUnknown, unknownStop(stop, at: address, in: statements, of: scenario))
+            }
+            
+            return unsupported.map { detail in journal.refuse(.unsupportedDevice, detail) }
         }
         
         do {
-            return try await lock.withExclusiveAccess(to: device.info.udid) {
-                await carry(
-                    image,
-                    entry: entry,
-                    arguments: arguments,
-                    journal: journal,
-                    environment: EnactEnvironment(device: device, outputDirectory: outputDirectory),
-                    stop: stop,
-                    at: address,
-                    keepsCaughtEvidence: keepsCaughtEvidence
-                )
+            do {
+                return try await lock.withExclusiveAccess(to: device.info.udid) {
+                    if let refused = try await refusal() { return refused }
+                    
+                    return await carry(
+                        image,
+                        entry: entry,
+                        arguments: arguments,
+                        journal: journal,
+                        environment: EnactEnvironment(device: device, outputDirectory: outputDirectory),
+                        stop: stop,
+                        at: address,
+                        keepsCaughtEvidence: keepsCaughtEvidence
+                    )
+                }
+            } catch DigitError.deviceBusy {
+                return try await refusal() ?? journal.refuse(.deviceBusy, "\(device.info.udid) is held by another run")
             }
-        } catch DigitError.deviceBusy {
-            return journal.refuse(.deviceBusy, "\(device.info.udid) is held by another run")
         } catch {
             return journal.refuse(.deviceUnavailable, "\(error)")
         }
     }
     
-    // Writes the report into the out dir and says where.
+    // Writes the report into the out dir and says where, or why it could not.
     func written(_ report: Report, in outputDirectory: OutputDirectory) async -> Report {
         var written = report
         
@@ -105,12 +110,28 @@ struct ScenarioRunner: Sendable {
             }
         } catch {
             written.reportPath = nil
+            written.lostReport = StepFailure(failing: error).detail
         }
         
         return written
     }
     
     // MARK: - Private
+    // The first operation the scenario can ask for that the device does not
+    // support, as a refusal says it.
+    private func unsupportedOperation(
+        among asked: [Digit.Operation: Set<String>],
+        on device: Device
+    ) async throws -> String? {
+        for (operation, verbs) in asked.sorted(by: { one, other in one.key.rawValue < other.key.rawValue }) {
+            guard try await !device.supports(operation) else { continue }
+            
+            return "\(verbs.sorted().joined(separator: ", ")): \(operation.rawValue) is not available on this device"
+        }
+        
+        return nil
+    }
+    
     // Names the addresses that end in the same statement, as a stop written
     // short of where it stands.
     private func unknownStop(
@@ -120,7 +141,7 @@ struct ScenarioRunner: Sendable {
         of scenario: String
     ) -> String {
         let option = stop.before ? "--stop-before" : "--stop-at"
-        let refusal = "\(option) \(stop.address): no statement of \(scenario) stands at this address"
+        let refusal = "\(option) \(stop.address): no statement of \(scenario) is known to stand at this address"
         
         guard let last = address.segments.last else { return refusal }
         
@@ -153,45 +174,44 @@ struct ScenarioRunner: Sendable {
         }
         journal.began()
         
-        let ran = await running.run {
-            try await Executor(observer: journal, environment: environment).run(image, entry: entry, arguments: arguments)
-        }
-        let stop = stop.map { stop in Report.Stop(at: stop.address, before: stop.before, reached: journal.reachedStop) }
+        var ran: Result<Warp.Value, any Error> = .failure(CancellationError())
         
+        // A verb lets go of what it presses, so only what it could not is left, and the
+        // run has ended as it did whether or not that is let go of.
+        try? await environment.device.releasingInput {
+            ran = await running.run {
+                try await Executor(observer: journal, environment: environment).run(image, entry: entry, arguments: arguments)
+            }
+        }
+        
+        journal.ended()
+        
+        let reached = journal.reachedStop
+        let ending: (outcome: Report.Outcome, detail: String?, result: Warp.Value?)
+        
+        // A run that came to its stop is over there, however it came apart
+        // after it.
         switch ran {
+        case _ where reached:
+            ending = (outcome: .completed, detail: nil, result: nil)
+        
         case let .success(value):
-            return journal.finish(
-                outcome: .completed,
-                detail: nil,
-                result: value,
-                recordings: environment.recordings.landed,
-                lostRecordings: environment.recordings.lost,
-                stop: stop
-            )
+            ending = (outcome: .completed, detail: nil, result: value)
         
         case let .failure(error):
-            if journal.reachedStop, StepFailure(failing: error).kind == .interrupted {
-                return journal.finish(
-                    outcome: .completed,
-                    detail: nil,
-                    result: nil,
-                    recordings: environment.recordings.landed,
-                    lostRecordings: environment.recordings.lost,
-                    stop: stop
-                )
-            }
-            
             let failure = StepFailure(failing: error)
             
-            return journal.finish(
-                outcome: .aborted,
-                detail: "\(failure.kind.rawValue): \(failure.detail)",
-                result: nil,
-                recordings: environment.recordings.landed,
-                lostRecordings: environment.recordings.lost,
-                stop: stop
-            )
+            ending = (outcome: .aborted, detail: "\(failure.kind.rawValue): \(failure.detail)", result: nil)
         }
+        
+        return journal.finish(
+            outcome: ending.outcome,
+            detail: ending.detail,
+            result: ending.result,
+            recordings: environment.recordings.landed,
+            lostRecordings: environment.recordings.lost,
+            stop: stop.map { stop in Report.Stop(at: stop.address, before: stop.before, reached: reached) }
+        )
     }
     
     @Sendable private static func remove(_ paths: [String]) {

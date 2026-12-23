@@ -15,17 +15,15 @@ public struct Stroke: Sendable {
     
     // MARK: - Initializer
     public init(start: Point, end: Point, duration: TimeInterval) throws {
-        guard duration > 0 else {
-            throw DigitError.notPositive(field: "duration", value: duration)
-        }
-        
         guard start.x != end.x || start.y != end.y else {
             throw DigitError.nothingToDo(field: "distance between the ends")
         }
         
+        try FingerPath(start: start, end: end).refuseTooLong()
+        
         self.start = start
         self.end = end
-        self.duration = duration
+        self.duration = try InputDuration(duration).seconds
     }
     
     // MARK: - Public

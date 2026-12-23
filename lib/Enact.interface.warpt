@@ -151,6 +151,10 @@
   (field track (optional Enact.Frame))
   (field value (optional String)))
 
+(struct Enact.Stroke
+  (field from Enact.Point)
+  (field to Enact.Point))
+
 (enum Enact.WifiMode
   (case active)
   (case failed)

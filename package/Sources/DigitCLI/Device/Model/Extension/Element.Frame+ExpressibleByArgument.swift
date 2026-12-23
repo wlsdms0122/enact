@@ -14,7 +14,7 @@ extension Element.Frame: ExpressibleByArgument {
         
         guard parts.count == 4 else { return nil }
         
-        let numbers = parts.compactMap { Double($0) }
+        let numbers = parts.compactMap { Double($0) }.filter(\.isFinite)
         
         guard numbers.count == 4 else { return nil }
         

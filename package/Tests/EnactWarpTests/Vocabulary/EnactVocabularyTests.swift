@@ -71,7 +71,8 @@ struct EnactVocabularyTests {
         (EnactVocabulary.dataNetwork.name, EnactVocabulary.dataNetwork.declaration),
         (EnactVocabulary.wifiMode.name, EnactVocabulary.wifiMode.declaration),
         (EnactVocabulary.cellularMode.name, EnactVocabulary.cellularMode.declaration),
-        (EnactVocabulary.batteryState.name, EnactVocabulary.batteryState.declaration)
+        (EnactVocabulary.batteryState.name, EnactVocabulary.batteryState.declaration),
+        (EnactVocabulary.appState.name, EnactVocabulary.appState.declaration)
     ])
     func eachWordSetIsTheDeclaredEnum(_ name: Warp.Name, _ sut: TypeDeclaration) throws {
         // Given
@@ -119,6 +120,74 @@ struct EnactVocabularyTests {
         #expect(Set(verbs.map(native(of:))) == natives)
     }
     
+    @Test("each procedure of the library, and the native a verb calls, declares the kinds the specification gives it")
+    func eachProcedureDeclaresItsKinds() throws {
+        // Given
+        let library = try Loader().load(try EnactVocabulary.shipped.get().library)
+        let natives = try EnactVocabulary.natives()
+        let aimed = ["tap", "long_press", "move_slider", "swipe_on", "drag_on", "drag_toward", "pinch"]
+        let judging = ["sleep", "in_area", "nearest"]
+        let carrying = ["record", "record_log", "repeat", "wait_for", "scroll_to"]
+        let answering = ["within", "fully_visible", "screen_point", "displayed_text"]
+
+        for (name, sut) in library.procedures {
+            // When
+            let verb = String(name.spelling.dropFirst("Enact.".count))
+            let expected: Failing = if aimed.contains(verb) {
+                .these(["device_refused", "argument_refused", "reference_unfit"])
+            } else if judging.contains(verb) {
+                .these(["argument_refused"])
+            } else if carrying.contains(verb) {
+                .anything
+            } else if answering.contains(verb) {
+                .these([])
+            } else {
+                .these(["device_refused", "argument_refused"])
+            }
+
+            // Then
+            #expect(sut.signature.failing == expected, "\(name)")
+
+            if let called = natives.procedures[Warp.Name(stringLiteral: native(of: name))] {
+                #expect(called.signature.failing == expected, "\(native(of: name))")
+            }
+        }
+
+        #expect(Set(aimed + judging + carrying + answering).isSubset(
+            of: library.procedures.keys.map { name in String(name.spelling.dropFirst("Enact.".count)) }
+        ))
+    }
+
+    @Test("a scenario that declares less than what it calls is refused by the build")
+    func aScenarioDeclaringLessIsRefused() async throws {
+        // Given
+        let text = scenarioFile("""
+        failing: [device_refused, argument_refused]
+        body:
+          - value: { call: { procedure: tap, arguments: { on: \(snapshotLiteral()) } } }
+        """)
+
+        // When / Then
+        let refusal = await #expect(throws: BuildRefused.self) {
+            _ = try await image(of: text)
+        }
+
+        #expect("\(try #require(refusal))".contains("reference_unfit"), "\(String(describing: refusal))")
+    }
+
+    @Test("a native reading parameters its declaration does not have is refused")
+    func aNativeReadingOtherParametersIsRefused() throws {
+        // Given
+        let signature = Signature(parameters: [Parameter(name: "on")])
+
+        // When / Then
+        #expect(throws: ValidationError.self) {
+            _ = try Module(procedures: [
+                "Enact.Native.tap": Procedure(access: .public, signature: signature, implementation: TapAction())
+            ])
+        }
+    }
+
     @Test("the library builds with the natives and the standard vocabulary")
     func theLibraryBuilds() async throws {
         // Given

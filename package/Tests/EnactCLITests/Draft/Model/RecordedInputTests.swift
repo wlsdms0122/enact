@@ -57,6 +57,7 @@ struct RecordedInputTests {
             .button(.home),
             .key(InputEvent.Key(key: "c", modifiers: [.command])),
             .key(InputEvent.Key(key: "home", modifiers: [])),
+            .key(InputEvent.Key(key: InputEvent.Key.function, modifiers: [])),
             gesture("double tap")
         ]
         
@@ -68,6 +69,7 @@ struct RecordedInputTests {
             "{ call: { procedure: press_button, arguments: { button: { case: home } } } }",
             "{ call: { procedure: press_key, arguments: { key: \"c\", modifiers: [ { case: command } ] } } }",
             "{ call: { procedure: press_key, arguments: { key: \"home\" } } }",
+            "# a function key was pressed, and the device does not say which",
             "# no verb does the gesture 'double tap' at 10.0,20.0"
         ])
     }
@@ -87,6 +89,21 @@ struct RecordedInputTests {
         #expect(written.isEmpty)
         #expect(ended.map(flow) == ["{ call: { procedure: type_text, arguments: { text: \"Hi y\" } } }"])
         #expect(again.isEmpty)
+    }
+    
+    @Test("keys of the Korean keyboard are the text they compose, and a control key is told by its identifier")
+    func koreanKeysAreComposed() {
+        // Given
+        var sut = RecordedInput()
+        let typing = ["ㅎ", "ㅏ", "ㄴ"].map { label in key(label) }
+            + [key("간격", id: "space"), key("ㄱ"), key("ㅏ"), key("삭제", id: "delete"), key("시프트", id: "shift"), key("ㅡ")]
+        
+        // When
+        let written = typing.flatMap { event in sut.written(event, keys: []) }
+        
+        // Then
+        #expect(written.isEmpty)
+        #expect(sut.remaining().map(flow) == ["{ call: { procedure: type_text, arguments: { text: \"한 그\" } } }"])
     }
     
     @Test("a key that types no text, as Go or a delete with nothing typed, is a tap on it after the text typed before")
@@ -151,8 +168,8 @@ struct RecordedInputTests {
         .gesture(InputEvent.Gesture(names: [name], time: Date(), duration: duration, point: point, element: element, application: nil))
     }
     
-    private func key(_ label: String) -> InputEvent {
-        gesture("tap", point: Point(x: 20, y: 650), element: Element(label: label, role: .key, frame: Element.Frame(x: 0, y: 610, width: 40, height: 50)))
+    private func key(_ label: String, id: String? = nil) -> InputEvent {
+        gesture("tap", point: Point(x: 20, y: 650), element: Element(id: id, label: label, role: .key, frame: Element.Frame(x: 0, y: 610, width: 40, height: 50)))
     }
     
     private func flow(_ operation: DraftOperation) -> String {

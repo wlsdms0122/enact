@@ -24,6 +24,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -40,6 +42,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -58,6 +62,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -69,6 +75,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -84,6 +92,8 @@ struct VideoLeaseTests {
         
         // MARK: - Initializer
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -102,6 +112,8 @@ struct VideoLeaseTests {
         }
         
         // MARK: - Public
+        func supports(_: Digit.Operation) async throws -> Bool { true }
+        
         // MARK: - Private
     }
     
@@ -298,6 +310,33 @@ struct VideoLeaseTests {
                 
                 return
             }
+        }
+    }
+    
+    @Test("a folder is refused as a recording before anything starts, and is left as it was")
+    func aFolderIsNoRecording() async throws {
+        try await cleaned {
+            // Given
+            let backend = CountingBackend()
+            let device = Device(backend: backend, lock: lock)
+            let folder = directory.appendingPathComponent("captures", isDirectory: true)
+            let file = folder.appendingPathComponent("one.png")
+            let marker = try sut.marker(for: "udid-video")
+            
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data("kept".utf8).write(to: file)
+            
+            // When
+            let refusals = [
+                await #expect(throws: DigitError.self) { _ = try await device.recordVideo(to: folder.path) {} },
+                await #expect(throws: DigitError.self) { _ = try await device.recordLog(to: folder.path, matching: nil) {} }
+            ]
+            
+            // Then
+            #expect(refusals.allSatisfy { refusal in refusal?.refusesArgument == true })
+            #expect(backend.starts == 0)
+            #expect(FileManager.default.fileExists(atPath: file.path))
+            #expect(!FileManager.default.fileExists(atPath: marker.path))
         }
     }
     

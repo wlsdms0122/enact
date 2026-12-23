@@ -9,7 +9,7 @@ import ArgumentParser
 import Digit
 import Foundation
 
-package struct DeviceOption: ParsableArguments {
+package struct DeviceOption: ParsableArguments, Sendable {
     // MARK: - Property
     @Option(name: .customLong("udid"), help: "udid of the target device")
     package var udid: String

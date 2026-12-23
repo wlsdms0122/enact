@@ -14,7 +14,7 @@ import Foundation
 // answer is what a session prints for it, and what it shows is what it prints
 // run on its own. What it takes from standard input it takes in reading, before
 // it performs, since a session's standard input is the session's own.
-package protocol DeviceCommand: AsyncParsableCommand {
+package protocol DeviceCommand: AsyncParsableCommand, Sendable {
     associatedtype Answer: Encodable & Sendable
     
     var target: DeviceOption { get }
@@ -28,7 +28,37 @@ extension DeviceCommand {
     package func run() async throws {
         let command = try reading(StandardInput())
         
-        try command.show(await command.perform(on: target.device()))
+        let device = try target.device()
+        let signals = SignalWaiter([SIGINT, SIGTERM])
+        defer { signals.disarm() }
+        
+        // A second signal ends the process where the operation does not end.
+        let answer = try await command.answer(on: device) {
+            await signals.wait()
+            
+            if signals.hasArrived { signals.disarm() }
+        }
+        
+        try command.show(answer)
+    }
+    
+    // What the command answers, cancelled once `stopped` returns. What it left down is
+    // let go of before either is told.
+    func answer(on device: Device, until stopped: @escaping @Sendable () async -> Void) async throws -> Answer {
+        let performing = Task {
+            try await device.releasingInput { try await perform(on: device) }
+        }
+        let stopping = Task {
+            await stopped()
+            performing.cancel()
+        }
+        defer { stopping.cancel() }
+        
+        return try await withTaskCancellationHandler {
+            try await performing.value
+        } onCancel: {
+            performing.cancel()
+        }
     }
     
     package func reading(_: StandardInput) throws -> Self { self }

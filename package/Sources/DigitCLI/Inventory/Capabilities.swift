@@ -15,8 +15,8 @@ struct Capabilities: DeviceCommand {
         commandName: "capabilities",
         abstract: "Operations this device supports.",
         discussion: """
-            Comparing a scenario against this before running it turns a failure \
-            forty steps in into an immediate refusal.
+            Whoever is to do many things to a device learns here, before the \
+            first, whether it does them all.
             """
     )
     
@@ -26,7 +26,7 @@ struct Capabilities: DeviceCommand {
     // MARK: - Initializer
     // MARK: - Public
     func perform(on device: Device) async throws -> [String] {
-        device.capabilities.map(\.rawValue).sorted()
+        try await device.capabilities().map(\.rawValue).sorted()
     }
     
     func show(_ answer: [String]) throws {

@@ -5,14 +5,15 @@
 //  Created by JSilver on 8/16/26.
 //
 
+import CoreSimulator
 import FBSimulatorControl
 import Foundation
 
 struct SimulatorInput {
     // MARK: - Property
-    private static let swipeDelta: Double = 10
-    private static let dragDelta: Double = 1
-    private static let dragHold: TimeInterval = 0.2
+    // An application takes a language half a second after the device is told it, and
+    // nothing tells that it has.
+    private static let languageDelay: Duration = .milliseconds(800)
     
     var implementations: [Implementation] {
         var implementations: [Implementation] = [
@@ -20,10 +21,18 @@ struct SimulatorInput {
             .perform(longPress),
             .perform(swipe),
             .perform(drag),
+            .perform(twoFingerDrag),
+            .perform(touch),
             .perform(typeText),
             .perform(pressKey),
+            .perform(key),
+            .perform(releaseInput),
             .perform(pressButton),
-            .perform(moveSlider)
+            .perform(longPressButton),
+            .perform(button),
+            .perform(moveSlider),
+            .perform(setHardwareKeyboard),
+            .perform(setKeyboardLanguage)
         ]
         
         if let biometric = applePrivate.biometric {
@@ -35,53 +44,125 @@ struct SimulatorInput {
     
     private let simulator: Simulator
     private let applePrivate: ApplePrivate
+    private let keyboard: KeyboardInput
+    private let held: HeldInput
     
     // MARK: - Initializer
     init(simulator: Simulator) {
+        let keyboard = KeyboardInput(attach: { try await SimulatorKeyboard.attached(to: simulator) }) { event, drain in
+            try await simulator.hid.connect().send(event: event, logger: simulator.logger, drain: drain)
+        }
+        
         self.simulator = simulator
         self.applePrivate = ApplePrivate(simulator: simulator)
+        self.keyboard = keyboard
+        self.held = HeldInput(prepare: keyboard.prepare, send: keyboard.send)
     }
     
     // MARK: - Public
     // MARK: - Private
     private func tap(_ operation: TapOperator) async throws {
-        try await send(.tapAt(x: operation.point.x, y: operation.point.y))
+        try await held.gesture(.gesture(operation, on: screen()), by: .tap)
     }
     
     private func longPress(_ operation: LongPressOperator) async throws {
-        try await send(
-            .tapAt(x: operation.point.x, y: operation.point.y, duration: operation.duration)
-        )
+        try await held.gesture(.gesture(operation, on: screen()), by: .longPress)
     }
     
     private func swipe(_ operation: SwipeOperator) async throws {
-        try await send(.swipe(operation.stroke, delta: Self.swipeDelta))
+        try await held.gesture(.gesture(operation, on: screen()), by: .swipe)
     }
     
     private func drag(_ operation: DragOperator) async throws {
-        try await send(.drag(operation.stroke, delta: Self.dragDelta, hold: Self.dragHold))
+        try await held.gesture(.gesture(operation, on: screen()), by: .drag)
+    }
+    
+    private func twoFingerDrag(_ operation: TwoFingerDragOperator) async throws {
+        try await held.gesture(.gesture(operation), by: .twoFingerDrag)
+    }
+    
+    // A move and an up follow a finger, so they wait for no read of the screen.
+    private func touch(_ operation: TouchOperator) async throws {
+        let edge = try await operation.phase == .down ? operation.edge(on: screen()) : nil
+        
+        try await held.touch(operation, from: edge)
     }
     
     private func typeText(_ operation: TypeTextOperator) async throws {
-        try await SoftwareKeyboard(simulator: simulator, hid: simulator.hid.connect()).type(operation.text)
+        try await held.refuseTyping()
+        
+        let reader = AccessibilityReader(simulator: simulator)
+        let frames = try await SpringBoard(simulator: simulator).frames()
+        let keyboard = SoftwareKeyboard(
+            read: {
+                TypingScreen(try await reader.read(.frontmost).map { element in
+                    Element(element, springBoardFrames: frames)
+                })
+            },
+            tap: { [held] point in try await held.gesture(.tapAt(x: point.x, y: point.y), by: .typeText) },
+            press: { [held] code in try await held.press([.key(code)]) }
+        )
+        
+        try await keyboard.type(operation.text)
     }
     
     private func pressKey(_ operation: PressKeyOperator) async throws {
-        let hid = try await simulator.hid.connect()
+        let shift = operation.press.shifted ? [Modifier.shift.code] : []
         
-        try await hold(operation.modifiers.map(\.code), on: hid) {
-            try await send(operation.press, on: hid)
-        }
+        try await held.press(
+            (operation.modifiers.map(\.code) + shift + [operation.press.code]).map(HardwareControl.key)
+        )
+    }
+    
+    private func key(_ operation: KeyOperator) async throws {
+        try await held.press(.key(operation.code), operation.phase)
+    }
+    
+    private func releaseInput(_: ReleaseInputOperator) async throws {
+        try await held.release()
     }
     
     private func pressButton(_ operation: PressButtonOperator) async throws {
-        try await send(.shortButtonPress(SimulatorHIDButton(operation.button)))
+        try await held.press([.button(operation.button)])
+    }
+    
+    private func longPressButton(_ operation: LongPressButtonOperator) async throws {
+        try await held.press([.button(operation.button)], for: .seconds(operation.duration))
+    }
+    
+    private func button(_ operation: ButtonOperator) async throws {
+        try await held.press(.button(operation.button), operation.phase)
     }
     
     private func moveSlider(_ operation: MoveSliderOperator) async throws {
-        guard let stroke = try operation.travel() else { return }
+        guard let event = try SimulatorHIDEvent.gesture(operation) else { return }
         
-        try await send(.swipe(stroke, delta: Self.dragDelta))
+        try await held.gesture(event, by: .moveSlider)
+    }
+    
+    // The keys that are down are down on the keyboard this changes.
+    private func setHardwareKeyboard(_ operation: SetHardwareKeyboardOperator) async throws {
+        try await held.releaseKeys()
+        
+        try await keyboard.set(operation.keyboard) { [simulator] keyboard in
+            try simulator.device.setHardwareKeyboardEnabled(keyboard == .connected, keyboardType: 0)
+        }
+    }
+    
+    private func setKeyboardLanguage(_ operation: SetKeyboardLanguageOperator) async throws {
+        try await keyboard.settle()
+        
+        do {
+            // CoreSimulator takes `zh_Hans` and refuses `zh-Hans`.
+            try simulator.device.setKeyboardLanguage(Locale.identifier(.icu, from: operation.language))
+        } catch {
+            throw DigitError.commandFailed(
+                command: SetKeyboardLanguageOperator.operation.rawValue,
+                message: "the device did not take '\(operation.language)' (\(error.localizedDescription))"
+            )
+        }
+        
+        try await Task.sleep(for: Self.languageDelay)
     }
     
     private func respondBiometric(
@@ -92,55 +173,7 @@ struct SimulatorInput {
         }
     }
     
-    private func send(_ event: SimulatorHIDEvent) async throws {
-        try await send(event, on: simulator.hid.connect())
-    }
-    
-    private func send(_ event: SimulatorHIDEvent, on hid: SimulatorHID) async throws {
-        try await hid.send(event: event, logger: simulator.logger)
-    }
-    
-    private func send(_ press: KeyPress, on hid: SimulatorHID) async throws {
-        try await hold(press.shifted ? [Modifier.shift.code] : [], on: hid) {
-            try await send(.shortKeyPress(press.code), on: hid)
-        }
-    }
-    
-    private func hold(
-        _ modifiers: [UInt32],
-        on hid: SimulatorHID,
-        _ body: () async throws -> Void
-    ) async throws {
-        var pressed: [UInt32] = []
-        
-        do {
-            for modifier in modifiers {
-                try await send(.keyboard(direction: .down, keyCode: modifier), on: hid)
-                
-                pressed.append(modifier)
-            }
-            
-            try await body()
-        } catch {
-            _ = await release(pressed, on: hid)
-            
-            throw error
-        }
-        
-        if let failure = await release(pressed, on: hid) { throw failure }
-    }
-    
-    private func release(_ modifiers: [UInt32], on hid: SimulatorHID) async -> Error? {
-        var failure: Error?
-        
-        for modifier in modifiers.reversed() {
-            do {
-                try await send(.keyboard(direction: .up, keyCode: modifier), on: hid)
-            } catch {
-                failure = failure ?? error
-            }
-        }
-        
-        return failure
+    private func screen() async throws -> Screen {
+        try await Screen(of: simulator)
     }
 }

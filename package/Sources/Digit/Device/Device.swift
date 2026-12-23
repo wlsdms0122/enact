@@ -10,7 +10,6 @@ import Foundation
 public struct Device: @unchecked Sendable {
     // MARK: - Property
     public var info: DeviceInfo { backend.info }
-    public var capabilities: Set<Operation> { dispatchTable.operations }
     
     private let backend: DeviceBackend
     private let dispatchTable: DispatchTable
@@ -24,6 +23,20 @@ public struct Device: @unchecked Sendable {
     }
     
     // MARK: - Public
+    public func supports(_ operation: Operation) async throws -> Bool {
+        guard dispatchTable.operations.contains(operation) else { return false }
+        
+        return try await backend.supports(operation)
+    }
+    
+    public func capabilities() async throws -> Set<Operation> {
+        var supported: Set<Operation> = []
+        
+        for operation in dispatchTable.operations where try await supports(operation) { supported.insert(operation) }
+        
+        return supported
+    }
+    
     public func run<O: Operator>(_ operation: O) async throws -> O.Result {
         guard let perform = dispatchTable.body(for: O.self) else {
             throw CapabilityError(operation: O.operation, target: backend.info)
@@ -49,9 +62,13 @@ public struct Device: @unchecked Sendable {
     // one the recorder could not close is lost, whatever the work did. One
     // that never started, so the work never ran, is thrown as
     // `UnstartedRecording`; a run stopped while it was starting is `interrupted`.
+    // A path that cannot be written to is refused before anything starts.
+    // One the device ended is lost too. The work goes on past that, or is cancelled
+    // with it where it is only there to keep the recording.
     // A device records one video at a time.
     public func recordVideo<Work: Sendable>(
         to path: String,
+        stoppingWhenLost: Bool = false,
         while running: @escaping @Sendable () async throws -> Work
     ) async throws -> Recorded<Work> {
         guard let start = dispatchTable.body(for: RecordVideoOperator.self) else {
@@ -62,19 +79,29 @@ public struct Device: @unchecked Sendable {
         // cancelled task takes none.
         guard !Task.isCancelled else { throw DigitError.interrupted }
         
+        let operation = try RecordVideoOperator(path: path)
+        
         do {
             return try await VideoLease(lock: lock).recording(on: backend.info.udid, to: path) { lease in
-                // A video is closed once its recorder stops, and stays open where it
-                // does not.
+                // A video is closed once its recorder stops, whether or not its file was
+                // kept, and stays open where it does not.
                 try await record(
                     starting: {
-                        let recording = try await start(RecordVideoOperator(path: path))
+                        let recording = try await start(operation)
                         
-                        return Recording {
-                            try await recording.stop()
+                        return Recording(loss: { await recording.lost() }) {
+                            do {
+                                try await recording.stop()
+                            } catch let unkept as UnkeptRecording {
+                                try lease.closed()
+                                
+                                throw unkept.reason
+                            }
+                            
                             try lease.closed()
                         }
                     },
+                    stoppingWhenLost: stoppingWhenLost,
                     while: running
                 )
             }
@@ -91,14 +118,18 @@ public struct Device: @unchecked Sendable {
     public func recordLog<Work: Sendable>(
         to path: String,
         matching predicate: String?,
+        stoppingWhenLost: Bool = false,
         while running: @escaping @Sendable () async throws -> Work
     ) async throws -> Recorded<Work> {
         guard let start = dispatchTable.body(for: RecordLogOperator.self) else {
             throw CapabilityError(operation: .recordLog, target: backend.info)
         }
         
+        let operation = try RecordLogOperator(path: path, predicate: predicate)
+        
         return try await record(
-            starting: { try await start(RecordLogOperator(path: path, predicate: predicate)) },
+            starting: { try await start(operation) },
+            stoppingWhenLost: stoppingWhenLost,
             while: running
         )
     }
@@ -106,6 +137,7 @@ public struct Device: @unchecked Sendable {
     // MARK: - Private
     private func record<Work: Sendable>(
         starting start: () async throws -> Recording,
+        stoppingWhenLost: Bool,
         while running: @escaping @Sendable () async throws -> Work
     ) async throws -> Recorded<Work> {
         let signals = SignalWaiter([SIGINT, SIGTERM])
@@ -128,6 +160,12 @@ public struct Device: @unchecked Sendable {
             work.cancel()
         }
         
+        if stoppingWhenLost {
+            Task {
+                if await recording.lost() != nil { work.cancel() }
+            }
+        }
+        
         let outcome = await withTaskCancellationHandler {
             await work.result
         } onCancel: {
@@ -144,6 +182,9 @@ public struct Device: @unchecked Sendable {
         } catch {
             lost = Self.recorderFailure(error, while: "closing")
         }
+        
+        // The device ending it is why, whatever its closing failed with after that.
+        if let ended = await recording.lost() { lost = ended }
         
         return Recorded(outcome: outcome.mapError(Self.carried), lost: lost)
     }

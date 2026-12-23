@@ -21,6 +21,10 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     
     var performed: [any Operator] { lock.withLock { written } }
     
+    // How many times what was left down was let go of, which is no operation
+    // a scenario asks for.
+    var releases: Int { lock.withLock { released } }
+    
     var dispatchTable: DispatchTable {
         DispatchTable([
             .perform { [self] (operation: TapOperator) in try record(operation) },
@@ -29,10 +33,17 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
             .perform { [self] (operation: MoveSliderOperator) in try record(operation) },
             .perform { [self] (operation: PressKeyOperator) in try record(operation) },
             .perform { [self] (operation: PressButtonOperator) in try record(operation) },
+            .perform { [self] (operation: LongPressButtonOperator) in try record(operation) },
             .perform { [self] (operation: SwipeOperator) in try record(operation) },
             .perform { [self] (operation: DragOperator) in try record(operation) },
+            .perform { [self] (operation: TwoFingerDragOperator) in try record(operation) },
             .perform { [self] (operation: RespondBiometricOperator) in try record(operation) },
             .perform { [self] (operation: LaunchAppOperator) in
+                try record(operation)
+                
+                return 1
+            },
+            .perform { [self] (operation: ActivateAppOperator) in
                 try record(operation)
                 
                 return 1
@@ -56,6 +67,7 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
             .perform { [self] (operation: SetOrientationOperator) in try record(operation) },
             .perform { [self] (operation: SetHingeOperator) in try record(operation) },
             .perform { [self] (operation: SetHardwareKeyboardOperator) in try record(operation) },
+            .perform { [self] (operation: SetKeyboardLanguageOperator) in try record(operation) },
             .perform { [self] (operation: SetAppAccessibilityOperator) in try record(operation) },
             .perform { [self] (operation: AppAccessibilityOperator) in
                 try record(operation)
@@ -90,6 +102,7 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
                     if let closing { throw closing }
                 }
             },
+            .perform { [self] (_: ReleaseInputOperator) in lock.withLock { released += 1 } },
             .perform { [self] (_: DescribeScreenOperator) in screen },
             .perform { [self] (_: DescribeUIOperator) in elements }
         ])
@@ -97,6 +110,7 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     
     private let lock = NSLock()
     private var written: [any Operator] = []
+    private var released = 0
     
     // MARK: - Initializer
     init(elements: [Element] = [], failure: (any Error)? = nil, closing: (any Error)? = nil) throws {
@@ -107,6 +121,8 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     }
     
     // MARK: - Public
+    func supports(_: Digit.Operation) async throws -> Bool { true }
+    
     // MARK: - Private
     private func record(_ operation: any Operator) throws {
         if let failure { throw failure }

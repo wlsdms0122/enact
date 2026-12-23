@@ -49,11 +49,18 @@ package struct SessionInterpreter: Sendable {
         return try command(Array(words.dropFirst()), as: found)
     }
     
-    package func perform(_ command: any DeviceCommand, on device: Device) async -> SessionReply {
+    // Nil for a command the end of the session stopped, which neither was done nor failed.
+    package func perform(_ command: any DeviceCommand, on device: Device) async -> SessionReply? {
         do {
             return .result(try await command.perform(on: device))
         } catch {
-            return .error(SessionFailure(performing: error))
+            let failure = SessionFailure(performing: error)
+            
+            // What a stopped command comes back with may be a framework's own error, and
+            // only a refusal of the line is sure to be no stop.
+            if Task.isCancelled, failure.kind == .deviceRefused { return nil }
+            
+            return .error(failure)
         }
     }
     

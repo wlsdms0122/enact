@@ -20,30 +20,42 @@ package struct OutputDirectory: Sendable {
     
     // MARK: - Public
     // A write that fails, or whose result says it kept nothing, leaves no
-    // empty file behind.
+    // empty file behind. What the file system refuses is a step failure, as
+    // any refusal of the out dir is.
     package func write<Result>(
         _ name: String,
         ext: String,
         kept: (Result) -> Bool = { _ in true },
         _ body: (URL) async throws -> Result
     ) async throws -> Result {
-        let destination = try reserve(name, ext: ext)
+        do {
+            return try await written(to: try reserve(name, ext: ext), kept: kept, body)
+        } catch let refused as CocoaError {
+            throw StepFailure(.deviceRefused, "cannot write '\(name)' in --out-dir: \(refused.localizedDescription)")
+        }
+    }
+
+    // MARK: - Private
+    private func written<Result>(
+        to destination: URL,
+        kept: (Result) -> Bool,
+        _ body: (URL) async throws -> Result
+    ) async throws -> Result {
         let result: Result
-        
+
         do {
             result = try await body(destination)
         } catch {
             forfeit(destination)
-            
+
             throw error
         }
-        
+
         if !kept(result) { forfeit(destination) }
-        
+
         return result
     }
-    
-    // MARK: - Private
+
     private func reserve(_ name: String, ext: String) throws -> URL {
         let stem = name.trimmingCharacters(in: .whitespacesAndNewlines)
         

@@ -14,26 +14,26 @@ final class RunningTask: @unchecked Sendable {
     // MARK: - Property
     private let lock = NSLock()
     private var task: Task<Result<Warp.Value, any Error>, Never>?
-    private var cancelled = false
     
     // MARK: - Initializer
     init() {}
     
     // MARK: - Public
     func run(_ body: @escaping @Sendable () async throws -> Warp.Value) async -> Result<Warp.Value, any Error> {
-        let task = Task { () -> Result<Warp.Value, any Error> in
-            do {
-                return .success(try await body())
-            } catch {
-                return .failure(error)
+        // The body runs before this returns, so the task is made and held
+        // under the lock a cancel from inside the body waits for.
+        let task = lock.withLock {
+            let task = Task { () -> Result<Warp.Value, any Error> in
+                do {
+                    return .success(try await body())
+                } catch {
+                    return .failure(error)
+                }
             }
-        }
-        
-        // A stop that came before the task was held still cancels it.
-        lock.withLock {
+            
             self.task = task
             
-            if cancelled { task.cancel() }
+            return task
         }
         
         return await withTaskCancellationHandler {
@@ -43,12 +43,10 @@ final class RunningTask: @unchecked Sendable {
         }
     }
     
+    // Cancels the task run made. Called from inside its body, the body is
+    // cancelled when this returns.
     func cancel() {
-        lock.withLock {
-            cancelled = true
-            
-            return task
-        }?.cancel()
+        lock.withLock { task }?.cancel()
     }
     
     // MARK: - Private

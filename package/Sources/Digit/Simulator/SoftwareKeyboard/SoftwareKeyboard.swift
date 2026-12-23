@@ -5,14 +5,16 @@
 //  Created by JSilver on 11/9/26.
 //
 
-import FBSimulatorAX
-import FBSimulatorControl
 import Foundation
 
 // The keyboard on screen, typing a character by tapping the key labeled with it, on
 // whichever keyboards the device has. Its keys are found by their labels in the
 // accessibility tree, and the layer that has one by tapping the control keys.
-struct SoftwareKeyboard {
+struct SoftwareKeyboard: Sendable {
+    typealias Read = @Sendable () async throws -> TypingScreen
+    typealias Tap = @Sendable (Point) async throws -> Void
+    typealias Press = @Sendable (UInt32) async throws -> Void
+    
     // MARK: - Property
     // The keys come up a moment after a field is tapped. With the hardware keyboard
     // connected they do not come up.
@@ -32,24 +34,39 @@ struct SoftwareKeyboard {
     private static let typedTimeout: Duration = .seconds(1)
     private static let pollInterval: Duration = .milliseconds(100)
     
-    private let simulator: Simulator
-    private let hid: SimulatorHID
+    private let readScreen: Read
+    private let tapScreen: Tap
+    private let pressKey: Press
     private let inputMethod: any InputMethod = Dubeolsik()
     
     // MARK: - Initializer
-    init(simulator: Simulator, hid: SimulatorHID) {
-        self.simulator = simulator
-        self.hid = hid
+    // `press` presses a key of the hardware keyboard.
+    init(read: @escaping Read, tap: @escaping Tap, press: @escaping Press) {
+        self.readScreen = read
+        self.tapScreen = tap
+        self.pressKey = press
     }
     
     // MARK: - Public
-    // The text goes to whatever the keys on the screen type into.
+    // The text goes to whatever the keys on the screen type into. The keyboard is left on
+    // the one it was found on, however the typing ends.
     func type(_ text: String) async throws {
         let spellings = try spellings(of: text)
         
         guard let shown = try await waitForKeys() else { throw DigitError.noSoftwareKeyboard }
         
-        try await type(spellings, from: shown)
+        let found = shown.keyplane.state.nextKeyboard
+        
+        do {
+            try await type(spellings, from: shown)
+        } catch {
+            // Why the typing failed is told, whatever came of going back.
+            try? await goBack(to: found)
+            
+            throw error
+        }
+        
+        try await goBack(to: found)
     }
     
     // MARK: - Private
@@ -59,8 +76,7 @@ struct SoftwareKeyboard {
         }
     }
     
-    // Every key the text needs is found before the first is tapped, and the keyboard is
-    // left as it was found.
+    // Every key the text needs is found before the first is tapped.
     private func type(_ spellings: [Spelling], from screen: TypingScreen) async throws {
         var graph = KeyboardGraph()
         var screen = screen
@@ -74,8 +90,6 @@ struct SoftwareKeyboard {
         for case let .keys(keys, character, _) in spellings {
             for key in keys where !graph.contains(key) {
                 guard try await walk(&screen, in: &graph, after: &controlTapped, to: key) else {
-                    try await switchKeyboard(&screen, after: &controlTapped) { keyboard in keyboard == start }
-                    
                     throw DigitError.untypeableCharacter(character, keyboards: graph.keyboards)
                 }
             }
@@ -118,7 +132,7 @@ struct SoftwareKeyboard {
                 }
             
             case let .press(code):
-                try await hid.send(event: .shortKeyPress(code), logger: simulator.logger)
+                try await pressKey(code)
                 
                 controlTapped = nil
                 screen = try await read(after: screen, waiting: check != .unchecked)
@@ -132,8 +146,17 @@ struct SoftwareKeyboard {
             screen.keyplane.state.keys.contains(.nextKeyboard) {
             try await switchKeyboard(&screen, after: &controlTapped) { keyboard in keyboard != start }
         }
+    }
         
-        try await switchKeyboard(&screen, after: &controlTapped) { keyboard in keyboard == start }
+    // Goes on in a cancelled task as well. The screen is read anew, as what failed may
+    // have changed it.
+    private func goBack(to keyboard: String?) async throws {
+        try await Task {
+            var screen = try await read()
+            var controlTapped: ContinuousClock.Instant?
+            
+            try await switchKeyboard(&screen, after: &controlTapped) { named in named == keyboard }
+        }.value
     }
     
     // The control on a layer that a key is likeliest behind, tried first to find it:
@@ -198,7 +221,8 @@ struct SoftwareKeyboard {
     }
     
     // Only Next keyboard changes the keyboard, so the way to one is along it alone, and
-    // a keyboard named twice means the round passed without reaching it.
+    // a keyboard named twice means the round passed without reaching it. Where no keyboard
+    // that has it is on the screen, as once a return took the keys away, none is switched.
     private func switchKeyboard(
         _ screen: inout TypingScreen,
         after controlTapped: inout ContinuousClock.Instant?,
@@ -206,7 +230,7 @@ struct SoftwareKeyboard {
     ) async throws {
         var named: Set<String?> = []
         
-        while !reached(screen.keyplane.state.nextKeyboard) {
+        while !reached(screen.keyplane.state.nextKeyboard), screen.keyplane.state.keys.contains(.nextKeyboard) {
             guard named.insert(screen.keyplane.state.nextKeyboard).inserted else {
                 throw DigitError.unreadableOutput(
                     of: "software keyboard",
@@ -244,7 +268,7 @@ struct SoftwareKeyboard {
     // A read can come before the app has taken the tap, so it is read again until a field
     // changes, when that is waited for.
     private func tap(_ key: SoftwareKey, on screen: TypingScreen, waiting: Bool) async throws -> TypingScreen {
-        try await tap(at: point(of: key, on: screen))
+        try await tapScreen(point(of: key, on: screen))
         
         return try await read(after: screen, waiting: waiting)
     }
@@ -273,7 +297,7 @@ struct SoftwareKeyboard {
                     try await Task.sleep(until: controlTapped + Self.doubleTapInterval)
                 }
                 
-                try await tap(at: point)
+                try await tapScreen(point)
                 
                 controlTapped = ContinuousClock.now
                 retap = ContinuousClock.now + Self.retapInterval
@@ -315,7 +339,7 @@ struct SoftwareKeyboard {
         let deadline = ContinuousClock.now + Self.redrawTimeout
         
         while true {
-            let screen = try TypingScreen(try await AccessibilityReader(simulator: simulator).read(.frontmost))
+            let screen = try await readScreen()
             let keys = screen.keyplane.state.keys
             let isRedrawing = !keys.isEmpty && !keys.contains { key in
                 guard case .character = key else { return false }
@@ -335,10 +359,6 @@ struct SoftwareKeyboard {
         }
         
         return point
-    }
-    
-    private func tap(at point: Point) async throws {
-        try await hid.send(event: .tapAt(x: point.x, y: point.y), logger: simulator.logger)
     }
 }
 

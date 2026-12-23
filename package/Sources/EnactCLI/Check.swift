@@ -17,8 +17,9 @@ struct Check: AsyncParsableCommand {
         discussion: """
             The same reading and building a run does first, not a second \
             checker, which would drift from the first. A scenario with no \
-            public main is checked as a module the others call, which a run \
-            refuses.
+            public main is checked as a module the others use, which a run \
+            refuses. Every scenario it reaches, by what it and those write \
+            under uses, is built with it.
             """
     )
     
@@ -27,12 +28,11 @@ struct Check: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
+        let entry = try scenario.entry()
         let built: Scenario
         
         do {
-            let entry = try scenario.entry()
-            
-            built = try await Engine().check(entry.name, store: entry.store)
+            built = try await Engine().check(entry.root, store: entry.store)
         } catch {
             print("\(error)")
             
@@ -43,7 +43,7 @@ struct Check: AsyncParsableCommand {
         print("  scenarios  \(built.scenarios.joined(separator: ", "))")
         
         if built.entry == nil {
-            print("  main       none, so it builds for the scenarios that call it and a run refuses it")
+            print("  main       none, so it builds for the scenarios that use it and a run refuses it")
         }
     }
     

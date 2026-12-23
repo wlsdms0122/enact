@@ -27,8 +27,9 @@ struct Run: AsyncParsableCommand {
             --report leaves the whole record in --out-dir whatever is printed, \
             for a run that is worth reading again and cannot be repeated.
             
-            Exits 0 when the run finished and nothing failed. That is this \
-            command's reading of the report, not the engine's: what counts as \
+            Exits 0 when the run finished, nothing failed and the record \
+            --report asks for was written, and 1 otherwise; the report says \
+            which. That is this command's reading of the report, not the engine's: what counts as \
             success depends on what the scenario is being used for, so the \
             engine reports and does not judge.
             """
@@ -42,11 +43,7 @@ struct Run: AsyncParsableCommand {
     @Option(name: .customLong("out-dir"), help: "Where screenshots, videos, logs and failure dumps land.")
     var outputDirectory: String = NSTemporaryDirectory() + "enact"
     
-    @Option(
-        name: .customLong("input"),
-        parsing: .upToNextOption,
-        help: "An input, as name=value. Repeatable."
-    )
+    @Option(name: .customLong("input"), help: "An input, as name=value. Repeatable.")
     var inputs: [Input] = []
     
     @Option(
@@ -98,6 +95,10 @@ struct Run: AsyncParsableCommand {
     func run() async throws {
         let inputs = try Self.read(inputs)
         let stop = stopAt.map(StopPoint.after) ?? stopBefore.map(StopPoint.before)
+        
+        // A signal is held for the run to end by once there is a run. One that
+        // comes while the scenario is read from standard input ends the command.
+        let entry = try scenario.entry()
         let signals = SignalWaiter([SIGINT, SIGTERM])
         defer { signals.disarm() }
         
@@ -128,11 +129,10 @@ struct Run: AsyncParsableCommand {
             }
         }
         
-        let entry = try scenario.entry()
         let engine = try Engine()
         let work = Task { [entry, udid, outputDirectory, stop, report, keepCaughtEvidence] in
             await engine.run(
-                entry.name,
+                entry.root,
                 store: entry.store,
                 udid: udid,
                 inputs: inputs,
@@ -152,17 +152,17 @@ struct Run: AsyncParsableCommand {
         
         let done = await work.value
         
-        if report, done.reportPath == nil {
-            FileHandle.standardError.write(Data(
-                "enact: --report: could not write the record to \(outputDirectory)\n".utf8
-            ))
-        }
-        
         let shown = verbose ? done : done.digest
         
         print(output.json ? try shown.json() : shown.plain)
         
-        if done.outcome != .completed || !done.failures.isEmpty { throw ExitCode(1) }
+        if !Self.succeeded(done) { throw ExitCode(1) }
+    }
+    
+    // Whether the command did what it was asked: the run completed, nothing
+    // failed, and no record it was to leave was lost.
+    static func succeeded(_ done: Report) -> Bool {
+        done.outcome == .completed && done.failures.isEmpty && done.lostReport == nil
     }
     
     static func read(_ written: [Input]) throws -> [String: String] {

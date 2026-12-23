@@ -35,7 +35,9 @@ public struct StepFailure: Sendable, Encodable, RecoverableFailure {
         self.detail = detail
     }
     
-    // What a run failed with, as the kind a catch names it by.
+    // What a run failed with, as the kind the report gives. A failure of the
+    // language's own is translated to one, and a catch reads it by the
+    // language's word for it.
     package init(failing error: any Error) {
         switch error {
         case let failure as StepFailure:
@@ -49,7 +51,13 @@ public struct StepFailure: Sendable, Encodable, RecoverableFailure {
         
         case let refused as CastRefused:
             self.init(.referenceUnfit, refused.message)
-        
+
+        case let refused as PathRefused:
+            self.init(.referenceUnfit, refused.message)
+
+        case let refused as RunRefused:
+            self.init(.argumentRefused, refused.message)
+
         case let digit as DigitError:
             self.init(digit)
         

@@ -24,12 +24,12 @@ package enum Direction: String, Sendable, CaseIterable {
     
     // MARK: - Initializer
     // MARK: - Public
-    // The stroke inside a frame, between a fifth and four fifths of the way
-    // across it.
-    func stroke(within frame: Element.Frame, duration: Double) throws -> Stroke {
+    // The way a stroke goes inside a frame, between a fifth and four fifths of the
+    // way across it.
+    func path(within frame: Element.Frame) -> FingerPath {
         let (start, end) = ends
         
-        return try Stroke(start: frame.point(at: start), end: frame.point(at: end), duration: duration)
+        return FingerPath(start: frame.point(at: start), end: frame.point(at: end))
     }
     
     // Where a stroke that begins at a point ends, both as fractions of what it

@@ -18,7 +18,7 @@ enum Library {
         
         procedures:
           tap:
-            description: Taps a snapshot, at its middle or at a point given as fractions of its frame. A disabled snapshot, a point off the screen, or a point where what answers is neither the snapshot nor inside it, is reference_unfit.
+            description: Taps a snapshot, at its middle or at a point given as fractions of its frame. A disabled snapshot, one with no width or no height, a point off the screen, or a point where what answers is neither the snapshot nor inside it, is reference_unfit.
             access: public
             parameters:
               - on: { type: "Enact.Snapshot", hint: "what to tap, from a look" }
@@ -41,7 +41,7 @@ enum Library {
                 arguments: [ { ref: at } ]
         
           long_press:
-            description: Holds a press on a snapshot for duration seconds. A disabled snapshot, a point off the screen, or a point where what answers is neither the snapshot nor inside it, is reference_unfit.
+            description: Holds a press on a snapshot for duration seconds. A disabled snapshot, one with no width or no height, a point off the screen, or a point where what answers is neither the snapshot nor inside it, is reference_unfit.
             access: public
             parameters:
               - on: { type: "Enact.Snapshot", hint: "what to press, from a look" }
@@ -98,6 +98,18 @@ enum Library {
               call:
                 procedure: Enact.Native.press_button
                 arguments: [ { ref: button } ]
+        
+          long_press_button:
+            description: Holds a hardware button down for duration seconds. What the device does with it is its own, as a side button held is not one pressed.
+            access: public
+            parameters:
+              - button: Enact.Button
+              - duration: { type: "Double", default: 1.0, hint: "seconds the button is held" }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.long_press_button
+                arguments: [ { ref: button }, { ref: duration } ]
         
           swipe:
             description: Swipes across the screen so its content moves in direction.
@@ -164,7 +176,7 @@ enum Library {
                 arguments: [ { ref: on }, { ref: direction }, { ref: duration } ]
         
           drag_toward:
-            description: Drags inside a snapshot so an element in it moves toward the middle of the part the screen shows, along each way it is not already inside that part and is shorter than it, and lets go at rest. One stroke moves no further than a drag_on's, and a move under about 10 points, too short to read as a drag, is not made.
+            description: Drags inside a snapshot so an element in it moves toward the middle of the part the screen shows, along each way it is not already inside that part and is shorter than it, and lets go at rest. One stroke moves no further than a drag_on's, and a move under about 10 points, too short to read as a drag, is not made. An element with no width or no height is reference_unfit, as nothing says which way it is.
             access: public
             parameters:
               - on: { type: "Enact.Snapshot", hint: "what to drag in, such as a list, from a look" }
@@ -174,6 +186,32 @@ enum Library {
               call:
                 procedure: Enact.Native.drag_toward
                 arguments: [ { ref: on }, { ref: element } ]
+        
+          two_finger_drag:
+            description: Presses with two fingers at once, moves each from one point to another over the same time and lets both go at rest. A pinch, a spread, a rotation or a two-finger scroll, by where the fingers go.
+            access: public
+            parameters:
+              - first: { type: "Enact.Stroke", hint: "where the first finger goes, { struct: { from, to } }, each a point of the screen" }
+              - second: { type: "Enact.Stroke", hint: "where the second finger goes" }
+              - duration: { type: "Double", default: 0.5, hint: "seconds the move takes" }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.two_finger_drag
+                arguments: [ { ref: first }, { ref: second }, { ref: duration } ]
+        
+          pinch:
+            description: Spreads or closes two fingers over a snapshot, so the distance between them ends scale times what it began as, across the part of it the screen shows. An application can read a little less than scale, so what came of it is read from a look.
+            access: public
+            parameters:
+              - on: { type: "Enact.Snapshot", hint: "what to pinch, such as a map, from a look" }
+              - scale: { type: "Double", hint: "above 1 to spread, below 1 to close" }
+              - duration: { type: "Double", default: 0.5, hint: "seconds the move takes" }
+            failing: [device_refused, argument_refused, reference_unfit]
+            result:
+              call:
+                procedure: Enact.Native.pinch
+                arguments: [ { ref: on }, { ref: scale }, { ref: duration } ]
         
           respond_biometric:
             description: Answers a Face ID or Touch ID prompt.
@@ -199,6 +237,17 @@ enum Library {
               call:
                 procedure: Enact.Native.launch_app
                 arguments: [ { ref: bundle_id }, { ref: args }, { ref: locale }, { ref: language } ]
+        
+          activate_app:
+            description: Brings an app to the front as it is, or launches it where it is not running. It returns before the app is drawn in front, so wait_for what its screen shows.
+            access: public
+            parameters:
+              - bundle_id: String
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.activate_app
+                arguments: [ { ref: bundle_id } ]
         
           terminate_app:
             description: Terminates an app.
@@ -432,7 +481,7 @@ enum Library {
                 procedure: Enact.Native.unfold
         
           connect_hardware_keyboard:
-            description: Connects the hardware keyboard, which hides the software keyboard.
+            description: Connects the hardware keyboard, which hides the software keyboard, until it is disconnected or the run ends.
             access: public
             failing: [device_refused, argument_refused]
             result:
@@ -446,6 +495,17 @@ enum Library {
             result:
               call:
                 procedure: Enact.Native.disconnect_hardware_keyboard
+        
+          set_keyboard_language:
+            description: Sets the language of the hardware keyboard, a tag such as ko, en-US or zh-Hans, and what its keys type with it. The app in front follows where the scenario connected the hardware keyboard; without one an app already running may keep the layout it had. A keyboard the device does not have yet is added to its keyboards.
+            access: public
+            parameters:
+              - language: String
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.set_keyboard_language
+                arguments: [ { ref: language } ]
         
           is_app_accessibility_enabled:
             description: Whether application accessibility is on. An app serves the elements a look reads only while it is.
@@ -594,7 +654,7 @@ enum Library {
                 arguments: [ { ref: elements }, { ref: area }, { ref: screen } ]
         
           fully_visible:
-            description: The snapshots a container shows whole, each inside the part of the container the screen shows.
+            description: The snapshots a container shows whole, each inside the part of the container the screen shows. One with no width or no height is shown nowhere.
             access: public
             const: true
             isolated: true
@@ -609,7 +669,7 @@ enum Library {
                 arguments: [ { ref: elements }, { ref: in }, { ref: screen } ]
         
           nearest:
-            description: The snapshots ordered by how far the middle of each is from a point of the screen, the nearest first.
+            description: The snapshots ordered by how far the middle of each is from a point of the screen, the nearest first, and those with no width or no height last.
             access: public
             const: true
             isolated: true
@@ -773,7 +833,7 @@ enum Library {
             result: { ref: "found[0]" }
         
           scroll_to:
-            description: Drags inside a snapshot until an element that where holds of is shown whole in it and stays put, and returns the first in reading order. While the tree holds none inside on, each round drags in direction; once it holds one, on the screen or off it, each round drags that one toward the middle. on keeps its place in the tree while its content scrolls. A drag comes to rest before it lets go, so the content stops where the stroke does. An element about as large as the part shown, or larger, is never shown whole and runs to timed_out.
+            description: Drags inside a snapshot until an element that where holds of is shown whole in it and stays put, and returns the first in reading order. While the tree holds none inside on, or only ones with no width or no height, as one off the screen can be given, each round drags in direction; once it holds one that has both, on the screen or off it, each round drags that one toward the middle. on keeps its place in the tree while its content scrolls. A drag comes to rest before it lets go, so the content stops where the stroke does. An element about as large as the part shown, or larger, is never shown whole and runs to timed_out.
             access: public
             parameters:
               - where: { type: "const isolated (Enact.Snapshot) -> Bool", hint: "whether an element is the one scrolled to" }
@@ -799,17 +859,19 @@ enum Library {
                               value: { call: { procedure: look } }
                             - let: matched
                               value: { call: { procedure: within, arguments: { elements: { of: { ref: seen.elements }, filter: { ref: where } }, in: { ref: on } } } }
+                            - let: placed
+                              value: { of: { ref: matched }, filter: { closure: { parameters: [ one: Enact.Snapshot ], result: { all_of: [ { of: { ref: one.frame.width }, greater_than: 0.0 }, { of: { ref: one.frame.height }, greater_than: 0.0 } ] } } } }
                             - let: whole
-                              value: { call: { procedure: fully_visible, arguments: { elements: { ref: matched }, in: { ref: on }, screen: { ref: seen } } } }
+                              value: { call: { procedure: fully_visible, arguments: { elements: { ref: placed }, in: { ref: on }, screen: { ref: seen } } } }
                             - value:
                                 cases:
                                   - when: { of: { count: { ref: whole } }, greater_than: 0 }
                                     then: []
-                                  - when: { of: { count: { ref: matched } }, is: 0 }
+                                  - when: { of: { count: { ref: placed } }, is: 0 }
                                     then:
                                       - value: { call: { procedure: drag_on, arguments: { on: { ref: on }, direction: { ref: direction } } } }
                                   - else:
-                                      - value: { call: { procedure: drag_toward, arguments: { on: { ref: on }, element: { ref: "matched[0]" } } } }
+                                      - value: { call: { procedure: drag_toward, arguments: { on: { ref: on }, element: { ref: "placed[0]" } } } }
                           result: { ref: whole }
                       until: { closure: { parameters: [ held: "Array<Enact.Snapshot>" ], result: { of: { count: { ref: held } }, greater_than: 0 } } }
             result: { ref: "found[0]" }
@@ -970,6 +1032,10 @@ enum Library {
           (field track (optional Enact.Frame))
           (field value (optional String)))
         
+        (struct Enact.Stroke
+          (field from Enact.Point)
+          (field to Enact.Point))
+        
         (enum Enact.WifiMode
           (case active)
           (case failed)
@@ -999,11 +1065,11 @@ enum Library {
         (import Enact.PrivacyService)
         (import Enact.Screen)
         (import Enact.Snapshot)
+        (import Enact.Stroke)
         (import Enact.WifiMode)
         
-        (procedure Enact.Native.app_state
+        (procedure Enact.Native.activate_app
           (parameter bundle_id (type String))
-          (returns Enact.AppState)
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.add_certificate
@@ -1016,6 +1082,11 @@ enum Library {
         
         (procedure Enact.Native.add_root_certificate
           (parameter path (type String))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.app_state
+          (parameter bundle_id (type String))
+          (returns Enact.AppState)
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.clear_location
@@ -1099,6 +1170,11 @@ enum Library {
           (parameter duration (type Double))
           (failing argument_refused device_refused reference_unfit))
         
+        (procedure Enact.Native.long_press_button
+          (parameter button (type Enact.Button))
+          (parameter duration (type Double))
+          (failing argument_refused device_refused))
+        
         (procedure Enact.Native.look
           (returns Enact.Screen)
           (failing argument_refused device_refused))
@@ -1120,6 +1196,12 @@ enum Library {
         (procedure Enact.Native.open_url
           (parameter url (type String))
           (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.pinch
+          (parameter on (type Enact.Snapshot))
+          (parameter scale (type Double))
+          (parameter duration (type Double))
+          (failing argument_refused device_refused reference_unfit))
         
         (procedure Enact.Native.press_button
           (parameter button (type Enact.Button))
@@ -1186,6 +1268,10 @@ enum Library {
         
         (procedure Enact.Native.set_contrast
           (parameter value (type Enact.Contrast))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.set_keyboard_language
+          (parameter language (type String))
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.set_location
@@ -1261,6 +1347,12 @@ enum Library {
         
         (procedure Enact.Native.terminate_app
           (parameter bundle_id (type String))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.two_finger_drag
+          (parameter first (type Enact.Stroke))
+          (parameter second (type Enact.Stroke))
+          (parameter duration (type Double))
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.type_text

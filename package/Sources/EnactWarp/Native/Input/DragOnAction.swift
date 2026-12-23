@@ -47,12 +47,8 @@ struct DragOnAction: EnactAction {
         let direction = try invocation.word(.direction, in: EnactVocabulary.direction)
         let screen = try await environment.device.run(DescribeScreenOperator())
         
-        guard let shown = screen.visible(snapshot.frame) else {
-            throw StepFailure(.referenceUnfit, "\(snapshot.named) is off the screen, so there is nothing of it to drag")
-        }
-        
         try await environment.device.run(
-            DragOperator(try direction.stroke(within: shown, duration: try invocation.double(.duration)))
+            DragOperator(try snapshot.stroke(direction, duration: try invocation.double(.duration), on: screen))
         )
         
         return .null

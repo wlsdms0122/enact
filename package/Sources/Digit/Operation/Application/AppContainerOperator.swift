@@ -36,8 +36,8 @@ public struct AppContainerOperator: Operator {
     public let container: Container
     
     // MARK: - Initializer
-    public init(bundleID: String, container: Container = .bundle) {
-        self.bundleID = bundleID
+    public init(bundleID: String, container: Container = .bundle) throws {
+        self.bundleID = try BundleIdentifier(bundleID).text
         self.container = container
     }
     

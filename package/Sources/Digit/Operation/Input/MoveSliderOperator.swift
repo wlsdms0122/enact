@@ -19,10 +19,6 @@ public struct MoveSliderOperator: Operator {
     
     // MARK: - Initializer
     public init(frame: Element.Frame, from: Double, to: Double, duration: TimeInterval) throws {
-        guard duration > 0 else {
-            throw DigitError.notPositive(field: "duration", value: duration)
-        }
-        
         guard (0.0...1.0).contains(from) else {
             throw DigitError.outOfInterval(field: "from", value: from, allowed: 0...1)
         }
@@ -41,7 +37,7 @@ public struct MoveSliderOperator: Operator {
         self.frame = frame
         self.from = from
         self.to = to
-        self.duration = duration
+        self.duration = try InputDuration(duration).seconds
     }
     
     // MARK: - Public

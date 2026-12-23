@@ -17,8 +17,9 @@ struct RecordLog: AsyncParsableCommand {
         discussion: """
             Writes what `log stream` prints on the device, the lines --predicate \
             holds of where it is given, until interrupted (Ctrl-C, or SIGTERM \
-            from whoever started it), and closes the file before exiting. It \
-            runs beside a recording, a scenario and other logs.
+            from whoever started it), and closes the file before exiting, or \
+            fails once the device ends it, as one shut down does. It \
+            runs beside a recording and other logs.
             """
     )
     
@@ -31,7 +32,7 @@ struct RecordLog: AsyncParsableCommand {
     func run() async throws {
         let device = try target.device()
         
-        let recorded = try await device.recordLog(to: output, matching: predicate) {
+        let recorded = try await device.recordLog(to: output, matching: predicate, stoppingWhenLost: true) {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 100_000_000)
             }
