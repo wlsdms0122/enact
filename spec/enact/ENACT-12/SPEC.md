@@ -1,6 +1,7 @@
 # ENACT-12: Drafts
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

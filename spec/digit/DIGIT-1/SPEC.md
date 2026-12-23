@@ -1,6 +1,7 @@
 # DIGIT-1: What Digit is
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

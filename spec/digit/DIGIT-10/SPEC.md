@@ -1,6 +1,7 @@
 # DIGIT-10: Two fingers
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

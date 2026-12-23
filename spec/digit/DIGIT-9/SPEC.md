@@ -1,6 +1,7 @@
 # DIGIT-9: Input that is held down
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

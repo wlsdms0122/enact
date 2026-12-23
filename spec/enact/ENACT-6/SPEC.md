@@ -1,6 +1,7 @@
 # ENACT-6: The other verbs
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

@@ -1,6 +1,7 @@
 # ENACT-1: Digit, Enact and what is above them
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 

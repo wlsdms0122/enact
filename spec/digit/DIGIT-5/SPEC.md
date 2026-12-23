@@ -1,6 +1,7 @@
 # DIGIT-5: Keys, buttons and text
 
 Status: accepted
+Release: 0.2.0
 
 ## Summary
 
