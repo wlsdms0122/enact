@@ -38,6 +38,7 @@ public struct ScenarioEntry: Sendable {
             procedures: documents.values.reduce(into: [:]) { procedures, document in
                 procedures.merge(document.procedures) { declared, _ in declared }
             },
+            library: vocabulary.linkables,
             entry: entry
         )
         self.parameters = procedure.signature.parameters

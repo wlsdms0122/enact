@@ -17,10 +17,15 @@ import Warp
 // loop holds its own. A failure is charged to the statement it happened in,
 // not to each one it passed through, and a catch gives the charge back while
 // the record stays.
+//
+// A statement enters the record when a statement runs under it, a verb's own
+// included, or when it ends. A return that only says a value comes to
+// neither: the statement that called its body returns the value.
 public final class Journal: ExecutionObserver, @unchecked Sendable {
     private struct Open {
         // MARK: - Property
         var report: StepReport
+        var isRecorded = false
         let address: StatementAddress
         let trace: Trace
         let round: Int?
@@ -102,74 +107,60 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
     
     // MARK: - Lifecycle
     public func statementStarted(at trace: Trace) async {
-        let stop: (@Sendable () -> Void)? = lock.withLock {
+        recording {
             settle(under: trace)
             name(trace)
             
-            guard isScenarios(trace) else { return nil }
+            // Past the stop nothing more is recorded: what the run goes on to
+            // do before it ends touches no device.
+            guard !stopped, isScenarios(trace) else { return }
             
             let parent = open.last
             let id = trace.hops.last.map(Self.label) ?? ""
             let address = (parent?.address ?? StatementAddress()).appending(id)
             
-            // A stop before a statement leaves it out of the record: what the
-            // run goes on to do of it touches no device.
-            if stopsBefore, address == stopAt, !stopped {
+            guard !stopsBefore || address != stopAt else {
                 stopped = true
                 
-                return onStop
+                return
             }
-            
-            let report = StepReport(id: id, path: address.description)
             
             open.append(
                 Open(
-                    report: report,
+                    report: StepReport(id: id, path: address.description),
                     address: address,
                     trace: trace,
                     round: round(of: trace, under: parent?.trace),
                     chargeMark: charged.count
                 )
             )
-            emit(Event(event: "step_begin", path: report.path))
-            
-            return nil
         }
-        
-        stop?()
     }
     
     public func statementCompleted(at trace: Trace, result: Value) async {
-        let stop: (@Sendable () -> Void)? = lock.withLock {
-            guard isScenarios(trace), settle(to: trace), var finished = open.popLast() else { return nil }
+        recording {
+            guard isScenarios(trace), settle(to: trace), var finished = open.popLast() else { return }
             
             if finished.report.status == .running { finished.report.status = .ok }
             if result != .null { finished.report.returned = ReportedValue(result, enums: enums) }
             
-            let address = finished.address
-            
             file(finished)
-            
-            guard !stopsBefore, address == stopAt, !stopped else { return nil }
-            
-            stopped = true
-            
-            return onStop
         }
-        
-        stop?()
     }
     
     public func statementFailed(at trace: Trace, error: any Error) async {
         let failure = StepFailure(failing: error)
-        let blamed: String? = lock.withLock {
-            guard isScenarios(trace), settle(to: trace), !open.isEmpty else { return nil }
+        var blamed: String?
+        
+        recording {
+            guard isScenarios(trace), settle(to: trace), !open.isEmpty else { return }
             
-            // A stop this run asked for ends it with an interruption that is no failure.
-            guard !(stopped && failure.kind == .interrupted) else {
+            // Past the stop, a failure is how the run it cut short came apart,
+            // and none of the scenario's.
+            guard !stopped else {
                 file(open.removeLast())
                 
-                return nil
+                return
             }
             
             let last = open.count - 1
@@ -184,10 +175,10 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
             guard innermost, failure.kind != .interrupted, evidence != nil else {
                 file(open.removeLast())
                 
-                return nil
+                return
             }
             
-            return address
+            blamed = address
         }
         
         guard let blamed else { return }
@@ -269,6 +260,14 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         return .refusing(reason, detail, scenario: scenario, device: device)
     }
     
+    // Files what a return left open, once the run is over and no event comes
+    // to file it.
+    func ended() {
+        lock.withLock {
+            while let top = open.popLast() { file(top, left: true) }
+        }
+    }
+    
     func finish(
         outcome: Report.Outcome,
         detail: String?,
@@ -278,8 +277,6 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         stop: Report.Stop? = nil
     ) -> Report {
         lock.withLock {
-            while let top = open.popLast() { file(top, left: true) }
-            
             let duration = Int(Date().timeIntervalSince(started) * 1000)
             
             emit(Event(event: "run_end", outcome: outcome.rawValue, failures: charged, durationMs: duration, detail: detail))
@@ -337,9 +334,27 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         return paths
     }
     
-    // Whether a run at the inner trace is under the outer one.
+    // Whether a run at the inner trace is under the outer one. A statement run
+    // again at the same trace, as a closure called twice runs it, is not under
+    // itself.
     private static func holds(_ outer: Trace, _ inner: Trace) -> Bool {
-        inner.hops.starts(with: outer.hops)
+        let hops = outer.hops
+        let innerHops = inner.hops
+        
+        return innerHops.count > hops.count && innerHops.starts(with: hops)
+    }
+    
+    // Changes the record, and stops the run where the change came to the stop.
+    private func recording(_ change: () -> Void) {
+        let stop: (@Sendable () -> Void)? = lock.withLock {
+            let wasStopped = stopped
+            
+            change()
+            
+            return stopped && !wasStopped ? onStop : nil
+        }
+        
+        stop?()
     }
     
     // Whether the statement stands in a body the scenario wrote: the entry's,
@@ -362,14 +377,23 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
     }
     
     // A statement run under a scenario statement names it by the qualified
-    // name of the procedure that statement called.
+    // name of the procedure that statement called. The arguments of a call run
+    // before what it calls, so the last procedure entered is the one.
     private func name(_ trace: Trace) {
         guard let index = open.lastIndex(where: { candidate in Self.holds(candidate.trace, trace) }),
-            open[index].report.kind == nil,
             case let .procedure(called)? = trace.hops.dropFirst(open[index].trace.hops.count).first
         else { return }
         
         open[index].report.kind = called
+        record(through: index)
+    }
+    
+    // Enters the open statements down to one in the record, outermost first.
+    private func record(through index: Int) {
+        for index in open.indices.prefix(through: index) where !open[index].isRecorded {
+            open[index].isRecorded = true
+            emit(Event(event: "step_begin", path: open[index].report.path))
+        }
     }
     
     // The round a statement ran in under its parent: a loop's round or the
@@ -406,14 +430,20 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         return true
     }
     
-    // A statement left by a return that called nothing and held nothing is
-    // the value a body returns, said by the statement that called the body.
+    // Closes a statement that ended or was left. It is done either way unless
+    // it failed, so a stop at it is reached here, whether or not it is in the
+    // record.
     private func file(_ finished: Open, left: Bool = false) {
         var top = finished
-        let said = left && top.report.kind == nil && top.children.isEmpty && top.rounds.isEmpty && top.report.status == .running
         
         top.report.ms = Int(Date().timeIntervalSince(top.began) * 1000)
         if top.report.status == .running { top.report.status = .ok }
+        if !stopsBefore, top.address == stopAt, top.report.status == .ok { stopped = true }
+        
+        guard top.isRecorded || !left else { return }
+        
+        if let parent = open.indices.last { record(through: parent) }
+        if !top.isRecorded { emit(Event(event: "step_begin", path: top.report.path)) }
         if !top.children.isEmpty { top.report.steps = top.children }
         if !top.rounds.isEmpty {
             top.report.rounds = top.rounds.keys.sorted().map { index in StepReport.Round(index: index, steps: top.rounds[index] ?? []) }
@@ -428,8 +458,6 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
             failure: top.report.failure,
             rescued: top.report.rescued
         ))
-        
-        guard !said else { return }
         
         guard !open.isEmpty else {
             root.append(top.report)

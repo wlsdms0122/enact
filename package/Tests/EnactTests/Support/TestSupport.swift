@@ -38,6 +38,15 @@ func document(of text: String) throws -> ScenarioDocument {
     return try ScenarioDocument(try BinaryEncoding().value(from: written.document), origin: written.origin, file: "-")
 }
 
+// The statements a run of a scenario from `main` can reach.
+func statements(of text: String) throws -> StatementTree {
+    StatementTree(
+        procedures: try document(of: text).procedures,
+        library: try EnactVocabulary.shipped.get().linkables,
+        entry: entry
+    )
+}
+
 // Reads and builds a scenario over the shipped vocabulary.
 func image(of text: String) async throws -> Image {
     try await ScenarioBuilder.shipped.get().image(of: [try document(of: text).module])
