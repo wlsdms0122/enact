@@ -78,7 +78,7 @@ How a word of an operation is spelled in a scenario is [ENACT-3](../ENACT-3/SPEC
 
 ## Notes
 
-**Note.** `launch_app` and `activate_app` return before the application has drawn in front, so a scenario waits for what its screen shows. Nothing tells whether a hardware keyboard is connected, so a scenario that types disconnects it first. `paste_text` is the fast way to enter text, and the way for text no keyboard of the device types.
+**Note.** `launch_app` and `activate_app` return before the application has drawn in front, so a scenario waits for what its screen shows. No verb tells whether a hardware keyboard is connected, so a scenario that types disconnects it first. `paste_text` is the fast way to enter text, and the way for text no keyboard of the device types.
 
 **Note.** `paste_text` and `clear_text` press V and A by their places in the US layout. In a language whose layout has other letters there, as French has Q in the place of A, they press another command.
 

@@ -8,6 +8,7 @@
 import FBSimulatorControl
 import Foundation
 import Testing
+import os
 @testable import Digit
 
 @Suite("What is down is kept, and let go of")
@@ -391,6 +392,80 @@ struct HeldInputTests {
         await #expect(throws: CancellationError.self) { try await holding.value }
         #expect(await wire.sent.last == .button(direction: .up, button: .sideButton))
         #expect(clock.now - start < .seconds(30))
+    }
+    
+    @Test("while a gesture has the finger no phase of a touch joins it, and nothing is left down after it", arguments: [TouchPhase.down, .move, .up])
+    func gestureKeepsItsFinger(_ phase: TouchPhase) async throws {
+        // Given
+        let wire = Wire()
+        let gate = Gate()
+        let sut = HeldInput { event, drain in
+            await gate.pass()
+            try await wire.send(event, drain)
+        }
+        let gesture = Task { try await sut.gesture(.tapAt(x: 1, y: 2), by: .longPress) }
+        
+        await gate.waitForArrival()
+        
+        // When
+        let refusal = await #expect(throws: DigitError.self) { try await sut.touch(TouchOperator(phase, at: start)) }
+        
+        await gate.open()
+        try await gesture.value
+        try await sut.release()
+        
+        // Then
+        #expect(refusal?.refusesArgument == true)
+        #expect(await wire.sent == [.tapAt(x: 1, y: 2)])
+    }
+    
+    @Test("of two that need the finger or one key at once, the second is refused before the first is sent")
+    func secondAtOnceIsRefused() async throws {
+        // Given
+        let wire = Wire()
+        let gate = Gate(holding: 2)
+        let sut = HeldInput(prepare: { await gate.pass() }) { event, drain in try await wire.send(event, drain) }
+        let touching = Task { try await sut.touch(TouchOperator(.down, at: start)) }
+        let pressing = Task { try await sut.press(.key(4), .down) }
+        
+        await gate.waitForArrival()
+        
+        // When / Then
+        await #expect(throws: DigitError.self) { try await sut.touch(TouchOperator(.down, at: end)) }
+        await #expect(throws: DigitError.self) { try await sut.touch(TouchOperator(.move, at: end)) }
+        await #expect(throws: DigitError.self) { try await sut.gesture(.tapAt(x: 1, y: 2), by: .tap) }
+        await #expect(throws: DigitError.self) { try await sut.press(.key(4), .down) }
+        await #expect(throws: DigitError.self) { try await sut.press(.key(4), .up) }
+        await #expect(throws: DigitError.self) { try await sut.press([.key(4)]) }
+        await #expect(throws: DigitError.self) { try await sut.refuseTyping() }
+        #expect(await wire.sent.isEmpty)
+        
+        await gate.open()
+        try await touching.value
+        try await pressing.value
+        #expect(await wire.sent.count == 2)
+    }
+    
+    @Test("what could not be prepared is free for the next")
+    func failedPreparationFreesWhatItTook() async throws {
+        // Given
+        let wire = Wire()
+        let isRefusing = OSAllocatedUnfairLock(initialState: true)
+        let sut = HeldInput(prepare: { if isRefusing.withLock({ isRefusing in isRefusing }) { throw Refused() } }) { event, drain in
+            try await wire.send(event, drain)
+        }
+        
+        await #expect(throws: Refused.self) { try await sut.touch(TouchOperator(.down, at: start)) }
+        await #expect(throws: Refused.self) { try await sut.gesture(.tapAt(x: 1, y: 2), by: .tap) }
+        await #expect(throws: Refused.self) { try await sut.press(.key(4), .down) }
+        await #expect(throws: Refused.self) { try await sut.press([.key(4)]) }
+        
+        // When
+        isRefusing.withLock { isRefusing in isRefusing = false }
+        
+        // Then
+        try await sut.press([.key(4)])
+        try await sut.touch(TouchOperator(.down, at: start))
     }
     
     // MARK: - Private

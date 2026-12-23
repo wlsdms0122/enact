@@ -14,7 +14,11 @@ package struct SetHardwareKeyboard: DeviceCommand {
     package static let configuration = CommandConfiguration(
         commandName: Operation.setHardwareKeyboard.rawValue,
         abstract: "Connect or disconnect the hardware keyboard.",
-        discussion: "The software keyboard shows only while it is disconnected."
+        discussion: """
+            The software keyboard shows only while it is disconnected. In a \
+            session, keys are pressed on it from then on, until it is \
+            disconnected or the session ends.
+            """
     )
     
     @OptionGroup package var target: DeviceOption

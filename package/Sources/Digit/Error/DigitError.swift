@@ -29,6 +29,7 @@ public enum DigitError: Error, CustomStringConvertible {
     case noSoftwareKeyboard
     case outOfPhase(reason: String)
     case noSuchKey(name: String, reason: String)
+    case keyboardFailed(reason: String)
     
     // MARK: - Property
     public var refusesArgument: Bool {
@@ -38,7 +39,8 @@ public enum DigitError: Error, CustomStringConvertible {
             return true
         
         case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed,
-            .interrupted, .ambiguousAlias, .unreadableOutput, .noSuchContainer, .noSoftwareKeyboard:
+            .interrupted, .ambiguousAlias, .unreadableOutput, .noSuchContainer, .noSoftwareKeyboard,
+            .keyboardFailed:
             return false
         }
     }
@@ -101,6 +103,9 @@ public enum DigitError: Error, CustomStringConvertible {
             return candidates.isEmpty
                 ? "no device is \(alias)"
                 : "\(candidates.count) devices are \(alias). Name one: \(seen)"
+        
+        case let .keyboardFailed(reason):
+            return "the hardware keyboard failed: \(reason)"
         
         case let .unreadableOutput(what, reason):
             return "could not read \(what): \(reason)"

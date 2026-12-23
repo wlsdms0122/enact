@@ -5,6 +5,7 @@
 //  Created by JSilver on 8/16/26.
 //
 
+import CoreSimulator
 import FBSimulatorControl
 import Foundation
 
@@ -13,6 +14,9 @@ struct SimulatorInput {
     private static let swipeDelta: Double = 10
     private static let dragDelta: Double = 1
     private static let dragHold: TimeInterval = 0.2
+    // An application takes a language half a second after the device is told it, and
+    // nothing tells that it has.
+    private static let languageDelay: Duration = .milliseconds(800)
     
     var implementations: [Implementation] {
         var implementations: [Implementation] = [
@@ -29,7 +33,9 @@ struct SimulatorInput {
             .perform(pressButton),
             .perform(longPressButton),
             .perform(button),
-            .perform(moveSlider)
+            .perform(moveSlider),
+            .perform(setHardwareKeyboard),
+            .perform(setKeyboardLanguage)
         ]
         
         if let biometric = applePrivate.biometric {
@@ -41,15 +47,19 @@ struct SimulatorInput {
     
     private let simulator: Simulator
     private let applePrivate: ApplePrivate
+    private let keyboard: KeyboardInput
     private let held: HeldInput
     
     // MARK: - Initializer
     init(simulator: Simulator) {
-        self.simulator = simulator
-        self.applePrivate = ApplePrivate(simulator: simulator)
-        self.held = HeldInput { event, drain in
+        let keyboard = KeyboardInput(attach: { try await SimulatorKeyboard.attached(to: simulator) }) { event, drain in
             try await simulator.hid.connect().send(event: event, logger: simulator.logger, drain: drain)
         }
+        
+        self.simulator = simulator
+        self.applePrivate = ApplePrivate(simulator: simulator)
+        self.keyboard = keyboard
+        self.held = HeldInput(prepare: keyboard.prepare, send: keyboard.send)
     }
     
     // MARK: - Public
@@ -138,6 +148,31 @@ struct SimulatorInput {
         guard let stroke = try operation.travel() else { return }
         
         try await held.gesture(.swipe(stroke, delta: Self.dragDelta), by: .moveSlider)
+    }
+    
+    // The keys that are down are down on the keyboard this changes.
+    private func setHardwareKeyboard(_ operation: SetHardwareKeyboardOperator) async throws {
+        try await held.releaseKeys()
+        
+        try await keyboard.set(operation.keyboard) { [simulator] keyboard in
+            try simulator.device.setHardwareKeyboardEnabled(keyboard == .connected, keyboardType: 0)
+        }
+    }
+    
+    private func setKeyboardLanguage(_ operation: SetKeyboardLanguageOperator) async throws {
+        try await keyboard.settle()
+        
+        do {
+            // CoreSimulator takes `zh_Hans` and refuses `zh-Hans`.
+            try simulator.device.setKeyboardLanguage(Locale.identifier(.icu, from: operation.language))
+        } catch {
+            throw DigitError.commandFailed(
+                command: SetKeyboardLanguageOperator.operation.rawValue,
+                message: "the device did not take '\(operation.language)' (\(error.localizedDescription))"
+            )
+        }
+        
+        try await Task.sleep(for: Self.languageDelay)
     }
     
     private func respondBiometric(

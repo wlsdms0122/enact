@@ -27,7 +27,7 @@ A run is refused, and nothing of it is carried out, for the first of these that 
 
 What a scenario can ask of a device is read from everything the program can reach, and not only from what would certainly run. A verb that could not work if it were reached is a defect of the program whether or not this run arrives at it.
 
-A run holds [the lock of its device](../../digit/DIGIT-2/SPEC.md#holding-a-device) from its first statement to its last. A device that is held is reported and not waited for.
+A run holds [the lock of its device](../../digit/DIGIT-2/SPEC.md#holding-a-device) from its first statement to its last. A device that is held is reported and not waited for. It acts on the device through one [connection](../../digit/DIGIT-9/SPEC.md#what-is-down) from its first statement to its last, so a hardware keyboard a statement connected is the one later statements press their keys on, and is gone when the run ends.
 
 ### Inputs
 
