@@ -59,7 +59,11 @@ struct InputRecordingDelegateTests {
             ("\u{10}", "\u{10}", 0, InputEvent.Key(key: InputEvent.Key.function, modifiers: [])),
             ("\u{1}", "a", 1 << 18, InputEvent.Key(key: "a", modifiers: [.control])),
             ("\u{19}", "\u{19}", 1 << 17, InputEvent.Key(key: "tab", modifiers: [.shift])),
-            ("ç", "c", 1 << 19 | 1 << 20, InputEvent.Key(key: "c", modifiers: [.option, .command]))
+            ("ç", "c", 1 << 19 | 1 << 20, InputEvent.Key(key: "c", modifiers: [.option, .command])),
+            ("A", "A", 1 << 17 | 1 << 20, InputEvent.Key(key: "A", modifiers: [.command])),
+            ("!", "!", 1 << 17 | 1 << 18, InputEvent.Key(key: "!", modifiers: [.control])),
+            ("a", "a", 1 << 17 | 1 << 20, InputEvent.Key(key: "a", modifiers: [.shift, .command])),
+            ("\u{1C}", "\u{1C}", 1 << 17 | 1 << 20, InputEvent.Key(key: "left", modifiers: [.shift, .command]))
         ] as [(String, String, UInt64, InputEvent.Key)]
     )
     func keysAreNamed(characters: String, unmodified: String, flags: UInt64, key: InputEvent.Key) {

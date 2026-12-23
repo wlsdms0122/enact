@@ -91,7 +91,19 @@ struct SimulatorInput {
     private func typeText(_ operation: TypeTextOperator) async throws {
         try await held.refuseTyping()
         
-        try await SoftwareKeyboard(simulator: simulator, held: held).type(operation.text)
+        let reader = AccessibilityReader(simulator: simulator)
+        let frames = try await SpringBoard(simulator: simulator).frames()
+        let keyboard = SoftwareKeyboard(
+            read: {
+                TypingScreen(try await reader.read(.frontmost).map { element in
+                    try Element(element, springBoardFrames: frames)
+                })
+            },
+            tap: { [held] point in try await held.gesture(.tapAt(x: point.x, y: point.y), by: .typeText) },
+            press: { [held] code in try await held.press([.key(code)]) }
+        )
+        
+        try await keyboard.type(operation.text)
     }
     
     private func pressKey(_ operation: PressKeyOperator) async throws {

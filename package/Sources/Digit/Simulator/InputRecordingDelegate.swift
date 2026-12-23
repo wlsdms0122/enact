@@ -127,8 +127,8 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
     }
     
     // MARK: - Private
-    // A character made with no modifier but shift holds the shift itself; a key
-    // press-key names makes none to hold it.
+    // A character that takes shift to make holds the shift itself, and so does any made
+    // with no modifier but shift; a key press-key names makes none to hold it.
     private static func key(characters: String, unmodified: String, flags: UInt64) -> InputEvent.Key {
         let held = modifierFlags.filter { _, flag in flags & flag != 0 }.map { modifier, _ in modifier }
         let shiftOnly = held.allSatisfy { modifier in modifier == .shift }
@@ -138,6 +138,8 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
             return InputEvent.Key(key: name, modifiers: held)
         }
         
-        return InputEvent.Key(key: made, modifiers: shiftOnly ? [] : held)
+        let saysShift = shiftOnly || (KeyboardLayout().press(named: made)?.shifted ?? false)
+        
+        return InputEvent.Key(key: made, modifiers: held.filter { modifier in modifier != .shift || !saysShift })
     }
 }

@@ -20,6 +20,7 @@ struct DubeolsikTests {
         ("왔", "ㅇㅗㅏㅆ"),
         ("얘", "ㅇㅒ"),
         ("의", "ㅇㅡㅣ"),
+        ("\u{1112}\u{1161}\u{11AB}", "ㅎㅏㄴ"),
         ("ㅋ", "ㅋ"),
         ("ㄸ", "ㄸ")
     ] as [(Character, String)])
@@ -66,6 +67,7 @@ struct DubeolsikTests {
     
     @Test("a jamo joins the character before it as the keyboard composes them", arguments: [
         ("가", "ㅋ", true),
+        ("\u{1100}\u{1161}", "ㅋ", true),
         ("오", "ㅏ", true),
         ("각", "ㅏ", true),
         ("각", "ㅅ", true),

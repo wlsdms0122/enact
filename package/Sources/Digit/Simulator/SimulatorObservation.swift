@@ -44,29 +44,14 @@ struct SimulatorObservation {
     // MARK: - Private
     private func describeUI(_ operation: DescribeUIOperator) async throws -> [Element] {
         let reader = AccessibilityReader(simulator: simulator)
-        let geometry = try await simulator.displays.configuration().activeGeometry()
+        let frames = try await SpringBoard(simulator: simulator).frames()
         let found =
             if let point = operation.point {
                 try await reader.read(.point(CGPoint(x: point.x, y: point.y)))
             } else {
                 try await reader.read(.frontmost, remoteContent: Self.remoteContentSearch)
             }
-        let rotated = geometry.rotation != .upright
-        let springBoard =
-            if rotated || (operation.point == nil && found.contains(where: \.holdsRemoteContent)) {
-                try await springBoardProcess()
-            } else {
-                Int64?.none
-            }
-        let elements =
-            if operation.point == nil {
-                try await content(found, by: reader, springBoard: springBoard)
-            } else {
-                found
-            }
-        let frames = springBoard.flatMap { process in
-            rotated ? SpringBoardFrames(process: process, rotation: geometry.rotation, upright: geometry.unrotatedPointSize) : nil
-        }
+        let elements = operation.point == nil ? try await content(found, by: reader) : found
         
         return try elements.map { element in try Element(element, springBoardFrames: frames) }
     }
@@ -76,24 +61,17 @@ struct SimulatorObservation {
     // application's own elements. SpringBoard's status bar is not the application's.
     private func content(
         _ found: [AccessibilityDocumentElement],
-        by reader: AccessibilityReader,
-        springBoard: Int64?
+        by reader: AccessibilityReader
     ) async throws -> [AccessibilityDocumentElement] {
+        guard found.contains(where: \.holdsRemoteContent) else { return found }
+        
+        let springBoard = try await SpringBoard(simulator: simulator).process()
         let content = found.map { element in element.removingRemoteContent(of: springBoard) }
         
         guard content.contains(where: \.holdsRemoteContent) else { return content }
         
         return try await reader.read(.frontmost, remoteContent: Self.remoteContentSweep)
             .map { element in element.removingRemoteContent(of: springBoard) }
-    }
-    
-    private func springBoardProcess() async throws -> Int64? {
-        let launchctl = SimulatorLaunchCtlCommands(simulator: simulator)
-        let services = try await launchctl.serviceNamesAndProcessIdentifiers(
-            matching: try NSRegularExpression(pattern: "com\\.apple\\.SpringBoard")
-        )
-        
-        return services["com.apple.SpringBoard"].map(Int64.init)
     }
     
     private func describeScreen(_: DescribeScreenOperator) async throws -> Screen {
@@ -144,7 +122,7 @@ struct SimulatorObservation {
     private func recordInput(_ operation: RecordInputOperator) async throws -> InputRecording {
         let frontmost = try await AccessibilityReader(simulator: simulator).read(.frontmost)
         let found = frontmost.lazy.compactMap { element in element.pid ?? nil }.first
-        let process = if let found { found } else { try await springBoardProcess() }
+        let process = if let found { found } else { try await SpringBoard(simulator: simulator).process() }
         
         guard let process else {
             throw DigitError.recordingFailed(reason: "no process is in front to record")
