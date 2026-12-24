@@ -523,6 +523,42 @@ struct ScenarioDraftTests {
         ])
     }
     
+    @Test("a gesture is written step by step, and a point past an edge at it")
+    func aGestureIsWrittenStepByStep() {
+        // Given
+        let steps: [GestureStep] = [
+            .rest(duration: 0.6),
+            .move(to: Point(x: 100, y: 804), duration: 0.5)
+        ]
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.write(.gesture(Point(x: 100, y: 400), steps), seen: look([]), hit: nil)
+        
+        // Then
+        #expect(body(of: sut) == [
+            "- value: { call: { procedure: gesture, arguments: { from: { struct: { x: 0.25, y: 0.5 } }, steps: [ { case: { rest: { duration: 0.6 } } }, { case: { move: { to: { struct: { x: 0.25, y: 1.0 } }, duration: 0.5 } } } ] } } }"
+        ])
+    }
+    
+    @Test("a gesture that moves only past an edge is a comment, and one that never moves is written")
+    func aGestureTheEdgesLeaveNothingOf() {
+        // Given
+        let past = Point(x: 200, y: 810)
+        let still = Point(x: 200, y: 400)
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.write(.gesture(past, [.move(to: Point(x: 200, y: 860), duration: 0.5)]), seen: look([]), hit: nil)
+        sut.write(.gesture(still, [.rest(duration: 0.5)]), seen: look([]), hit: nil)
+        
+        // Then
+        #expect(body(of: sut) == [
+            "# the screen shows nothing of this gesture to draw: gesture at { struct: { x: 0.5, y: 1.0 } }",
+            "- value: { call: { procedure: gesture, arguments: { from: { struct: { x: 0.5, y: 0.5 } }, steps: [ { case: { rest: { duration: 0.5 } } } ] } } }"
+        ])
+    }
+    
     @Test("a two-finger drag the edges leave with no finger moving, or both at one point, is a comment, and one finger may stay", arguments: [
         (
             ((100, 810), (100, 860)), ((300, 810), (300, 860)),
