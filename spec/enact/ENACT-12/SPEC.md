@@ -29,11 +29,11 @@ A press is named by what a look and `element_at` read under it before it is made
 |---|---|---|
 | a tap | a `wait_for`, and `tap` on what it returns | a `tap_point`, after `element_at` finds the label or the `id` of what answered there, or with a comment to confirm what is there where nothing it can be checked by did |
 | a long press, a slider moved | a `wait_for`, and the verb on what it returns | a comment |
-| a swipe, a drag, a two-finger drag | a `wait_for` by what the first finger went down on, then `swipe_between`, `drag` or `two_finger_drag` from point to point | the stroke alone |
+| a swipe, a drag, a two-finger drag, a gesture in steps | a `wait_for` by what the first finger went down on, then `swipe_between`, `drag`, `two_finger_drag` or `gesture` from point to point | the stroke alone |
 
 A press made where no look could be read is a comment.
 
-An end of a stroke past the edge of the screen is written at the edge, since a verb takes no point past it, and the device takes a finger going down at the edge as one that came from beyond it ([DIGIT-9](../../digit/DIGIT-9/SPEC.md#the-edge-of-the-screen)). A swipe or a drag whose ends are then one point is a comment, and so is a two-finger drag in which neither finger then moves, or both begin or end at one point.
+A point of a stroke or a gesture past the edge of the screen is written at the edge, since a verb takes no point past it, and the device takes a finger going down at the edge as one that came from beyond it ([DIGIT-9](../../digit/DIGIT-9/SPEC.md#the-edge-of-the-screen)). A swipe or a drag whose ends are then one point is a comment, and so is a two-finger drag in which neither finger then moves, or both begin or end at one point, and a gesture in steps that moved and whose points are then all one.
 
 The `wait_for` catches the element by the first of these that catches it alone:
 

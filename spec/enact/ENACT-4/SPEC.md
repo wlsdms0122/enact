@@ -41,7 +41,7 @@ Each is pure: it reads no device and the same values give the same answer. A que
 | `nearest(elements, to, screen)` | the elements ordered by the distance from the middle of each to the point `to`, the nearest first, and those as near as each other in the order they were given |
 | `fully_visible(elements, in, screen)` | the elements that lie whole inside the part of the container `in` that the screen shows |
 | `displayed_text(of)` | the text the element shows: a `field`'s or a `secureField`'s `value`; a `heading`'s or a `text`'s `label`, or its `value` where the label is empty; anything else's `label`; and the empty text where that is none |
-| `screen_point(on, at, screen)` | the point at fractions `at` of the frame of `on`, as fractions of the screen, for `element_at` and `tap_point` |
+| `screen_point(on, at, screen)` | the point at fractions `at` of the frame of `on`, as fractions of the screen, for a verb that takes one, as `element_at`, `tap_point` and `gesture` |
 
 An element whose frame has no width or no height, as one that accessibility gives no finite frame has ([DIGIT-3](../../digit/DIGIT-3/SPEC.md#an-element)), is shown nowhere. `in_area` and `fully_visible` leave it out, and `nearest` puts it after the others, in the order given.
 
