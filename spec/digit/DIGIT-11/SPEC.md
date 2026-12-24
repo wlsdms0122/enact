@@ -1,6 +1,7 @@
 # DIGIT-11: A gesture in steps
 
-Status: draft
+Status: accepted
+Release: 0.3.0
 
 ## Summary
 
