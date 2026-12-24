@@ -97,7 +97,7 @@ struct SessionInterpreterTests {
         let carried: Set<String> = [
             "capabilities", "install-app", "uninstall-app", "launch-app", "activate-app", "terminate-app", "app-state",
             "list-apps", "app-container", "app-groups", "push-notification", "open-url", "describe-ui", "describe-screen",
-            "screenshot", "tap", "long-press", "swipe", "drag", "two-finger-drag", "touch", "type-text", "press-key", "key",
+            "screenshot", "tap", "long-press", "swipe", "drag", "two-finger-drag", "gesture", "touch", "type-text", "press-key", "key",
             "press-button", "long-press-button", "button", "release-input", "move-slider", "respond-biometric",
             "set-appearance", "set-content-size", "set-contrast", "set-privacy", "set-location", "set-status-bar",
             "set-orientation", "set-hinge", "set-hardware-keyboard", "set-keyboard-language", "app-accessibility",

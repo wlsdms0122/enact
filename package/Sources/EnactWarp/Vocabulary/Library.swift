@@ -187,6 +187,30 @@ enum Library {
                 procedure: Enact.Native.drag_toward
                 arguments: [ { ref: on }, { ref: element } ]
         
+          drag_path:
+            description: Presses at the first point, goes through every other in turn without lifting, at one speed, and lets go at rest at the last, so a signature or a pattern is one stroke. The line between two points is straight, and a curve is points close together. The finger rests a thirtieth of a second at each point it passes, so an app that reads touches once a frame reads it there. With so many points that the rests would take more than half of duration they are shorter, and a corner among them may be missed, so give one that matters a longer duration.
+            access: public
+            parameters:
+              - points: { type: "Array<Enact.Point>", hint: "two or more, each fractions of the screen" }
+              - duration: { type: "Double", default: 1.0, hint: "seconds from the first point to the last" }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.drag_path
+                arguments: [ { ref: points }, { ref: duration } ]
+        
+          gesture:
+            description: Any whole movement of one finger, for what no other verb is. It goes down at from, takes each step in order and lifts right after the last. A move goes to a point in a straight line over its duration, and a rest stays where the finger is. A rest and then a move is a finger held before it drags, and a rest at the end lets go of content where it is rather than flinging it.
+            access: public
+            parameters:
+              - from: { type: "Enact.Point", hint: "fractions of the screen" }
+              - steps: { type: "Array<Enact.GestureStep>", hint: "one or more, each { case: { move: { to, duration } } } or { case: { rest: { duration } } }, to in fractions of the screen and duration in seconds" }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.gesture
+                arguments: [ { ref: from }, { ref: steps } ]
+        
           two_finger_drag:
             description: Presses with two fingers at once, moves each from one point to another over the same time and lets both go at rest. A pinch, a spread, a rotation or a two-finger scroll, by where the fingers go.
             access: public
@@ -685,7 +709,7 @@ enum Library {
                 arguments: [ { ref: elements }, { ref: to }, { ref: screen } ]
         
           screen_point:
-            description: The point of the screen at fractions of a snapshot's frame, as fractions of the screen, for element_at and tap_point. The fractions may fall outside the frame, beside it, as a menu shown under a field stands.
+            description: The point of the screen at fractions of a snapshot's frame, as fractions of the screen, for a verb that takes one, as element_at, tap_point, drag_path and gesture. The fractions may fall outside the frame, beside it, as a menu shown under a field stands.
             access: public
             const: true
             isolated: true
@@ -959,6 +983,13 @@ enum Library {
           (field x Double)
           (field y Double))
         
+        (enum Enact.GestureStep
+          (case move
+            (field duration Double)
+            (field to Enact.Point))
+          (case rest
+            (field duration Double)))
+        
         (enum Enact.Modifier
           (case command)
           (case control)
@@ -1058,6 +1089,7 @@ enum Library {
         (import Enact.DataNetwork)
         (import Enact.Direction)
         (import Enact.Frame)
+        (import Enact.GestureStep)
         (import Enact.Modifier)
         (import Enact.Orientation)
         (import Enact.Point)
@@ -1116,6 +1148,11 @@ enum Library {
           (parameter duration (type Double))
           (failing argument_refused device_refused reference_unfit))
         
+        (procedure Enact.Native.drag_path
+          (parameter points (type (array Enact.Point)))
+          (parameter duration (type Double))
+          (failing argument_refused device_refused))
+        
         (procedure Enact.Native.drag_toward
           (parameter on (type Enact.Snapshot))
           (parameter element (type Enact.Snapshot))
@@ -1139,6 +1176,11 @@ enum Library {
           (parameter in (type Enact.Snapshot))
           (parameter screen (type Enact.Screen))
           (returns (array Enact.Snapshot)))
+        
+        (procedure Enact.Native.gesture
+          (parameter from (type Enact.Point))
+          (parameter steps (type (array Enact.GestureStep)))
+          (failing argument_refused device_refused))
         
         (procedure Enact.Native.in_area
           (const)

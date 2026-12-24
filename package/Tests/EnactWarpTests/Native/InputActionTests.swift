@@ -57,6 +57,11 @@ struct InputActionTests {
             "TwoFingerDragOperator(first: Digit.FingerPath(start: Digit.Point(x: 200.0, y: 400.0), end: Digit.Point(x: 100.0, y: 400.0)), second: Digit.FingerPath(start: Digit.Point(x: 300.0, y: 400.0), end: Digit.Point(x: 400.0, y: 400.0)), duration: 0.5)"
         ),
         (
+            "gesture",
+            "{ from: { struct: { x: 0.5, y: 0.5 } }, steps: [ { case: { rest: { duration: 0.6 } } }, { case: { move: { to: { struct: { x: 0.25, y: 0.5 } }, duration: 1 } } } ] }",
+            "GestureOperator(start: Digit.Point(x: 200.0, y: 400.0), steps: [Digit.GestureStep.rest(duration: 0.6), Digit.GestureStep.move(to: Digit.Point(x: 100.0, y: 400.0), duration: 1.0)])"
+        ),
+        (
             "swipe",
             "{ direction: { case: up } }",
             "SwipeOperator(stroke: Digit.Stroke(start: Digit.Point(x: 200.0, y: 640.0), end: Digit.Point(x: 200.0, y: 160.0), duration: 0.2))"

@@ -78,6 +78,13 @@
   (field x Double)
   (field y Double))
 
+(enum Enact.GestureStep
+  (case move
+    (field duration Double)
+    (field to Enact.Point))
+  (case rest
+    (field duration Double)))
+
 (enum Enact.Modifier
   (case command)
   (case control)

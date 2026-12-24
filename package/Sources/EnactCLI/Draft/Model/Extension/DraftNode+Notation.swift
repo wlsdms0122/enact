@@ -40,6 +40,10 @@ extension DraftNode {
         .mapping([Entry("case", .plain(name))])
     }
     
+    static func enumCase(_ name: String, _ fields: [Entry]) -> DraftNode {
+        .mapping([Entry("case", .mapping([Entry(name, .mapping(fields))]))])
+    }
+    
     static func `struct`(_ fields: [Entry]) -> DraftNode {
         .mapping([Entry("struct", .mapping(fields))])
     }

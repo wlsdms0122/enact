@@ -24,12 +24,7 @@ struct SimulatorHIDEventTests {
         let sut = SimulatorHIDEvent.drag(stroke, delta: 10, hold: 0.1)
         
         // Then
-        guard case let .composite(events) = sut else {
-            Issue.record("\(sut) is not a composite")
-            
-            return
-        }
-        
+        let events = parts(of: sut)
         let touches = events.compactMap(touch)
         let delays = events.compactMap(delay)
         let held = touches.dropFirst(31).dropLast()
@@ -55,6 +50,10 @@ struct SimulatorHIDEventTests {
         // MARK: - Private
     }
     
+    private func parts(of event: SimulatorHIDEvent) -> [SimulatorHIDEvent] {
+        event.subEvents?.flatMap(parts) ?? [event]
+    }
+    
     private func touch(_ event: SimulatorHIDEvent) -> Touch? {
         guard case let .touch(direction, x, y, _) = event else { return nil }
         
@@ -77,7 +76,7 @@ struct SimulatorHIDEventTests {
         let sut = SimulatorHIDEvent.twoFingerDrag(first, second, duration: 1, delta: 5, hold: 0)
         
         // Then
-        let touches = (sut.subEvents ?? []).filter { event in
+        let touches = parts(of: sut).filter { event in
             if case .delay = event { false } else { true }
         }
         
@@ -102,7 +101,7 @@ struct SimulatorHIDEventTests {
         
         // Then
         for sut in suts {
-            #expect((sut.subEvents ?? []).allSatisfy { event in
+            #expect(parts(of: sut).allSatisfy { event in
                 guard case let .touch(_, _, _, edge) = event else { return true }
                 
                 return edge == .bottom

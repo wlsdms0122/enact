@@ -96,6 +96,7 @@ struct DeviceTests {
                 .perform(note as (SwipeOperator) -> Void),
                 .perform(note as (DragOperator) -> Void),
                 .perform(note as (TwoFingerDragOperator) -> Void),
+                .perform(note as (GestureOperator) -> Void),
                 .perform(note as (TouchOperator) -> Void),
                 .perform(note as (TypeTextOperator) -> Void),
                 .perform(note as (PressKeyOperator) -> Void),
@@ -367,6 +368,7 @@ struct DeviceTests {
                 duration: 0.5
             )
         )
+        try await sut.run(try GestureOperator(from: line.start, steps: [.move(to: line.end, duration: 0.5)]))
         try await sut.run(TouchOperator(.down, at: Point(x: 1, y: 2)))
         try await sut.run(try TypeTextOperator("a"))
         try await sut.run(PressKeyOperator(press: try #require(KeyPress(code: 4))))

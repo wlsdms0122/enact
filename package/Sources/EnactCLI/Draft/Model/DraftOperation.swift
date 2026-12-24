@@ -18,6 +18,7 @@ enum DraftOperation {
     case longPress(Point, duration: Double)
     case stroke(verb: String, Stroke)
     case twoFingerDrag(FingerPath, FingerPath, duration: Double)
+    case gesture(Point, [GestureStep])
     // A stroke known by where it began and the way it went, as a recorded swipe is,
     // written as one that goes on from there as far as a swipe reaches.
     case swipe(Point, direction: Direction, duration: Double)
@@ -53,6 +54,9 @@ enum DraftOperation {
         case let .twoFingerDrag(first, _, _):
             first.start
         
+        case let .gesture(point, _):
+            point
+        
         case let .swipe(point, _, _):
             point
         
@@ -68,7 +72,7 @@ enum DraftOperation {
     // waits for.
     var leadsOn: Bool {
         switch self {
-        case .tap, .longPress, .stroke, .twoFingerDrag, .swipe, .moveSlider:
+        case .tap, .longPress, .stroke, .twoFingerDrag, .gesture, .swipe, .moveSlider:
             true
         
         case .call, .comment:
@@ -103,6 +107,9 @@ enum DraftOperation {
         
         case let drag as TwoFingerDrag:
             try .twoFingerDrag(drag.operator().first, drag.operator().second, duration: drag.duration)
+        
+        case let gesture as Gesture:
+            try .gesture(gesture.operator().start, gesture.operator().steps)
         
         case let slider as MoveSlider:
             .moveSlider(slider.frame, to: slider.to)

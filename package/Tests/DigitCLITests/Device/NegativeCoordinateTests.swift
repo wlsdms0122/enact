@@ -27,6 +27,7 @@ struct NegativeCoordinateTests {
         "swipe --from -5,400 --to 300,400",
         "drag --from 5,400 --to -5,400",
         "two-finger-drag --from -1,2 --to -3,4 --second-from -5,6 --second-to -7,8",
+        "gesture --from -1,2 --step -3,4,0.5 --step 0.2",
         "move-slider --frame -20,100,330,40 --from 0 --to 1",
         "describe-ui --point -1,2"
     ])
