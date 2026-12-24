@@ -1,6 +1,7 @@
 # DIGIT-12: The angle of the hinge
 
-Status: draft
+Status: accepted
+Release: 0.4.0
 
 ## Summary
 
