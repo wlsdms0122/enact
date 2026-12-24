@@ -22,6 +22,7 @@ struct SimulatorInput {
             .perform(swipe),
             .perform(drag),
             .perform(twoFingerDrag),
+            .perform(gesture),
             .perform(touch),
             .perform(typeText),
             .perform(pressKey),
@@ -50,7 +51,13 @@ struct SimulatorInput {
     // MARK: - Initializer
     init(simulator: Simulator) {
         let keyboard = KeyboardInput(attach: { try await SimulatorKeyboard.attached(to: simulator) }) { event, drain in
-            try await simulator.hid.connect().send(event: event, logger: simulator.logger, drain: drain)
+            let hid = try await simulator.hid.connect()
+            
+            guard drain == .perEvent else {
+                return try await hid.send(event: event, logger: simulator.logger, drain: drain)
+            }
+            
+            try await hid.send(events: PacedEvent(event), logger: simulator.logger)
         }
         
         self.simulator = simulator
@@ -79,6 +86,10 @@ struct SimulatorInput {
     
     private func twoFingerDrag(_ operation: TwoFingerDragOperator) async throws {
         try await held.gesture(.gesture(operation), by: .twoFingerDrag)
+    }
+    
+    private func gesture(_ operation: GestureOperator) async throws {
+        try await held.gesture(.gesture(operation, on: screen()), by: .gesture)
     }
     
     // A move and an up follow a finger, so they wait for no read of the screen.

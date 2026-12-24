@@ -73,9 +73,9 @@ enact draft --udid <udid> --output settings-walk.yaml --record-input
 
 | to know | read |
 |---|---|
-| what can be done to a device, and `enact device` | [DIGIT-1](spec/digit/DIGIT-1/SPEC.md) to [DIGIT-10](spec/digit/DIGIT-10/SPEC.md) |
+| what can be done to a device, and `enact device` | [DIGIT-1](spec/digit/DIGIT-1/SPEC.md) to [DIGIT-11](spec/digit/DIGIT-11/SPEC.md) |
 | how a scenario is written, found and calls another | [ENACT-2](spec/enact/ENACT-2/SPEC.md), [ENACT-3](spec/enact/ENACT-3/SPEC.md) |
-| the verbs | [ENACT-4](spec/enact/ENACT-4/SPEC.md) to [ENACT-8](spec/enact/ENACT-8/SPEC.md), [ENACT-13](spec/enact/ENACT-13/SPEC.md) |
+| the verbs | [ENACT-4](spec/enact/ENACT-4/SPEC.md) to [ENACT-8](spec/enact/ENACT-8/SPEC.md), [ENACT-13](spec/enact/ENACT-13/SPEC.md), [ENACT-14](spec/enact/ENACT-14/SPEC.md) |
 | how a run ends and what its report says | [ENACT-9](spec/enact/ENACT-9/SPEC.md), [ENACT-10](spec/enact/ENACT-10/SPEC.md) |
 | the commands on scenarios, and drafts | [ENACT-11](spec/enact/ENACT-11/SPEC.md), [ENACT-12](spec/enact/ENACT-12/SPEC.md) |
 

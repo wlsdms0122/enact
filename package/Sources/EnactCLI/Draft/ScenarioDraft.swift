@@ -116,6 +116,21 @@ struct ScenarioDraft {
             
             draw(first, second, on: screen, duration: duration)
         
+        case let .gesture(start, steps):
+            guard let screen = seen?.screen else {
+                statements.append(DraftStatement(
+                    comment: "no look read the screen to give the gesture as fractions of: gesture from \(spelled(start))"
+                ))
+                
+                return
+            }
+            
+            if let pressed {
+                append(.call("wait_for", [DraftNode.Entry("where", pressed.catch.where)]), comments: comments(on: pressed))
+            }
+            
+            draw(steps, from: start, on: screen)
+        
         case let .swipe(point, direction, duration):
             guard let screen = seen?.screen else {
                 statements.append(DraftStatement(
@@ -368,6 +383,43 @@ struct ScenarioDraft {
     
     private func ends(of path: FingerPath, on screen: Screen) -> (from: DraftNode, to: DraftNode) {
         (from: .fraction(shown(path.start, on: screen)), to: .fraction(shown(path.end, on: screen)))
+    }
+    
+    // A gesture in steps, or a comment where it moves and as written would not, which is
+    // a press it never made.
+    private mutating func draw(_ steps: [GestureStep], from start: Point, on screen: Screen) {
+        let from = DraftNode.fraction(shown(start, on: screen))
+        let ways = steps.compactMap { step in
+            if case let .move(to, _) = step { to } else { nil }
+        }
+        
+        guard ways.allSatisfy({ to in to == start })
+            || ways.contains(where: { to in .fraction(shown(to, on: screen)) != from })
+        else {
+            statements.append(DraftStatement(comment: "the screen shows nothing of this gesture to draw: gesture at \(from.flow)"))
+            
+            return
+        }
+        
+        append(.call(
+            "gesture",
+            [
+                DraftNode.Entry("from", from),
+                DraftNode.Entry("steps", .sequence(steps.map { step in node(step, on: screen) }))
+            ]
+        ))
+    }
+    
+    private func node(_ step: GestureStep, on screen: Screen) -> DraftNode {
+        let duration = DraftNode.Entry("duration", .number(step.duration))
+        
+        return switch step {
+        case let .move(to, _):
+            .enumCase("move", [DraftNode.Entry("to", .fraction(shown(to, on: screen))), duration])
+        
+        case .rest:
+            .enumCase("rest", [duration])
+        }
     }
     
     // Where a stroke's end is as fractions of the screen, one past an edge at

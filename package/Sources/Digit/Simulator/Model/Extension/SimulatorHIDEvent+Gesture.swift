@@ -13,7 +13,6 @@ import Foundation
 extension SimulatorHIDEvent {
     private static let swipeDelta: Double = 10
     private static let dragDelta: Double = 1
-    private static let dragHold: TimeInterval = 0.2
     
     static func gesture(_ operation: TapOperator, on screen: Screen) throws -> SimulatorHIDEvent {
         try screen.refuseOutside(operation.point)
@@ -39,7 +38,7 @@ extension SimulatorHIDEvent {
         .drag(
             operation.stroke,
             delta: dragDelta,
-            hold: dragHold,
+            hold: GestureStep.settlingDuration,
             edge: SimulatorHIDEdge(screen.edge(near: operation.stroke.start))
         )
     }
@@ -50,13 +49,24 @@ extension SimulatorHIDEvent {
             operation.second,
             duration: operation.duration,
             delta: dragDelta,
-            hold: dragHold
+            hold: GestureStep.settlingDuration
+        )
+    }
+    
+    // One that never moves is a press, which is on the screen and comes from no edge.
+    static func gesture(_ operation: GestureOperator, on screen: Screen) throws -> SimulatorHIDEvent {
+        if !operation.moves { try screen.refuseOutside(operation.start) }
+        
+        return .steps(
+            operation,
+            delta: dragDelta,
+            edge: SimulatorHIDEdge(operation.moves ? screen.edge(near: operation.start) : nil)
         )
     }
     
     // Nil where the thumb is already where it is to go. The thumb is where it is,
     // whatever edge it is near.
     static func gesture(_ operation: MoveSliderOperator) throws -> SimulatorHIDEvent? {
-        try operation.travel().map { stroke in .drag(stroke, delta: dragDelta, hold: dragHold) }
+        try operation.travel().map { stroke in .drag(stroke, delta: dragDelta, hold: GestureStep.settlingDuration) }
     }
 }

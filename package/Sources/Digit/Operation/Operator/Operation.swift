@@ -35,6 +35,7 @@ public enum Operation: String, CaseIterable, Sendable {
     case swipe
     case drag
     case twoFingerDrag = "two-finger-drag"
+    case gesture
     case touch
     case typeText = "type-text"
     case pressKey = "press-key"

@@ -47,7 +47,7 @@ What is down is let go of when the connection ends: when a session ends, by the 
 
 ### The edge of the screen
 
-A finger that is to move comes from beyond the edge of the screen where it goes down at 20 points or less from that edge, or beyond it, as the screen is turned. It does so until it lifts, and the device is told with every phase of the touch. Where that holds of two edges it is the nearer, and the top or the bottom where both are as near. It is so of a `swipe`, a `drag` and a touch in phases of one finger, whose path is the caller's, and no argument says it. A tap, a long press, the keys of `type-text` and the thumb of a slider are where they are, and come from no edge.
+A finger that is to move comes from beyond the edge of the screen where it goes down at 20 points or less from that edge, or beyond it, as the screen is turned. It does so until it lifts, and the device is told with every phase of the touch. Where that holds of two edges it is the nearer, and the top or the bottom where both are as near. It is so of a `swipe`, a `drag`, a `gesture` and a touch in phases of one finger, whose path is the caller's, and no argument says it. A tap, a long press, the keys of `type-text` and the thumb of a slider are where they are, and come from no edge.
 
 ### Holding a button
 

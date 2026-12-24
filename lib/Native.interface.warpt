@@ -12,6 +12,7 @@
 (import Enact.DataNetwork)
 (import Enact.Direction)
 (import Enact.Frame)
+(import Enact.GestureStep)
 (import Enact.Modifier)
 (import Enact.Orientation)
 (import Enact.Point)
@@ -70,6 +71,11 @@
   (parameter duration (type Double))
   (failing argument_refused device_refused reference_unfit))
 
+(procedure Enact.Native.drag_path
+  (parameter points (type (array Enact.Point)))
+  (parameter duration (type Double))
+  (failing argument_refused device_refused))
+
 (procedure Enact.Native.drag_toward
   (parameter on (type Enact.Snapshot))
   (parameter element (type Enact.Snapshot))
@@ -93,6 +99,11 @@
   (parameter in (type Enact.Snapshot))
   (parameter screen (type Enact.Screen))
   (returns (array Enact.Snapshot)))
+
+(procedure Enact.Native.gesture
+  (parameter from (type Enact.Point))
+  (parameter steps (type (array Enact.GestureStep)))
+  (failing argument_refused device_refused))
 
 (procedure Enact.Native.in_area
   (const)

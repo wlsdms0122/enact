@@ -37,6 +37,7 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
             .perform { [self] (operation: SwipeOperator) in try record(operation) },
             .perform { [self] (operation: DragOperator) in try record(operation) },
             .perform { [self] (operation: TwoFingerDragOperator) in try record(operation) },
+            .perform { [self] (operation: GestureOperator) in try record(operation) },
             .perform { [self] (operation: RespondBiometricOperator) in try record(operation) },
             .perform { [self] (operation: LaunchAppOperator) in
                 try record(operation)

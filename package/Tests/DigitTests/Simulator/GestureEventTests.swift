@@ -27,7 +27,7 @@ struct GestureEventTests {
     @Test("a swipe lifts right after its last move, from the edge it begins at")
     func swipeLiftsMoving() {
         // When
-        let sut = SimulatorHIDEvent.gesture(SwipeOperator(stroke), on: screen).subEvents ?? []
+        let sut = parts(of: SimulatorHIDEvent.gesture(SwipeOperator(stroke), on: screen))
         
         // Then
         #expect(Array(sut.suffix(2)) == [
@@ -42,11 +42,80 @@ struct GestureEventTests {
     @Test("a drag rests before it lifts, from the edge it begins at")
     func dragLiftsAtRest() {
         // When
-        let sut = SimulatorHIDEvent.gesture(DragOperator(stroke), on: screen).subEvents ?? []
+        let sut = parts(of: SimulatorHIDEvent.gesture(DragOperator(stroke), on: screen))
         
         // Then
         #expect(abs(delay(of: sut) - 1.2) < 0.000_001)
         #expect(edges(of: sut) == [.bottom])
+    }
+    
+    @Test("a gesture takes its steps in order, resting before it moves and at each corner, and lifts at the last point")
+    func gestureTakesItsSteps() throws {
+        // Given
+        let corner = Point(x: 200, y: 100)
+        let operation = try GestureOperator(from: Point(x: 200, y: 400), steps: [
+            .rest(duration: 0.6),
+            .move(to: corner, duration: 1),
+            .rest(duration: 1.0 / 30),
+            .move(to: Point(x: 300, y: 100), duration: 0.5),
+            .rest(duration: 2)
+        ])
+        
+        // When
+        let sut = parts(of: try SimulatorHIDEvent.gesture(operation, on: screen))
+        
+        // Then
+        #expect(sut.prefix(2) == [.touch(direction: .down, x: 200, y: 400), .delay(0.6)])
+        #expect(sut.filter { event in event == .touch(direction: .down, x: corner.x, y: corner.y) }.count == 3)
+        #expect(sut.suffix(2) == [.delay(1.8), .touch(direction: .up, x: 300, y: 100)])
+        #expect(abs(delay(of: sut) - (0.6 + 1 + 1.0 / 30 + 0.5 + 2)) < 0.000_001)
+        #expect(sut.filter { event in
+            if case .touch(.up, _, _, _) = event { true } else { false }
+        }.count == 1)
+    }
+    
+    @Test("the rest before a gesture lifts has a time of its own, and one before another move does not")
+    func onlyTheLastRestHasItsOwnTime() throws {
+        // Given
+        let operation = try GestureOperator(from: Point(x: 200, y: 400), steps: [
+            .move(to: Point(x: 200, y: 100), duration: 1),
+            .rest(duration: 0.1),
+            .move(to: Point(x: 300, y: 100), duration: 0.5),
+            .rest(duration: 0.2)
+        ])
+        
+        // When
+        let sut = try SimulatorHIDEvent.gesture(operation, on: screen).subEvents ?? []
+        
+        // Then
+        #expect(sut.indices.filter { index in sut[index].subEvents != nil } == [sut.count - 2])
+    }
+    
+    @Test("a gesture whose last step moves is a swipe, and one that then rests is a drag")
+    func gestureIsWhatItsStepsAre() throws {
+        // Given
+        let move = GestureStep.move(to: stroke.end, duration: stroke.duration)
+        let drag = try GestureOperator(from: stroke.start, steps: [move, .rest(duration: 0.2)])
+        let swipe = try GestureOperator(from: stroke.start, steps: [move])
+        
+        // When / Then
+        #expect(try SimulatorHIDEvent.gesture(drag, on: screen) == .gesture(DragOperator(stroke), on: screen))
+        #expect(try SimulatorHIDEvent.gesture(swipe, on: screen) == .swipe(stroke, delta: 1, edge: .bottom))
+    }
+    
+    @Test("a gesture that never moves comes from no edge, and is refused off the screen")
+    func gestureThatStaysIsAPress() throws {
+        // Given
+        let rest = GestureStep.rest(duration: 1)
+        
+        // When
+        let sut = try SimulatorHIDEvent.gesture(GestureOperator(from: stroke.start, steps: [rest]), on: screen)
+        
+        // Then
+        #expect(sut == .tapAt(x: 200, y: 799, duration: 1))
+        #expect(throws: DigitError.self) {
+            try SimulatorHIDEvent.gesture(GestureOperator(from: Point(x: 200, y: 900), steps: [rest]), on: screen)
+        }
     }
     
     @Test("a slider is moved by a drag from no edge, and not where it already is")
@@ -57,7 +126,7 @@ struct GestureEventTests {
         let staying = try MoveSliderOperator(frame: rail, from: 1, to: 1, duration: 0.4)
         
         // When
-        let sut = try #require(try SimulatorHIDEvent.gesture(moving)).subEvents ?? []
+        let sut = parts(of: try #require(try SimulatorHIDEvent.gesture(moving)))
         
         // Then
         #expect(sut.last == .touch(direction: .up, x: 315, y: 790))
@@ -76,7 +145,7 @@ struct GestureEventTests {
         )
         
         // When
-        let sut = SimulatorHIDEvent.gesture(operation).subEvents ?? []
+        let sut = parts(of: SimulatorHIDEvent.gesture(operation))
         let resting = sut.suffix(25).compactMap { event -> [CGPoint]? in
             guard case let .twoFingerTouch(.down, first, second) = event else { return nil }
             
@@ -132,6 +201,10 @@ struct GestureEventTests {
     }
     
     // MARK: - Private
+    private func parts(of event: SimulatorHIDEvent) -> [SimulatorHIDEvent] {
+        event.subEvents?.flatMap(parts) ?? [event]
+    }
+    
     private func delay(of events: [SimulatorHIDEvent]) -> TimeInterval {
         events.reduce(0) { total, event in
             guard case let .delay(interval) = event else { return total }
