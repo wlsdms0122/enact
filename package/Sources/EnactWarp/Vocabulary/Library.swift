@@ -504,6 +504,26 @@ enum Library {
               call:
                 procedure: Enact.Native.unfold
         
+          set_hinge_angle:
+            description: Has a device that folds turn its hinge to an angle, and returns while it still turns. Which screen comes on is waited for by a look.
+            access: public
+            parameters:
+              - degrees: { type: "Double", hint: "0 closed to 180 flat" }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.set_hinge_angle
+                arguments: [ { ref: degrees } ]
+        
+          hinge_angle:
+            description: The angle of the hinge the device last told of, in degrees, 0 closed to 180 flat. At rest in between it can be a few degrees short of the one set.
+            access: public
+            returns: Double
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.hinge_angle
+        
           connect_hardware_keyboard:
             description: Connects the hardware keyboard, which hides the software keyboard, until it is disconnected or the run ends.
             access: public
@@ -1182,6 +1202,10 @@ enum Library {
           (parameter steps (type (array Enact.GestureStep)))
           (failing argument_refused device_refused))
         
+        (procedure Enact.Native.hinge_angle
+          (returns Double)
+          (failing argument_refused device_refused))
+        
         (procedure Enact.Native.in_area
           (const)
           (isolated)
@@ -1310,6 +1334,10 @@ enum Library {
         
         (procedure Enact.Native.set_contrast
           (parameter value (type Enact.Contrast))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.set_hinge_angle
+          (parameter degrees (type Double))
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.set_keyboard_language

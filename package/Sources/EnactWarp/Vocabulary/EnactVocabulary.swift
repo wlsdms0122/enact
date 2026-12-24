@@ -105,6 +105,8 @@ package struct EnactVocabulary: Sendable {
         "set_orientation": SetOrientationAction.self,
         "fold": FoldAction.self,
         "unfold": UnfoldAction.self,
+        "set_hinge_angle": SetHingeAngleAction.self,
+        "hinge_angle": HingeAngleAction.self,
         "connect_hardware_keyboard": ConnectHardwareKeyboardAction.self,
         "disconnect_hardware_keyboard": DisconnectHardwareKeyboardAction.self,
         "set_keyboard_language": SetKeyboardLanguageAction.self,
