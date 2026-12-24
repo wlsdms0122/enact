@@ -46,6 +46,8 @@ What an application does depends on the ground it stands on: whether it may use 
 
 `set-hinge` returns once the screen the hinge brings up is on, whether or not the hinge had to move, and fails where it does not come on. A device that does not fold does not support it, and one without a biometric sensor does not support `respond-biometric`.
 
+`set-orientation` and `set-hinge` fail where the device does not answer within 10 seconds. What was asked for can still come about after that, once the device answers.
+
 `set-status-bar --udid <udid>` overrides what the status bar shows, by the options it is given. A part it is not given stays as it was overridden, and given none it clears the override.
 
 | option | values |
