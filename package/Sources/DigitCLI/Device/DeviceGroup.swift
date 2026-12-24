@@ -79,6 +79,8 @@ public struct DeviceGroup: AsyncParsableCommand {
         SetStatusBar.self,
         SetOrientation.self,
         SetHinge.self,
+        ReadHingeAngle.self,
+        SetHingeAngle.self,
         SetHardwareKeyboard.self,
         SetKeyboardLanguage.self,
         ReadAppAccessibility.self,

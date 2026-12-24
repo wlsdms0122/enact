@@ -11,6 +11,8 @@ import Foundation
 
 final class SimulatorBackend: DeviceBackend {
     // MARK: - Property
+    private static let hingeOperations: Set<Operation> = [.setHinge, .hingeAngle, .setHingeAngle]
+    
     var info: DeviceInfo { DeviceInfo(simulator) }
     
     var dispatchTable: DispatchTable {
@@ -34,7 +36,7 @@ final class SimulatorBackend: DeviceBackend {
     // MARK: - Public
     func supports(_ operation: Operation) async throws -> Bool {
         // Only a booted device tells whether it folds.
-        guard operation == .setHinge, info.state == .booted else { return true }
+        guard Self.hingeOperations.contains(operation), info.state == .booted else { return true }
         
         return try await simulator.capabilities().hingeAngle
     }

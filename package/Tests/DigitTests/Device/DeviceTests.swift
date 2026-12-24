@@ -115,6 +115,8 @@ struct DeviceTests {
                 .perform(note as (SetStatusBarOperator) -> Void),
                 .perform(note as (SetOrientationOperator) -> Void),
                 .perform(note as (SetHingeOperator) -> Void),
+                .perform({ (operation: HingeAngleOperator) in self.note(operation); return try HingeAngle(degrees: 90) }),
+                .perform(note as (SetHingeAngleOperator) -> Void),
                 .perform(note as (SetHardwareKeyboardOperator) -> Void),
                 .perform(note as (SetKeyboardLanguageOperator) -> Void),
                 .perform(note as (SetAppAccessibilityOperator) -> Void),
@@ -396,6 +398,8 @@ struct DeviceTests {
         try await sut.run(try SetStatusBarOperator(time: "9:41"))
         try await sut.run(SetOrientationOperator(.landscapeLeft))
         try await sut.run(SetHingeOperator(.unfolded))
+        _ = try await sut.run(HingeAngleOperator())
+        try await sut.run(SetHingeAngleOperator(degrees: 90))
         try await sut.run(SetHardwareKeyboardOperator(.disconnected))
         try await sut.run(try SetKeyboardLanguageOperator("ko"))
         try await sut.run(SetAppAccessibilityOperator(.enabled))
