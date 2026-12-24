@@ -20,6 +20,7 @@ struct EnvironmentActionTests {
         ("set_content_size", "{ value: { case: extraLarge } }", "SetContentSizeOperator(size: Digit.ContentSize.extraLarge)"),
         ("set_contrast", "{ value: { case: increased } }", "SetContrastOperator(contrast: Digit.Contrast.increased)"),
         ("set_orientation", "{ value: { case: landscapeLeft } }", "SetOrientationOperator(orientation: Digit.Orientation.landscapeLeft)"),
+        ("set_hinge_angle", "{ degrees: 90 }", "SetHingeAngleOperator(angle: Digit.HingeAngle(degrees: 90.0))"),
         ("set_keyboard_language", "{ language: zh-Hans }", "SetKeyboardLanguageOperator(language: \"zh-Hans\")"),
         (
             "set_privacy",
@@ -139,6 +140,19 @@ struct EnvironmentActionTests {
         #expect(sut.backend.performed.map(String.init(describing:)) == ["AppAccessibilityOperator()"])
     }
     
+    @Test("the hinge is read as the number of its degrees")
+    func theHingeIsReadAsADouble() async throws {
+        // Given
+        let sut = try DeviceStage()
+        
+        // When
+        let result = try await sut.run(verbCall("hinge_angle", returns: "Double"))
+        
+        // Then
+        #expect(result == .double(90))
+        #expect(sut.backend.performed.map(String.init(describing:)) == ["HingeAngleOperator()"])
+    }
+    
     @Test("a status bar with a bar past its count, or given nothing to show, is refused", arguments: [
         "{ wifi_bars: 9 }", "{ time: null }", nil
     ])
@@ -149,6 +163,21 @@ struct EnvironmentActionTests {
         // When
         let refusal = await #expect(throws: StepFailure.self) {
             _ = try await sut.run(verbCall("set_status_bar", arguments))
+        }
+        
+        // Then
+        #expect(try #require(refusal).kind == .argumentRefused)
+        #expect(sut.backend.performed.isEmpty)
+    }
+    
+    @Test("an angle no hinge has is refused, and the device is sent nothing", arguments: ["-1", "181"])
+    func anAngleBeyondAHingeIsRefused(_ degrees: String) async throws {
+        // Given
+        let sut = try DeviceStage()
+        
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            _ = try await sut.run(verbCall("set_hinge_angle", "{ degrees: \(degrees) }"))
         }
         
         // Then

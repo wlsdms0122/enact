@@ -67,6 +67,12 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
             .perform { [self] (operation: SetStatusBarOperator) in try record(operation) },
             .perform { [self] (operation: SetOrientationOperator) in try record(operation) },
             .perform { [self] (operation: SetHingeOperator) in try record(operation) },
+            .perform { [self] (operation: SetHingeAngleOperator) in try record(operation) },
+            .perform { [self] (operation: HingeAngleOperator) in
+                try record(operation)
+                
+                return try HingeAngle(degrees: 90)
+            },
             .perform { [self] (operation: SetHardwareKeyboardOperator) in try record(operation) },
             .perform { [self] (operation: SetKeyboardLanguageOperator) in try record(operation) },
             .perform { [self] (operation: SetAppAccessibilityOperator) in try record(operation) },
