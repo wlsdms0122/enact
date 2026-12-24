@@ -1,6 +1,7 @@
 # ENACT-14: Gestures of a scenario's own
 
-Status: draft
+Status: accepted
+Release: 0.3.0
 
 ## Summary
 
