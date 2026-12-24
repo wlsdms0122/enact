@@ -84,6 +84,40 @@ extension Invocation {
         try fraction(self[key], of: key, named: key.declared.name.spelling)
     }
     
+    // Each an `Enact.Point`, and each coordinate a fraction from 0 to 1.
+    func points(_ key: P.Parameters) throws -> [Point] {
+        guard case let .array(items) = self[key] else { throw unbuilt(key) }
+        
+        return try items.enumerated().map { index, item in
+            try fraction(item, of: key, named: "\(key.declared.name)[\(index)]")
+        }
+    }
+    
+    // Each an `Enact.GestureStep`, what a finger does on a screen.
+    func steps(_ key: P.Parameters, on screen: Screen) throws -> [GestureStep] {
+        guard case let .array(items) = self[key] else { throw unbuilt(key) }
+        
+        return try items.enumerated().map { index, item in
+            guard case let .struct(held) = item, case let .double(duration) = held["duration"] else { throw unbuilt(key) }
+            
+            switch EnumCase(item, among: ["Enact.GestureStep"])?.name {
+            case "rest":
+                return .rest(duration: duration)
+            
+            case "move":
+                guard let to = held["to"] else { throw unbuilt(key) }
+                
+                return .move(
+                    to: screen.point(at: try fraction(to, of: key, named: "\(key.declared.name)[\(index)].to")),
+                    duration: duration
+                )
+            
+            default:
+                throw unbuilt(key)
+            }
+        }
+    }
+    
     // An `Enact.Stroke`, the way a finger goes on a screen.
     func path(_ key: P.Parameters, on screen: Screen) throws -> FingerPath {
         guard case let .struct(held) = self[key], let from = held["from"], let to = held["to"] else { throw unbuilt(key) }
