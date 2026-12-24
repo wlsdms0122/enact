@@ -35,6 +35,9 @@ struct SimulatorEnvironment {
     // A screen switched by the hinge comes up a few seconds after the angle
     // is reported.
     private static let settleTimeout: Duration = .seconds(10)
+    // Shorter than the whole, so a device that answers fails by what it last told of
+    // and not by the time.
+    private static let confirmTimeout: Duration = .seconds(8)
     private static let settlePollInterval: Duration = .milliseconds(200)
     
     private let simulator: Simulator
@@ -126,21 +129,26 @@ struct SimulatorEnvironment {
     private func setOrientation(_ operation: SetOrientationOperator) async throws {
         try SimulatorFrameworkBridge.install()
         
-        _ = try await simulator.orientation.set(
-            SimulatorDeviceOrientation(operation.orientation),
-            confirmingWithin: Self.settleTimeout
-        )
+        let orientation = SimulatorDeviceOrientation(operation.orientation)
+        
+        try await answer(to: .setOrientation) {
+            _ = try await simulator.orientation.set(orientation, confirmingWithin: Self.confirmTimeout)
+        }
     }
     
     private func setHinge(_ operation: SetHingeOperator) async throws {
         let capabilities = try await foldableCapabilities(for: .setHinge)
+        let deadline = ContinuousClock.now + Self.settleTimeout
+        let angle = try SimulatorHingeAngle(operation.hinge)
         
         // The angle can be there while its screen is not, so both are asked for whatever
         // the angle is now.
-        _ = try await simulator.hinge.set(SimulatorHingeAngle(operation.hinge), confirmingWithin: Self.settleTimeout)
+        try await answer(to: .setHinge) {
+            _ = try await simulator.hinge.set(angle, confirmingWithin: Self.confirmTimeout)
+        }
         
         if capabilities.multipleDisplays {
-            try await waitForScreen(of: operation.hinge)
+            try await waitForScreen(of: operation.hinge, by: deadline)
         }
     }
     
@@ -153,7 +161,26 @@ struct SimulatorEnvironment {
     private func setHingeAngle(_ operation: SetHingeAngleOperator) async throws {
         _ = try await foldableCapabilities(for: .setHingeAngle)
         
-        try await simulator.hinge.set(SimulatorHingeAngle(degrees: operation.angle.degrees))
+        let angle = try SimulatorHingeAngle(degrees: operation.angle.degrees)
+        
+        try await answer(to: .setHingeAngle) { try await simulator.hinge.set(angle) }
+    }
+    
+    // Reaching the device's motion service has no end of its own where the service is
+    // stopped, and does not heed cancellation.
+    private func answer(
+        to operation: Operation,
+        _ change: @escaping @Sendable () async throws -> Void
+    ) async throws {
+        let limit = TimeLimit(
+            Self.settleTimeout,
+            error: DigitError.commandFailed(
+                command: operation.rawValue,
+                message: "the device did not answer within \(Self.settleTimeout)"
+            )
+        )
+        
+        try await limit.wait(for: change)
     }
     
     // What the device can do, where it folds.
@@ -175,9 +202,7 @@ struct SimulatorEnvironment {
         try await ApplePrivate(simulator: simulator).setApplicationAccessibility(enabled: operation.accessibility == .enabled)
     }
     
-    private func waitForScreen(of hinge: Hinge) async throws {
-        let deadline = ContinuousClock.now + Self.settleTimeout
-        
+    private func waitForScreen(of hinge: Hinge, by deadline: ContinuousClock.Instant) async throws {
         while try await !isShowing(hinge, settlingBy: deadline) {
             guard ContinuousClock.now < deadline else {
                 throw DigitError.commandFailed(
