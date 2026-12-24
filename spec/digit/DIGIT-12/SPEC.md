@@ -19,7 +19,7 @@ A device that folds turns its hinge to any angle, and is asked for the angle it 
 | `hinge-angle --udid <udid>` | nothing | the angle the device last told of, in degrees |
 
 - An angle below 0 or above 180 is `argument_refused`, and nothing is sent.
-- `set-hinge-angle` is answered once the device has taken the angle, while the device still turns to it.
+- `set-hinge-angle` is answered once the device has taken the angle, while the device still turns to it. It fails where the device does not take it within 10 seconds, as [`set-hinge`](../DIGIT-6/SPEC.md#settings) does.
 - It waits for no screen. Which screen an angle between the two brings up is the device's to say.
 - A device that does not fold supports neither.
 
