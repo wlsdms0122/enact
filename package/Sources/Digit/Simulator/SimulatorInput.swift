@@ -22,6 +22,7 @@ struct SimulatorInput {
             .perform(swipe),
             .perform(drag),
             .perform(twoFingerDrag),
+            .perform(gesture),
             .perform(touch),
             .perform(typeText),
             .perform(pressKey),
@@ -85,6 +86,10 @@ struct SimulatorInput {
     
     private func twoFingerDrag(_ operation: TwoFingerDragOperator) async throws {
         try await held.gesture(.gesture(operation), by: .twoFingerDrag)
+    }
+    
+    private func gesture(_ operation: GestureOperator) async throws {
+        try await held.gesture(.gesture(operation, on: screen()), by: .gesture)
     }
     
     // A move and an up follow a finger, so they wait for no read of the screen.

@@ -60,6 +60,7 @@ public struct DeviceGroup: AsyncParsableCommand {
         Swipe.self,
         Drag.self,
         TwoFingerDrag.self,
+        Gesture.self,
         Touch.self,
         TypeText.self,
         PressKey.self,
