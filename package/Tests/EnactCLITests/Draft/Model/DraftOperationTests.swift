@@ -22,7 +22,7 @@ struct DraftOperationTests {
         let interpreter = SessionInterpreter(udid: "probe")
         
         // When
-        let reads = try ["describe-ui", "describe-screen", "app-state --bundle-id a.b"].map { line in
+        let reads = try ["describe-ui", "describe-screen", "app-state --bundle-id a.b", "hinge-angle"].map { line in
             try DraftOperation(try #require(try interpreter.command(Data(line.utf8))), line: line)
         }
         let typed = try DraftOperation(try #require(try interpreter.command(Data("type-text wifi".utf8))), line: "type-text wifi")
@@ -56,6 +56,25 @@ struct DraftOperationTests {
         }
         
         #expect(call.flow == "{ call: { procedure: set_keyboard_language, arguments: { language: \"ko\" } } }")
+    }
+    
+    @Test("the angle a hinge is set to is the verb that sets it")
+    func aHingeAngleIsAVerb() throws {
+        // Given
+        let line = "set-hinge-angle 90"
+        let command = try #require(try SessionInterpreter(udid: "probe").command(Data(line.utf8)))
+        
+        // When
+        let sut = try DraftOperation(command, line: line)
+        
+        // Then
+        guard case let .call(call) = sut else {
+            Issue.record("\(String(describing: sut)) is not a call")
+            
+            return
+        }
+        
+        #expect(call.flow == "{ call: { procedure: set_hinge_angle, arguments: { degrees: 90.0 } } }")
     }
     
     @Test("a status bar given options is set, and one given none is cleared", arguments: [
