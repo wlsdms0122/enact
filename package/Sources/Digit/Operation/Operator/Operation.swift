@@ -54,6 +54,8 @@ public enum Operation: String, CaseIterable, Sendable {
     case setStatusBar = "set-status-bar"
     case setOrientation = "set-orientation"
     case setHinge = "set-hinge"
+    case hingeAngle = "hinge-angle"
+    case setHingeAngle = "set-hinge-angle"
     case setHardwareKeyboard = "set-hardware-keyboard"
     case setKeyboardLanguage = "set-keyboard-language"
     case appAccessibility = "app-accessibility"

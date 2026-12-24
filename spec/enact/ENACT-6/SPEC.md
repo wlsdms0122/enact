@@ -51,6 +51,8 @@ A scenario lays the ground its procedure stands on, enters text and answers what
 | `set_contrast` | `value: Enact.Contrast` | `set-contrast` |
 | `set_orientation` | `value: Enact.Orientation` | `set-orientation` |
 | `fold`, `unfold` | none | `set-hinge` |
+| `set_hinge_angle` | `degrees: Double` | [`set-hinge-angle`](../../digit/DIGIT-12/SPEC.md) |
+| `hinge_angle` | none, returns `Double` | [`hinge-angle`](../../digit/DIGIT-12/SPEC.md) |
 | `respond_biometric` | `outcome: Enact.BiometricOutcome = match` | `respond-biometric` |
 | `set_status_bar` | each optional: `time: String`, `data_network: Enact.DataNetwork`, `wifi_mode: Enact.WifiMode`, `wifi_bars: Int`, `cellular_mode: Enact.CellularMode`, `cellular_bars: Int`, `operator_name: String`, `battery_state: Enact.BatteryState`, `battery_level: Int` | `set-status-bar`, by the option of each. With none of them it is `argument_refused` |
 | `clear_status_bar` | none | `set-status-bar` with no option |
@@ -80,6 +82,8 @@ How a word of an operation is spelled in a scenario is [ENACT-3](../ENACT-3/SPEC
 ## Notes
 
 **Note.** `launch_app` and `activate_app` return before the application has drawn in front, so a scenario waits for what its screen shows. No verb tells whether a hardware keyboard is connected, so a scenario that types disconnects it first. `paste_text` is the fast way to enter text, and the way for text no keyboard of the device types.
+
+**Note.** `hinge_angle` can stay a few degrees short of the angle set ([DIGIT-12](../../digit/DIGIT-12/SPEC.md#notes)), so a scenario waits for what the screen shows and not for the angle.
 
 **Note.** `paste_text` and `clear_text` press V and A by their places in the US layout. In a language whose layout has other letters there, as French has Q in the place of A, they press another command.
 

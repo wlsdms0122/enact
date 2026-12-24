@@ -105,6 +105,10 @@
   (parameter steps (type (array Enact.GestureStep)))
   (failing argument_refused device_refused))
 
+(procedure Enact.Native.hinge_angle
+  (returns Double)
+  (failing argument_refused device_refused))
+
 (procedure Enact.Native.in_area
   (const)
   (isolated)
@@ -233,6 +237,10 @@
 
 (procedure Enact.Native.set_contrast
   (parameter value (type Enact.Contrast))
+  (failing argument_refused device_refused))
+
+(procedure Enact.Native.set_hinge_angle
+  (parameter degrees (type Double))
   (failing argument_refused device_refused))
 
 (procedure Enact.Native.set_keyboard_language

@@ -22,6 +22,8 @@ struct SimulatorEnvironment {
             .perform(setStatusBar),
             .perform(setOrientation),
             .perform(setHinge),
+            .perform(hingeAngle),
+            .perform(setHingeAngle),
             .perform(appAccessibility),
             .perform(setAppAccessibility),
             .perform(addMedia),
@@ -131,11 +133,7 @@ struct SimulatorEnvironment {
     }
     
     private func setHinge(_ operation: SetHingeOperator) async throws {
-        let capabilities = try await simulator.capabilities()
-        
-        guard capabilities.hingeAngle else {
-            throw CapabilityError(operation: SetHingeOperator.operation, target: DeviceInfo(simulator))
-        }
+        let capabilities = try await foldableCapabilities(for: .setHinge)
         
         // The angle can be there while its screen is not, so both are asked for whatever
         // the angle is now.
@@ -144,6 +142,29 @@ struct SimulatorEnvironment {
         if capabilities.multipleDisplays {
             try await waitForScreen(of: operation.hinge)
         }
+    }
+    
+    private func hingeAngle(_: HingeAngleOperator) async throws -> HingeAngle {
+        _ = try await foldableCapabilities(for: .hingeAngle)
+        
+        return try await HingeAngle(degrees: simulator.hinge.current().degrees)
+    }
+    
+    private func setHingeAngle(_ operation: SetHingeAngleOperator) async throws {
+        _ = try await foldableCapabilities(for: .setHingeAngle)
+        
+        try await simulator.hinge.set(SimulatorHingeAngle(degrees: operation.angle.degrees))
+    }
+    
+    // What the device can do, where it folds.
+    private func foldableCapabilities(for operation: Operation) async throws -> SimulatorCapabilities {
+        let capabilities = try await simulator.capabilities()
+        
+        guard capabilities.hingeAngle else {
+            throw CapabilityError(operation: operation, target: DeviceInfo(simulator))
+        }
+        
+        return capabilities
     }
     
     private func appAccessibility(_: AppAccessibilityOperator) throws -> AppAccessibility {

@@ -74,6 +74,7 @@ struct SessionInterpreterTests {
         "fly --to moon",
         "tap --point nowhere",
         "tap --point 1,2 --udid OTHER",
+        "set-hinge-angle -1",
         "boot"
     ])
     func refusedLineIsArgumentRefused(_ line: String) {
@@ -100,7 +101,7 @@ struct SessionInterpreterTests {
             "screenshot", "tap", "long-press", "swipe", "drag", "two-finger-drag", "gesture", "touch", "type-text", "press-key", "key",
             "press-button", "long-press-button", "button", "release-input", "move-slider", "respond-biometric",
             "set-appearance", "set-content-size", "set-contrast", "set-privacy", "set-location", "set-status-bar",
-            "set-orientation", "set-hinge", "set-hardware-keyboard", "set-keyboard-language", "app-accessibility",
+            "set-orientation", "set-hinge", "hinge-angle", "set-hinge-angle", "set-hardware-keyboard", "set-keyboard-language", "app-accessibility",
             "set-app-accessibility", "add-media", "add-certificate", "reset-keychain", "read-pasteboard", "set-pasteboard"
         ]
         let sut = SessionInterpreter(udid: "UDID")

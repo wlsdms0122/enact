@@ -34,6 +34,7 @@ enum DraftOperation {
             .describeScreen,
             .screenshot,
             .appState,
+            .hingeAngle,
             .appAccessibility,
             .readPasteboard,
             .listApps,
@@ -188,6 +189,9 @@ enum DraftOperation {
         
         case let hinge as SetHinge:
             .call(.call(hinge.hinge == .folded ? "fold" : "unfold"))
+        
+        case let hinge as SetHingeAngle:
+            .call(.call("set_hinge_angle", [entry("degrees", .number(hinge.degrees))]))
         
         case let keyboard as SetHardwareKeyboard:
             .call(.call(keyboard.keyboard == .connected ? "connect_hardware_keyboard" : "disconnect_hardware_keyboard"))
