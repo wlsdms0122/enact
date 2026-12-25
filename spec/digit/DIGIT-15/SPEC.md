@@ -116,7 +116,7 @@ No operation on a window or a menu moves the pointer or brings an application to
 An application answers some input only in its key window, the one it takes as having the keyboard. So where the window of a `click`, `drag-pointer`, `scroll`, `press-key` or `insert-text` is not the key window of the application in front, Digit sends its application this with the input, in this order:
 
 1. that the window is key;
-2. for `click` and `drag-pointer`, one press and release of the left button, with no modifier, at the point -1,-1 of the window, which is outside it;
+2. for `click` and `drag-pointer`, one press and release of the left button, with no modifier, at the point -10000,-10000 of the window, which is far outside it;
 3. the input;
 4. that the window is no longer key.
 
@@ -143,6 +143,8 @@ The fourth takes back what the first did, and is sent however the input ended, o
 **Note.** Not measured: whether a key the person presses is lost where an application in front is told that another of its windows is key and then told back.
 
 **Note.** The press outside is input nobody asked for. On macOS 27.2.1, in a window with a web view that was behind another application, the first press after the window was told it is key only woke it, and a press outside was taken so in its place. An application that reads a press outside its window would answer it. Not measured: whether there is one that does.
+
+**Note.** The press outside is far away because a window that can be resized takes hold of its edge from a little outside itself. On macOS 27.2.1, in such a window, a press at -1,-1 was held back about half a second and then came to the view that had been clicked meanwhile, which so was given two presses for one click. From 6 points out in both directions to 10,000 it was not, and the web view woke at every one of those places.
 
 ### Menus
 
