@@ -49,7 +49,7 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 
 ### The device a verb is for
 
-A verb is refused before a run by the operation it asks for, where the device does not support it ([ENACT-9](../ENACT-9/SPEC.md#refusing-a-run)). An operation that is given a window on a Mac and a screen on a simulator is one the device supports in only one of the two forms, and a verb asks for one of them.
+A verb is refused before a run by the operation it asks for, where the device does not support it ([ENACT-17](../ENACT-17/SPEC.md#refusing-a-run)). An operation that is given a window on a Mac and a screen on a simulator is one the device supports in only one of the two forms, and a verb asks for one of them.
 
 | form | verbs |
 |---|---|
@@ -60,7 +60,7 @@ The verbs of what a Mac and a simulator both do in one form, `launch_app`, `acti
 
 ### Evidence on a Mac
 
-The [evidence](../ENACT-10/SPEC.md#failures-and-evidence) of a statement that failed on a Mac is of the window that the last verb called in it was given, itself or by a snapshot, among those that were given one. A statement in which no verb was given a window, or whose window is no longer there, keeps none.
+The [evidence](../ENACT-10/SPEC.md#failures-and-evidence) of a statement that failed on a Mac is of the window that the last verb called in it was given, itself or by a snapshot, among those that were given one. A statement in which no verb was given a window, or whose window is no longer there, keeps none. What cannot be taken for want of [a permission](../../digit/DIGIT-14/SPEC.md#the-permissions-of-a-mac) is left out: the `screenshot` without Screen Recording, and all of it without Accessibility. The failure is charged as it was.
 
 ### Drafts
 
@@ -73,7 +73,7 @@ What a scenario waits for in a window that is not an element, it waits for with 
 ## Alternatives considered
 
 - **One set of verbs for both devices**, `tap` being a click on a Mac. A scenario would build and run on a device it was not written for, and do something else there: what a finger drags scrolls, and what a pointer drags is selected.
-- **A `wait_for` that takes a window where there is one**, and a `scroll_to` that goes by the window of `on`. Each could then ask for the operations of both devices, and [what a scenario can ask](../ENACT-9/SPEC.md#refusing-a-run) is read from all it can reach, so a scenario that used either would be refused on both.
+- **A `wait_for` that takes a window where there is one**, and a `scroll_to` that goes by the window of `on`. Each could then ask for the operations of both devices, and [what a scenario can ask](../ENACT-17/SPEC.md#refusing-a-run) is read from all it can reach, so a scenario that used either would be refused on both.
 - **A window beside the element**, as `click(window, on)`. The two could disagree.
 - **A window that later verbs take without naming it.** What a statement does would depend on one that ran before, and a verb would say something other than what its call shows.
 - **`button` and `count` on `click`.** Right click and double click are what they are called, and each would be written a second way.
