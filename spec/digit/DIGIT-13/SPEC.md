@@ -19,7 +19,7 @@ None of that depends on which device it is. Much of what is done with a computer
 
 Digit reads nothing into what it returns. What a tree, a state or a failure means is the caller's.
 
-An operation may wait and try again for what it needs to finish itself: the keys a software keyboard redraws or a hardware keyboard keeps away, a keyboard language an application has yet to take ([DIGIT-5](../DIGIT-5/SPEC.md)), an accessibility read the service did not answer, a booted device whose screen does not answer yet ([DIGIT-14](../DIGIT-14/SPEC.md)). What an application does in answer to an operation is the caller's to wait for.
+An operation may wait and try again for what it needs to finish itself: the keys a software keyboard redraws or a hardware keyboard keeps away, a keyboard language an application has yet to take ([DIGIT-5](../DIGIT-5/SPEC.md)), an accessibility read the service did not answer, a booted device whose screen does not answer yet ([DIGIT-14](../DIGIT-14/SPEC.md)), an application that was asked to quit ([DIGIT-15](../DIGIT-15/SPEC.md#applications-on-a-mac)). What an application does in answer to an operation is the caller's to wait for.
 
 ### Its own words
 

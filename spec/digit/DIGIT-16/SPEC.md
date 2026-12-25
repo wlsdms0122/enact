@@ -23,7 +23,7 @@ The gestures of [DIGIT-4](../DIGIT-4/SPEC.md) are a finger's. A finger has no se
 - A button is `left`, `right` or `middle`. A count is 1, 2 or 3.
 - A modifier is [one of the four](../DIGIT-5/SPEC.md#naming-a-key), held from before the first press until after the last release.
 - `dx` and `dy` are whole points, each from -10,000 to 10,000 and not both 0. A positive `dy` asks for what is below what is shown, and a positive `dx` for what is to its right, whichever way the person has set scrolling to go.
-- Every point is in the window: from 0 up to its width and its height, which are off it. The two ends of a drag differ. Its duration is bounded as [a gesture's](../DIGIT-4/SPEC.md#gestures) is.
+- Every point is in the window: from 0 up to its width and its height, which are off it. The two ends of a drag differ, and how far apart they are and its duration are bounded as [a gesture's](../DIGIT-4/SPEC.md#gestures) are.
 
 What breaks any of these is `argument_refused`, and nothing is sent.
 
@@ -31,9 +31,9 @@ While a sheet is on the window, each of the three is `device_refused`, and nothi
 
 What else is at the points is not read, and nothing is refused for it. An operation is answered once all of it is sent.
 
-**Note.** A sheet is a window of its own to macOS, and the pointer is sent to the window that is named. On macOS 27.2 a click sent to a window at a button of the sheet on it did not reach the button, and would have been answered as done. A popover and an open menu are windows of their own as well, and a click at one is not refused: to know of one, everything in the window would have to be read before each click.
+**Note.** A sheet is a window of its own to macOS, and the pointer is sent to the window that is named. On macOS 27.2.1 a click sent to a window at a button of the sheet on it did not reach the button, and would have been answered as done. A popover and an open menu are windows of their own as well, and a click at one is not refused: to know of one, everything in the window would have to be read before each click. On macOS 27.2.1 a click at an item of an open menu was answered as done, and closed the menu and chose nothing. Not measured: what a click at a popover does.
 
-**Note.** On macOS 27.2 a click of the right button in a window that was behind opened a context menu that closed at once, it is thought because the window is then told that it is no longer key. The way to open one and have it stay is `perform-action` with `show-menu`.
+**Note.** On macOS 27.2.1 a click of the right button in a window that was behind opened a context menu that closed at once, it is thought because the window is then told that it is no longer key. The way to open one and have it stay is `perform-action` with `show-menu`.
 
 **Note.** Not measured: whether a window with a sheet on it would take a turn of the wheel.
 
@@ -43,7 +43,7 @@ What else is at the points is not read, and nothing is refused for it. An operat
 
 ### What is down
 
-A button of the pointer is kept as [what is down](../DIGIT-9/SPEC.md#what-is-down) is. It is let go of however the operation that pressed it ends, at the last point it was sent, and an operation of the pointer is `argument_refused` while another of its connection is not done.
+A button of the pointer is kept as [what is down](../DIGIT-9/SPEC.md#what-is-down) is. It is let go of however the operation that pressed it ends, at the last point it was sent, and [no other input](../DIGIT-15/SPEC.md#what-a-window-is-told) of its connection goes to a window before that.
 
 ## Interactions
 
@@ -61,4 +61,4 @@ A window has to be [shown](../DIGIT-15/SPEC.md#a-window-that-is-shown) to take a
 
 **Note.** How far content moves for a `scroll` is the application's. It may stop at an end, or move by whole rows.
 
-**Note.** On macOS 27.2 a web page that was sent a drag was told of no held button while the pointer moved. A page that asks which buttons are held during a move, as one that draws may, can take the drag for none.
+**Note.** On macOS 27.2.1 a web page that was sent a drag was told of no held button while the pointer moved. A page that asks which buttons are held during a move, as one that draws may, can take the drag for none.

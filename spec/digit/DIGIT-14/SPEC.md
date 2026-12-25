@@ -41,7 +41,7 @@ A device in JSON is an object of these.
 | `kind` | `simulator` | `mac` |
 | `udid` | its udid | its hardware UUID |
 | `name` | its name | the name the Mac has in its settings |
-| `osVersion` | the system it runs | `macOS` and the version, as `macOS 27.2` |
+| `osVersion` | the system it runs | `macOS` and the version, its third number left out where it is 0, as `macOS 27.2` and `macOS 27.2.1` |
 | `state` | one of `creating`, `shutdown`, `booting`, `booted`, `shutting-down` and `unknown` | `booted` |
 
 ### What a Mac supports
@@ -107,6 +107,6 @@ What a read of the screen answers is [DIGIT-3](../DIGIT-3/SPEC.md).
 
 **Note.** The lock keeps programs apart and not a person. Whoever is at the Mac goes on using it while it is held.
 
-**Note.** For a command started in a terminal, macOS looks at the permissions of the terminal. That it looks at `enact`'s own rests on a way macOS has not published, so a release of macOS can take it away. On macOS 27.2 one executable had no permission when started from a terminal as usual, and had its own when started this way.
+**Note.** For a command started in a terminal, macOS looks at the permissions of the terminal. That it looks at `enact`'s own rests on a way macOS has not published, so a release of macOS can take it away. On macOS 27.2.1 the executable of an application, which the person had permitted as that application in the settings of the Mac, had no permission when started from a terminal as usual, and had its own when started this way.
 
-**Note.** On macOS 27.2 a program built again, signed as before and put in the same place, kept the permissions it had. Not measured: whether it keeps them where the signature or the place is another, so a new `enact` may have to be permitted again there.
+**Note.** On macOS 27.2.1 a program built again, signed as before and put in the same place, kept the permissions it had. Not measured: whether it keeps them where the signature or the place is another, so a new `enact` may have to be permitted again there.

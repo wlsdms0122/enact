@@ -34,7 +34,7 @@ What a key types is by the input source the Mac is set to, which no operation ch
 `insert-text --udid <udid> --window <number> <text>` enters text into whatever has the keyboard in the window.
 
 - Each character is entered as it is written, in the order of the text. No key is named, so the input source has no part in it.
-- A line break, which is a line feed, a carriage return or the two together, is a press of `return`, and a tab a press of `tab`.
+- A line break, which is a line feed, a carriage return, or a carriage return and the line feed right after it, is a press of `return`, and a tab a press of `tab`.
 - An empty text is `argument_refused`.
 - It is answered once all of the text is sent. Whether anything had the keyboard, and what became of the text, is not looked at.
 
@@ -76,8 +76,8 @@ A window has to be [shown](../DIGIT-15/SPEC.md#a-window-that-is-shown) to take a
 
 **Note.** An application that did not answer may have done the action, as one may that opens a dialog and answers nothing until it is closed. Whoever is refused so reads the window before asking again.
 
-**Note.** On macOS 27.2, `show-menu` opened a context menu in a window that was behind and left it open, with its items among the window's elements, and `press` on one chose it. `press` on a pop-up button and then on an item of its menu did as well. `press` on a button in a sheet did what the button does, where a click did not reach it.
+**Note.** On macOS 27.2.1, `show-menu` opened a context menu in a window that was behind and left it open, with its items among the window's elements, and `press` on one chose it. `press` on a pop-up button and then on an item of its menu did as well. `press` on a button in a sheet did what the button does, where a click did not reach it.
 
-**Note.** On macOS 27.2, text and a key sent to a window that was behind with a sheet on it reached the field of the sheet that had its keyboard. So `insert-text` and `press-key` are not refused there.
+**Note.** On macOS 27.2.1, text and a key sent to a window that was behind with a sheet on it reached the field of the sheet that had its keyboard. So `insert-text` and `press-key` are not refused there.
 
-**Note.** On macOS 27.2, text entered this way in Korean and English came out as written in a SwiftUI field, in a field of a web view and in Chrome, each behind another application, and an emoji did in the field of the web view.
+**Note.** On macOS 27.2.1, text entered this way in Korean and English came out as written in a SwiftUI field, in a field of a web view and in Chrome, each behind another application, and an emoji did in the field of the web view.
