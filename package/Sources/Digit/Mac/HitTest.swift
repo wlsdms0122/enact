@@ -12,7 +12,8 @@ import Foundation
 struct HitTest {
     // MARK: - Property
     // What macOS draws in a window of its own. It is given inside the element that opened
-    // it, whose frame does not bound it, and covers what is under it.
+    // it, whose frame does not bound it, and covers what is under it. The frame of a menu
+    // that is behind can be empty and far off while those of its items are right.
     private static let overlays: Set<String> = ["AXDrawer", "AXMenu", "AXPopover", "AXSheet"]
     
     private let elements: [AccessibilityNode]
@@ -28,8 +29,10 @@ struct HitTest {
     // In reading order, each before the ones inside it. The point is from the top left of
     // the main display, as the frames are.
     func elements(at point: Point) -> [AccessibilityNode] {
-        if let overlay = overlays(among: elements).last(where: { overlay in holds(overlay.frame, point) }) {
-            return elements(at: point, among: [overlay])
+        for overlay in overlays(among: elements).reversed() {
+            let inside = self.elements(at: point, among: overlay.children)
+            
+            if !inside.isEmpty || holds(overlay.frame, point) { return [overlay] + inside }
         }
         
         return holds(frame, point) ? elements(at: point, among: elements) : []

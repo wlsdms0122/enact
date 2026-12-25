@@ -228,6 +228,22 @@ struct MacObservationTests {
         #expect(elements.map(\.id) == (expected.id.map { id in [id] } ?? []))
     }
     
+    @Test("an item of a menu that has no frame of its own answers where the item is")
+    func answersInAMenuWithoutAFrame() async throws {
+        // Given
+        let stage = MacStage()
+        let item = stage.node("AXMenuItem", identifier: "item", frame: Element.Frame(x: 120, y: 200, width: 80, height: 20))
+        let menu = stage.node("AXMenu", frame: Element.Frame(x: -900, y: 300, width: 0, height: 0), children: [item])
+        let opener = Element.Frame(x: 100, y: 50, width: 100, height: 40)
+        stage.add(window: 7, of: 1, elements: [stage.node("AXGroup", frame: opener, children: [menu])])
+        
+        // When
+        let elements = try await stage.device().run(DescribeUIOperator(window: 7, at: Point(x: 30, y: 155)))
+        
+        // Then
+        #expect(elements.map(\.id) == ["item"])
+    }
+    
     @Test("a window has the size of its frame, and nothing of it answers at that size")
     func measuresAWindow() async throws {
         // Given
