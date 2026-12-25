@@ -15,6 +15,8 @@ struct MacPrivate: Sendable {
     private typealias SetWindowLocation = @convention(c) (CGEvent, CGPoint) -> Void
     private typealias PostRecord = @convention(c) (UnsafeRawPointer, UnsafeRawPointer) -> Int32
     private typealias ReadSerialNumber = @convention(c) (pid_t, UnsafeMutableRawPointer) -> Int32
+    private typealias ReadFrontProcess = @convention(c) (UnsafeMutableRawPointer) -> Int32
+    private typealias ReadProcess = @convention(c) (UnsafeRawPointer, UnsafeMutablePointer<pid_t>) -> Int32
     private typealias ReadWindowNumber = @convention(c) (AXUIElement, UnsafeMutablePointer<UInt32>) -> Int32
     private typealias SetDisclaim = @convention(c) (UnsafeMutablePointer<posix_spawnattr_t?>, Int32) -> Int32
     
@@ -22,6 +24,8 @@ struct MacPrivate: Sendable {
     private static let setWindowLocation = "CGEventSetWindowLocation"
     private static let postRecord = "SLPSPostEventRecordTo"
     private static let readSerialNumber = "GetProcessForPID"
+    private static let readFrontProcess = "_SLPSGetFrontProcess"
+    private static let readProcess = "GetProcessPID"
     private static let readWindowNumber = "_AXUIElementGetWindow"
     private static let setDisclaim = "responsibility_spawnattrs_setdisclaim"
     
@@ -37,6 +41,8 @@ struct MacPrivate: Sendable {
         _ = try function(Self.setWindowLocation, as: SetWindowLocation.self)
         _ = try function(Self.postRecord, as: PostRecord.self)
         _ = try function(Self.readSerialNumber, as: ReadSerialNumber.self)
+        _ = try function(Self.readFrontProcess, as: ReadFrontProcess.self)
+        _ = try function(Self.readProcess, as: ReadProcess.self)
         
         guard Self.windowField != nil else { throw DigitError.functionMissing(name: "the window of an event") }
     }
@@ -82,6 +88,21 @@ struct MacPrivate: Sendable {
         guard answer == 0 else {
             throw DigitError.commandFailed(command: "input", message: "macOS did not pass on which window is key (\(answer))")
         }
+    }
+    
+    // The process of the application in front, asked of the window server each time. What
+    // `NSWorkspace` says changes only while a run loop runs, which a command has none of.
+    func frontProcess() throws -> Int32? {
+        let readFrontProcess = try function(Self.readFrontProcess, as: ReadFrontProcess.self)
+        let readProcess = try function(Self.readProcess, as: ReadProcess.self)
+        var serialNumber: (UInt32, UInt32) = (0, 0)
+        var process: pid_t = 0
+        
+        let isRead = withUnsafeMutableBytes(of: &serialNumber) { bytes in
+            readFrontProcess(bytes.baseAddress!) == 0 && readProcess(bytes.baseAddress!, &process) == 0
+        }
+        
+        return isRead ? process : nil
     }
     
     // The number of the window an accessibility element is, nil where macOS does not say.

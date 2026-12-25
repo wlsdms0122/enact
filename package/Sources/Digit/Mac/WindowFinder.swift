@@ -78,7 +78,7 @@ struct WindowFinder: Sendable {
     // Where the person's keys go now. The application is asked only while it is in front.
     func keyboard(of target: WindowTarget) throws -> FoundWindow.Keyboard {
         guard !server.isLocked else { return .locked }
-        guard workspace.frontProcess == target.process else { return .elsewhere }
+        guard try workspace.frontProcess == target.process else { return .elsewhere }
         
         return try window(target.window).keyboard
     }
@@ -93,7 +93,7 @@ struct WindowFinder: Sendable {
     private func windows(of process: Int32, among drawn: [ServerWindow]) throws -> [FoundWindow] {
         let own = drawn.filter { window in window.process == process }
         let application = try accessibility.application(process)
-        let isInFront = workspace.frontProcess == process
+        let isInFront = try workspace.frontProcess == process
         
         return try application.windows.compactMap { window in
             guard let match = try match(window, among: own) else { return nil }

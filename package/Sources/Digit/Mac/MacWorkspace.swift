@@ -10,7 +10,9 @@ import Foundation
 
 struct MacWorkspace: Workspace {
     // MARK: - Property
-    var frontProcess: Int32? { NSWorkspace.shared.frontmostApplication?.processIdentifier }
+    var frontProcess: Int32? { get throws { try macPrivate.frontProcess() } }
+    
+    private let macPrivate = MacPrivate()
     
     // MARK: - Initializer
     // MARK: - Public

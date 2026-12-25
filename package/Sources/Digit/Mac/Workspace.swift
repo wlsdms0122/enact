@@ -10,7 +10,7 @@ import Foundation
 // The applications of the Mac, running and not.
 protocol Workspace: Sendable {
     // The process of the application in front, which has the person's keys.
-    var frontProcess: Int32? { get }
+    var frontProcess: Int32? { get throws }
     
     func processes(of bundleID: String) -> [RunningProcess]
     func bundleID(of process: Int32) -> String?

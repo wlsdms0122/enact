@@ -70,7 +70,7 @@ struct MacApplication {
     private func appState(_ operation: AppStateOperator) async throws -> AppState {
         guard let process = workspace.latestProcess(of: operation.bundleID) else { return .notRunning }
         
-        return workspace.frontProcess == process ? .foreground : .background
+        return try workspace.frontProcess == process ? .foreground : .background
     }
     
     private func listApps(_: ListAppsOperator) async throws -> [InstalledApp] {
