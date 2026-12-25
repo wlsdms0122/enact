@@ -331,7 +331,7 @@ enum Library {
                 arguments: [ { ref: window }, { ref: text } ]
         
           perform_action:
-            description: Has a snapshot do one of its actions in the window of a Mac it was read in, which need not be shown, so a button of a minimized window is pressed by it. An action that is not among the snapshot's, and what a click is refused for, is reference_unfit.
+            description: Has a snapshot do one of its actions in the window of a Mac it was read in, which need not be shown, so a button of a minimized window is pressed by it. It opens a context menu by show-menu, and reaches what is in an open menu or a sheet, which a click does not. An action that is not among the snapshot's, and what a click is refused for but a point off the window, is reference_unfit.
             access: public
             parameters:
               - on: { type: "Enact.Snapshot", hint: "what does it, from a look_at" }

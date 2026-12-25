@@ -11,22 +11,15 @@ import Foundation
 extension Snapshot {
     // MARK: - Public
     // Where a press on this snapshot lands, at fractions of its frame or its
-    // middle, on the screen or in the window it is made in. A press is refused where it would do nothing, or touch nothing
-    // it was aimed at: on a disabled element, on one with no area, off the screen, or where the
+    // middle, on the screen or in the window it is made in. A press is refused
+    // where it would do nothing, or touch nothing it was aimed at: on a
+    // disabled element, on one with no area, off the screen, or where the
     // element answering at that point is neither this one nor one inside it,
     // as when the screen moved since the look or an element reaching past it
     // is drawn over it. An element drawn within its frame, or one that
     // accessibility does not answer for, is not told apart.
     func pressed(at fraction: Point?, on device: Device, in window: Int? = nil) async throws -> Point {
-        guard enabled else {
-            throw StepFailure(.referenceUnfit, "\(named) is not enabled, so a press on it does nothing")
-        }
-        
-        guard !frame.isEmpty else {
-            throw StepFailure(.referenceUnfit, "\(named) has no width or no height, so there is no place on it to press")
-        }
-        
-        let point = frame.point(at: fraction)
+        let point = try place(at: fraction)
         let screen = try await device.run(DescribeScreenOperator(window: window))
         
         guard screen.contains(point) else {
@@ -37,16 +30,17 @@ extension Snapshot {
             )
         }
         
-        let answering = try await device.run(DescribeUIOperator(window: window, at: point)).first
+        try await expectAnswer(at: point, on: device, in: window)
         
-        guard let answering, frame.contains(answering.frame) else {
-            let found = answering.map { element in "\(element.named) answers there" } ?? "nothing answers there"
-            
-            throw StepFailure(
-                .referenceUnfit,
-                "\(named) would be pressed at \(point.x.spelled), \(point.y.spelled), but \(found)"
-            )
-        }
+        return point
+    }
+    
+    // Where this snapshot does an action of its own, its middle. It is refused as a press
+    // is, but for a point off the window, where an item of an open menu can be.
+    func acting(on device: Device, in window: Int) async throws -> Point {
+        let point = try place(at: nil)
+        
+        try await expectAnswer(at: point, on: device, in: window)
         
         return point
     }
@@ -60,6 +54,30 @@ extension Snapshot {
     }
     
     // MARK: - Private
+    private func place(at fraction: Point?) throws -> Point {
+        guard enabled else {
+            throw StepFailure(.referenceUnfit, "\(named) is not enabled, so a press on it does nothing")
+        }
+        
+        guard !frame.isEmpty else {
+            throw StepFailure(.referenceUnfit, "\(named) has no width or no height, so there is no place on it to press")
+        }
+        
+        return frame.point(at: fraction)
+    }
+    
+    private func expectAnswer(at point: Point, on device: Device, in window: Int?) async throws {
+        let answering = try await device.run(DescribeUIOperator(window: window, at: point)).first
+        
+        guard let answering, frame.contains(answering.frame) else {
+            let found = answering.map { element in "\(element.named) answers there" } ?? "nothing answers there"
+            
+            throw StepFailure(
+                .referenceUnfit,
+                "\(named) would be pressed at \(point.x.spelled), \(point.y.spelled), but \(found)"
+            )
+        }
+    }
 }
 
 private extension Double {

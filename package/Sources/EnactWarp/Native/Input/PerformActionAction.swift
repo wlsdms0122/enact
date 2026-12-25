@@ -31,7 +31,7 @@ struct PerformActionAction: WindowAction {
     }
     
     // MARK: - Property
-    static let operations: Set<Digit.Operation> = [.describeScreen, .describeUI, .performAction]
+    static let operations: Set<Digit.Operation> = [.describeUI, .performAction]
     
     // MARK: - Initializer
     // MARK: - Public
@@ -51,7 +51,7 @@ struct PerformActionAction: WindowAction {
             throw StepFailure(.referenceUnfit, "\(snapshot.named) offers no action '\(action)'. It offers: \(offered)")
         }
         
-        let point = try await snapshot.pressed(at: nil, on: environment.device, in: window.number)
+        let point = try await snapshot.acting(on: environment.device, in: window.number)
         
         try await environment.device.run(PerformActionOperator(window: window.number, at: point, action: action))
         

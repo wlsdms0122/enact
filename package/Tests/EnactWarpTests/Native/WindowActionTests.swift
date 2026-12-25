@@ -106,6 +106,7 @@ struct WindowActionTests {
         ("click", "{ on: \(snapshotLiteral(frame: (0, 600, 80, 40), window: windowLiteral)) }", "nothing answers"),
         ("click", "{ on: \(snapshotLiteral(frame: (120, 210, 20, 20), window: windowLiteral)) }", "'Save' answers"),
         ("perform_action", "{ on: \(standing), action: show-menu }", "offers: press"),
+        ("perform_action", "{ on: \(snapshotLiteral(frame: (0, 900, 80, 40), actions: ["press"], window: windowLiteral)), action: press }", "nothing answers"),
         ("perform_action", "{ on: \(snapshotLiteral(actions: ["press"], enabled: false, window: windowLiteral)), action: press }", "not enabled"),
         ("scroll_by", "{ on: \(snapshotLiteral(frame: (0, 800, 80, 40), window: windowLiteral)), y: 1 }", "off the window"),
         ("scroll_by", "{ on: \(snapshotLiteral(frame: (0, 700, 80, 400), window: windowLiteral)), at: { struct: { x: 0, y: 1 } }, y: 1 }", "off the window")
@@ -121,6 +122,24 @@ struct WindowActionTests {
         #expect(refusal.kind == .referenceUnfit)
         #expect(refusal.detail.contains(detail), "\(refusal.detail)")
         #expect(sut.backend.performed.isEmpty)
+    }
+    
+    @Test("perform_action reaches an item of a menu that hangs out of the window, which a click does not")
+    func anItemOffTheWindowIsReached() async throws {
+        // Given
+        let frame = Element.Frame(x: 100, y: 900, width: 80, height: 20)
+        let sut = MacDeviceStage(elements: [Element(label: "PDF…", role: .button, frame: frame, actions: ["press"])])
+        let item = snapshotLiteral(frame: (100, 900, 80, 20), actions: ["press"], window: windowLiteral)
+        
+        // When
+        _ = try await sut.run(verbCall("perform_action", "{ on: \(item), action: press }"))
+        let refusal = await #expect(throws: StepFailure.self) { _ = try await sut.run(verbCall("click", "{ on: \(item) }")) }
+        
+        // Then
+        #expect(refusal?.kind == .referenceUnfit)
+        #expect(sut.backend.performed.map(String.init(describing:)) == [
+            "PerformActionOperator(window: 7, point: Digit.Point(x: 140.0, y: 910.0), action: \"press\")"
+        ])
     }
     
     @Test("what an operation cannot take is refused as an argument, and nothing is sent", arguments: [
