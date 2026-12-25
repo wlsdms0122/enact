@@ -21,7 +21,7 @@ The usual caller of enact is another program. It has to tell a scenario that fai
 | `enact check <scenario>` | reads and builds it, as a run does first, and touches no device |
 | `enact graph <scenario>` | prints each scenario it reaches, with the scenarios that one calls, and which verbs that act on a device or read it its `main` can reach |
 | `enact eval <Module.query> --look <file>` | answers [a query](../ENACT-10/SPEC.md#asking-of-a-look) of the look in a file, as JSON |
-| `enact draft` | writes a scenario from what is done to a device ([ENACT-12](../ENACT-12/SPEC.md)) |
+| `enact draft` | writes a scenario from what is done to a device ([ENACT-18](../ENACT-18/SPEC.md)) |
 
 `check` is not a second checker: it is the same reading and building a run begins with. `graph` says what a scenario can reach and is no assessment of risk.
 
@@ -67,7 +67,7 @@ The status of a run is this command's reading of the report, for a shell. The re
 
 ## Interactions
 
-`enact device` stands beside these commands and is Digit's ([DIGIT-8](../../digit/DIGIT-8/SPEC.md)). The statuses are the same.
+`enact device` stands beside these commands and is Digit's ([DIGIT-18](../../digit/DIGIT-18/SPEC.md)). The statuses are the same.
 
 ## Alternatives considered
 

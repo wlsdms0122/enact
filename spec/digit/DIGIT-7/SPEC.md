@@ -32,7 +32,7 @@ A file that is there is written over. `stream-video` and `record-input` leave it
 
 A device records one video at a time, whichever program records it. A log is kept beside a video and beside other logs, and a stream beside all of them.
 
-Whoever records a video holds `<udid>.video.lock` in [the lock folder](../DIGIT-14/SPEC.md#holding-a-device) while it does, and keeps the file `<udid>.video.open` beside it until the video is known to be closed, which it is once its stream has stopped, whether or not its file could be finished. Where that file is left, the next video is refused, with where the file is, until it is removed.
+Whoever records a video holds `<udid>.video.lock` in [the lock folder](../DIGIT-2/SPEC.md#holding-a-device) while it does, and keeps the file `<udid>.video.open` beside it until the video is known to be closed, which it is once its stream has stopped, whether or not its file could be finished. Where that file is left, the next video is refused, with where the file is, until it is removed.
 
 ### Recorded input
 
@@ -58,8 +58,6 @@ A touch that moved is told by the direction in its name. Where it ended is not t
 A recording that the device ends, as one that shuts down does, fails the command. So does one that a write fails in, and one to standard output that whoever reads it has left, which end then as a stream does. Only a simulator can be recorded.
 
 ## Interactions
-
-`screenshot` of a window of a Mac is [DIGIT-15](../DIGIT-15/SPEC.md#reading-a-window).
 
 ## Alternatives considered
 

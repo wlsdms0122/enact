@@ -64,7 +64,7 @@ The [evidence](../ENACT-10/SPEC.md#failures-and-evidence) of a statement that fa
 
 ### Drafts
 
-[`enact draft`](../ENACT-12/SPEC.md) writes a scenario from a simulator. Given a Mac it is `argument_refused`.
+[`enact draft`](../ENACT-18/SPEC.md) writes a scenario from a simulator. Given a Mac it is `argument_refused`.
 
 ## Interactions
 

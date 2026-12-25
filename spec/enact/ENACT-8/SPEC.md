@@ -18,14 +18,14 @@ A recording lives only in the connection that opened it, so one that a later sta
 | verb | arguments | what it keeps |
 |---|---|---|
 | `record` | `name: String?`, `body: () throws -> some Result` | the video of the screen |
-| `record_log` | `name: String?`, `predicate: String?`, `body: () throws -> some Result` | the log, as [`record-log`](../../digit/DIGIT-7/SPEC.md#the-screen-and-the-log) writes it |
+| `record_log` | `name: String?`, `predicate: String?`, `body: () throws -> some Result` | the log, as [`record-log`](../../digit/DIGIT-19/SPEC.md#the-screen-and-the-log) writes it |
 | `screenshot` | `name: String?`, returns `String` | the screen at one moment. It returns where it was saved |
 
 `record` and `record_log` run `body` inside the recording, close the recording when the body is done, however it went, and return what the body returned. A failure of the body goes on as it was.
 
 - A recording that landed is in the report's `recordings`, also where the body failed.
 - One that could not be closed, or that the device ended, is in `lostRecordings` with why, and leaves no empty file. After a body that went well the call is `recording_failed`.
-- One that could not start runs no body and is `recording_failed`: a predicate `log stream` cannot parse, or a `record` inside a `record`, since a device records [one video at a time](../../digit/DIGIT-7/SPEC.md#one-video-at-a-time).
+- One that could not start runs no body and is `recording_failed`: a predicate `log stream` cannot parse, or a `record` inside a `record`, since a device records [one video at a time](../../digit/DIGIT-19/SPEC.md#one-video-at-a-time).
 
 ### Files
 

@@ -15,15 +15,15 @@ The usual caller is a program. It has to read an answer without parsing prose, a
 
 ### A command
 
-A command that acts on a device takes `--udid <udid>` ([DIGIT-14](../DIGIT-14/SPEC.md#naming-a-device)). It prints what it answers in a plain form, or as JSON with `--json` where it has the option, and prints nothing where it answers nothing.
+A command that acts on a device takes `--udid <udid>` ([DIGIT-2](../DIGIT-2/SPEC.md#naming-a-device)). It prints what it answers in a plain form, or as JSON with `--json` where it has the option, and prints nothing where it answers nothing.
 
-Words are spelled as [DIGIT-13](../DIGIT-13/SPEC.md#its-own-words) spells them, a point as `<x>,<y>`, and a frame as `<x>,<y>,<width>,<height>`.
+Words are spelled as [DIGIT-1](../DIGIT-1/SPEC.md#its-own-words) spells them, a point as `<x>,<y>`, and a frame as `<x>,<y>,<width>,<height>`.
 
 | status | when |
 |---|---|
 | 0 | the operation was done |
 | 1 | it was not |
-| 64 | the command line does not read, or the operation was [`argument_refused`](../DIGIT-13/SPEC.md#failure) |
+| 64 | the command line does not read, or the operation was [`argument_refused`](../DIGIT-1/SPEC.md#failure) |
 
 A command that does one thing to a device lets go of what it has down where SIGINT or SIGTERM stops it, and exits 1. A second signal ends it at once.
 
@@ -38,7 +38,7 @@ A session carries every command that does one thing to a device. It does not car
 Lines are done one at a time, and answered in the order they came, each by one line of JSON:
 
 - `{"result": <value>}`, with what the command answers, as `--json` prints it where it has the option, else as a JSON string or number, or `null` where it answers nothing;
-- `{"error": {"kind": <kind>, "detail": <text>}}`, with [the kind of the failure](../DIGIT-13/SPEC.md#failure). A line that does not read is `argument_refused`.
+- `{"error": {"kind": <kind>, "detail": <text>}}`, with [the kind of the failure](../DIGIT-1/SPEC.md#failure). A line that does not read is `argument_refused`.
 
 A line that fails does not end the session. A line that a signal stopped did not fail, and is answered with nothing. When the session ends, what its lines left down is let go of ([DIGIT-9](../DIGIT-9/SPEC.md#phases)).
 
@@ -46,7 +46,7 @@ Sessions, commands, recordings and streams run beside each other on one device. 
 
 ## Interactions
 
-Each command is given in the spec of what it does, [DIGIT-3](../DIGIT-3/SPEC.md) to [DIGIT-7](../DIGIT-7/SPEC.md), [DIGIT-9](../DIGIT-9/SPEC.md) to [DIGIT-12](../DIGIT-12/SPEC.md), and [DIGIT-14](../DIGIT-14/SPEC.md) to [DIGIT-17](../DIGIT-17/SPEC.md).
+Each command is given in the spec of what it does, [DIGIT-2](../DIGIT-2/SPEC.md) to [DIGIT-7](../DIGIT-7/SPEC.md), and [DIGIT-9](../DIGIT-9/SPEC.md) to [DIGIT-12](../DIGIT-12/SPEC.md).
 
 ## Alternatives considered
 
