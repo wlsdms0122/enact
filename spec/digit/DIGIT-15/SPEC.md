@@ -1,0 +1,133 @@
+# DIGIT-15: The windows, menus and applications of a Mac
+
+Status: draft
+
+## Summary
+
+On a Mac an operation that reads or touches the screen names a window by its number. The windows are listed, one is read and pictured as a screen is, and the menus of an application are read and chosen from by their titles. All of it leaves the pointer, the application in front and the person's typing as they were.
+
+## Motivation
+
+A Mac shows many windows of many applications at once, one over another. An operation that says only where on the screen it acts cannot say which of them it means, and cannot reach one that another covers. A read of everything on the displays would answer with the windows of whoever else is working there. The menu bar is in no window at all, so what an application offers only there, as `Export…` often is, could not be reached by any operation on one.
+
+A Mac is also used by a person while a program works on it. A program that moves the pointer or brings its application forward takes the Mac out of that person's hands, and one that did so only sometimes could never be left to run.
+
+## Rules
+
+### Naming a window
+
+`list-windows --udid <udid> [--bundle-id <id>] [--json]` prints the windows of every application, or of the one named, and none where that one has none or is not running. An empty bundle id is `argument_refused`. A window is what accessibility gives as a window of an application. In JSON each is an object of these.
+
+| field | value |
+|---|---|
+| `window` | its number, an integer. It names the window for as long as the window is there |
+| `bundleID` | the application's bundle id, left out where it has none |
+| `title` | its title, left out where it has none |
+| `frame` | where it stands, its title bar included: `x`, `y`, `width` and `height` in points, from the top left of the Mac's main display |
+| `minimized` | whether it is minimized |
+
+The windows that are [shown](#a-window-that-is-shown) come first, from the front to the back, and the others after them, by their numbers from the least.
+
+These operations take the window as `--window <number>`: `describe-ui`, `describe-screen`, `screenshot`, `click`, `drag-pointer`, `scroll`, `press-key`, `insert-text` and `perform-action`. On a Mac each is `argument_refused` without it, and on a simulator with it. A number that is no window's is `device_refused`.
+
+### Reading a window
+
+The top left of a window is the top left of its frame, and its size is the size of its frame. `screenshot` gives the window alone, without its shadow and without what covers it.
+
+`describe-ui` answers the elements inside the window that macOS gives, the window itself not among them, and asks at no points for others. Each has the fields of [an element](../DIGIT-3/SPEC.md#an-element), by these rules:
+
+- `id` is its identifier. `label` is its description, or its title where the description is none or empty.
+- `enabled` is true where macOS does not say.
+- `role` is by the table. A subrole is looked for before a role, and what is in no row is `unknown`.
+- `actions` are its [actions](../DIGIT-17/SPEC.md#accessibility-actions).
+
+| `role` | role or subrole macOS gives |
+|---|---|
+| `bar` | `AXToolbar` |
+| `button` | `AXButton`, `AXMenuButton`, `AXMenuItem` |
+| `container` | `AXBrowser`, `AXCell`, `AXColumn`, `AXDrawer`, `AXGroup`, `AXLayoutArea`, `AXLayoutItem`, `AXList`, `AXMenu`, `AXOutline`, `AXPopover`, `AXRadioGroup`, `AXRow`, `AXScrollArea`, `AXSheet`, `AXSplitGroup`, `AXTabGroup`, `AXTable` |
+| `field` | `AXComboBox`, `AXTextArea`, `AXTextField` |
+| `heading` | `AXHeading` |
+| `image` | `AXImage` |
+| `link` | `AXLink` |
+| `picker` | `AXColorWell`, `AXPopUpButton` |
+| `progress` | `AXBusyIndicator`, `AXLevelIndicator`, `AXProgressIndicator` |
+| `secure-field` | the subrole `AXSecureTextField` |
+| `slider` | `AXSlider` |
+| `text` | `AXStaticText` |
+| `toggle` | `AXCheckBox`, `AXDisclosureTriangle`, `AXRadioButton` |
+| `web` | `AXWebArea` |
+
+The element that answers at a point of a window is the last, in reading order, of those whose frame holds the point, as does the frame of every element it is inside. Reading order gives each element before the ones inside it.
+
+**Note.** This is worked out from the tree, so it is the same for a window that is covered or minimized. An element drawn over another without being inside it can answer in the other's place, or the other in its place.
+
+### A window that is shown
+
+A window is shown where it is on a display's current Space, not minimized, and its application is not hidden. One that other windows cover is shown.
+
+`click`, `drag-pointer`, `scroll`, `press-key` and `insert-text` are `device_refused`, and send nothing, where their window is not shown. The other operations on a window need only that it is there.
+
+While the screen of the Mac is locked, the five and `perform-action` and `choose-menu` are `device_refused`.
+
+### What stays as it was
+
+No operation on a window or a menu moves the pointer or brings an application to the front, and none changes where the keys a person presses go. What an application does by itself in answer, as one that comes forward when a button of it is pressed, is the application's.
+
+### What a window is told
+
+An application answers some input only in its key window, the one it takes as having the keyboard. So where the window of a `click`, `drag-pointer`, `scroll`, `press-key` or `insert-text` is not the key window of the application in front, Digit sends its application this with the input, in this order:
+
+1. that the window is key;
+2. for `click` and `drag-pointer`, one press and release of the left button at the point -1,-1 of the window, which is outside it;
+3. the input;
+4. that the window is no longer key.
+
+The fourth is sent however the input ended. All of it goes to that application alone.
+
+Where another window of the application in front is its key window, the person's keys go to that one, and to tell the application otherwise would take them away. The five are then `device_refused`, and nothing is sent.
+
+**Note.** The press outside is input nobody asked for. On macOS 27.2, in a window with a web view that was behind another application, the first press after the window was told it is key only woke it, and a press outside was taken so in its place. An application that reads a press outside its window would answer it, and none was looked at that does.
+
+### Menus
+
+An item of a menu is named by the titles that lead to it, from the menu in the menu bar to the item: `File`, `Export`, `PDF…`. The Apple menu is the Mac's and not an application's, and is in neither command.
+
+| command | what it does |
+|---|---|
+| `list-menu --udid <udid> --bundle-id <id> [--json]` | prints each item of the application's menus that opens no other menu, in the order the menus give them, separators left out. In JSON, an object of `path`, the array of its titles, and `enabled` |
+| `choose-menu --udid <udid> --bundle-id <id> <title>...` | chooses the item the titles lead to |
+
+Titles are compared exactly, and where one menu has a title twice it is the first. An empty bundle id, and `choose-menu` with no title, are `argument_refused`. `choose-menu` is `device_refused`, choosing nothing, where the application is not running, where no item is at the titles, where the item opens another menu, or where it is not enabled. `list-menu` is `device_refused` where the application is not running.
+
+### Applications on a Mac
+
+The [operations on applications](../DIGIT-6/SPEC.md#applications) a Mac supports are as they are given there, with what a Mac adds:
+
+- `launch-app` and `open-url` have macOS open the application without bringing it to the front. `activate-app` is the operation that brings one there.
+- `terminate-app`, and `launch-app` for one that is running, asks the application to quit, as its Quit does. One still running after 10 seconds is left running and the operation is `device_refused`, and `launch-app` then launches nothing.
+- `app-state` prints `foreground` for the application in front, whose menus the menu bar shows, and `background` for any other that is running.
+- `list-apps` prints the applications in `/Applications`, `/System/Applications` and `~/Applications`, at any depth and none that is inside another. The `installKind` of each is `mac`, and it has no `dataContainer`.
+
+Where several processes of one application run, an operation that names it by its bundle id is on the one launched last, but `terminate-app` and `launch-app` end them all, and `list-windows` gives the windows of all.
+
+## Interactions
+
+What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DIGIT-17/SPEC.md). Which operations a Mac has, and the permissions they need, is [DIGIT-14](../DIGIT-14/SPEC.md#what-a-mac-supports).
+
+## Alternatives considered
+
+- **Naming a window by its title.** Two windows can have one title, and a title changes with what the window shows.
+- **The window in front where none is named.** Which one that is changes under a program while a person works, and a press would land in the person's window.
+- **Bringing a window forward before input.** It is `activate-app` for whoever wants it. Built into every input it could not be left out.
+- **Ending an application at once, as a simulator does.** What a person has not saved in it would be gone.
+- **Telling an application in front that another of its windows is key, and then that the first is again.** What the person types in between would go to the wrong window.
+- **Menus as elements of a window.** They are in none, and an application with no window has them too.
+
+## Notes
+
+**Note.** macOS has no published way to give input to a window that is behind, nor to tell one window that it is key. Digit uses ones that are not published, so a release of macOS can take them away. What reads a window, its elements and its picture, is published.
+
+**Note.** On macOS 27.2, a window behind, one that was covered and one that was minimized were all read, and their pictures showed them as they were then, a change made after minimizing included. Input reached the first two. The window was one made for this, of SwiftUI with a web view in it. Input to it, to an AppKit window, to Calculator and to Chrome, each behind another application, neither moved the pointer nor changed the application in front.
+
+**Note.** What a web page holds can be missing from the first read of its window and there in a later one. A caller that looks for something in a page reads again.
