@@ -15,8 +15,10 @@ struct InputSequence {
     private static let gap: Duration = .milliseconds(20)
     private static let wake: Duration = .milliseconds(30)
     
-    // Outside every window, where a press that only wakes the window is spent.
-    private static let outside = Point(x: -1, y: -1)
+    // Where a press that only wakes the window is spent. A window that can be resized takes
+    // hold of its edge from a little outside it, and a press there comes to what is pressed
+    // next as well.
+    private static let outside = Point(x: -10_000, y: -10_000)
     
     // The furthest one turn of the wheel goes, in points.
     private static let turn = 80

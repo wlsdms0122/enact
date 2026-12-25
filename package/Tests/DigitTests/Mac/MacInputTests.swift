@@ -12,7 +12,7 @@ import Testing
 @Suite("Input goes to one window, which is told that it is key around it")
 struct MacInputTests {
     // MARK: - Property
-    private static let outside = Point(x: -1, y: -1)
+    private static let outside = Point(x: -10_000, y: -10_000)
     private static let point = Point(x: 10, y: 20)
     
     // What wakes a window that is not key, before a press.
