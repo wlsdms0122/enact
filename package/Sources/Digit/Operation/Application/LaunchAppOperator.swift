@@ -19,6 +19,13 @@ public struct LaunchAppOperator: Operator {
     public let locale: String?
     public let language: String?
     
+    // What the process is given, the locale and the language it runs under after the caller's own.
+    var launchArguments: [String] {
+        arguments
+            + (locale.map { locale in ["-AppleLocale", locale] } ?? [])
+            + (language.map { language in ["-AppleLanguages", "(\(language))"] } ?? [])
+    }
+    
     // MARK: - Initializer
     public init(
         bundleID: String,
