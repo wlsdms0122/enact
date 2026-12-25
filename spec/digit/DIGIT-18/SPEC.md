@@ -27,7 +27,7 @@ Words are spelled as [DIGIT-13](../DIGIT-13/SPEC.md#its-own-words) spells them, 
 | 1 | it was not |
 | 64 | the command line does not read, or the operation was [`argument_refused`](../DIGIT-13/SPEC.md#failure) |
 
-A command that does one thing to a device lets go of what it has down where [a signal stops it](#signals-that-stop-a-command), and exits 1. A second signal ends it at once.
+A command that does one thing to a device lets go of what it has down where [a signal stops it](#signals-that-stop-a-command), and exits 1.
 
 ### Signals that stop a command
 
@@ -35,6 +35,14 @@ SIGINT, SIGTERM and SIGHUP stop a command, and a command does the same for each.
 
 - A command that was started with SIGHUP ignored, as `nohup` starts one, goes on ignoring it.
 - A SIGHUP that comes after a SIGHUP is not a second signal, and does nothing.
+
+A command that was stopped may still have something to finish. What a second signal does then is by the command:
+
+| command | a second signal |
+|---|---|
+| one that does one thing to a device | ends it at once |
+| `session` | ends it at once, with the line in hand not waited for |
+| one that [records or streams](../DIGIT-19/SPEC.md) until it is stopped | does nothing, and what the command writes is closed |
 
 **Note.** The shell and the terminal can each send a SIGHUP as the terminal closes, so two come at nearly the same time for one closing. Were the later one a second signal, it would end the command while it lets go of what it has down.
 
