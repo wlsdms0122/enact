@@ -89,6 +89,25 @@ struct MacObservationTests {
         #expect(refusal?.refusesArgument == false)
     }
     
+    @Test("a window opened while the windows are read takes no number of one that stands in its place")
+    func leavesOutAWindowJustOpened() async throws {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 9, of: 1, title: "opened", elements: [stage.node("AXButton", identifier: "opened")])
+        stage.add(window: 7, of: 1, title: "there", elements: [stage.node("AXButton", identifier: "there")])
+        stage.server.removeAll { window in window.number == 9 }
+        let sut = stage.device()
+
+        // When
+        let windows = try await sut.run(ListWindowsOperator())
+        let elements = try await sut.run(DescribeUIOperator(window: 7))
+
+        // Then
+        #expect(windows.map(\.number) == [7])
+        #expect(windows.map(\.title) == ["there"])
+        #expect(elements.map(\.id) == ["there"])
+    }
+
     @Test("an element is placed from the corner of its window and told in Digit's words")
     func describesAWindow() async throws {
         // Given

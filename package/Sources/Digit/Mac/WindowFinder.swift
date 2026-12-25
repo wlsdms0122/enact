@@ -107,10 +107,11 @@ struct WindowFinder: Sendable {
     }
     
     // The window of the window server that accessibility gives as this one: by the number
-    // where macOS tells it, and by where it stands where it does not.
+    // where macOS tells it, and by where it stands where it does not. Nil for one that was
+    // opened after the window server was read.
     private func match(_ window: AccessibilityWindow, among own: [ServerWindow]) throws -> ServerWindow? {
-        if let number = window.number, let told = own.first(where: { candidate in candidate.number == number }) {
-            return told
+        if let number = window.number {
+            return own.first { candidate in candidate.number == number }
         }
         
         let standing = own.filter { candidate in candidate.frame == window.frame }
