@@ -19,13 +19,13 @@ The library grows as Digit grows: an operation of Digit that acts on a device or
 
 | operation | why no scenario writes it |
 |---|---|
-| `describe-ui`, `describe-screen` | `look` and `element_at` are the verbs over them ([ENACT-4](../ENACT-4/SPEC.md)) |
+| `describe-ui`, `describe-screen` | `look`, `look_at`, `element_at` and `element_in` are the verbs over them ([ENACT-15](../ENACT-15/SPEC.md)) |
 | `record-video`, `record-log` | `record` and `record_log` are the verbs over them ([ENACT-8](../ENACT-8/SPEC.md)) |
 | `stream-video`, `record-input` | watching is no step of a scenario |
 | `touch`, `key`, `button`, `release-input` | a scenario writes a gesture whole ([ENACT-13](../ENACT-13/SPEC.md#phases-are-not-verbs)) |
 | `session` | a run already holds its device |
 | `list-apps`, `app-container`, `app-groups` | they answer what is on this machine and not on the screen |
-| the device set, its power and its lock ([DIGIT-2](../../digit/DIGIT-2/SPEC.md)) | a run is given a device that is on, and holds it |
+| the device set, its power and its lock ([DIGIT-14](../../digit/DIGIT-14/SPEC.md)) | a run is given a device that is on, and holds it |
 
 ### A sentence is a verb
 
@@ -70,7 +70,7 @@ What a signature cannot say is a fact about a value, and the verb refuses it whe
 
 ### Failure
 
-A step fails with one of these kinds. The first two are [Digit's](../../digit/DIGIT-1/SPEC.md#failure).
+A step fails with one of these kinds. The first two are [Digit's](../../digit/DIGIT-13/SPEC.md#failure).
 
 | kind | what happened |
 |---|---|
@@ -92,7 +92,7 @@ A verb declares the kinds it may fail with, and the build refuses a scenario tha
 
 | procedure | kinds |
 |---|---|
-| a verb aimed by a snapshot: `tap`, `long_press`, `move_slider`, `swipe_on`, `drag_on`, `drag_toward`, `pinch` | `device_refused`, `argument_refused`, `reference_unfit` |
+| a verb aimed by a snapshot: `tap`, `long_press`, `move_slider`, `swipe_on`, `drag_on`, `drag_toward`, `pinch`, `click`, `double_click`, `right_click`, `scroll_by`, `perform_action` | `device_refused`, `argument_refused`, `reference_unfit` |
 | every other verb that acts on the device or reads it, `paste_text` and `clear_text` | `device_refused`, `argument_refused` |
 | `sleep`, `in_area`, `nearest` | `argument_refused` |
 | `record`, `record_log`, `repeat`, `wait_for`, `scroll_to` | anything, since they run what they are handed |
@@ -100,7 +100,7 @@ A verb declares the kinds it may fail with, and the build refuses a scenario tha
 
 ## Interactions
 
-What each verb takes is given in [ENACT-4](../ENACT-4/SPEC.md) to [ENACT-8](../ENACT-8/SPEC.md), [ENACT-13](../ENACT-13/SPEC.md) and [ENACT-14](../ENACT-14/SPEC.md).
+What each verb takes is given in [ENACT-5](../ENACT-5/SPEC.md) to [ENACT-8](../ENACT-8/SPEC.md) and [ENACT-13](../ENACT-13/SPEC.md) to [ENACT-16](../ENACT-16/SPEC.md).
 
 ## Alternatives considered
 

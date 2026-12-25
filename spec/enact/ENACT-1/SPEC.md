@@ -5,7 +5,7 @@ Release: 0.2.0
 
 ## Summary
 
-enact is two things, one built on the other. [Digit](../../digit/DIGIT-1/SPEC.md) gives a device's capabilities as they are. Enact gives what a scenario needs of them: verbs, a run and a record. This spec says what is Enact's to decide, so that where a new capability belongs is read off its role.
+enact is two things, one built on the other. [Digit](../../digit/DIGIT-13/SPEC.md) gives a device's capabilities as they are. Enact gives what a scenario needs of them: verbs, a run and a record. This spec says what is Enact's to decide, so that where a new capability belongs is read off its role.
 
 ## Motivation
 

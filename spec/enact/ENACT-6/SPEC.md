@@ -65,7 +65,7 @@ A scenario lays the ground its procedure stands on, enters text and answers what
 | `add_media` | `paths: Array<String>` | [`add-media`](../../digit/DIGIT-6/SPEC.md#media-and-trust) |
 | `add_certificate`, `add_root_certificate` | `path: String` | `add-certificate`, the second with `--root` |
 | `reset_keychain` | none | `reset-keychain` |
-| `is_app_accessibility_enabled` | none, returns `Bool` | [`app-accessibility`](../../digit/DIGIT-2/SPEC.md#application-accessibility) |
+| `is_app_accessibility_enabled` | none, returns `Bool` | [`app-accessibility`](../../digit/DIGIT-14/SPEC.md#application-accessibility) |
 | `enable_app_accessibility`, `disable_app_accessibility` | none | `set-app-accessibility` |
 
 `Enact.Coordinate` is a struct of `lat` and `lon`, each a `Double`.

@@ -61,7 +61,7 @@ Standard output holds the report and nothing else.
 |---|---|
 | 0 | the command did what it was asked. For `run`, the run completed, nothing failed, and the record `--report` asks for was written |
 | 1 | it did not: a run that failed, was aborted or was refused, or whose record could not be written, a scenario that does not read or build |
-| 64 | the command line itself does not read: an option it does not have, a file that is not there, a name with no search list. So does one that gives an operation what is [`argument_refused`](../../digit/DIGIT-1/SPEC.md#failure). A statement of a run that is refused so fails the run, which is 1 |
+| 64 | the command line itself does not read: an option it does not have, a file that is not there, a name with no search list. So does one that gives an operation what is [`argument_refused`](../../digit/DIGIT-13/SPEC.md#failure). A statement of a run that is refused so fails the run, which is 1 |
 
 The status of a run is this command's reading of the report, for a shell. The report judges nothing.
 

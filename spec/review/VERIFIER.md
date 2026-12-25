@@ -31,7 +31,7 @@ Read a spec at the sentence a finding cites, and further only as far as you need
 Decisions already made that settle a finding without the owner:
 
 - Digit gives raw capabilities, Enact gives what a scenario needs of them, and the context above is the user's ([ENACT-1](../enact/ENACT-1/SPEC.md)).
-- A raw capability is given in Digit's own words, never in the names or the bytes of the framework under it ([DIGIT-1](../digit/DIGIT-1/SPEC.md#its-own-words)).
+- A raw capability is given in Digit's own words, never in the names or the bytes of the framework under it ([DIGIT-13](../digit/DIGIT-13/SPEC.md#its-own-words)).
 - Every distinct sentence is a verb of its own ([ENACT-3](../enact/ENACT-3/SPEC.md#a-sentence-is-a-verb)).
 - Waiting for what an action led to is the scenario's and not part of the action ([ENACT-7](../enact/ENACT-7/SPEC.md)).
 - Whether typed text is the text a field should hold is the scenario's to judge ([DIGIT-5](../digit/DIGIT-5/SPEC.md#typing-text)).

@@ -23,12 +23,12 @@ A run is refused, and nothing of it is carried out, for the first of these that 
 | `inputs_rejected` | an input is unknown, missing, or does not spell its parameter's type |
 | `device_unavailable` | the device is not there, or it or its lock file cannot be opened |
 | `stop_unknown` | the scenario is not known to have a statement at the address a stop names |
-| `unsupported_device` | the scenario can ask the device for an operation it does not support |
+| `unsupported_device` | the scenario can ask the device for an operation it does not support, or for one in [a form](../ENACT-16/SPEC.md#the-device-a-verb-is-for) it does not |
 | `device_busy` | the device is held |
 
 What a scenario can ask of a device is read from everything the program can reach, and not only from what would certainly run. A verb that could not work if it were reached is a defect of the program whether or not this run arrives at it.
 
-A run holds [the lock of its device](../../digit/DIGIT-2/SPEC.md#holding-a-device) from its first statement to its last. A device that is held is reported and not waited for. It acts on the device through one [connection](../../digit/DIGIT-9/SPEC.md#what-is-down) from its first statement to its last, so a hardware keyboard a statement connected is the one later statements press their keys on, and is gone when the run ends.
+A run holds [the lock of its device](../../digit/DIGIT-14/SPEC.md#holding-a-device) from its first statement to its last. A device that is held is reported and not waited for. It acts on the device through one [connection](../../digit/DIGIT-9/SPEC.md#what-is-down) from its first statement to its last, so a hardware keyboard a statement connected is the one later statements press their keys on, and is gone when the run ends.
 
 ### Inputs
 
@@ -63,7 +63,7 @@ A run is given its device and a scenario does not name one. A scenario is given 
 
 A command of `enact device` acts on a device whether or not a run holds it, and what it does then lands in the middle of the run. Keeping the two apart is the caller's.
 
-An application's logged-in state is kept as a device: one logged in once and shut down is [cloned](../../digit/DIGIT-2/SPEC.md#the-device-set) for each run.
+An application's logged-in state is kept as a device: one logged in once and shut down is [cloned](../../digit/DIGIT-14/SPEC.md#the-device-set) for each run.
 
 ## Interactions
 

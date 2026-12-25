@@ -30,7 +30,7 @@ The status bar of the system is left out of the tree.
 
 ### What another process draws
 
-What another process draws inside the application, as the content of a web view, is not in the application's own tree. A read finds it by asking for the element at points 100 apart over the screen, and where any is found, over the screen again at points 20 apart. Each element found this way follows the application's own elements, in rows from the top, with none inside another. One smaller than the grid can be missed.
+On a simulator, what another process draws inside the application, as the content of a web view, is not in the application's own tree. A read finds it by asking for the element at points 100 apart over the screen, and where any is found, over the screen again at points 20 apart. Each element found this way follows the application's own elements, in rows from the top, with none inside another. One smaller than the grid can be missed.
 
 ### Commands
 
@@ -41,7 +41,7 @@ What another process draws inside the application, as the content of a web view,
 
 ## Interactions
 
-A read of the screen turns application accessibility on ([DIGIT-2](../DIGIT-2/SPEC.md#application-accessibility)).
+A read of the screen of a simulator turns application accessibility on ([DIGIT-14](../DIGIT-14/SPEC.md#application-accessibility)). How a window of a Mac is read is [DIGIT-15](../DIGIT-15/SPEC.md#reading-a-window).
 
 ## Alternatives considered
 

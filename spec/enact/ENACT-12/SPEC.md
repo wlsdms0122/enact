@@ -65,7 +65,7 @@ What a person meant by a run of inputs, as a few swipes and a tap that look for 
 
 ## Interactions
 
-Composing a scenario is Enact's and not Digit's, so `draft` stands beside `run` and not under `device`.
+Composing a scenario is Enact's and not Digit's, so `draft` stands beside `run` and not under `device`. It is given a simulator ([ENACT-16](../ENACT-16/SPEC.md#drafts)).
 
 ## Alternatives considered
 
