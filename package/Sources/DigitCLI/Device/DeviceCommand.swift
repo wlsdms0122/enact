@@ -33,6 +33,8 @@ extension DeviceCommand {
     package func run() async throws {
         if Self.isOperation { try await target.becomeResponsible() }
         
+        SignalWaiter.restoreDefaults()
+        
         let command = try reading(StandardInput())
         
         let device = try target.device()

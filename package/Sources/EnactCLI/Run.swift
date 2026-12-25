@@ -99,9 +99,8 @@ struct Run: AsyncParsableCommand {
         let stop = stopAt.map(StopPoint.after) ?? stopBefore.map(StopPoint.before)
         
         // A signal is held for the run to end by once there is a run. One that
-        // comes while the scenario is read from standard input ends the command,
-        // one started ignoring it as well.
-        for number in SignalWaiter.stopping { signal(number, SIG_DFL) }
+        // comes while the scenario is read from standard input ends the command.
+        SignalWaiter.restoreDefaults()
         
         let entry = try scenario.entry()
         let signals = SignalWaiter()

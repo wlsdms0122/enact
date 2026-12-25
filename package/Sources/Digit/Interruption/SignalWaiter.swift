@@ -55,6 +55,12 @@ public final class SignalWaiter: @unchecked Sendable {
     }
     
     // MARK: - Public
+    // Gives each signal its default action, which ends the process, in one started ignoring
+    // it as well.
+    public static func restoreDefaults() {
+        for number in stopping { signal(number, SIG_DFL) }
+    }
+    
     public func wait() async {
         await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
