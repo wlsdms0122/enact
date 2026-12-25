@@ -60,7 +60,7 @@ package struct SessionReader: Sendable {
                 
                 // The line in hand is waited for, and a second signal ends the
                 // process where that line does not end.
-                signals.disarm()
+                signals.disarm(endingAtNext: true)
                 answering.cancel()
             }
             defer {

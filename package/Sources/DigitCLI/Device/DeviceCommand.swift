@@ -43,7 +43,7 @@ extension DeviceCommand {
         let answer = try await command.answer(on: device) {
             await signals.wait()
             
-            if signals.hasArrived { signals.disarm() }
+            if signals.hasArrived { signals.disarm(endingAtNext: true) }
         }
         
         try command.show(answer)

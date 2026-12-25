@@ -16,6 +16,9 @@ struct CommandTests {
     // MARK: - Property
     private static let latin = Data([0x6E, 0x61, 0x6D, 0x65, 0x3A, 0x20, 0xE9])
     
+    // Starts a command as a script does one it leaves in the background.
+    private static let ignoringInterrupts = ["/bin/sh", "-c", #"trap "" INT; exec "$@""#, "sh"]
+    
     private let directory: URL
     private let sut = EnactCommand()
     
@@ -63,18 +66,27 @@ struct CommandTests {
     
     // Nobody reads the answers, so the line in hand does not end. No line is one of a command.
     @Test("a second signal ends a session that the first does not, and a hangup sent again is no second", arguments: [
-        [SIGINT, SIGINT],
-        [SIGTERM, SIGTERM],
-        [SIGHUP, SIGHUP, SIGTERM]
-    ])
-    func aSecondSignalEndsASession(_ signals: [Int32]) async throws {
+        ([], [SIGINT, SIGINT]),
+        ([], [SIGTERM, SIGTERM]),
+        ([], [SIGHUP, SIGHUP, SIGTERM]),
+        (Self.ignoringInterrupts, [SIGINT, SIGINT]),
+        (Self.ignoringInterrupts, [SIGINT, SIGTERM]),
+        (Self.ignoringInterrupts, [SIGTERM, SIGINT])
+    ] as [([String], [Int32])])
+    func aSecondSignalEndsASession(_ starter: [String], _ signals: [Int32]) async throws {
         defer { cleanUp() }
         
         // Given
         let lines = Data(String(repeating: "nonsense\n", count: 5_000).utf8)
         
         // When
-        let ended = try await sut.run(["device", "session", "--udid", "mac"], input: lines, signalled: signals, within: 10)
+        let ended = try await sut.run(
+            ["device", "session", "--udid", "mac"],
+            startedBy: starter,
+            input: lines,
+            signalled: signals,
+            within: 10
+        )
         
         // Then
         #expect(ended?.count == signals.count)

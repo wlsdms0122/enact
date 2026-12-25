@@ -26,7 +26,9 @@ public final class SignalWaiter: @unchecked Sendable {
     private let lock = NSLock()
     
     private var sources: [DispatchSourceSignal] = []
-    private var previous: [Int32: sig_t?] = [:]
+    // Each as its bits. In an optional of a handler SIG_IGN reads as nil, and a loop over
+    // the handlers ends at it.
+    private var previous: [Int32: UInt] = [:]
     private var arrived: (() -> Void)?
     private var received: Set<Int32> = []
     private var abandoned = false
@@ -46,7 +48,7 @@ public final class SignalWaiter: @unchecked Sendable {
         }
         
         for number in signals {
-            previous.updateValue(signal(number, SIG_IGN), forKey: number)
+            previous[number] = unsafeBitCast(signal(number, SIG_IGN), to: UInt.self)
         }
         
         lock.unlock()
@@ -82,9 +84,11 @@ public final class SignalWaiter: @unchecked Sendable {
         }
     }
     
-    // Gives the signals back, but for a hangup that arrived: a terminal that closes can send
-    // it more than once, and the next is no second asking to stop.
-    public func disarm() {
+    // Gives the signals back as they were, ignored where another waiter still holds them, or
+    // has the next end the process, one started ignoring them as well. A hangup that arrived
+    // stays ignored: a terminal that closes can send it more than once, and the next is no
+    // second asking to stop.
+    public func disarm(endingAtNext isEnding: Bool = false) {
         lock.lock()
         
         let sources = self.sources
@@ -97,7 +101,7 @@ public final class SignalWaiter: @unchecked Sendable {
         sources.forEach { $0.cancel() }
         
         for (number, handler) in previous {
-            signal(number, handler ?? SIG_DFL)
+            signal(number, isEnding ? SIG_DFL : unsafeBitCast(handler, to: sig_t?.self))
         }
     }
     
