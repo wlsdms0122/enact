@@ -28,9 +28,9 @@ A Mac is also used by a person while a program works on it. A program that moves
 
 The windows that are [shown](#a-window-that-is-shown) come first, from the front to the back, and the others after them, by their numbers from the least.
 
-**Note.** Not measured: whether accessibility gives a window that is on another Space.
+**Note.** On macOS 27.2.1 accessibility did not give a window that was on another Space, though macOS still knew its number. Once the person left the Space it was on, `list-windows` left it out, and to read it, picture it, send it input or have an element of it do an action was refused. The detail says that such a window may be on another Space. Not measured: whether it is given again, by the same number, once that Space is shown again.
 
-**Note.** Not measured: where the frame of a window on a second display comes out.
+**Note.** On macOS 27.2.1 windows on a second display, which reached further up than the main one and stood to its right, were read and given input, and every point of them was where it was meant. Not measured: what `frame` says of such a window.
 
 **Note.** On macOS 27.2.1 two windows of one application with one frame were told apart: each number gave its own window's elements, and a click went to its own window.
 
@@ -101,7 +101,7 @@ A window is shown where it is on a display's current Space, not minimized, and i
 
 While the Mac is locked, `list-windows`, every operation that takes a window and `choose-menu` are `device_refused`, and nothing is read or sent.
 
-**Note.** Only a minimized window was seen not to take the five. On macOS 27.2.1 a window whose application was hidden was listed, and an element of it did an action. Not measured: whether such a window, or one on another Space, would take the five.
+**Note.** Only a minimized window was seen not to take the five. On macOS 27.2.1 a window whose application was hidden was listed, and an element of it did an action. Not measured: whether such a window would take the five.
 
 **Note.** On macOS 27.2.1, while the Mac was locked, accessibility gave no window: the application itself stood where each window would, and again among its own children, so a read that followed the children would not have ended. A press sent to a window did not reach its application.
 
@@ -138,7 +138,7 @@ The fourth takes back what the first did, and is sent however the input ended, o
 
 **Note.** Between a look and what is sent after it the person's keys can still go elsewhere. What is sent then is one thing, as a character is, and not the rest of a text. Where they go and come back between two looks, it is not seen.
 
-**Note.** On macOS 27.2.1 Digit was told of another application in front as soon as its windows were, asked every 15 milliseconds. A long text stopped partway when the person came to its window, and when they left it, and went on when they went from one other application to another.
+**Note.** On macOS 27.2.1 Digit was told of another application in front as soon as its windows were, asked every 15 milliseconds. A long text stopped partway when the person came to its window, and when they left it, and went on when they went from one other application to another. One in a window that was behind stopped partway when the Mac was locked, and none of what was left came once it was unlocked.
 
 **Note.** Not measured: whether a key the person presses is lost where an application in front is told that another of its windows is key and then told back.
 
@@ -183,6 +183,7 @@ What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DI
 - **Telling an application in front that another of its windows is key, and then that the first is again.** What the person types in between would go to the wrong window.
 - **Going on with input after the person came to the window or left it.** What the person types there would be mixed with it. In a window that was left the application could drop the rest, and the operation would be answered as done.
 - **A picture of a window while the Mac is locked.** macOS gave one, of the window as it was then. Whoever locks a Mac takes what is on it to be out of sight.
+- **A picture of a window that accessibility does not give.** One might be had by the number alone, as of a window on another Space. Then a window could be pictured where it cannot be read, and what a caller saw in the picture it could neither find nor touch.
 - **Menus as elements of a window.** They are in none, and an application with no window has them too.
 
 ## Notes
