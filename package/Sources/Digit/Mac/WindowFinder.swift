@@ -29,10 +29,11 @@ struct WindowFinder: Sendable {
     func windows(of bundleID: String?) throws -> [Window] {
         let drawn = try drawn()
         let processes = bundleID.map { bundleID in Set(workspace.processes(of: bundleID).map(\.identifier)) }
+        let front = try workspace.frontProcess()
         let owners = Set(drawn.map(\.process)).filter { process in processes?.contains(process) ?? true }
         let found = try owners.flatMap { process in
             do {
-                return try windows(of: process, among: drawn)
+                return try windows(of: process, among: drawn, front: front)
             } catch is DigitError where bundleID == nil {
                 return []
             }
@@ -67,7 +68,7 @@ struct WindowFinder: Sendable {
         let drawn = try drawn()
         
         guard let process = drawn.first(where: { window in window.number == number })?.process,
-            let found = try windows(of: process, among: drawn).first(where: { window in window.number == number })
+            let found = try windows(of: process, among: drawn, front: workspace.frontProcess()).first(where: { window in window.number == number })
         else {
             throw DigitError.noSuchWindow(number)
         }
@@ -78,7 +79,7 @@ struct WindowFinder: Sendable {
     // Where the person's keys go now. The application is asked only while it is in front.
     func keyboard(of target: WindowTarget) throws -> FoundWindow.Keyboard {
         guard !server.isLocked else { return .locked }
-        guard try workspace.frontProcess == target.process else { return .elsewhere }
+        guard try workspace.frontProcess() == target.process else { return .elsewhere }
         
         return try window(target.window).keyboard
     }
@@ -90,16 +91,19 @@ struct WindowFinder: Sendable {
         return try server.windows()
     }
     
-    private func windows(of process: Int32, among drawn: [ServerWindow]) throws -> [FoundWindow] {
+    private func windows(
+        of process: Int32,
+        among drawn: [ServerWindow],
+        front: Int32
+    ) throws -> [FoundWindow] {
         let own = drawn.filter { window in window.process == process }
         let application = try accessibility.application(process)
-        let isInFront = try workspace.frontProcess == process
         
         return try application.windows.compactMap { window in
             guard let match = try match(window, among: own) else { return nil }
             
             let keyboard: FoundWindow.Keyboard =
-                if !isInFront { .elsewhere }
+                if front != process { .elsewhere }
                 else if !application.hasKeyWindow { .nowhere }
                 else if window.isKey { .here }
                 else { .inSibling }

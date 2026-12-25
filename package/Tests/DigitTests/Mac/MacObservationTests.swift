@@ -41,6 +41,21 @@ struct MacObservationTests {
         #expect(none.isEmpty)
     }
     
+    @Test("the windows are not told as none where macOS does not say which application is in front")
+    func refusesWithoutTheFront() async {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1)
+        stage.front = nil
+        let sut = stage.device()
+        
+        // When
+        let refusal = await #expect(throws: DigitError.self) { try await sut.run(ListWindowsOperator()) }
+        
+        // Then
+        #expect(refusal?.refusesArgument == false)
+    }
+    
     @Test("a window in JSON has the fields of the specification, without a bundle id or a title that is none")
     func encodesAWindow() throws {
         // Given

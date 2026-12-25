@@ -10,8 +10,6 @@ import Foundation
 
 struct MacWorkspace: Workspace {
     // MARK: - Property
-    var frontProcess: Int32? { get throws { try macPrivate.frontProcess() } }
-    
     private let macPrivate = MacPrivate()
     
     // MARK: - Initializer
@@ -26,6 +24,10 @@ struct MacWorkspace: Workspace {
     
     func bundleID(of process: Int32) -> String? {
         NSRunningApplication(processIdentifier: process)?.bundleIdentifier
+    }
+    
+    func frontProcess() throws -> Int32 {
+        try macPrivate.frontProcess()
     }
     
     func isRunning(_ process: Int32) -> Bool {

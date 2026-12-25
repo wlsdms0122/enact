@@ -92,7 +92,7 @@ struct MacPrivate: Sendable {
     
     // The process of the application in front, asked of the window server each time. What
     // `NSWorkspace` says changes only while a run loop runs, which a command has none of.
-    func frontProcess() throws -> Int32? {
+    func frontProcess() throws -> Int32 {
         let readFrontProcess = try function(Self.readFrontProcess, as: ReadFrontProcess.self)
         let readProcess = try function(Self.readProcess, as: ReadProcess.self)
         var serialNumber: (UInt32, UInt32) = (0, 0)
@@ -102,7 +102,11 @@ struct MacPrivate: Sendable {
             readFrontProcess(bytes.baseAddress!) == 0 && readProcess(bytes.baseAddress!, &process) == 0
         }
         
-        return isRead ? process : nil
+        guard isRead else {
+            throw DigitError.unreadableOutput(of: "the application in front", reason: "macOS did not say which it is")
+        }
+        
+        return process
     }
     
     // The number of the window an accessibility element is, nil where macOS does not say.

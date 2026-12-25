@@ -59,7 +59,7 @@ struct MacInputTests {
         // Given
         let stage = MacStage()
         stage.add(window: 7, of: 1, isKey: true)
-        stage.frontProcess = 1
+        stage.front = 1
         
         // When
         try await stage.device().run(ClickOperator(window: 7, at: Self.point))
@@ -76,10 +76,10 @@ struct MacInputTests {
         // Given
         let behind = MacStage()
         behind.add(window: 7, of: 1, isKey: true)
-        behind.frontProcess = 2
+        behind.front = 2
         let keyless = MacStage()
         keyless.add(window: 7, of: 1)
-        keyless.frontProcess = 1
+        keyless.front = 1
         
         for stage in [behind, keyless] {
             // When
@@ -102,7 +102,7 @@ struct MacInputTests {
         // Given
         let stage = MacStage()
         stage.add(window: 7, of: 1, isKey: true)
-        stage.frontProcess = 1
+        stage.front = 1
         let stroke = try Stroke(start: Point(x: 0, y: 10), end: Point(x: 40, y: 30), duration: 0.08)
         let button = { (phase: WindowEvent.ButtonPhase, x: Double, y: Double) in
             WindowEvent.button(.left, phase, at: Point(x: x, y: y), count: 1, modifiers: [])
@@ -150,7 +150,7 @@ struct MacInputTests {
         // Given
         let stage = MacStage()
         stage.add(window: 7, of: 1, isKey: true)
-        stage.frontProcess = 1
+        stage.front = 1
         
         // When
         try await stage.device().run(InsertTextOperator(window: 7, "a가\r\n\n\r\t"))
@@ -181,12 +181,12 @@ struct MacInputTests {
         let stage = MacStage()
         stage.add(window: 7, of: 1, isKey: key == 7)
         stage.add(window: 8, of: 1)
-        stage.frontProcess = front
+        stage.front = front
         stage.reaction = { [unowned stage] event in
             guard event == .text("b", isDown: false) else { return }
             
             stage.makeKey(nextKey, of: 1)
-            stage.frontProcess = nextFront
+            stage.front = nextFront
         }
         let sut = stage.device()
         
@@ -206,7 +206,7 @@ struct MacInputTests {
         // Given
         let stage = MacStage()
         stage.add(window: 7, of: 1)
-        stage.frontProcess = 2
+        stage.front = 2
         stage.reaction = { [unowned stage] event in
             if event == .text("a", isDown: false) { stage.isLocked = true }
         }
@@ -228,11 +228,11 @@ struct MacInputTests {
         // Given
         let stage = MacStage()
         stage.add(window: 7, of: 1)
-        stage.frontProcess = 2
+        stage.front = 2
         stage.reaction = { [unowned stage] event in
             switch event {
             case .button(_, .dragged, _, _, _): stage.bringForward(1, keyWindow: 7)
-            case .modifier(_, isDown: false, _): stage.frontProcess = 2
+            case .modifier(_, isDown: false, _): stage.front = 2
             default: break
             }
         }
@@ -245,7 +245,7 @@ struct MacInputTests {
         }
         
         // Then
-        #expect(stage.frontProcess == 2)
+        #expect(stage.front == 2)
         #expect(stage.sent.suffix(3) == [
             .button(.left, .dragged, at: Point(x: 10, y: 0), count: 1, modifiers: [.option]),
             .button(.left, .up, at: Point(x: 10, y: 0), count: 1, modifiers: [.option]),
@@ -259,7 +259,7 @@ struct MacInputTests {
         let stage = MacStage()
         stage.add(window: 7, of: 1)
         stage.add(window: 8, of: 1)
-        stage.frontProcess = 2
+        stage.front = 2
         stage.reaction = { [unowned stage] event in
             if case .button(_, .up, _, _, _) = event { stage.bringForward(1, keyWindow: 8) }
         }
@@ -278,7 +278,7 @@ struct MacInputTests {
         // Given
         let stage = MacStage()
         stage.add(window: 7, of: 1)
-        stage.frontProcess = 2
+        stage.front = 2
         stage.reaction = { [unowned stage] event in
             if event == .text("a", isDown: false) { stage.bringForward(1, keyWindow: 7) }
         }
@@ -295,7 +295,7 @@ struct MacInputTests {
         // Given
         let stage = MacStage()
         stage.add(window: 7, of: 1)
-        stage.frontProcess = 1
+        stage.front = 1
         stage.reaction = { [unowned stage] event in
             if event == .keyWindow(true) { stage.makeKey(7, of: 1) }
         }
@@ -314,7 +314,7 @@ struct MacInputTests {
         // Given
         let stage = MacStage()
         stage.add(window: 7, of: 1, isKey: true)
-        stage.frontProcess = 1
+        stage.front = 1
         stage.reaction = { [unowned stage] event in
             guard case .key(_, isDown: true, _) = event else { return }
             
@@ -335,7 +335,7 @@ struct MacInputTests {
     }
     
     @Test("a window that takes no input is refused, and is sent nothing", arguments: [
-        "locked", "minimized", "elsewhere", "sibling", "function"
+        "locked", "minimized", "elsewhere", "sibling", "function", "front"
     ])
     func refusesAWindow(_ reason: String) async {
         // Given
@@ -346,8 +346,10 @@ struct MacInputTests {
         
         if reason == "sibling" {
             stage.add(window: 8, of: 1, isKey: true)
-            stage.frontProcess = 1
+            stage.front = 1
         }
+        
+        if reason == "front" { stage.front = nil }
         
         let sut = stage.device()
         

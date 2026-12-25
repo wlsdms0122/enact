@@ -88,7 +88,7 @@ struct MacApplicationTests {
     func statesTheLatest(_ front: Int32, _ expected: AppState) async throws {
         // Given
         let stage = stage()
-        stage.frontProcess = front
+        stage.front = front
         
         // When / Then
         #expect(try await stage.device().run(AppStateOperator(bundleID: "com.one")) == expected)

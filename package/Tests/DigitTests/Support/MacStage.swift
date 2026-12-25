@@ -19,7 +19,8 @@ final class MacStage: @unchecked Sendable {
     var applications: [Int32: AccessibilityApplication] = [:]
     var menuBars: [Int32: AccessibilityNode] = [:]
     var permitted: Set<Permission> = Set(Permission.allCases)
-    var frontProcess: Int32?
+    // The process of the application in front, nil where macOS does not say.
+    var front: Int32? = 0
     var processes: [String: [RunningProcess]] = [:]
     var locations: [String: URL] = [:]
     // The processes that do not quit when they are asked to.
@@ -89,7 +90,7 @@ final class MacStage: @unchecked Sendable {
     
     // Has the application be in front with this as its key window.
     func bringForward(_ process: Int32, keyWindow number: Int) {
-        frontProcess = process
+        front = process
         makeKey(number, of: process)
     }
     
@@ -180,6 +181,12 @@ extension MacStage: Workspace {
     
     func bundleID(of process: Int32) -> String? {
         processes.first { _, running in running.contains { one in one.identifier == process } }?.key
+    }
+    
+    func frontProcess() throws -> Int32 {
+        guard let front else { throw DigitError.unreadableOutput(of: "the application in front", reason: "stub") }
+        
+        return front
     }
     
     func isRunning(_ process: Int32) -> Bool {
