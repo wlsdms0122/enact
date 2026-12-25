@@ -12,7 +12,8 @@ import Warp
 
 // Runs a built scenario on one device and reports what it did. Before the
 // first statement it refuses a stop no statement answers to, a device that
-// does none of what the scenario can ask, and a device another run holds.
+// does none of what the scenario can ask, a permission it does not have for it,
+// and a device another run holds.
 struct ScenarioRunner: Sendable {
     // MARK: - Property
     let vocabulary: EnactVocabulary
@@ -72,7 +73,11 @@ struct ScenarioRunner: Sendable {
                 return journal.refuse(.stopUnknown, unknownStop(stop, at: address, in: statements, of: scenario))
             }
             
-            return unsupported.map { detail in journal.refuse(.unsupportedDevice, detail) }
+            if let unsupported { return journal.refuse(.unsupportedDevice, unsupported) }
+            
+            let missing = device.missingPermissions(for: Set(asked.keys.map(\.operation)))
+            
+            return missing.isEmpty ? nil : journal.refuse(.permissionMissing, "\(DigitError.permissionMissing(missing))")
         }
         
         do {
@@ -181,7 +186,11 @@ struct ScenarioRunner: Sendable {
         journal.bound(
             at: address,
             before: stop?.before ?? false,
-            evidence: { address in await evidence(at: address, in: environment) },
+            witness: {
+                let given = environment.windows.count
+                
+                return { address in await evidence(at: address, in: environment, since: given) }
+            },
             discard: keepsCaughtEvidence ? nil : Self.remove
         ) {
             running.cancel()
@@ -234,14 +243,21 @@ struct ScenarioRunner: Sendable {
     
     // What the screen showed when a statement failed: a screenshot, and the
     // look a scenario would have read with a summary of it, each in the out dir
-    // under the statement's address.
-    private func evidence(at address: String, in environment: EnactEnvironment) async -> StepReport.Evidence? {
+    // under the statement's address. On a Mac it is of the last window a verb of the
+    // statement was given, more than the count there was as the statement started.
+    private func evidence(
+        at address: String,
+        in environment: EnactEnvironment,
+        since given: Int
+    ) async -> StepReport.Evidence? {
+        let window = environment.windows.last(since: given)
+        
         let stem = "failed-" + address.replacingOccurrences(of: "/", with: "-")
         var screenshot: String?
         var written: String?
         var seen: Look?
         
-        if let image = try? await environment.device.run(ScreenshotOperator(format: .png)) {
+        if let image = try? await environment.device.run(ScreenshotOperator(window: window?.number, format: .png)) {
             screenshot = try? await environment.outputDirectory.write(stem, ext: "png") { destination in
                 try image.write(to: destination)
                 
@@ -249,11 +265,11 @@ struct ScenarioRunner: Sendable {
             }
         }
         
-        let screen = try? await environment.device.run(DescribeScreenOperator())
-        let tree = try? await environment.device.run(DescribeUIOperator())
+        let screen = try? await environment.device.run(DescribeScreenOperator(window: window?.number))
+        let tree = try? await environment.device.run(DescribeUIOperator(window: window?.number))
         
         if let screen, let tree {
-            let look = Look(screen: screen, tree: tree)
+            let look = Look(screen: screen, tree: tree, window: window)
             let encoder = JSONEncoder()
             
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

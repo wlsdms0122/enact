@@ -30,6 +30,7 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         let trace: Trace
         let round: Int?
         let chargeMark: Int
+        let evidence: Evidence?
         let began = Date()
         var children: [StepReport] = []
         var rounds: [Int: [StepReport]] = [:]
@@ -70,6 +71,8 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
     
     public typealias Sink = @Sendable (Event) -> Void
     typealias Evidence = @Sendable (String) async -> StepReport.Evidence?
+    // Asked as each statement starts, for what takes the evidence of that one.
+    typealias Witness = @Sendable () -> Evidence
     typealias Discard = @Sendable ([String]) -> Void
     
     // MARK: - Property
@@ -83,7 +86,7 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
     private let enums: Set<Warp.Name>
     private let sink: Sink?
     private let lock = NSLock()
-    private var evidence: Evidence?
+    private var witness: Witness?
     private var discard: Discard?
     private var stopAt: StatementAddress?
     private var stopsBefore = false
@@ -131,7 +134,8 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
                     address: address,
                     trace: trace,
                     round: round(of: trace, under: parent?.trace),
-                    chargeMark: charged.count
+                    chargeMark: charged.count,
+                    evidence: witness?()
                 )
             )
         }
@@ -150,7 +154,7 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
     
     public func statementFailed(at trace: Trace, error: any Error) async {
         let failure = StepFailure(failing: error)
-        var blamed: String?
+        var blamed: (address: String, evidence: Evidence)?
         
         recording {
             guard isScenarios(trace), settle(to: trace), !open.isEmpty else { return }
@@ -172,18 +176,18 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
             
             if innermost { charged.append(address) }
             
-            guard innermost, failure.kind != .interrupted, evidence != nil else {
+            guard innermost, failure.kind != .interrupted, let evidence = open[last].evidence else {
                 file(open.removeLast())
                 
                 return
             }
             
-            blamed = address
+            blamed = (address: address, evidence: evidence)
         }
         
         guard let blamed else { return }
         
-        let found = await evidence?(blamed)
+        let found = await blamed.evidence(blamed.address)
         
         lock.withLock {
             guard let top = open.last, top.trace == trace else { return }
@@ -227,14 +231,14 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
     func bound(
         at address: StatementAddress?,
         before: Bool,
-        evidence: Evidence?,
+        witness: Witness?,
         discard: Discard? = nil,
         _ stop: @escaping @Sendable () -> Void
     ) {
         lock.withLock {
             self.stopAt = address
             self.stopsBefore = before
-            self.evidence = evidence
+            self.witness = witness
             self.discard = discard
             self.onStop = stop
         }
