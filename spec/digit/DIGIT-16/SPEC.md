@@ -1,0 +1,51 @@
+# DIGIT-16: The pointer
+
+Status: draft
+
+## Summary
+
+The pointer of a Mac clicks a window with one of its buttons, drags with one held, and scrolls. Each is a whole operation at points of the window, and the pointer the person sees stays where it is.
+
+## Motivation
+
+The gestures of [DIGIT-4](../DIGIT-4/SPEC.md) are a finger's. A finger has no second button, no count of clicks and no wheel, and one that moves across content scrolls it, where a pointer that moves with its button held selects text, moves a thing or resizes one. To open a context menu, select a word by a double click or extend a selection with shift there is no gesture to send, and a `drag` that meant one thing on one device and another on the next would be no word at all.
+
+## Rules
+
+### Operations
+
+| command | what it does | where left out |
+|---|---|---|
+| `click --udid <udid> --window <number> --point <x,y> [--button <button>] [--count <count>] [--modifier <modifier>]...` | presses a button and lets it go at the point, `count` times in a row, as one click, a double click or a triple click | `left`, 1 |
+| `drag-pointer --udid <udid> --window <number> --from <x,y> --to <x,y> [--duration <seconds>] [--button <button>] [--modifier <modifier>]...` | presses a button at one point, moves in a straight line at one speed to the other over the duration, and lets the button go there | 0.5, `left` |
+| `scroll --udid <udid> --window <number> --point <x,y> --by <dx,dy>` | turns the wheel over the point | |
+
+- A button is `left`, `right` or `middle`. A count is 1, 2 or 3.
+- A modifier is [one of the four](../DIGIT-5/SPEC.md#naming-a-key), held from before the first press until after the last release.
+- `dx` and `dy` are whole points, each from -10,000 to 10,000 and not both 0. A positive `dy` asks for what is below what is shown, and a positive `dx` for what is to its right, whichever way the person has set scrolling to go.
+- Every point is in the window: from 0 up to its width and its height, which are off it. The two ends of a drag differ. Its duration is bounded as [a gesture's](../DIGIT-4/SPEC.md#gestures) is.
+
+What breaks any of these is `argument_refused`, and nothing is sent.
+
+What is at the points is not read, and nothing is refused for it. An operation is answered once all of it is sent.
+
+### What is down
+
+A button of the pointer is kept as [what is down](../DIGIT-9/SPEC.md#what-is-down) is. It is let go of however the operation that pressed it ends, at the last point it was sent, and an operation of the pointer is `argument_refused` while another of its connection is not done.
+
+## Interactions
+
+A window has to be shown to take any of these, and is told that it is key around them ([DIGIT-15](../DIGIT-15/SPEC.md#a-window-that-is-shown)).
+
+## Alternatives considered
+
+- **`tap`, `drag` and `swipe` for the pointer.** A drag of a finger leaves content where the stroke did, and one of the pointer mostly moves no content. One name would be two operations, and a caller could not tell from what a device supports which it would get.
+- **Moving the pointer over a place without a press.** No way was found that an application takes as the pointer resting over it while the pointer stays where it is. A caller would be told it was done, and nothing would show.
+- **The button held in phases**, as [a finger](../DIGIT-9/SPEC.md#phases) can be. A window is told that it is key only while an operation on it goes on, so a button left down between two would be down in a window that is no longer key.
+- **How far to scroll in lines or notches.** How much one is belongs to the person's settings and to each application.
+
+## Notes
+
+**Note.** How far content moves for a `scroll` is the application's. It may stop at an end, or move by whole rows.
+
+**Note.** On macOS 27.2 a web page that was sent a drag was told of no held button while the pointer moved. A page that asks which buttons are held during a move, as one that draws may, can take the drag for none.
