@@ -101,17 +101,21 @@ An application answers some input only in its key window, the one it takes as ha
 3. the input;
 4. that the window is no longer key.
 
-The fourth is sent however the input ended, unless the person's keys have come to go to the application since the first. Which of its windows is key is then no longer what Digit told it, and it is told nothing more. All of it goes to that application alone.
+All of it goes to that application alone.
 
 Where another window of the application in front is its key window, the person's keys go to that one, and to tell the application otherwise would take them away. The five are then `device_refused`, and nothing is sent.
 
-A person can come to the application while an operation goes on. So where the person's keys go is looked at again before each thing that is sent, but for what only lets go of something that is down. Once they go to another window of the application, what is down is let go of, nothing more is sent, and the operation is `device_refused`. The detail of a failure that comes after part of the input was sent says that it was.
+Input is sent only while the person's keys go where they went when the operation started: to the window, to its application with no key window, or to another application. Once they go anywhere else, what is down is let go of, nothing more is sent, and the operation is `device_refused`. That the window became key by the first of the four is no such change, and that the Mac was locked is one. It is looked at before each thing that is sent, but for what only lets go of something that is down. Where any of the third was sent before a failure, the detail says that part of the input was.
+
+The fourth takes back what the first did, and is sent however the input ended, on a Mac that was locked meanwhile as well. It is not sent once the person's keys have come to the application from another, or to another of its windows: which window is key is then the person's doing.
 
 **Note.** Whoever is refused so and asks for the whole input again gives the first part of it twice. The window says what it took.
 
+**Note.** An application that comes to the front by itself in answer to a press takes the person's keys there, and what is left of the input is not sent.
+
 **Note.** What only lets go is sent without a look because the input itself may have moved the person's keys, as Command-N does with the window it opens, and was then done as asked.
 
-**Note.** Between a look and what is sent after it a person can still come. What reaches the other window then is one thing, as a character is, and not the rest of a text.
+**Note.** Between a look and what is sent after it the person's keys can still go elsewhere. What is sent then is one thing, as a character is, and not the rest of a text. Where they go and come back between two looks, it is not seen.
 
 **Note.** Not measured: how soon Digit is told that another application has come to the front.
 
@@ -154,6 +158,7 @@ What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DI
 - **Bringing a window forward before input.** It is `activate-app` for whoever wants it. Built into every input it could not be left out.
 - **Ending an application at once, as a simulator does.** What a person has not saved in it would be gone.
 - **Telling an application in front that another of its windows is key, and then that the first is again.** What the person types in between would go to the wrong window.
+- **Going on with input after the person came to the window or left it.** What the person types there would be mixed with it. In a window that was left the application could drop the rest, and the operation would be answered as done.
 - **A picture of a window while the Mac is locked.** macOS gave one, of the window as it was then. Whoever locks a Mac takes what is on it to be out of sight.
 - **Menus as elements of a window.** They are in none, and an application with no window has them too.
 
