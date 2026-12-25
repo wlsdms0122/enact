@@ -76,7 +76,8 @@ final class MacStage: @unchecked Sendable {
             frame: frame,
             isMinimized: isMinimized,
             isKey: isKey,
-            elements: { elements }
+            elements: { elements },
+            hasSheet: { elements.contains { element in element.role == "AXSheet" } }
         )
         
         server.append(ServerWindow(number: number, process: process, frame: frame, isShown: isShown))
@@ -102,7 +103,8 @@ final class MacStage: @unchecked Sendable {
                         frame: window.frame,
                         isMinimized: window.isMinimized,
                         isKey: window.number == number,
-                        elements: window.elements
+                        elements: window.elements,
+                        hasSheet: window.hasSheet
                     )
                 },
                 hasKeyWindow: true

@@ -393,6 +393,35 @@ struct MacInputTests {
         #expect(stage.sent.isEmpty)
     }
     
+    @Test("the pointer is refused in a window with a sheet on it, and an action reaches what is in the sheet")
+    func aSheetTakesNoPointer() async throws {
+        // Given
+        let stage = MacStage()
+        let frame = Element.Frame(x: 100, y: 50, width: 100, height: 100)
+        let close = stage.node("AXButton", identifier: "close", frame: frame, actions: ["AXPress"])
+        stage.add(window: 7, of: 1, elements: [
+            stage.node("AXSheet", frame: frame, children: [close]),
+            stage.node("AXButton", identifier: "under", frame: frame, actions: ["AXPress"])
+        ])
+        let sut = stage.device()
+        
+        // When
+        let refusals = [
+            await #expect(throws: DigitError.self) { try await sut.run(ClickOperator(window: 7, at: Self.point)) },
+            await #expect(throws: DigitError.self) {
+                try await sut.run(DragPointerOperator(window: 7, Stroke(start: Self.point, end: Point(x: 0, y: 0), duration: 1)))
+            },
+            await #expect(throws: DigitError.self) { try await sut.run(ScrollOperator(window: 7, at: Self.point, dx: 0, dy: 1)) }
+        ]
+        try await sut.run(PerformActionOperator(window: 7, at: Self.point, action: "press"))
+        
+        // Then
+        #expect(refusals.allSatisfy { refusal in refusal?.refusesArgument == false })
+        #expect(refusals.allSatisfy { refusal in refusal?.description.contains("perform-action") == true })
+        #expect(stage.sent.isEmpty)
+        #expect(stage.performed == ["close AXPress"])
+    }
+    
     @Test("an item of an open menu is pressed off the window, and nothing under the menu is in its place")
     func pressesAnItemOfAMenu() async throws {
         // Given

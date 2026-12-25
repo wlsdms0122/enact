@@ -32,26 +32,19 @@ struct MacInput {
     // MARK: - Public
     // MARK: - Private
     private func click(_ operation: ClickOperator) async throws {
-        let window = try shown(operation.window)
-        
-        try window.refuseOutside(operation.point)
+        let window = try pointed(operation.window, at: operation.point)
         
         try await send(to: window) { sequence in sequence.click(operation) }
     }
     
     private func dragPointer(_ operation: DragPointerOperator) async throws {
-        let window = try shown(operation.window)
-        
-        try window.refuseOutside(operation.stroke.start)
-        try window.refuseOutside(operation.stroke.end)
+        let window = try pointed(operation.window, at: operation.stroke.start, operation.stroke.end)
         
         try await send(to: window) { sequence in sequence.drag(operation) }
     }
     
     private func scroll(_ operation: ScrollOperator) async throws {
-        let window = try shown(operation.window)
-        
-        try window.refuseOutside(operation.point)
+        let window = try pointed(operation.window, at: operation.point)
         
         try await send(to: window) { sequence in sequence.scroll(operation) }
     }
@@ -91,6 +84,23 @@ struct MacInput {
         try await input.send(events(InputSequence(isKey: window.keyboard == .here)), to: window) { [finder] in
             try finder.keyboard(of: window.target)
         }
+    }
+    
+    // The window, where it takes input of the pointer at the points. A sheet is a window of
+    // its own to macOS, so the pointer sent to the one it is on does not reach it.
+    private func pointed(_ number: Int, at points: Point...) throws -> FoundWindow {
+        let window = try shown(number)
+        
+        for point in points { try window.refuseOutside(point) }
+        
+        guard try !window.hasSheet() else {
+            throw DigitError.windowRefused(
+                number,
+                reason: "a sheet is on it, which the pointer does not reach. perform-action does what is in the sheet"
+            )
+        }
+        
+        return window
     }
     
     // The window, where it takes input that is sent to it.

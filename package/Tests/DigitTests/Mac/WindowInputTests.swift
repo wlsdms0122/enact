@@ -70,7 +70,8 @@ struct WindowInputTests {
             isMinimized: false,
             isShown: true,
             keyboard: keyboard,
-            elements: { [] }
+            elements: { [] },
+            hasSheet: { false }
         )
     }
     

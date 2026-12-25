@@ -27,6 +27,7 @@ struct FoundWindow: Sendable {
     let isShown: Bool
     let keyboard: Keyboard
     let elements: @Sendable () throws -> [AccessibilityNode]
+    let hasSheet: @Sendable () throws -> Bool
     
     var target: WindowTarget {
         WindowTarget(process: process, window: number, origin: Point(x: frame.x, y: frame.y))

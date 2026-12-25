@@ -62,7 +62,12 @@ struct MacAccessibility: AccessibilityProvider {
             ),
             isMinimized: try value(kAXMinimizedAttribute, of: window) as? Bool ?? false,
             isKey: key.map { key in CFEqual(key, window) } ?? false,
-            elements: { try node(reference.element, inside: [])?.children ?? [] }
+            elements: { try node(reference.element, inside: [])?.children ?? [] },
+            hasSheet: {
+                let children = try value(kAXChildrenAttribute, of: reference.element) as? [AXUIElement] ?? []
+                
+                return try children.contains { child in text(try value(kAXRoleAttribute, of: child)) == kAXSheetRole }
+            }
         )
     }
     

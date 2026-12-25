@@ -112,7 +112,8 @@ struct WindowFinder: Sendable {
                 isMinimized: window.isMinimized,
                 isShown: match.isShown && !window.isMinimized,
                 keyboard: keyboard,
-                elements: window.elements
+                elements: window.elements,
+                hasSheet: window.hasSheet
             )
         }
     }

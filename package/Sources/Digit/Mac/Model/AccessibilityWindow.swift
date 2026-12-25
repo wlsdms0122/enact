@@ -18,6 +18,8 @@ struct AccessibilityWindow: Sendable {
     let isKey: Bool
     // Reads what is inside the window.
     let elements: @Sendable () throws -> [AccessibilityNode]
+    // Reads whether a sheet is on it, which is far cheaper than what is inside.
+    let hasSheet: @Sendable () throws -> Bool
     
     // MARK: - Initializer
     // MARK: - Public
