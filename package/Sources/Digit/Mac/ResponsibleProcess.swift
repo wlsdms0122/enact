@@ -13,7 +13,7 @@ import Foundation
 public struct ResponsibleProcess {
     // Puts a program in the place of this process, which is then responsible for itself. It
     // returns only by throwing.
-    typealias Replace = (_ program: String, _ arguments: [String], _ environment: [String: String]) throws -> Void
+    typealias Replace = @MainActor (_ program: String, _ arguments: [String], _ environment: [String: String]) throws -> Void
     
     // MARK: - Property
     // Holds the process that has been replaced already, which keeps its number through it.
@@ -43,6 +43,11 @@ public struct ResponsibleProcess {
     // Starts the program again in this process, or does nothing where it has been. What
     // standard input still holds, the signals and the exit status stay this process's.
     // Nothing may have been read from standard input before it.
+    //
+    // The program starts with the signals blocked that the calling thread blocks. The main
+    // thread's are the ones this process was started with, and a thread that runs tasks
+    // blocks more.
+    @MainActor
     public func become(
         program: String? = Bundle.main.executablePath,
         arguments: [String] = CommandLine.arguments
@@ -57,6 +62,7 @@ public struct ResponsibleProcess {
     }
     
     // MARK: - Private
+    @MainActor
     private static func replaceProcess(
         _ program: String,
         _ arguments: [String],

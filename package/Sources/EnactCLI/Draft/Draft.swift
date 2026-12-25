@@ -149,7 +149,7 @@ struct Draft: AsyncParsableCommand {
         var draft = ScenarioDraft(for: file)
         var input = RecordedInput()
         let (events, received) = AsyncStream<(event: InputEvent, told: Date)>.makeStream()
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         save(draft, to: file)

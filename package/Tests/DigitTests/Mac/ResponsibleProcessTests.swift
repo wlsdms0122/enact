@@ -9,6 +9,7 @@ import Foundation
 import Testing
 @testable import Digit
 
+@MainActor
 @Suite("A program that acts on the Mac is started once more, responsible for itself")
 struct ResponsibleProcessTests {
     private final class Replacement {

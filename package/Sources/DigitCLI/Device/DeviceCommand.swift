@@ -31,12 +31,12 @@ extension DeviceCommand {
     }
     
     package func run() async throws {
-        if Self.isOperation { try target.becomeResponsible() }
+        if Self.isOperation { try await target.becomeResponsible() }
         
         let command = try reading(StandardInput())
         
         let device = try target.device()
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         // A second signal ends the process where the operation does not end.

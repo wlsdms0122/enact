@@ -93,7 +93,7 @@ struct Run: AsyncParsableCommand {
     }
     
     func run() async throws {
-        try DeviceOption.becomeResponsible(for: udid)
+        try await DeviceOption.becomeResponsible(for: udid)
         
         let inputs = try Self.read(inputs)
         let stop = stopAt.map(StopPoint.after) ?? stopBefore.map(StopPoint.before)
@@ -101,7 +101,7 @@ struct Run: AsyncParsableCommand {
         // A signal is held for the run to end by once there is a run. One that
         // comes while the scenario is read from standard input ends the command.
         let entry = try scenario.entry()
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         var events: Journal.Sink?

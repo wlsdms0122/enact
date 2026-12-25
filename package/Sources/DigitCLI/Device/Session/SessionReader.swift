@@ -8,9 +8,9 @@
 import Digit
 import Foundation
 
-// Hands a session's lines over one at a time until standard input ends, an
-// interrupt or a termination signal arrives, or whoever reads the answers is
-// gone, and lets go of what the lines left down on the device.
+// Hands a session's lines over one at a time until standard input ends, a
+// signal that stops a command arrives, or whoever reads the answers is gone,
+// and lets go of what the lines left down on the device.
 package struct SessionReader: Sendable {
     // MARK: - Property
     // MARK: - Initializer
@@ -23,7 +23,7 @@ package struct SessionReader: Sendable {
         on device: Device,
         _ body: @escaping @Sendable (Data) async throws -> Void
     ) async throws {
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         try await device.releasingInput {

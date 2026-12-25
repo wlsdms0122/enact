@@ -47,15 +47,60 @@ struct CommandTests {
         #expect((report["detail"] as? String)?.hasPrefix("\(named): ") == true)
     }
     
-    @Test("a signal ends a run still reading its scenario from standard input", arguments: [SIGINT, SIGTERM])
-    func aSignalEndsTheReading(_ signal: Int32) async throws {
+    @Test(
+        "a signal ends a run still reading its scenario from standard input, whichever device it is for",
+        arguments: [SIGINT, SIGTERM, SIGHUP], ["booted", "mac"]
+    )
+    func aSignalEndsTheReading(_ signal: Int32, _ udid: String) async throws {
         defer { cleanUp() }
         
         // When
-        let ended = try await sut.run(["run", "-"], signalled: signal, within: 10)
+        let ended = try await sut.run(["run", "-", "--udid", udid], signalled: [signal], within: 10)
         
         // Then
-        #expect(ended == .uncaughtSignal)
+        #expect(ended?.reason == .uncaughtSignal)
+    }
+    
+    // Nobody reads the answers, so the line in hand does not end. No line is one of a command.
+    @Test("a second signal ends a session that the first does not, and a hangup sent again is no second", arguments: [
+        [SIGINT, SIGINT],
+        [SIGTERM, SIGTERM],
+        [SIGHUP, SIGHUP, SIGTERM]
+    ])
+    func aSecondSignalEndsASession(_ signals: [Int32]) async throws {
+        defer { cleanUp() }
+        
+        // Given
+        let lines = Data(String(repeating: "nonsense\n", count: 5_000).utf8)
+        
+        // When
+        let ended = try await sut.run(["device", "session", "--udid", "mac"], input: lines, signalled: signals, within: 10)
+        
+        // Then
+        #expect(ended?.count == signals.count)
+        #expect(ended?.reason == .uncaughtSignal)
+    }
+    
+    @Test("a hangup ends a session as an interrupt does, but for one started to outlive its terminal", arguments: [
+        ([], [SIGINT], 1),
+        ([], [SIGHUP, SIGINT], 1),
+        (["/usr/bin/nohup"], [SIGHUP, SIGINT], 2)
+    ] as [([String], [Int32], Int)])
+    func aHangupEndsASession(_ starter: [String], _ signals: [Int32], _ count: Int) async throws {
+        defer { cleanUp() }
+        
+        // When
+        let ended = try await sut.run(
+            ["device", "session", "--udid", "mac"],
+            startedBy: starter,
+            input: Data("nonsense\n".utf8),
+            signalled: signals,
+            within: 10
+        )
+        
+        // Then
+        #expect(ended?.count == count)
+        #expect(ended?.reason == .exit)
     }
     
     @Test("a record that cannot be written is told in the report, and the stream stays one JSON object a line")

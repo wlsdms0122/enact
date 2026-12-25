@@ -162,7 +162,7 @@ public struct Device: @unchecked Sendable {
         stoppingWhenLost: Bool,
         while running: @escaping @Sendable () async throws -> Work
     ) async throws -> Recorded<Work> {
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         let recording: Recording
