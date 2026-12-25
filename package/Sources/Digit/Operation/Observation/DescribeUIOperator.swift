@@ -7,16 +7,20 @@
 
 import Foundation
 
-public struct DescribeUIOperator: Operator {
+public struct DescribeUIOperator: WindowedOperator {
     public typealias Result = [Element]
     
     // MARK: - Property
     public static let operation = Operation.describeUI
     
+    public let window: Int?
     public let point: Point?
     
     // MARK: - Initializer
-    public init(at point: Point? = nil) { self.point = point }
+    public init(window: Int? = nil, at point: Point? = nil) {
+        self.window = window
+        self.point = point
+    }
     
     // MARK: - Public
     // MARK: - Private

@@ -37,10 +37,24 @@ public struct Device: @unchecked Sendable {
         return supported
     }
     
+    // The permissions any of the operations needs and this program does not have now. It
+    // asks the person for none.
+    public func missingPermissions(for operations: Set<Operation>) -> [Permission] {
+        let missing = Set(operations.flatMap(backend.missingPermissions))
+        
+        return Permission.allCases.filter(missing.contains)
+    }
+    
     public func run<O: Operator>(_ operation: O) async throws -> O.Result {
         guard let perform = dispatchTable.body(for: O.self) else {
             throw CapabilityError(operation: O.operation, target: backend.info)
         }
+        
+        if let windowed = operation as? any WindowedOperator { try windowed.refuseUnfit(for: backend.info.kind) }
+        
+        let missing = missingPermissions(for: [O.operation])
+        
+        guard missing.isEmpty else { throw DigitError.permissionMissing(missing) }
         
         // What the device's frameworks throw leaves Digit as a DigitError, so a
         // caller tells every failure of an operation by Digit's own errors.

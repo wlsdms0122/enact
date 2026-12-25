@@ -7,14 +7,16 @@
 
 import Foundation
 
-public struct DescribeScreenOperator: Operator {
+public struct DescribeScreenOperator: WindowedOperator {
     public typealias Result = Screen
     
     // MARK: - Property
     public static let operation = Operation.describeScreen
     
+    public let window: Int?
+    
     // MARK: - Initializer
-    public init() {}
+    public init(window: Int? = nil) { self.window = window }
     
     // MARK: - Public
     // MARK: - Private

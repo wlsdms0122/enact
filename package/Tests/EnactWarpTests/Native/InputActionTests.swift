@@ -47,7 +47,7 @@ struct InputActionTests {
         (
             "press_key",
             "{ key: return, modifiers: [ { case: command }, { case: shift } ] }",
-            "PressKeyOperator(press: Digit.KeyPress(code: 40, shifted: false), modifiers: [Digit.Modifier.command, Digit.Modifier.shift])"
+            "PressKeyOperator(window: nil, press: Digit.KeyPress(code: 40, shifted: false), modifiers: [Digit.Modifier.command, Digit.Modifier.shift])"
         ),
         ("press_button", "{ button: { case: applePay } }", "PressButtonOperator(button: Digit.Button.applePay)"),
         ("long_press_button", "{ button: { case: side } }", "LongPressButtonOperator(button: Digit.Button.side, duration: 1.0)"),

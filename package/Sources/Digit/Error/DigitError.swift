@@ -34,18 +34,31 @@ public enum DigitError: Error, CustomStringConvertible {
     case unwritable(path: String, reason: String)
     case notURL(String)
     case noSuchFile(path: String)
+    case windowUnnamed
+    case windowOnSimulator(Int)
+    case notForMac(command: String)
+    case noSuchWindow(Int)
+    case windowRefused(Int, reason: String)
+    case permissionMissing([Permission])
+    case locked
+    case notRunning(bundleID: String)
+    case noSuchMenuItem(path: [String], reason: String)
+    case actionFailed(String, reason: String)
+    case keyMissing(name: String)
+    case functionMissing(name: String)
     
     // MARK: - Property
     public var refusesArgument: Bool {
         switch self {
         case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .offScreen, .nothingToDo, .tooFew,
             .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey, .unwritable, .notURL,
-            .noSuchFile:
+            .noSuchFile, .windowUnnamed, .windowOnSimulator, .notForMac:
             return true
         
         case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed,
             .interrupted, .ambiguousAlias, .unreadableOutput, .noSuchContainer, .noSoftwareKeyboard,
-            .keyboardFailed:
+            .keyboardFailed, .noSuchWindow, .windowRefused, .permissionMissing, .locked, .notRunning,
+            .noSuchMenuItem, .actionFailed, .keyMissing, .functionMissing:
             return false
         }
     }
@@ -145,6 +158,44 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .noSuchFile(path):
             return "no file is at '\(path)'"
+        
+        case .windowUnnamed:
+            return "no window is named: on a Mac this is done to one window, by the number list-windows gives it"
+        
+        case let .windowOnSimulator(number):
+            return "window \(number) is named, and a simulator has no windows: this is done to its screen"
+        
+        case let .notForMac(command):
+            return "\(command) is for a simulator, and this names the Mac"
+        
+        case let .noSuchWindow(number):
+            return "no window is \(number)"
+        
+        case let .windowRefused(number, reason):
+            return "window \(number) takes no input: \(reason)"
+        
+        case let .permissionMissing(permissions):
+            return "this program has not been permitted "
+                + permissions.map(\.title).joined(separator: " and ")
+                + " in the settings of the Mac, under Privacy & Security"
+        
+        case .locked:
+            return "the Mac is locked"
+        
+        case let .notRunning(bundleID):
+            return "\(bundleID) is not running"
+        
+        case let .noSuchMenuItem(path, reason):
+            return "\(path.joined(separator: " > ")): \(reason)"
+        
+        case let .actionFailed(action, reason):
+            return "'\(action)' was not done: \(reason)"
+        
+        case let .keyMissing(name):
+            return "a Mac has no key '\(name)'"
+        
+        case let .functionMissing(name):
+            return "this version of macOS does not have \(name), which this is done through"
         }
     }
     
