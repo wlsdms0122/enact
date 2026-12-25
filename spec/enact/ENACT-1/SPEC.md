@@ -17,7 +17,7 @@ A capability asked for by one caller can be put in any layer that reaches the de
 
 - the verbs a scenario writes, over Digit's operations ([ENACT-3](../ENACT-3/SPEC.md));
 - how a scenario is found, read and built ([ENACT-2](../ENACT-2/SPEC.md));
-- a run of one on one device ([ENACT-9](../ENACT-9/SPEC.md)), and the record of it ([ENACT-10](../ENACT-10/SPEC.md)).
+- a run of one on one device ([ENACT-17](../ENACT-17/SPEC.md)), and the record of it ([ENACT-10](../ENACT-10/SPEC.md)).
 
 It does not say what a run was for or whether it succeeded.
 

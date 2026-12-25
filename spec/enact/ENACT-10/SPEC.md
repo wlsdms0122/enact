@@ -49,7 +49,7 @@ The journal writes an event as each thing happens, an object whose `event` names
 | field | value |
 |---|---|
 | `scenario`, `device` | what ran and where |
-| `outcome` | [how the run ended](../ENACT-9/SPEC.md#how-a-run-ends) |
+| `outcome` | [how the run ended](../ENACT-17/SPEC.md#how-a-run-ends) |
 | `failures` | the addresses of the statements a failure is charged to |
 | `durationMs` | how long it took |
 | `steps` | the statements |
@@ -82,7 +82,7 @@ There is no field that says a run was good. What counts as success is the reader
 
 A failure is charged to the innermost statement it happened in, whose address is added to `failures`. The statements it leaves on its way out are `failed` and are charged with nothing.
 
-The statement charged keeps the evidence: a `screenshot`, a `look`, the screen as a scenario would have read it, and a `summary` of that look: its `headings`, `buttons` and `fields`, each by its label, or by its value where the label is empty. The first two are files in the out dir, `failed-<address>.png` and `.json` with `-` for each `/`, and with a counter as [ENACT-8](../ENACT-8/SPEC.md#files) gives one. A statement that was interrupted keeps none. On a Mac the evidence is [of one window](../ENACT-16/SPEC.md#evidence-on-a-mac), and there is none where no window can be named.
+The statement charged keeps the evidence: a `screenshot`, a `look`, the screen as a scenario would have read it, and a `summary` of that look: its `headings`, `buttons` and `fields`, each by its label, or by its value where the label is empty. The first two are files in the out dir, `failed-<address>.png` and `.json` with `-` for each `/`, and with a counter as [ENACT-8](../ENACT-8/SPEC.md#files) gives one. A statement that was interrupted keeps none. On a Mac the evidence is of one window, and [which one it is, and when there is less of it or none](../ENACT-16/SPEC.md#evidence-on-a-mac), is ENACT-16's.
 
 A failure that a `try` caught is still `failed` in the record. Its charge is taken back, and its evidence is removed with it unless the run keeps the evidence of caught failures.
 

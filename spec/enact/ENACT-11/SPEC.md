@@ -17,7 +17,7 @@ The usual caller of enact is another program. It has to tell a scenario that fai
 
 | command | what it does |
 |---|---|
-| `enact run <scenario>` | carries it out on a device ([ENACT-9](../ENACT-9/SPEC.md)) and prints the report |
+| `enact run <scenario>` | carries it out on a device ([ENACT-17](../ENACT-17/SPEC.md)) and prints the report |
 | `enact check <scenario>` | reads and builds it, as a run does first, and touches no device |
 | `enact graph <scenario>` | prints each scenario it reaches, with the scenarios that one calls, and which verbs that act on a device or read it its `main` can reach |
 | `enact eval <Module.query> --look <file>` | answers [a query](../ENACT-10/SPEC.md#asking-of-a-look) of the look in a file, as JSON |

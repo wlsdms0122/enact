@@ -14,7 +14,7 @@ enact is an automation engine for iOS devices and the Mac it runs on, in two par
 - **It observes the screen and does not control it.** The screen is free to change between any two statements, so whatever waits, repeats or judges reads the screen again rather than assume it ([ENACT-15](enact/ENACT-15/SPEC.md), [ENACT-7](enact/ENACT-7/SPEC.md)).
 - **The language is not its own.** A scenario is a [Warp](https://github.com/wlsdms0122/warp-runtime-swift) module in Warp's [YAML notation](https://github.com/wlsdms0122/warp-frontend-yaml). Enact lends it a vocabulary, the verbs that touch a device, and adds nothing to the language ([ENACT-2](enact/ENACT-2/SPEC.md), [ENACT-3](enact/ENACT-3/SPEC.md)).
 - **What is not known is refused.** A name, an argument or a type that does not fit is refused before a device is touched, and nothing enact was given is dropped in silence ([ENACT-3](enact/ENACT-3/SPEC.md#refusal)).
-- **The device is an argument.** A scenario does not know which device it runs on, only the application it talks to, which it is handed as it is any other input ([ENACT-9](enact/ENACT-9/SPEC.md)).
+- **The device is an argument.** A scenario does not know which device it runs on, only the application it talks to, which it is handed as it is any other input ([ENACT-17](enact/ENACT-17/SPEC.md)).
 - **What a procedure is for is the user's.** Which screens an application has, how to find a thing in one and what a result means is built on the two and is in neither ([ENACT-1](enact/ENACT-1/SPEC.md)).
 
 ## How the specification works
