@@ -28,6 +28,8 @@ struct MacWindowCapture: WindowCapture {
         configuration.height = Int(filter.contentRect.height * CGFloat(filter.pointPixelScale))
         configuration.showsCursor = false
         configuration.ignoreShadowsSingleWindow = true
+        // A sheet is one.
+        configuration.includeChildWindows = true
         
         let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration)
         
