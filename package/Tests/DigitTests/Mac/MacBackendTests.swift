@@ -87,6 +87,27 @@ struct MacBackendTests {
         #expect(refusals.allSatisfy { refusal in refusal?.refusesArgument == true })
     }
     
+    @Test("what is done to a screen or to a window is done to the one the device has, and the rest to neither", arguments: [
+        (DeviceKind.simulator, Surface.screen, true),
+        (.simulator, .window, false),
+        (.mac, .screen, false),
+        (.mac, .window, true)
+    ])
+    func supportsOneSurface(_ kind: DeviceKind, _ surface: Surface, _ expected: Bool) async throws {
+        // Given
+        let sut = Device(backend: TableBackend(kind: kind, implementations: [
+            .perform { (_: DescribeUIOperator) in [] },
+            .perform { (_: PressKeyOperator) in },
+            .perform { (_: OpenURLOperator) in }
+        ]))
+        
+        // When / Then
+        #expect(try await sut.supports(.describeUI, on: surface) == expected)
+        #expect(try await sut.supports(.pressKey, on: surface) == expected)
+        #expect(try await sut.supports(.openURL, on: surface))
+        #expect(try await !sut.supports(.screenshot, on: surface))
+    }
+    
     @Test("work on a Mac ends without letting go of anything, having nothing down")
     func releasesNothing() async throws {
         // Given

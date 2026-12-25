@@ -10,6 +10,8 @@ import Foundation
 struct DispatchTable {
     // MARK: - Property
     let operations: Set<Operation>
+    // Those of them one device does to its screen and another to a window.
+    let windowed: Set<Operation>
     
     private let byType: [ObjectIdentifier: Any]
     
@@ -19,6 +21,7 @@ struct DispatchTable {
         operations = Set(
             Dictionary(uniqueKeysWithValues: implementations.map { ($0.operation, $0.type) }).keys
         )
+        windowed = Set(implementations.filter(\.isWindowed).map(\.operation))
     }
     
     // MARK: - Public

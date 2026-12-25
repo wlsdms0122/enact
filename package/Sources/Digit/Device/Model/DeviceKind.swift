@@ -10,4 +10,19 @@ import Foundation
 public enum DeviceKind: String, Codable, Sendable {
     case simulator
     case mac
+    
+    // MARK: - Property
+    var surface: Surface {
+        switch self {
+        case .simulator:
+            .screen
+        
+        case .mac:
+            .window
+        }
+    }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }

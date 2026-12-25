@@ -29,6 +29,14 @@ public struct Device: @unchecked Sendable {
         return try await backend.supports(operation)
     }
     
+    // Whether it does an operation to the surface. The surface says nothing of an operation
+    // every device does to the same thing.
+    public func supports(_ operation: Operation, on surface: Surface) async throws -> Bool {
+        guard try await supports(operation) else { return false }
+        
+        return !dispatchTable.windowed.contains(operation) || backend.info.kind.surface == surface
+    }
+    
     public func capabilities() async throws -> Set<Operation> {
         var supported: Set<Operation> = []
         
