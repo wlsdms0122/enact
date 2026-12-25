@@ -51,7 +51,7 @@ An input is text, read as the type its parameter of `main` declares: `true` or `
 
 There is no clean-up step. What must hold after a failure belongs to the caller.
 
-An interrupted run starts no further operation on the device. A signal that comes before the scenario is read ends the command, with no run to report.
+An interrupted run starts no further operation on the device. A second signal does nothing, and the run ends once its report is written. A signal that comes before the scenario is read ends the command, with no run to report.
 
 ### Bounding a run
 
