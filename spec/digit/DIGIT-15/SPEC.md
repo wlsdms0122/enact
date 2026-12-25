@@ -128,7 +128,9 @@ An item of a menu is named by the titles that lead to it, from the menu in the m
 | `list-menu --udid <udid> --bundle-id <id> [--json]` | prints each item of the application's menus that opens no other menu, in the order the menus give them, separators left out. In JSON, an object of `path`, the array of its titles, and `enabled` |
 | `choose-menu --udid <udid> --bundle-id <id> <title>...` | chooses the item the titles lead to |
 
-Titles are compared exactly, and where one menu has a title twice it is the first. An empty bundle id, and `choose-menu` with no title, are `argument_refused`. `choose-menu` is `device_refused`, choosing nothing, where the application is not running, where no item is at the titles, where the item opens another menu, or where it is not enabled. `list-menu` is `device_refused` where the application is not running.
+Titles are compared exactly, and where one menu has a title twice it is the first. An empty bundle id, and `choose-menu` with no title, are `argument_refused`. `choose-menu` is `device_refused`, choosing nothing, where the application is not running, where no item is at the titles, where the item opens another menu, or where it is not enabled. It is `device_refused` as well where the application answers that it did not choose the item or does not answer. `list-menu` is `device_refused` where the application is not running.
+
+**Note.** An application that did not answer may have done what the item does, as one may that opens a dialog and answers nothing until it is closed. Whoever is refused so reads the window before asking again.
 
 ### Applications on a Mac
 
