@@ -58,7 +58,8 @@ struct MacEventPosterTests {
     func makesAKey() throws {
         // When
         let letter = try #require(try MacEventPoster().made(of: .key(38, isDown: true, modifiers: [.command]), in: Self.target))
-        let arrow = try #require(try MacEventPoster().made(of: .key(126, isDown: false, modifiers: []), in: Self.target))
+        let arrow = try #require(try MacEventPoster().made(of: .key(126, isDown: false, modifiers: [.shift]), in: Self.target))
+        let home = try #require(try MacEventPoster().made(of: .key(115, isDown: true, modifiers: []), in: Self.target))
         let shift = try #require(
             try MacEventPoster().made(of: .modifier(.shift, isDown: true, held: [.shift, .option]), in: Self.target)
         )
@@ -66,7 +67,8 @@ struct MacEventPosterTests {
         // Then
         #expect(letter.type == .keyDown && letter.flags == .maskCommand)
         #expect(letter.getIntegerValueField(.keyboardEventKeycode) == 38)
-        #expect(arrow.type == .keyUp && arrow.flags.isDisjoint(with: [.maskShift, .maskControl, .maskAlternate, .maskCommand]))
+        #expect(arrow.type == .keyUp && arrow.flags == [.maskNumericPad, .maskSecondaryFn, .maskShift])
+        #expect(home.flags == .maskSecondaryFn)
         #expect(shift.type == .flagsChanged && shift.flags == [.maskShift, .maskAlternate])
     }
     

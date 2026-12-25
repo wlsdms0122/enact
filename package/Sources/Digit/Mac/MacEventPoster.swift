@@ -76,8 +76,7 @@ struct MacEventPoster: EventPoster {
         case let .key(code, isDown, modifiers):
             let made = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: isDown)
             
-            // A key the person holds is in the flags of a new event, and is not this one's.
-            made?.flags = (made?.flags ?? []).intersection(Self.keyFlags).union(flags(modifiers))
+            made?.flags = try ownFlags(of: code).union(flags(modifiers))
             
             return try there(made)
         
@@ -107,6 +106,16 @@ struct MacEventPoster: EventPoster {
         }
         
         return event
+    }
+    
+    // A new event has the flags the person's keys left as well, but for one of a source with
+    // a state of its own. That one is only read: what posting it does to the person's keys
+    // is not measured.
+    private func ownFlags(of code: CGKeyCode) throws -> CGEventFlags {
+        let source = CGEventSource(stateID: .privateState)
+        let made = source.flatMap { source in CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: true) }
+        
+        return try there(made).flags.intersection(Self.keyFlags)
     }
     
     private func place(of point: Point, in target: WindowTarget) -> CGPoint {
