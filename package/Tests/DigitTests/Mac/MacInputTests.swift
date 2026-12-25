@@ -178,10 +178,10 @@ struct MacInputTests {
             if event == .text("b", isDown: false) { stage.bringForward(1, keyWindow: 8) }
         }
         let sut = stage.device()
-
+        
         // When
         let refusal = await #expect(throws: DigitError.self) { try await sut.run(InsertTextOperator(window: 7, "abc")) }
-
+        
         // Then
         #expect(refusal?.refusesArgument == false)
         #expect(refusal?.description.contains("only part of the input was sent") == true)
@@ -189,7 +189,7 @@ struct MacInputTests {
             .text("a", isDown: true), .text("a", isDown: false), .text("b", isDown: true), .text("b", isDown: false)
         ])
     }
-
+    
     @Test("a drag the person comes in on lets go of the button and the modifier at the last point it was sent")
     func aDragStopsForThePerson() async throws {
         // Given
@@ -201,12 +201,12 @@ struct MacInputTests {
         }
         let sut = stage.device()
         let stroke = try Stroke(start: Point(x: 0, y: 0), end: Point(x: 40, y: 0), duration: 0.08)
-
+        
         // When
         await #expect(throws: DigitError.self) {
             try await sut.run(DragPointerOperator(window: 7, stroke, modifiers: [.option]))
         }
-
+        
         // Then
         #expect(stage.sent.suffix(3) == [
             .button(.left, .dragged, at: Point(x: 10, y: 0), count: 1, modifiers: [.option]),
@@ -214,7 +214,7 @@ struct MacInputTests {
             .modifier(.option, isDown: false, held: [])
         ])
     }
-
+    
     @Test("a window the person comes to takes the rest, and is not told that it is no longer key")
     func leavesThePersonsWindowKey() async throws {
         // Given
@@ -224,17 +224,17 @@ struct MacInputTests {
         stage.reaction = { [unowned stage] event in
             if event == .text("a", isDown: false) { stage.bringForward(1, keyWindow: 7) }
         }
-
+        
         // When
         try await stage.device().run(InsertTextOperator(window: 7, "ab"))
-
+        
         // Then
         #expect(stage.sent == [
             .keyWindow(true),
             .text("a", isDown: true), .text("a", isDown: false), .text("b", isDown: true), .text("b", isDown: false)
         ])
     }
-
+    
     @Test("a window that is key only by being told, of an application in front, is told back")
     func tellsBackWhatItMadeKey() async throws {
         // Given
@@ -244,16 +244,16 @@ struct MacInputTests {
         stage.reaction = { [unowned stage] event in
             if event == .keyWindow(true) { stage.makeKey(7, of: 1) }
         }
-
+        
         // When
         try await stage.device().run(InsertTextOperator(window: 7, "a"))
-
+        
         // Then
         #expect(stage.sent == [
             .keyWindow(true), .text("a", isDown: true), .text("a", isDown: false), .keyWindow(false)
         ])
     }
-
+    
     @Test("a key that opens another window is let go of, and is done")
     func aKeyCanOpenAWindow() async throws {
         // Given
@@ -262,14 +262,14 @@ struct MacInputTests {
         stage.frontProcess = 1
         stage.reaction = { [unowned stage] event in
             guard case .key(_, isDown: true, _) = event else { return }
-
+            
             stage.add(window: 8, of: 1)
             stage.makeKey(8, of: 1)
         }
-
+        
         // When
         try await stage.device().run(PressKeyOperator(window: 7, named: "n", modifiers: [.command]))
-
+        
         // Then
         #expect(stage.sent == [
             .modifier(.command, isDown: true, held: [.command]),
@@ -278,7 +278,7 @@ struct MacInputTests {
             .modifier(.command, isDown: false, held: [])
         ])
     }
-
+    
     @Test("a window that takes no input is refused, and is sent nothing", arguments: [
         "locked", "minimized", "elsewhere", "sibling", "function"
     ])

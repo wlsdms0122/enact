@@ -27,7 +27,7 @@ final class MacStage: @unchecked Sendable {
     var missingFunction: String?
     // What happens on the Mac once an event has been sent.
     var reaction: (WindowEvent) -> Void = { _ in }
-
+    
     var sent: [WindowEvent] { lock.withLock { posted.map(\.event) } }
     var targets: [WindowTarget] { lock.withLock { posted.map(\.target) } }
     var performed: [String] { lock.withLock { actions } }
@@ -91,7 +91,7 @@ final class MacStage: @unchecked Sendable {
         frontProcess = process
         makeKey(number, of: process)
     }
-
+    
     func makeKey(_ number: Int, of process: Int32) {
         applications[process] = applications[process].map { application in
             AccessibilityApplication(
@@ -109,7 +109,7 @@ final class MacStage: @unchecked Sendable {
             )
         }
     }
-
+    
     func node(
         _ role: String,
         subrole: String? = nil,
