@@ -63,7 +63,7 @@ public struct Scenario: Sendable {
             let calls = Set(document.called.compactMap { called in loader.scenario(calledAs: called, among: modules) })
                 .filter { called in called != document.name }
             let verbs = try document.entry.map { entry in
-                Set(try EnactVocabulary.operations(reachedFrom: entry, in: image).values.joined())
+                Set(try EnactVocabulary.requests(reachedFrom: entry, in: image).values.joined())
             } ?? []
             
             return Calls(scenario: document.name ?? root.name, calls: calls.sorted(), verbs: verbs.sorted())

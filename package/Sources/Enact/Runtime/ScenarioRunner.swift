@@ -54,10 +54,10 @@ struct ScenarioRunner: Sendable {
             StatementAddress(stop.address.split(separator: "/", omittingEmptySubsequences: false).map(String.init))
         }
         
-        let asked: [Digit.Operation: Set<String>]
+        let asked: [DeviceRequest: Set<String>]
         
         do {
-            asked = try EnactVocabulary.operations(reachedFrom: entry, in: image)
+            asked = try EnactVocabulary.requests(reachedFrom: entry, in: image)
         } catch {
             return journal.refuse(.loadFailed, "\(error)")
         }
@@ -66,7 +66,7 @@ struct ScenarioRunner: Sendable {
         // has opened: a lock file that does not open is refused before it, and a
         // device that is held after it.
         let refusal = { () async throws -> Report? in
-            let unsupported = try await unsupportedOperation(among: asked, on: device)
+            let unsupported = try await unsupportedRequest(among: asked, on: device)
             
             if let stop, let address, !statements.contains(address) {
                 return journal.refuse(.stopUnknown, unknownStop(stop, at: address, in: statements, of: scenario))
@@ -118,15 +118,29 @@ struct ScenarioRunner: Sendable {
     
     // MARK: - Private
     // The first operation the scenario can ask for that the device does not
-    // support, as a refusal says it.
-    private func unsupportedOperation(
-        among asked: [Digit.Operation: Set<String>],
+    // support, or does not do to what it is asked of, as a refusal says it.
+    private func unsupportedRequest(
+        among asked: [DeviceRequest: Set<String>],
         on device: Device
     ) async throws -> String? {
-        for (operation, verbs) in asked.sorted(by: { one, other in one.key.rawValue < other.key.rawValue }) {
-            guard try await !device.supports(operation) else { continue }
+        let requests = asked
+            .sorted { one, other in one.key.operation.rawValue < other.key.operation.rawValue }
+            .map { request, verbs in
+                (request: request, named: "\(verbs.sorted().joined(separator: ", ")): \(request.operation.rawValue)")
+            }
+        
+        for (request, named) in requests where try await !device.supports(request.operation) {
+            return "\(named) is not available on this device"
+        }
+        
+        for (request, named) in requests where try await !device.supports(request.operation, on: request.surface) {
+            return switch request.surface {
+            case .screen:
+                "\(named) is of a window on this device, and is asked of a screen"
             
-            return "\(verbs.sorted().joined(separator: ", ")): \(operation.rawValue) is not available on this device"
+            case .window:
+                "\(named) is of the screen on this device, and is asked of a window"
+            }
         }
         
         return nil

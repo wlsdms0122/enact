@@ -23,6 +23,8 @@ package struct EnactVocabulary: Sendable {
     static let snapshotType: Warp.Name = "Enact.Snapshot"
     static let frameType: Warp.Name = "Enact.Frame"
     static let pointType: Warp.Name = "Enact.Point"
+    static let windowType: Warp.Name = "Enact.Window"
+    static let menuItemType: Warp.Name = "Enact.MenuItem"
     
     // The words a verb takes, each set an enum of its own.
     package static let role = WordSet<Role>("Enact.Role")
@@ -122,6 +124,20 @@ package struct EnactVocabulary: Sendable {
         "read_pasteboard": ReadPasteboardAction.self,
         "look": LookAction.self,
         "element_at": ElementAtAction.self,
+        "windows": WindowsAction.self,
+        "look_at": LookAtAction.self,
+        "element_in": ElementInAction.self,
+        "click": ClickAction.self,
+        "double_click": DoubleClickAction.self,
+        "right_click": RightClickAction.self,
+        "drag_pointer": DragPointerAction.self,
+        "scroll_by": ScrollByAction.self,
+        "press_key_in": PressKeyInAction.self,
+        "insert_text": InsertTextAction.self,
+        "perform_action": PerformActionAction.self,
+        "menu_items": MenuItemsAction.self,
+        "choose_menu": ChooseMenuAction.self,
+        "screenshot_of": ScreenshotOfAction.self,
         "record": RecordAction.self,
         "record_log": RecordLogAction.self
     ]
@@ -212,16 +228,16 @@ package struct EnactVocabulary: Sendable {
         )
     }
     
-    // What a run starting at entry may ask the device for: each operation,
-    // with the verbs that ask it.
-    package static func operations(reachedFrom entry: Warp.Name, in image: Image) throws -> [Digit.Operation: Set<String>] {
+    // What a run starting at entry may ask the device for, each with the verbs that
+    // ask it.
+    package static func requests(reachedFrom entry: Warp.Name, in image: Image) throws -> [DeviceRequest: Set<String>] {
         let reached = try image.reached(from: entry)
         
         return try deviceActions.reduce(into: [:]) { asked, device in
             guard reached.contains(try native(device.key)) else { return }
             
             for operation in device.value.operations {
-                asked[operation, default: []].insert(device.key)
+                asked[DeviceRequest(operation, on: device.value.surface), default: []].insert(device.key)
             }
         }
     }

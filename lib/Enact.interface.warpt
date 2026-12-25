@@ -85,6 +85,10 @@
   (case rest
     (field duration Double)))
 
+(struct Enact.MenuItem
+  (field enabled Bool)
+  (field path (array String)))
+
 (enum Enact.Modifier
   (case command)
   (case control)
@@ -145,7 +149,8 @@
 (struct Enact.Screen
   (field elements (array Enact.Snapshot))
   (field height Double)
-  (field width Double))
+  (field width Double)
+  (field window (optional Enact.Window)))
 
 (struct Enact.Snapshot
   (field actions (array String))
@@ -156,7 +161,8 @@
   (field label (optional String))
   (field role Enact.Role)
   (field track (optional Enact.Frame))
-  (field value (optional String)))
+  (field value (optional String))
+  (field window (optional Enact.Window)))
 
 (struct Enact.Stroke
   (field from Enact.Point)
@@ -166,3 +172,10 @@
   (case active)
   (case failed)
   (case searching))
+
+(struct Enact.Window
+  (field bundle_id (optional String))
+  (field frame Enact.Frame)
+  (field minimized Bool)
+  (field number Int)
+  (field title (optional String)))

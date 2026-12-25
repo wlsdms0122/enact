@@ -237,6 +237,135 @@ enum Library {
                 procedure: Enact.Native.pinch
                 arguments: [ { ref: on }, { ref: scale }, { ref: duration } ]
         
+          click:
+            description: Clicks a snapshot in the window of a Mac it was read in, at its middle or at a point given as fractions of its frame, the pointer and the application in front left as they were. A snapshot read in no window, a disabled one, one with no width or no height, a point off the window, or a point where what answers is neither the snapshot nor inside it, is reference_unfit.
+            access: public
+            parameters:
+              - on: { type: "Enact.Snapshot", hint: "what to click, from a look_at" }
+              - at: { type: "Enact.Point?", hint: "fractions of its frame, its middle where left out" }
+              - modifiers: { type: "Array<Enact.Modifier>", default: [] }
+            failing: [device_refused, argument_refused, reference_unfit]
+            result:
+              call:
+                procedure: Enact.Native.click
+                arguments: [ { ref: on }, { ref: at }, { ref: modifiers } ]
+        
+          double_click:
+            description: Double-clicks a snapshot in the window of a Mac it was read in, at its middle or at a point given as fractions of its frame, the pointer and the application in front left as they were. A snapshot read in no window, a disabled one, one with no width or no height, a point off the window, or a point where what answers is neither the snapshot nor inside it, is reference_unfit.
+            access: public
+            parameters:
+              - on: { type: "Enact.Snapshot", hint: "what to click, from a look_at" }
+              - at: { type: "Enact.Point?", hint: "fractions of its frame, its middle where left out" }
+              - modifiers: { type: "Array<Enact.Modifier>", default: [] }
+            failing: [device_refused, argument_refused, reference_unfit]
+            result:
+              call:
+                procedure: Enact.Native.double_click
+                arguments: [ { ref: on }, { ref: at }, { ref: modifiers } ]
+        
+          right_click:
+            description: Clicks with the right button a snapshot in the window of a Mac it was read in, at its middle or at a point given as fractions of its frame, the pointer and the application in front left as they were. A snapshot read in no window, a disabled one, one with no width or no height, a point off the window, or a point where what answers is neither the snapshot nor inside it, is reference_unfit.
+            access: public
+            parameters:
+              - on: { type: "Enact.Snapshot", hint: "what to click, from a look_at" }
+              - at: { type: "Enact.Point?", hint: "fractions of its frame, its middle where left out" }
+              - modifiers: { type: "Array<Enact.Modifier>", default: [] }
+            failing: [device_refused, argument_refused, reference_unfit]
+            result:
+              call:
+                procedure: Enact.Native.right_click
+                arguments: [ { ref: on }, { ref: at }, { ref: modifiers } ]
+        
+          drag_pointer:
+            description: Presses the left button at one point of a window of a Mac, moves to another in a straight line and lets go there. It selects, moves or resizes what it is dragged over; scroll_by moves content.
+            access: public
+            parameters:
+              - window: { type: "Enact.Window", hint: "from windows" }
+              - from: { type: "Enact.Point", hint: "fractions of the window" }
+              - to: { type: "Enact.Point", hint: "fractions of the window" }
+              - duration: { type: "Double", default: 0.5, hint: "seconds the move takes" }
+              - modifiers: { type: "Array<Enact.Modifier>", default: [] }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.drag_pointer
+                arguments: [ { ref: window }, { ref: from }, { ref: to }, { ref: duration }, { ref: modifiers } ]
+        
+          scroll_by:
+            description: Turns the wheel over a snapshot in the window of a Mac it was read in, at the middle of the part the window shows or at a point given as fractions of its frame. How far the content moves for it is the application's. A snapshot read in no window or that the window shows nothing of, or a point off the window, is reference_unfit.
+            access: public
+            parameters:
+              - on: { type: "Enact.Snapshot", hint: "what to scroll, such as a list, from a look_at" }
+              - at: { type: "Enact.Point?", hint: "fractions of its frame, the middle of the part shown where left out" }
+              - x: { type: Int, default: 0, hint: "points, above 0 for what is to the right" }
+              - y: { type: Int, default: 0, hint: "points, above 0 for what is below" }
+            failing: [device_refused, argument_refused, reference_unfit]
+            result:
+              call:
+                procedure: Enact.Native.scroll_by
+                arguments: [ { ref: on }, { ref: at }, { ref: x }, { ref: y } ]
+        
+          press_key_in:
+            description: Presses a key, named or a character, in a window of a Mac, with modifiers held. It goes to whatever has the keyboard in the window, and what it types is by the input source the Mac is set to, so text is entered by insert_text.
+            access: public
+            parameters:
+              - window: { type: "Enact.Window", hint: "from windows" }
+              - key: { type: "String", hint: "a character, or a key's name such as return or page-up" }
+              - modifiers: { type: "Array<Enact.Modifier>", default: [] }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.press_key_in
+                arguments: [ { ref: window }, { ref: key }, { ref: modifiers } ]
+        
+          insert_text:
+            description: Enters text as it is written into whatever has the keyboard in a window of a Mac, whatever input source the Mac is set to. Whether anything took it is read from a look_at.
+            access: public
+            parameters:
+              - window: { type: "Enact.Window", hint: "from windows" }
+              - text: { type: "String", hint: "not empty" }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.insert_text
+                arguments: [ { ref: window }, { ref: text } ]
+        
+          perform_action:
+            description: Has a snapshot do one of its actions in the window of a Mac it was read in, which need not be shown, so a button of a minimized window is pressed by it. An action that is not among the snapshot's, and what a click is refused for, is reference_unfit.
+            access: public
+            parameters:
+              - on: { type: "Enact.Snapshot", hint: "what does it, from a look_at" }
+              - action: { type: "String", hint: "one of its actions, such as press" }
+            failing: [device_refused, argument_refused, reference_unfit]
+            result:
+              call:
+                procedure: Enact.Native.perform_action
+                arguments: [ { ref: on }, { ref: action } ]
+        
+          menu_items:
+            description: Every item of the menus of a running application on a Mac that opens no other menu, by the titles that lead to it from the menu bar.
+            access: public
+            parameters:
+              - bundle_id: String
+            returns: "Array<Enact.MenuItem>"
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.menu_items
+                arguments: [ { ref: bundle_id } ]
+        
+          choose_menu:
+            description: Chooses an item from the menus of a running application on a Mac, which stays where it is.
+            access: public
+            parameters:
+              - bundle_id: String
+              - path: { type: "Array<String>", hint: "the titles that lead to it, as [File, Export, PDF…]" }
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.choose_menu
+                arguments: [ { ref: bundle_id }, { ref: path } ]
+        
           respond_biometric:
             description: Answers a Face ID or Touch ID prompt.
             access: public
@@ -629,6 +758,19 @@ enum Library {
                 procedure: Enact.Native.screenshot
                 arguments: [ { ref: name } ]
         
+          screenshot_of:
+            description: Saves a picture of a window of a Mac alone, without what covers it, in the out dir and returns where.
+            access: public
+            parameters:
+              - window: { type: "Enact.Window", hint: "from windows" }
+              - name: { type: "String?", hint: "a file name, shot where left out" }
+            returns: String
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.screenshot_of
+                arguments: [ { ref: window }, { ref: name } ]
+        
           set_pasteboard:
             description: Puts text on the pasteboard, and is device_refused where the pasteboard does not read it back.
             access: public
@@ -666,6 +808,43 @@ enum Library {
               call:
                 procedure: Enact.Native.element_at
                 arguments: [ { ref: at } ]
+        
+          windows:
+            description: The windows of an application on a Mac, or of every one, those shown first from the front to the back. An application that has none yet, as one still launching, gives an empty list.
+            access: public
+            parameters:
+              - bundle_id: { type: "String?", hint: "every application where left out" }
+            returns: "Array<Enact.Window>"
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.windows
+                arguments: [ { ref: bundle_id } ]
+        
+          look_at:
+            description: Reads a window of a Mac once, as look reads a screen, its size and every element in it, covered or minimized as well as shown. Points and frames are from its top left. What a web page holds can be missing from the first read of its window, so it is waited for with wait_for_in.
+            access: public
+            parameters:
+              - window: { type: "Enact.Window", hint: "from windows" }
+            returns: Enact.Screen
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.look_at
+                arguments: [ { ref: window } ]
+        
+          element_in:
+            description: Reads the element that answers at a point of a window of a Mac, given as fractions of it, or none where nothing answers. It stands in no look, so its index_path is empty.
+            access: public
+            parameters:
+              - window: { type: "Enact.Window", hint: "from windows" }
+              - at: { type: "Enact.Point", hint: "fractions of the window" }
+            returns: "Enact.Snapshot?"
+            failing: [device_refused, argument_refused]
+            result:
+              call:
+                procedure: Enact.Native.element_in
+                arguments: [ { ref: window }, { ref: at } ]
         
           within:
             description: The snapshots that sit inside a container at any depth, as the tree of one look says.
@@ -729,7 +908,7 @@ enum Library {
                 arguments: [ { ref: elements }, { ref: to }, { ref: screen } ]
         
           screen_point:
-            description: The point of the screen at fractions of a snapshot's frame, as fractions of the screen, for a verb that takes one, as element_at, tap_point, drag_path and gesture. The fractions may fall outside the frame, beside it, as a menu shown under a field stands.
+            description: The point of the screen at fractions of a snapshot's frame, as fractions of the screen, for a verb that takes one, as element_at, tap_point, drag_path, gesture and drag_pointer. The fractions may fall outside the frame, beside it, as a menu shown under a field stands.
             access: public
             const: true
             isolated: true
@@ -919,6 +1098,145 @@ enum Library {
                           result: { ref: whole }
                       until: { closure: { parameters: [ held: "Array<Enact.Snapshot>" ], result: { of: { count: { ref: held } }, greater_than: 0 } } }
             result: { ref: "found[0]" }
+          wait_for_in:
+            description: Looks at a window of a Mac until an element that where holds of is in it and stays put, and returns the first in reading order.
+            access: public
+            parameters:
+              - window: { type: "Enact.Window", hint: "from windows" }
+              - where: { type: "const isolated (Enact.Snapshot) -> Bool", hint: "whether an element is the one waited for" }
+              - timeout: { type: Double, default: 10, hint: "seconds it may look before timed_out" }
+              - debounce: { type: Double, default: 0.5, hint: "seconds what was found must come back the same, so it is not caught moving" }
+            returns: Enact.Snapshot
+            failing: anything
+            body:
+              - let: found
+                value:
+                  call:
+                    procedure: repeat
+                    arguments:
+                      timeout: { ref: timeout }
+                      debounce: { ref: debounce }
+                      body:
+                        closure:
+                          returns: "Array<Enact.Snapshot>"
+                          body:
+                            - let: seen
+                              value: { call: { procedure: look_at, arguments: { window: { ref: window } } } }
+                          result: { of: { ref: seen.elements }, filter: { ref: where } }
+                      until: { closure: { parameters: [ held: "Array<Enact.Snapshot>" ], result: { of: { count: { ref: held } }, greater_than: 0 } } }
+            result: { ref: "found[0]" }
+        
+          # How far the wheel is turned along one way to move an element to the middle of the
+          # part shown: none where it already lies inside the part or is as long as it, and no
+          # further than a stroke of drag_on reaches.
+          wheel_toward:
+            const: true
+            isolated: true
+            parameters: [ start: Double, length: Double, shown_start: Double, shown_length: Double ]
+            returns: Int
+            body:
+              - let: reach
+                value: { of: { ref: shown_length }, times: 0.6 }
+              - let: past
+                value: { of: { of: { ref: start }, plus: { of: { ref: length }, divided_by: 2.0 } }, minus: { of: { ref: shown_start }, plus: { of: { ref: shown_length }, divided_by: 2.0 } } }
+              - value:
+                  cases:
+                    - when: { not: { of: { ref: shown_length }, greater_than: { ref: length } } }
+                      then: [ { value: { return: 0 } } ]
+                    - when:
+                        all_of:
+                          - { not: { of: { ref: shown_start }, greater_than: { ref: start } } }
+                          - { not: { of: { of: { ref: start }, plus: { ref: length } }, greater_than: { of: { ref: shown_start }, plus: { ref: shown_length } } } }
+                      then: [ { value: { return: 0 } } ]
+            result: { rounded: { of: { of: { ref: past }, max: { of: 0.0, minus: { ref: reach } } }, min: { ref: reach } } }
+        
+          scroll_to_in:
+            description: Turns the wheel over a snapshot in the window of a Mac it was read in until an element that where holds of is shown whole in it and stays put, and returns the first in reading order. While the tree holds none inside on, or only ones with no width or no height, each round scrolls so the content moves in direction; once it holds one that has both, each round scrolls that one toward the middle. on keeps its place in the tree while its content scrolls. An element about as large as the part shown, or larger, is never shown whole and runs to timed_out. An on read in no window, or that the window shows nothing of, is reference_unfit.
+            access: public
+            parameters:
+              - where: { type: "const isolated (Enact.Snapshot) -> Bool", hint: "whether an element is the one scrolled to" }
+              - on: { type: "Enact.Snapshot", hint: "what to scroll, such as a list, from a look_at" }
+              - direction: { type: Enact.Direction, hint: "the way the content moves, up to bring what is below into view" }
+              - timeout: { type: Double, default: 30, hint: "seconds it may scroll before timed_out" }
+              - debounce: { type: Double, default: 0.5, hint: "seconds what was found must come back the same, so it is not caught moving" }
+            returns: Enact.Snapshot
+            failing: anything
+            body:
+              # scroll_by refuses an on read in no window, so nothing after it runs.
+              - let: window
+                value:
+                  unwrap:
+                    of: { ref: on.window }
+                    else:
+                      - value: { call: { procedure: scroll_by, arguments: { on: { ref: on }, y: 1 } } }
+                      - value: { call: { procedure: Standard.Control.abort, arguments: { message: "scroll_to_in was given an on read in no window" } } }
+              - let: found
+                value:
+                  call:
+                    procedure: repeat
+                    arguments:
+                      timeout: { ref: timeout }
+                      debounce: { ref: debounce }
+                      body:
+                        closure:
+                          returns: "Array<Enact.Snapshot>"
+                          body:
+                            - let: seen
+                              value: { call: { procedure: look_at, arguments: { window: { ref: window } } } }
+                            - let: matched
+                              value: { call: { procedure: within, arguments: { elements: { of: { ref: seen.elements }, filter: { ref: where } }, in: { ref: on } } } }
+                            - let: placed
+                              value: { of: { ref: matched }, filter: { closure: { parameters: [ one: Enact.Snapshot ], result: { all_of: [ { of: { ref: one.frame.width }, greater_than: 0.0 }, { of: { ref: one.frame.height }, greater_than: 0.0 } ] } } } }
+                            - let: whole
+                              value: { call: { procedure: fully_visible, arguments: { elements: { ref: placed }, in: { ref: on }, screen: { ref: seen } } } }
+                            - value:
+                                cases:
+                                  - when: { of: { count: { ref: whole } }, is: 0 }
+                                    then:
+                                      - let: left
+                                        value: { of: { ref: on.frame.x }, max: 0.0 }
+                                      - let: top
+                                        value: { of: { ref: on.frame.y }, max: 0.0 }
+                                      - let: width
+                                        value: { of: { of: { of: { ref: on.frame.x }, plus: { ref: on.frame.width } }, min: { ref: seen.width } }, minus: { ref: left } }
+                                      - let: height
+                                        value: { of: { of: { of: { ref: on.frame.y }, plus: { ref: on.frame.height } }, min: { ref: seen.height } }, minus: { ref: top } }
+                                      - var: x
+                                        value: 0
+                                      - var: y
+                                        value: 0
+                                      - value:
+                                          cases:
+                                            - when: { of: { count: { ref: placed } }, greater_than: 0 }
+                                              then:
+                                                - set: x
+                                                  value: { call: { procedure: wheel_toward, arguments: { start: { ref: "placed[0].frame.x" }, length: { ref: "placed[0].frame.width" }, shown_start: { ref: left }, shown_length: { ref: width } } } }
+                                                - set: y
+                                                  value: { call: { procedure: wheel_toward, arguments: { start: { ref: "placed[0].frame.y" }, length: { ref: "placed[0].frame.height" }, shown_start: { ref: top }, shown_length: { ref: height } } } }
+                                            - else:
+                                                - value:
+                                                    switch:
+                                                      of: { ref: direction }
+                                                      cases:
+                                                        up: { then: [ { set: y, value: { rounded: { of: { ref: height }, times: 0.6 } } } ] }
+                                                        down: { then: [ { set: y, value: { rounded: { of: { ref: height }, times: -0.6 } } } ] }
+                                                        left: { then: [ { set: x, value: { rounded: { of: { ref: width }, times: 0.6 } } } ] }
+                                                        right: { then: [ { set: x, value: { rounded: { of: { ref: width }, times: -0.6 } } } ] }
+                                      # A wheel turned by nothing is refused. An on the window shows nothing of
+                                      # is still handed to scroll_by, which refuses it.
+                                      - value:
+                                          cases:
+                                            - when:
+                                                any_of:
+                                                  - { of: { ref: x }, is_not: 0 }
+                                                  - { of: { ref: y }, is_not: 0 }
+                                                  - { not: { of: { ref: width }, greater_than: 0.0 } }
+                                                  - { not: { of: { ref: height }, greater_than: 0.0 } }
+                                              then:
+                                                - value: { call: { procedure: scroll_by, arguments: { on: { ref: on }, x: { ref: x }, y: { ref: y } } } }
+                          result: { ref: whole }
+                      until: { closure: { parameters: [ held: "Array<Enact.Snapshot>" ], result: { of: { count: { ref: held } }, greater_than: 0 } } }
+            result: { ref: "found[0]" }
         """
     
     // `lib/Enact.interface.warpt`
@@ -1010,6 +1328,10 @@ enum Library {
           (case rest
             (field duration Double)))
         
+        (struct Enact.MenuItem
+          (field enabled Bool)
+          (field path (array String)))
+        
         (enum Enact.Modifier
           (case command)
           (case control)
@@ -1070,7 +1392,8 @@ enum Library {
         (struct Enact.Screen
           (field elements (array Enact.Snapshot))
           (field height Double)
-          (field width Double))
+          (field width Double)
+          (field window (optional Enact.Window)))
         
         (struct Enact.Snapshot
           (field actions (array String))
@@ -1081,7 +1404,8 @@ enum Library {
           (field label (optional String))
           (field role Enact.Role)
           (field track (optional Enact.Frame))
-          (field value (optional String)))
+          (field value (optional String))
+          (field window (optional Enact.Window)))
         
         (struct Enact.Stroke
           (field from Enact.Point)
@@ -1091,6 +1415,13 @@ enum Library {
           (case active)
           (case failed)
           (case searching))
+        
+        (struct Enact.Window
+          (field bundle_id (optional String))
+          (field frame Enact.Frame)
+          (field minimized Bool)
+          (field number Int)
+          (field title (optional String)))
         """
     
     // `lib/Native.interface.warpt`
@@ -1110,6 +1441,7 @@ enum Library {
         (import Enact.Direction)
         (import Enact.Frame)
         (import Enact.GestureStep)
+        (import Enact.MenuItem)
         (import Enact.Modifier)
         (import Enact.Orientation)
         (import Enact.Point)
@@ -1119,6 +1451,7 @@ enum Library {
         (import Enact.Snapshot)
         (import Enact.Stroke)
         (import Enact.WifiMode)
+        (import Enact.Window)
         
         (procedure Enact.Native.activate_app
           (parameter bundle_id (type String))
@@ -1141,11 +1474,22 @@ enum Library {
           (returns Enact.AppState)
           (failing argument_refused device_refused))
         
+        (procedure Enact.Native.choose_menu
+          (parameter bundle_id (type String))
+          (parameter path (type (array String)))
+          (failing argument_refused device_refused))
+        
         (procedure Enact.Native.clear_location
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.clear_status_bar
           (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.click
+          (parameter on (type Enact.Snapshot))
+          (parameter at (type (optional Enact.Point)))
+          (parameter modifiers (type (array Enact.Modifier)))
+          (failing argument_refused device_refused reference_unfit))
         
         (procedure Enact.Native.connect_hardware_keyboard
           (failing argument_refused device_refused))
@@ -1155,6 +1499,12 @@ enum Library {
         
         (procedure Enact.Native.disconnect_hardware_keyboard
           (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.double_click
+          (parameter on (type Enact.Snapshot))
+          (parameter at (type (optional Enact.Point)))
+          (parameter modifiers (type (array Enact.Modifier)))
+          (failing argument_refused device_refused reference_unfit))
         
         (procedure Enact.Native.drag
           (parameter from (type Enact.Point))
@@ -1173,12 +1523,26 @@ enum Library {
           (parameter duration (type Double))
           (failing argument_refused device_refused))
         
+        (procedure Enact.Native.drag_pointer
+          (parameter window (type Enact.Window))
+          (parameter from (type Enact.Point))
+          (parameter to (type Enact.Point))
+          (parameter duration (type Double))
+          (parameter modifiers (type (array Enact.Modifier)))
+          (failing argument_refused device_refused))
+        
         (procedure Enact.Native.drag_toward
           (parameter on (type Enact.Snapshot))
           (parameter element (type Enact.Snapshot))
           (failing argument_refused device_refused reference_unfit))
         
         (procedure Enact.Native.element_at
+          (parameter at (type Enact.Point))
+          (returns (optional Enact.Snapshot))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.element_in
+          (parameter window (type Enact.Window))
           (parameter at (type Enact.Point))
           (returns (optional Enact.Snapshot))
           (failing argument_refused device_refused))
@@ -1215,6 +1579,11 @@ enum Library {
           (returns (array Enact.Snapshot))
           (failing argument_refused))
         
+        (procedure Enact.Native.insert_text
+          (parameter window (type Enact.Window))
+          (parameter text (type String))
+          (failing argument_refused device_refused))
+        
         (procedure Enact.Native.install_app
           (parameter path (type String))
           (failing argument_refused device_refused))
@@ -1245,6 +1614,16 @@ enum Library {
           (returns Enact.Screen)
           (failing argument_refused device_refused))
         
+        (procedure Enact.Native.look_at
+          (parameter window (type Enact.Window))
+          (returns Enact.Screen)
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.menu_items
+          (parameter bundle_id (type String))
+          (returns (array Enact.MenuItem))
+          (failing argument_refused device_refused))
+        
         (procedure Enact.Native.move_slider
           (parameter on (type Enact.Snapshot))
           (parameter value (type Double))
@@ -1263,6 +1642,11 @@ enum Library {
           (parameter url (type String))
           (failing argument_refused device_refused))
         
+        (procedure Enact.Native.perform_action
+          (parameter on (type Enact.Snapshot))
+          (parameter action (type String))
+          (failing argument_refused device_refused reference_unfit))
+        
         (procedure Enact.Native.pinch
           (parameter on (type Enact.Snapshot))
           (parameter scale (type Double))
@@ -1274,6 +1658,12 @@ enum Library {
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.press_key
+          (parameter key (type String))
+          (parameter modifiers (type (array Enact.Modifier)))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.press_key_in
+          (parameter window (type Enact.Window))
           (parameter key (type String))
           (parameter modifiers (type (array Enact.Modifier)))
           (failing argument_refused device_refused))
@@ -1319,10 +1709,29 @@ enum Library {
           (parameter outcome (type Enact.BiometricOutcome))
           (failing argument_refused device_refused))
         
+        (procedure Enact.Native.right_click
+          (parameter on (type Enact.Snapshot))
+          (parameter at (type (optional Enact.Point)))
+          (parameter modifiers (type (array Enact.Modifier)))
+          (failing argument_refused device_refused reference_unfit))
+        
         (procedure Enact.Native.screenshot
           (parameter name (type (optional String)))
           (returns String)
           (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.screenshot_of
+          (parameter window (type Enact.Window))
+          (parameter name (type (optional String)))
+          (returns String)
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.scroll_by
+          (parameter on (type Enact.Snapshot))
+          (parameter at (type (optional Enact.Point)))
+          (parameter x (type Int))
+          (parameter y (type Int))
+          (failing argument_refused device_refused reference_unfit))
         
         (procedure Enact.Native.set_appearance
           (parameter value (type Enact.Appearance))
@@ -1434,6 +1843,11 @@ enum Library {
         
         (procedure Enact.Native.uninstall_app
           (parameter bundle_id (type String))
+          (failing argument_refused device_refused))
+        
+        (procedure Enact.Native.windows
+          (parameter bundle_id (type (optional String)))
+          (returns (array Enact.Window))
           (failing argument_refused device_refused))
         
         (procedure Enact.Native.within

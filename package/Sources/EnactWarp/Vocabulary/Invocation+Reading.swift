@@ -79,6 +79,10 @@ extension Invocation {
         try Snapshot(self[key])
     }
     
+    func window(_ key: P.Parameters) throws -> WindowSnapshot {
+        try WindowSnapshot(self[key])
+    }
+    
     // An `Enact.Point`, each coordinate a fraction from 0 to 1.
     func fraction(_ key: P.Parameters) throws -> Point {
         try fraction(self[key], of: key, named: key.declared.name.spelling)

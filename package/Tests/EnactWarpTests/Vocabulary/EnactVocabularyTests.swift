@@ -15,6 +15,8 @@ import WarpSyntax
 @Suite("Enact's library over the native verbs")
 struct EnactVocabularyTests {
     // MARK: - Property
+    private static let anything = "{ closure: { parameters: [ one: Enact.Snapshot ], result: true } }"
+    
     // MARK: - Initializer
     // MARK: - Test
     @Test("what ships is what lib/ holds", arguments: [
@@ -125,10 +127,13 @@ struct EnactVocabularyTests {
         // Given
         let library = try Loader().load(try EnactVocabulary.shipped.get().library)
         let natives = try EnactVocabulary.natives()
-        let aimed = ["tap", "long_press", "move_slider", "swipe_on", "drag_on", "drag_toward", "pinch"]
+        let aimed = [
+            "tap", "long_press", "move_slider", "swipe_on", "drag_on", "drag_toward", "pinch", "click", "double_click",
+            "right_click", "scroll_by", "perform_action"
+        ]
         let judging = ["sleep", "in_area", "nearest"]
-        let carrying = ["record", "record_log", "repeat", "wait_for", "scroll_to"]
-        let answering = ["within", "fully_visible", "screen_point", "displayed_text"]
+        let carrying = ["record", "record_log", "repeat", "wait_for", "scroll_to", "wait_for_in", "scroll_to_in"]
+        let answering = ["within", "fully_visible", "screen_point", "displayed_text", "wheel_toward"]
 
         for (name, sut) in library.procedures {
             // When
@@ -232,10 +237,47 @@ struct EnactVocabularyTests {
         """)
         
         // When
-        let asked = try EnactVocabulary.operations(reachedFrom: entry, in: sut)
+        let asked = try EnactVocabulary.requests(reachedFrom: entry, in: sut)
         
         // Then
-        #expect(asked == [.tap: ["tap"], .describeScreen: ["swipe", "tap"], .describeUI: ["tap"], .swipe: ["swipe"]])
+        #expect(asked == [
+            DeviceRequest(.tap, on: .screen): ["tap"],
+            DeviceRequest(.describeScreen, on: .screen): ["swipe", "tap"],
+            DeviceRequest(.describeUI, on: .screen): ["tap"],
+            DeviceRequest(.swipe, on: .screen): ["swipe"]
+        ])
+    }
+    
+    @Test("what is done to a screen or to a window is asked of the one the verb is for", .serialized, arguments: [
+        ("look", nil, .screen),
+        ("element_at", "{ at: { struct: { x: 0, y: 0 } } }", .screen),
+        ("screenshot", nil, .screen),
+        ("press_key", "{ key: a }", .screen),
+        ("paste_text", "{ text: a }", .screen),
+        ("clear_text", nil, .screen),
+        ("wait_for", "{ where: \(anything) }", .screen),
+        ("scroll_to", "{ where: \(anything), on: \(snapshotLiteral()), direction: { case: up } }", .screen),
+        ("look_at", "{ window: \(windowLiteral) }", .window),
+        ("element_in", "{ window: \(windowLiteral), at: { struct: { x: 0, y: 0 } } }", .window),
+        ("screenshot_of", "{ window: \(windowLiteral) }", .window),
+        ("press_key_in", "{ window: \(windowLiteral), key: a }", .window),
+        ("click", "{ on: \(snapshotLiteral()) }", .window),
+        ("wait_for_in", "{ window: \(windowLiteral), where: \(anything) }", .window),
+        ("scroll_to_in", "{ where: \(anything), on: \(snapshotLiteral()), direction: { case: up } }", .window)
+    ] as [(String, String?, Surface)])
+    func eachVerbAsksOneSurface(_ verb: String, _ arguments: String?, _ expected: Surface) async throws {
+        // Given
+        let sut = try await image(of: scenarioFile("""
+        failing: anything
+        body: [ { value: { call: { procedure: \(verb)\(arguments.map { written in ", arguments: \(written)" } ?? "") } } } ]
+        """))
+        
+        // When
+        let asked = try EnactVocabulary.requests(reachedFrom: entry, in: sut).keys
+            .filter { request in [.describeUI, .describeScreen, .screenshot, .pressKey].contains(request.operation) }
+        
+        // Then
+        #expect(Set(asked.map(\.surface)) == [expected])
     }
     
     @Test("a run that drives no device asks it for nothing")
@@ -244,7 +286,7 @@ struct EnactVocabularyTests {
         let sut = try await image(of: verbCall("sleep", "{ sec: 0, because: nothing }"))
         
         // When / Then
-        #expect(try EnactVocabulary.operations(reachedFrom: entry, in: sut).isEmpty)
+        #expect(try EnactVocabulary.requests(reachedFrom: entry, in: sut).isEmpty)
     }
     
     // MARK: - Private

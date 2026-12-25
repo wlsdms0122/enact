@@ -40,8 +40,10 @@ struct SnapshotTests {
         #expect(sut.button.track == nil)
     }
     
-    @Test("a snapshot crosses into a scenario and back as it was")
-    func aSnapshotRoundTrips() throws {
+    @Test("a snapshot crosses into a scenario and back as it was, read from a screen or in a window", arguments: [
+        nil, WindowSnapshot(RecordingMac.window)
+    ])
+    func aSnapshotRoundTrips(_ window: WindowSnapshot?) throws {
         // Given
         let sut = Snapshot(
             id: nil,
@@ -52,7 +54,8 @@ struct SnapshotTests {
             actions: ["activate"],
             frame: Element.Frame(x: 1, y: 2, width: 3, height: 4),
             track: nil,
-            indexPath: [0, 2]
+            indexPath: [0, 2],
+            window: window
         )
         
         // When
@@ -60,6 +63,25 @@ struct SnapshotTests {
         
         // Then
         #expect(crossed == sut)
+    }
+    
+    @Test("a look written down reads back as it was, and one of a screen says nothing of a window", arguments: [
+        nil, WindowSnapshot(RecordingMac.window)
+    ])
+    func aLookIsWrittenDown(_ window: WindowSnapshot?) throws {
+        // Given
+        let sut = Look(
+            screen: try Screen(width: 400, height: 800),
+            tree: [Element(label: "Save", role: .button, frame: Element.Frame(x: 0, y: 0, width: 80, height: 40))],
+            window: window
+        )
+        
+        // When
+        let written = try JSONEncoder().encode(sut)
+        
+        // Then
+        #expect(try JSONDecoder().decode(Look.self, from: written) == sut)
+        #expect(String(decoding: written, as: UTF8.self).contains("window") == (window != nil))
     }
     
     // MARK: - Private

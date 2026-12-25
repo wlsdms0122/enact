@@ -261,7 +261,7 @@ struct CompositionTests {
     func screenPointTurnsFramePointsIntoScreenPoints() async throws {
         // Given
         let sut = try DeviceStage()
-        let screen = "{ struct: { width: 400, height: 800, elements: [] } }"
+        let screen = "{ struct: { width: 400, height: 800, elements: [], window: null } }"
         let at = "{ struct: { x: 0.5, y: 2 } }"
         
         // When

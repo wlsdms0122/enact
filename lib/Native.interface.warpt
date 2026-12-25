@@ -13,6 +13,7 @@
 (import Enact.Direction)
 (import Enact.Frame)
 (import Enact.GestureStep)
+(import Enact.MenuItem)
 (import Enact.Modifier)
 (import Enact.Orientation)
 (import Enact.Point)
@@ -22,6 +23,7 @@
 (import Enact.Snapshot)
 (import Enact.Stroke)
 (import Enact.WifiMode)
+(import Enact.Window)
 
 (procedure Enact.Native.activate_app
   (parameter bundle_id (type String))
@@ -44,11 +46,22 @@
   (returns Enact.AppState)
   (failing argument_refused device_refused))
 
+(procedure Enact.Native.choose_menu
+  (parameter bundle_id (type String))
+  (parameter path (type (array String)))
+  (failing argument_refused device_refused))
+
 (procedure Enact.Native.clear_location
   (failing argument_refused device_refused))
 
 (procedure Enact.Native.clear_status_bar
   (failing argument_refused device_refused))
+
+(procedure Enact.Native.click
+  (parameter on (type Enact.Snapshot))
+  (parameter at (type (optional Enact.Point)))
+  (parameter modifiers (type (array Enact.Modifier)))
+  (failing argument_refused device_refused reference_unfit))
 
 (procedure Enact.Native.connect_hardware_keyboard
   (failing argument_refused device_refused))
@@ -58,6 +71,12 @@
 
 (procedure Enact.Native.disconnect_hardware_keyboard
   (failing argument_refused device_refused))
+
+(procedure Enact.Native.double_click
+  (parameter on (type Enact.Snapshot))
+  (parameter at (type (optional Enact.Point)))
+  (parameter modifiers (type (array Enact.Modifier)))
+  (failing argument_refused device_refused reference_unfit))
 
 (procedure Enact.Native.drag
   (parameter from (type Enact.Point))
@@ -76,12 +95,26 @@
   (parameter duration (type Double))
   (failing argument_refused device_refused))
 
+(procedure Enact.Native.drag_pointer
+  (parameter window (type Enact.Window))
+  (parameter from (type Enact.Point))
+  (parameter to (type Enact.Point))
+  (parameter duration (type Double))
+  (parameter modifiers (type (array Enact.Modifier)))
+  (failing argument_refused device_refused))
+
 (procedure Enact.Native.drag_toward
   (parameter on (type Enact.Snapshot))
   (parameter element (type Enact.Snapshot))
   (failing argument_refused device_refused reference_unfit))
 
 (procedure Enact.Native.element_at
+  (parameter at (type Enact.Point))
+  (returns (optional Enact.Snapshot))
+  (failing argument_refused device_refused))
+
+(procedure Enact.Native.element_in
+  (parameter window (type Enact.Window))
   (parameter at (type Enact.Point))
   (returns (optional Enact.Snapshot))
   (failing argument_refused device_refused))
@@ -118,6 +151,11 @@
   (returns (array Enact.Snapshot))
   (failing argument_refused))
 
+(procedure Enact.Native.insert_text
+  (parameter window (type Enact.Window))
+  (parameter text (type String))
+  (failing argument_refused device_refused))
+
 (procedure Enact.Native.install_app
   (parameter path (type String))
   (failing argument_refused device_refused))
@@ -148,6 +186,16 @@
   (returns Enact.Screen)
   (failing argument_refused device_refused))
 
+(procedure Enact.Native.look_at
+  (parameter window (type Enact.Window))
+  (returns Enact.Screen)
+  (failing argument_refused device_refused))
+
+(procedure Enact.Native.menu_items
+  (parameter bundle_id (type String))
+  (returns (array Enact.MenuItem))
+  (failing argument_refused device_refused))
+
 (procedure Enact.Native.move_slider
   (parameter on (type Enact.Snapshot))
   (parameter value (type Double))
@@ -166,6 +214,11 @@
   (parameter url (type String))
   (failing argument_refused device_refused))
 
+(procedure Enact.Native.perform_action
+  (parameter on (type Enact.Snapshot))
+  (parameter action (type String))
+  (failing argument_refused device_refused reference_unfit))
+
 (procedure Enact.Native.pinch
   (parameter on (type Enact.Snapshot))
   (parameter scale (type Double))
@@ -177,6 +230,12 @@
   (failing argument_refused device_refused))
 
 (procedure Enact.Native.press_key
+  (parameter key (type String))
+  (parameter modifiers (type (array Enact.Modifier)))
+  (failing argument_refused device_refused))
+
+(procedure Enact.Native.press_key_in
+  (parameter window (type Enact.Window))
   (parameter key (type String))
   (parameter modifiers (type (array Enact.Modifier)))
   (failing argument_refused device_refused))
@@ -222,10 +281,29 @@
   (parameter outcome (type Enact.BiometricOutcome))
   (failing argument_refused device_refused))
 
+(procedure Enact.Native.right_click
+  (parameter on (type Enact.Snapshot))
+  (parameter at (type (optional Enact.Point)))
+  (parameter modifiers (type (array Enact.Modifier)))
+  (failing argument_refused device_refused reference_unfit))
+
 (procedure Enact.Native.screenshot
   (parameter name (type (optional String)))
   (returns String)
   (failing argument_refused device_refused))
+
+(procedure Enact.Native.screenshot_of
+  (parameter window (type Enact.Window))
+  (parameter name (type (optional String)))
+  (returns String)
+  (failing argument_refused device_refused))
+
+(procedure Enact.Native.scroll_by
+  (parameter on (type Enact.Snapshot))
+  (parameter at (type (optional Enact.Point)))
+  (parameter x (type Int))
+  (parameter y (type Int))
+  (failing argument_refused device_refused reference_unfit))
 
 (procedure Enact.Native.set_appearance
   (parameter value (type Enact.Appearance))
@@ -337,6 +415,11 @@
 
 (procedure Enact.Native.uninstall_app
   (parameter bundle_id (type String))
+  (failing argument_refused device_refused))
+
+(procedure Enact.Native.windows
+  (parameter bundle_id (type (optional String)))
+  (returns (array Enact.Window))
   (failing argument_refused device_refused))
 
 (procedure Enact.Native.within
