@@ -5,7 +5,7 @@ Supersedes: DIGIT-1
 
 ## Summary
 
-Digit gives what can be done to a device, an iOS device or a Mac, and read from it, one operation at a time, in its own words and with no policy. What an answer means and what to do next is its caller's.
+Digit gives what can be done to a device, an iOS device or the Mac it runs on, and read from it, one operation at a time, in its own words and with no policy. What an answer means and what to do next is its caller's.
 
 ## Motivation
 
@@ -51,6 +51,6 @@ Whoever builds on Digit is not known to it. No spec of this series names what is
 ## Alternatives considered
 
 - **Answers with a meaning**, such as whether a screen has finished loading. It depends on the application, which Digit does not know.
-- **The displays of a Mac as its screen.** A window that another covers is on no display, and whoever works in it would first have to bring it forward, over what the person at the Mac is doing. A place on a display is also another place in the window once the window is moved.
+- **The displays of a Mac as its screen.** A place on a display names whatever is in front there, so whoever works in a window that another covers would first have to bring it forward, over what the person at the Mac is doing. A place on a display is also another place in the window once the window is moved.
 
 ## Notes
