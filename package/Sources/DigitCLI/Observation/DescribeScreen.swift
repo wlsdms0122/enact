@@ -16,17 +16,18 @@ struct DescribeScreen: DeviceCommand {
         abstract: "Print how big the screen is.",
         discussion: """
             In points: the units describe-ui reports frames in and every \
-            coordinate argument takes.
+            coordinate argument takes. On a Mac it is the size of one window.
             """
     )
     
     @OptionGroup var target: DeviceOption
+    @Option(help: "number of the window, on a Mac") var window: Int?
     @OptionGroup var output: OutputOption
     
     // MARK: - Initializer
     // MARK: - Public
     func perform(on device: Device) async throws -> Screen {
-        try await device.run(DescribeScreenOperator())
+        try await device.run(DescribeScreenOperator(window: window))
     }
     
     func show(_ answer: Screen) throws {

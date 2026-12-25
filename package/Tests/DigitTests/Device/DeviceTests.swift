@@ -80,6 +80,14 @@ struct DeviceTests {
                 .perform({ (operation: ListAppsOperator) in self.note(operation); return [] }),
                 .perform({ (operation: AppContainerOperator) in self.note(operation); return "/tmp/app" }),
                 .perform({ (operation: AppGroupsOperator) in self.note(operation); return [:] }),
+                .perform({ (operation: ListWindowsOperator) in self.note(operation); return [] }),
+                .perform({ (operation: ListMenuOperator) in self.note(operation); return [] }),
+                .perform(note as (ChooseMenuOperator) -> Void),
+                .perform(note as (ClickOperator) -> Void),
+                .perform(note as (DragPointerOperator) -> Void),
+                .perform(note as (ScrollOperator) -> Void),
+                .perform(note as (InsertTextOperator) -> Void),
+                .perform(note as (PerformActionOperator) -> Void),
                 .perform({ (operation: DescribeUIOperator) in self.note(operation); return [] }),
                 .perform({ (operation: DescribeScreenOperator) in
                     self.note(operation)
@@ -352,6 +360,14 @@ struct DeviceTests {
         _ = try await sut.run(ListAppsOperator())
         _ = try await sut.run(AppContainerOperator(bundleID: "com.example"))
         _ = try await sut.run(AppGroupsOperator(bundleID: "com.example"))
+        _ = try await sut.run(ListWindowsOperator())
+        _ = try await sut.run(ListMenuOperator(bundleID: "com.example"))
+        try await sut.run(ChooseMenuOperator(bundleID: "com.example", path: ["File"]))
+        try await sut.run(ClickOperator(window: 1, at: line.start))
+        try await sut.run(DragPointerOperator(window: 1, line))
+        try await sut.run(ScrollOperator(window: 1, at: line.start, dx: 0, dy: 1))
+        try await sut.run(InsertTextOperator(window: 1, "a"))
+        try await sut.run(PerformActionOperator(window: 1, at: line.start, action: "press"))
         _ = try await sut.run(DescribeUIOperator())
         _ = try await sut.run(DescribeScreenOperator())
         _ = try await sut.run(ScreenshotOperator())

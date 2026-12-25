@@ -23,6 +23,9 @@ public enum Operation: String, CaseIterable, Sendable {
     case appGroups = "app-groups"
     case openURL = "open-url"
     case pushNotification = "push-notification"
+    case listWindows = "list-windows"
+    case listMenu = "list-menu"
+    case chooseMenu = "choose-menu"
     case describeUI = "describe-ui"
     case describeScreen = "describe-screen"
     case screenshot
@@ -37,7 +40,11 @@ public enum Operation: String, CaseIterable, Sendable {
     case twoFingerDrag = "two-finger-drag"
     case gesture
     case touch
+    case click
+    case dragPointer = "drag-pointer"
+    case scroll
     case typeText = "type-text"
+    case insertText = "insert-text"
     case pressKey = "press-key"
     case key
     case releaseInput = "release-input"
@@ -45,6 +52,7 @@ public enum Operation: String, CaseIterable, Sendable {
     case longPressButton = "long-press-button"
     case button
     case moveSlider = "move-slider"
+    case performAction = "perform-action"
     case respondBiometric = "respond-biometric"
     case setAppearance = "set-appearance"
     case setContentSize = "set-content-size"
