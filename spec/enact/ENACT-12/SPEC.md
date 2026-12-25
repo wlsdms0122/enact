@@ -1,6 +1,7 @@
 # ENACT-12: Drafts
 
 Status: accepted
+Superseded-By: ENACT-18
 Release: 0.2.0
 
 ## Summary

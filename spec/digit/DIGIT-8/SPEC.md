@@ -1,6 +1,7 @@
 # DIGIT-8: The command line and the session
 
 Status: accepted
+Superseded-By: DIGIT-18
 Release: 0.2.0
 
 ## Summary

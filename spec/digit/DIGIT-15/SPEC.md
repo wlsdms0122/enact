@@ -1,6 +1,6 @@
 # DIGIT-15: The windows, menus and applications of a Mac
 
-Status: draft
+Status: accepted
 
 ## Summary
 

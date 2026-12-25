@@ -1,6 +1,6 @@
 # ENACT-15: Looking
 
-Status: draft
+Status: accepted
 Supersedes: ENACT-4
 
 ## Summary

@@ -1,6 +1,6 @@
 # ENACT-16: The verbs of a Mac
 
-Status: draft
+Status: accepted
 
 ## Summary
 

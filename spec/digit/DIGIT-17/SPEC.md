@@ -1,6 +1,6 @@
 # DIGIT-17: Keys, text and accessibility actions in a window
 
-Status: draft
+Status: accepted
 
 ## Summary
 

@@ -1,6 +1,6 @@
 # DIGIT-16: The pointer
 
-Status: draft
+Status: accepted
 
 ## Summary
 

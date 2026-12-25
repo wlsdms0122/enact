@@ -1,6 +1,6 @@
 # ENACT-18: Drafts
 
-Status: draft
+Status: accepted
 Supersedes: ENACT-12
 
 ## Summary

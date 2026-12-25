@@ -1,6 +1,7 @@
 # DIGIT-7: Recordings, streams and recorded input
 
 Status: accepted
+Superseded-By: DIGIT-19
 Release: 0.2.0
 
 ## Summary

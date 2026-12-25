@@ -1,6 +1,6 @@
 # DIGIT-18: The command line and the session
 
-Status: draft
+Status: accepted
 Supersedes: DIGIT-8
 
 ## Summary

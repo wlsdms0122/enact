@@ -1,6 +1,6 @@
 # DIGIT-13: What Digit is
 
-Status: draft
+Status: accepted
 Supersedes: DIGIT-1
 
 ## Summary

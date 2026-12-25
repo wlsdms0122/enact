@@ -1,6 +1,6 @@
 # DIGIT-19: Recordings, streams and recorded input
 
-Status: draft
+Status: accepted
 Supersedes: DIGIT-7
 
 ## Summary

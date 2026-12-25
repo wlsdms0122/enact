@@ -1,6 +1,6 @@
 # ENACT-17: A run
 
-Status: draft
+Status: accepted
 Supersedes: ENACT-9
 
 ## Summary

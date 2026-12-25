@@ -1,6 +1,6 @@
 # DIGIT-14: Devices
 
-Status: draft
+Status: accepted
 Supersedes: DIGIT-2
 
 ## Summary
