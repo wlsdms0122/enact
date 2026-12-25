@@ -121,6 +121,43 @@ struct CommandTests {
         #expect(ended.error.isEmpty == (status != 64), "\(ended)")
     }
     
+    // It takes the lock and reads no window: a verb of the screen is refused before the
+    // permissions are looked at.
+    @Test("a run on the Mac reads its scenario from standard input and is refused what a Mac does not do")
+    func aRunOnTheMacReadsStandardInput() throws {
+        defer { cleanUp() }
+        
+        // When
+        let ended = try sut.run(
+            ["run", "-", "--udid", "mac", "--json"],
+            input: Data(Self.home.utf8),
+            environment: ["DIGIT_LOCK_DIR": directory.path]
+        )
+        
+        // Then
+        let report = try #require(try JSONSerialization.jsonObject(with: Data(ended.output.utf8)) as? [String: Any], "\(ended)")
+        
+        #expect(ended.status == 1)
+        #expect(report["scenario"] as? String == "Home")
+        #expect(report["refused"] as? String == "unsupported_device")
+    }
+    
+    @Test("a draft is not written from the Mac, by lines or by its input", arguments: [[], ["--record-input"]])
+    func aDraftIsNotOfTheMac(_ options: [String]) throws {
+        defer { cleanUp() }
+        
+        // Given
+        let file = directory.appendingPathComponent("draft.yaml")
+        
+        // When
+        let ended = try sut.run(["draft", "--udid", "mac", "--output", file.path] + options)
+        
+        // Then
+        #expect(ended.status == 64)
+        #expect(ended.error.contains("draft is for a simulator"), "\(ended)")
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+    
     // MARK: - Private
     private static let home = """
         name: Home

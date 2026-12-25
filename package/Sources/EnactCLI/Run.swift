@@ -37,7 +37,7 @@ struct Run: AsyncParsableCommand {
     
     @OptionGroup var scenario: ScenarioOption
     
-    @Option(name: .customLong("udid"), help: "Target device, or 'booted'.")
+    @Option(name: .customLong("udid"), help: "Target device, 'booted', or 'mac'.")
     var udid: String = DeviceSet.bootedAlias
     
     @Option(name: .customLong("out-dir"), help: "Where screenshots, videos, logs and failure dumps land.")
@@ -93,6 +93,8 @@ struct Run: AsyncParsableCommand {
     }
     
     func run() async throws {
+        try DeviceOption.becomeResponsible(for: udid)
+        
         let inputs = try Self.read(inputs)
         let stop = stopAt.map(StopPoint.after) ?? stopBefore.map(StopPoint.before)
         

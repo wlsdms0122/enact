@@ -32,6 +32,8 @@ enum DraftOperation {
         [
             Operation.describeUI,
             .describeScreen,
+            .listWindows,
+            .listMenu,
             .screenshot,
             .appState,
             .hingeAngle,
