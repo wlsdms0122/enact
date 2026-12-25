@@ -8,13 +8,14 @@
 import ApplicationServices
 import Foundation
 
-// The functions of macOS that are not published and that Digit calls. None of them is a
-// contract, so each is looked up when it is called, and a macOS without one is told by
-// the name of what is missing.
+// The functions of macOS that Digit calls and that are not published, or were withdrawn.
+// None of them is a contract, so each is looked up when it is called, and a macOS without
+// one is told by the name of what is missing.
 struct MacPrivate: Sendable {
     private typealias SetWindowLocation = @convention(c) (CGEvent, CGPoint) -> Void
     private typealias PostRecord = @convention(c) (UnsafeRawPointer, UnsafeRawPointer) -> Int32
     private typealias ReadSerialNumber = @convention(c) (pid_t, UnsafeMutableRawPointer) -> Int32
+    private typealias SetFrontProcess = @convention(c) (UnsafeRawPointer, UInt32) -> Int32
     private typealias ReadFrontProcess = @convention(c) (UnsafeMutableRawPointer) -> Int32
     private typealias ReadProcess = @convention(c) (UnsafeRawPointer, UnsafeMutablePointer<pid_t>) -> Int32
     private typealias ReadWindowNumber = @convention(c) (AXUIElement, UnsafeMutablePointer<UInt32>) -> Int32
@@ -24,6 +25,7 @@ struct MacPrivate: Sendable {
     private static let setWindowLocation = "CGEventSetWindowLocation"
     private static let postRecord = "SLPSPostEventRecordTo"
     private static let readSerialNumber = "GetProcessForPID"
+    private static let setFrontProcess = "SetFrontProcessWithOptions"
     private static let readFrontProcess = "_SLPSGetFrontProcess"
     private static let readProcess = "GetProcessPID"
     private static let readWindowNumber = "_AXUIElementGetWindow"
@@ -65,12 +67,7 @@ struct MacPrivate: Sendable {
     // application in front stays in front and keeps the person's keys.
     func tell(_ process: Int32, thatWindow window: Int, isKey: Bool) throws {
         let postRecord = try function(Self.postRecord, as: PostRecord.self)
-        let readSerialNumber = try function(Self.readSerialNumber, as: ReadSerialNumber.self)
-        var serialNumber: (UInt32, UInt32) = (0, 0)
-        
-        guard withUnsafeMutableBytes(of: &serialNumber, { bytes in readSerialNumber(process, bytes.baseAddress!) }) == 0 else {
-            throw DigitError.commandFailed(command: "input", message: "macOS has no process \(process)")
-        }
+        let serialNumber = try serialNumber(of: process, for: "input")
         
         var record = [UInt8](repeating: 0, count: 0xF8)
         
@@ -87,6 +84,20 @@ struct MacPrivate: Sendable {
         
         guard answer == 0 else {
             throw DigitError.commandFailed(command: "input", message: "macOS did not pass on which window is key (\(answer))")
+        }
+    }
+    
+    // Has one process be the application in front, with all of its windows.
+    func bringForward(_ process: Int32) throws {
+        let setFrontProcess = try function(Self.setFrontProcess, as: SetFrontProcess.self)
+        let serialNumber = try serialNumber(of: process, for: Operation.activateApp.rawValue)
+        let answer = withUnsafeBytes(of: serialNumber) { bytes in setFrontProcess(bytes.baseAddress!, 0) }
+        
+        guard answer == 0 else {
+            throw DigitError.commandFailed(
+                command: Operation.activateApp.rawValue,
+                message: "macOS did not bring process \(process) to the front (\(answer))"
+            )
         }
     }
     
@@ -128,6 +139,18 @@ struct MacPrivate: Sendable {
     }
     
     // MARK: - Private
+    // What macOS names the process by in the functions that take no process id.
+    private func serialNumber(of process: Int32, for command: String) throws -> (UInt32, UInt32) {
+        let readSerialNumber = try function(Self.readSerialNumber, as: ReadSerialNumber.self)
+        var serialNumber: (UInt32, UInt32) = (0, 0)
+        
+        guard withUnsafeMutableBytes(of: &serialNumber, { bytes in readSerialNumber(process, bytes.baseAddress!) }) == 0 else {
+            throw DigitError.commandFailed(command: command, message: "macOS has no process \(process)")
+        }
+        
+        return serialNumber
+    }
+    
     private func function<Function>(_ name: String, as _: Function.Type) throws -> Function {
         // Among everything the process has loaded, which SkyLight is made part of.
         let loaded = UnsafeMutableRawPointer(bitPattern: -2)

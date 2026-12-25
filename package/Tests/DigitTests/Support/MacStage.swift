@@ -23,6 +23,9 @@ final class MacStage: @unchecked Sendable {
     var front: Int32? = 0
     var processes: [String: [RunningProcess]] = [:]
     var locations: [String: URL] = [:]
+    var processLocations: [Int32: URL] = [:]
+    // The process macOS answers a launch with.
+    var answeringProcess: Int32 = 900
     // The processes that do not quit when they are asked to.
     var stubborn: Set<Int32> = []
     var missingFunction: String?
@@ -32,13 +35,16 @@ final class MacStage: @unchecked Sendable {
     var sent: [WindowEvent] { lock.withLock { posted.map(\.event) } }
     var targets: [WindowTarget] { lock.withLock { posted.map(\.target) } }
     var performed: [String] { lock.withLock { actions } }
-    var launches: [AppLaunch] { lock.withLock { launched } }
+    var launches: [AppLaunch] { lock.withLock { launched.map(\.launch) } }
+    var launchLocations: [URL] { lock.withLock { launched.map(\.location) } }
+    var broughtForward: [Int32] { lock.withLock { forward } }
     var quits: [Int32] { lock.withLock { asked } }
     
     private let lock = NSLock()
     private var posted: [(event: WindowEvent, target: WindowTarget)] = []
     private var actions: [String] = []
-    private var launched: [AppLaunch] = []
+    private var launched: [(location: URL, launch: AppLaunch)] = []
+    private var forward: [Int32] = []
     private var asked: [Int32] = []
     
     // MARK: - Initializer
@@ -197,13 +203,17 @@ extension MacStage: Workspace {
     
     func location(of bundleID: String) -> URL? { locations[bundleID] }
     
-    func launch(_: URL, with launch: AppLaunch) async throws -> Int32 {
+    func location(ofProcess process: Int32) -> URL? { processLocations[process] }
+    
+    func launch(_ application: URL, with launch: AppLaunch) async throws -> Int32 {
         lock.withLock {
-            launched.append(launch)
+            launched.append((application, launch))
             
-            return 900
+            return answeringProcess
         }
     }
+    
+    func bringForward(_ process: Int32) throws { lock.withLock { forward.append(process) } }
     
     func open(_: URL) async throws {}
 }

@@ -56,11 +56,20 @@ struct MacApplication {
         )
     }
     
+    // Of several processes macOS can open another than the one launched last, which is then
+    // brought forward by itself.
     private func activateApp(_ operation: ActivateAppOperator) async throws -> Int32 {
-        try await workspace.launch(
-            location(of: operation.bundleID, for: .activateApp),
+        let latest = workspace.latestProcess(of: operation.bundleID)
+        let opened = try await workspace.launch(
+            latest.flatMap(workspace.location(ofProcess:)) ?? location(of: operation.bundleID, for: .activateApp),
             with: AppLaunch(arguments: [], environment: [:], isActivating: true, isNew: false)
         )
+        
+        guard let latest, latest != opened else { return opened }
+        
+        try workspace.bringForward(latest)
+        
+        return latest
     }
     
     private func terminateApp(_ operation: TerminateAppOperator) async throws {

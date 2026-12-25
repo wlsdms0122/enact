@@ -42,6 +42,10 @@ struct MacWorkspace: Workspace {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
     }
     
+    func location(ofProcess process: Int32) -> URL? {
+        NSRunningApplication(processIdentifier: process)?.bundleURL
+    }
+    
     func launch(_ application: URL, with launch: AppLaunch) async throws -> Int32 {
         let configuration = configuration(isActivating: launch.isActivating)
         
@@ -51,6 +55,10 @@ struct MacWorkspace: Workspace {
         
         return try await NSWorkspace.shared.openApplication(at: application, configuration: configuration)
             .processIdentifier
+    }
+    
+    func bringForward(_ process: Int32) throws {
+        try macPrivate.bringForward(process)
     }
     
     func open(_ url: URL) async throws {

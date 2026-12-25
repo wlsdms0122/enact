@@ -22,6 +22,12 @@ protocol Workspace: Sendable {
     // Nil where no application has the bundle id.
     func location(of bundleID: String) -> URL?
     
+    // Where the application the process runs is, nil where macOS does not say.
+    func location(ofProcess process: Int32) -> URL?
+    
+    // The process macOS opened, any of the application's where the launch is not of a new one.
     func launch(_ application: URL, with launch: AppLaunch) async throws -> Int32
+    
+    func bringForward(_ process: Int32) throws
     func open(_ url: URL) async throws
 }

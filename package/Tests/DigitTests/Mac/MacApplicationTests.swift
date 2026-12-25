@@ -69,17 +69,41 @@ struct MacApplicationTests {
         #expect(stage.quits.isEmpty && stage.launches.isEmpty)
     }
     
-    @Test("activating brings the one that runs to the front as it is")
-    func activates() async throws {
+    @Test("activating opens the process launched last where it is, and brings it forward where macOS answers with another", arguments: [
+        (1, []), (2, [1])
+    ] as [(Int32, [Int32])])
+    func activatesTheLatest(_ answering: Int32, _ broughtForward: [Int32]) async throws {
         // Given
+        let copy = URL(fileURLWithPath: "/Copy/One.app")
         let stage = stage()
+        stage.processLocations = [1: copy]
+        stage.answeringProcess = answering
         
         // When
-        _ = try await stage.device().run(ActivateAppOperator(bundleID: "com.one"))
+        let process = try await stage.device().run(ActivateAppOperator(bundleID: "com.one"))
         
         // Then
+        #expect(process == 1)
         #expect(stage.quits.isEmpty)
+        #expect(stage.launchLocations == [copy])
         #expect(stage.launches == [AppLaunch(arguments: [], environment: [:], isActivating: true, isNew: false)])
+        #expect(stage.broughtForward == broughtForward)
+    }
+    
+    @Test("activating one that is not running launches it in front")
+    func activatesWhatIsNotRunning() async throws {
+        // Given
+        let stage = stage()
+        stage.processes = [:]
+        
+        // When
+        let process = try await stage.device().run(ActivateAppOperator(bundleID: "com.one"))
+        
+        // Then
+        #expect(process == 900)
+        #expect(stage.launchLocations == [URL(fileURLWithPath: "/Applications/One.app")])
+        #expect(stage.launches == [AppLaunch(arguments: [], environment: [:], isActivating: true, isNew: false)])
+        #expect(stage.broughtForward.isEmpty)
     }
     
     @Test("the state is of the process launched last", arguments: [
