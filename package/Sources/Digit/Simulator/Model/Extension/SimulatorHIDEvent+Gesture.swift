@@ -55,12 +55,12 @@ extension SimulatorHIDEvent {
     
     // One that never moves is a press, which is on the screen and comes from no edge.
     static func gesture(_ operation: GestureOperator, on screen: Screen) throws -> SimulatorHIDEvent {
-        if !operation.moves { try screen.refuseOutside(operation.start) }
+        if !operation.path.moves { try screen.refuseOutside(operation.path.start) }
         
         return .steps(
             operation,
             delta: dragDelta,
-            edge: SimulatorHIDEdge(operation.moves ? screen.edge(near: operation.start) : nil)
+            edge: SimulatorHIDEdge(operation.path.moves ? screen.edge(near: operation.path.start) : nil)
         )
     }
     

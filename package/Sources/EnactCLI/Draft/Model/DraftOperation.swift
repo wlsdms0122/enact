@@ -112,7 +112,7 @@ enum DraftOperation {
             try .twoFingerDrag(drag.operator().first, drag.operator().second, duration: drag.duration)
         
         case let gesture as Gesture:
-            try .gesture(gesture.operator().start, gesture.operator().steps)
+            try .gesture(gesture.operator().path.start, gesture.operator().path.steps)
         
         case let slider as MoveSlider:
             .moveSlider(slider.frame, to: slider.to)

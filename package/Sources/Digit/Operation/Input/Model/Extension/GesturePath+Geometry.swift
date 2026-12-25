@@ -1,15 +1,15 @@
 //
-//  GestureOperator+Path.swift
+//  GesturePath+Geometry.swift
 //  Digit
 //
-//  Created by JSilver on 12/24/26.
+//  Created by JSilver on 12/26/26.
 //
 
 import Foundation
 
-extension GestureOperator {
+extension GesturePath {
     // The way of each step, one that goes nowhere for a rest.
-    var paths: [FingerPath] {
+    var legs: [FingerPath] {
         var point = start
         
         return steps.map { step in
@@ -21,6 +21,6 @@ extension GestureOperator {
         }
     }
     
-    // Whether the finger leaves the point it goes down at.
-    var moves: Bool { paths.contains { path in path.start != path.end } }
+    // Whether it leaves the point it starts at.
+    var moves: Bool { legs.contains { leg in leg.start != leg.end } }
 }

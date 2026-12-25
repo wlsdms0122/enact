@@ -25,16 +25,14 @@ package struct Gesture: DeviceCommand {
     )
     
     @OptionGroup package var target: DeviceOption
-    @Option(parsing: .unconditional, help: "x,y the finger goes down at") package var from: Point
-    @Option(parsing: .unconditionalSingleValue, help: "x,y,seconds to move, or seconds to rest")
-    package var step: [GestureStep]
+    @OptionGroup package var path: GesturePathOption
     
     // MARK: - Initializer
     package init() {}
     
     // MARK: - Public
     package func `operator`() throws -> GestureOperator {
-        try GestureOperator(from: from, steps: step)
+        try GestureOperator(from: path.from, steps: path.step)
     }
     
     package func perform(on device: Device) async throws -> Empty {

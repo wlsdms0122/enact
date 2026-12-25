@@ -24,7 +24,7 @@ struct DragPathActionTests {
         _ = try await sut.run(verbCall("drag_path", "{ points: \(points([(0, 0), (0.5, 0), (0.5, 0.75)])), duration: 1 }"))
         
         // Then
-        let gesture = try #require(sut.backend.performed.first as? GestureOperator)
+        let gesture = try #require(sut.backend.performed.first as? GestureOperator).path
         let (first, second) = (gesture.steps[0], gesture.steps[2])
         
         #expect(sut.backend.performed.count == 1)
@@ -49,7 +49,7 @@ struct DragPathActionTests {
         _ = try await sut.run(verbCall("drag_path", "{ points: \(points(curve)), duration: 1 }"))
         
         // Then
-        let gesture = try #require(sut.backend.performed.first as? GestureOperator)
+        let gesture = try #require(sut.backend.performed.first as? GestureOperator).path
         let moving = gesture.steps.reduce(0) { total, step in
             if case .move = step { total + step.duration } else { total }
         }

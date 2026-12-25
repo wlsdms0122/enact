@@ -13,25 +13,11 @@ public struct GestureOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.gesture
     
-    public let start: Point
-    public let steps: [GestureStep]
+    public let path: GesturePath
     
     // MARK: - Initializer
     public init(from start: Point, steps: [GestureStep]) throws {
-        guard !steps.isEmpty else { throw DigitError.tooFew(field: "steps", count: 0, least: 1) }
-        
-        for step in steps { _ = try InputDuration(step.duration) }
-        
-        self.start = start
-        self.steps = steps
-        
-        let length = paths.reduce(0) { total, path in total + path.length }
-        
-        guard length <= FingerPath.longest else {
-            throw DigitError.outOfInterval(field: "length of the way", value: length, allowed: 0...FingerPath.longest)
-        }
-        
-        _ = try InputDuration(steps.reduce(0) { total, step in total + step.duration })
+        path = try GesturePath(from: start, steps: steps)
     }
     
     // MARK: - Public
