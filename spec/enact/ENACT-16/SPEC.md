@@ -4,7 +4,7 @@ Status: draft
 
 ## Summary
 
-The verbs that act on a window of a Mac and on an application's menus, over Digit's operations for them. One given an element acts in the window the element was read in, and is refused where it would not land on it. A scenario that uses them is refused on a simulator before it runs, and one that uses the verbs of a screen is refused so on a Mac.
+The verbs that act on a window of a Mac and on an application's menus, over Digit's operations for them. One given an element acts in the window the element was read in, and is refused where another element answers in its place. A scenario that uses them is refused on a simulator before it runs, and one that uses the verbs of a screen is refused so on a Mac.
 
 ## Motivation
 
@@ -22,7 +22,7 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 | `double_click` | the same | `click` with a count of 2 |
 | `right_click` | the same | `click` with the right button |
 | `drag_pointer` | `window: Enact.Window`, `from: Enact.Point`, `to: Enact.Point`, `duration: Double = 0.5`, `modifiers: Array<Enact.Modifier> = []` | [`drag-pointer`](../../digit/DIGIT-16/SPEC.md#operations) with the left button, from one point of the window to another |
-| `scroll_by` | `on: Enact.Snapshot`, `at: Enact.Point?`, `x: Int = 0`, `y: Int = 0` | [`scroll`](../../digit/DIGIT-16/SPEC.md#operations) by `x` and `y` points, at the middle of the part of `on` the window shows, or at fractions `at` of its frame |
+| `scroll_by` | `on: Enact.Snapshot`, `at: Enact.Point?`, `x: Int`, `y: Int` | [`scroll`](../../digit/DIGIT-16/SPEC.md#operations) by `x` and `y` points, at the middle of the part of `on` the window shows, or at fractions `at` of its frame |
 | `press_key_in` | `window: Enact.Window`, `key: String`, `modifiers: Array<Enact.Modifier> = []` | [`press-key`](../../digit/DIGIT-17/SPEC.md#pressing-a-key) in the window. A key's name is read as [`press_key`](../ENACT-6/SPEC.md#keys-buttons-and-text) reads it |
 | `insert_text` | `window: Enact.Window`, `text: String` | [`insert-text`](../../digit/DIGIT-17/SPEC.md#inserting-text) |
 | `perform_action` | `on: Enact.Snapshot`, `action: String` | [`perform-action`](../../digit/DIGIT-17/SPEC.md#accessibility-actions) at the middle of `on` |
@@ -38,7 +38,7 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 
 - `click`, `double_click` and `right_click` what a `tap` does;
 - `perform_action` what a `tap` does but for a point off the window, where [an item of an open menu](../../digit/DIGIT-15/SPEC.md#reading-a-window) can be, and also an `action` that is not among the `actions` of `on`;
-- `scroll_by` what a `drag_on` does, and also a point `at` that is off the window.
+- `scroll_by` an `on` the window shows nothing of, and a point `at` that is off the window.
 
 `drag_pointer`, `press_key_in` and `insert_text` are checked against no element. A point of `drag_pointer` at a far edge of the window, a fraction of 1, is off it and `argument_refused`.
 
@@ -46,7 +46,7 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 
 `wait_for_in(window: Enact.Window, where, timeout: Double = 10, debounce: Double = 0.5)` is [`wait_for`](../ENACT-7/SPEC.md#waiting-for-an-element) over looks of `window`.
 
-`scroll_to_in(where, on: Enact.Snapshot, direction: Enact.Direction, timeout: Double = 30, debounce: Double = 0.5)` is [`scroll_to`](../ENACT-7/SPEC.md#scrolling-to-an-element) over looks of the `window` of `on`, and is `reference_unfit` where `on` has none. Where `scroll_to` makes a [drag](../ENACT-5/SPEC.md#verbs), it makes a `scroll_by` on `on` that asks for the content to move the same way and as far as the finger would, each of `x` and `y` rounded to the nearest whole point and a half away from 0. A wheel has no stroke, so what is said of one that is too short, or that begins at an edge of the screen, is not said of it. Where `x` and `y` are then both 0, nothing is scrolled in that round.
+`scroll_to_in(where, on: Enact.Snapshot, direction: Enact.Direction, timeout: Double = 30, debounce: Double = 0.5)` is [`scroll_to`](../ENACT-7/SPEC.md#scrolling-to-an-element) over looks of the `window` of `on`, and is `reference_unfit` where `on` has none. Where `scroll_to` makes a [drag](../ENACT-5/SPEC.md#verbs), it makes a `scroll_by` on `on` that asks for the content to move the same way and as far as the finger would, each of `x` and `y` rounded to the nearest whole point and a half away from 0. A wheel has no stroke, so what is said of one that is too short, or that begins at an edge of the screen, is not said of it. Where `x` and `y` are then both 0, nothing is scrolled in that round. A round in which no match is shown whole and the window shows nothing of `on` is `reference_unfit`.
 
 ### The device a verb is for
 
@@ -61,7 +61,7 @@ The verbs of what a Mac and a simulator both do in one form, `launch_app`, `acti
 
 ### Evidence on a Mac
 
-The [evidence](../ENACT-10/SPEC.md#failures-and-evidence) of a statement that failed on a Mac is of the window that the last verb called in it was given, itself or by a snapshot, among those that were given one. A statement in which no verb was given a window, or whose window is no longer there, keeps none. What cannot be taken for want of [a permission](../../digit/DIGIT-14/SPEC.md#the-permissions-of-a-mac) is left out: the `screenshot` without Screen Recording, and all of it without Accessibility. The failure is charged as it was.
+The [evidence](../ENACT-10/SPEC.md#failures-and-evidence) of a statement that failed on a Mac is of the window that the last verb called in it was given, itself or by a snapshot, among those that were given one. A statement in which no verb was given a window, or whose window is no longer there, keeps none. What cannot be taken is left out, whatever the reason: the `screenshot` without [Screen Recording](../../digit/DIGIT-14/SPEC.md#the-permissions-of-a-mac), and all of it without Accessibility or while the Mac is locked. The failure is charged to its statement whether or not there is evidence of it.
 
 ### Drafts
 
@@ -90,4 +90,6 @@ What a scenario waits for in a window that is not an element, it waits for with 
 
 **Note.** How far a `scroll_by` moves content is the application's, so a round of `scroll_to_in` can fall short of the element or pass it. The next round looks again.
 
-**Note.** No verb clicks the middle button or three times, though Digit does.
+**Note.** An element in a popover or an open menu passes the check where it is in the window, and a `click` or a `scroll_by` sent at it [is not refused](../../digit/DIGIT-16/SPEC.md#operations) and may not reach it. A click at an item of an open menu was seen to close the menu and choose nothing. `perform_action` acts on it.
+
+**Note.** No verb clicks the middle button or three times, or drags with a button other than the left, though [Digit does](../../digit/DIGIT-16/SPEC.md#operations). What such a click is for, as a link opened beside the page or a paragraph selected, a scenario asks for by a click with a modifier, by keys or by an action the element offers. An application that answers one of these inputs and gives no other way to the same is driven by `enact device`, and not by a scenario.

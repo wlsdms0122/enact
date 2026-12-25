@@ -21,7 +21,7 @@ A draft from recorded input is done when whoever gives the input stops it. Where
 
 Without `--record-input` the command is a session ([DIGIT-18](../../digit/DIGIT-18/SPEC.md#the-session)): it takes the same lines and gives the same answers. Each line that does something to the device becomes a statement, in the order the lines came, by the verb that does the same. A line is answered once the file holds its statement.
 
-A line that only reads the device, one that is refused and one that fails are not written. What no verb does is written as a comment, and nothing is waited for after it. A push whose payload holds an integer past a scenario's `Int` is among these, as a scenario cannot say that payload.
+A line that only reads the device, one that is refused, one that fails and one that [a signal stopped](../../digit/DIGIT-18/SPEC.md#the-session) are not written. What no verb does is written as a comment, and nothing is waited for after it. A push whose payload holds an integer past a scenario's `Int` is among these, as a scenario cannot say that payload.
 
 ### Naming what is pressed
 
@@ -47,18 +47,18 @@ Where none does, it is the first under which the element is the first in reading
 
 ### Waiting for what a press led to
 
-Whatever presses the screen may lead to another, a tap, a long press, a stroke and a slider moved alike. The look before the next input is the screen the press led to. What it newly shows is waited for after the press: a heading, else a field or a button, else a text, and never anything of the keyboard, and among several the first whose text the screen shows once, else the first in reading order. Where it shows nothing new, or could not be read, a comment stands in place of the wait.
+Whatever presses the screen may lead to another, a tap, a long press, a stroke and a slider moved alike. A press that is written as a comment is not made when the draft runs, so nothing is waited for after it. The look before the next input, or once the input has ended where there is none, is the screen the press led to. What it newly shows is waited for after the press: a heading, else a field or a button, else a text, and never anything of the keyboard, and among several the first whose text the screen shows once, else the first in reading order. Where it shows nothing new, or could not be read, a comment stands in place of the wait.
 
 ### From recorded input
 
-With `--record-input` the draft is written from the input the device is given ([DIGIT-19](../../digit/DIGIT-19/SPEC.md#recorded-input)), a person's as much as any other, until [a signal stops it](../../digit/DIGIT-18/SPEC.md#signals-that-stop-a-command). The rules above hold, and beside them:
+With `--record-input` the draft is written from the input the device is given ([DIGIT-19](../../digit/DIGIT-19/SPEC.md#recorded-input)), a person's as much as any other, until [a signal stops it](../../digit/DIGIT-18/SPEC.md#signals-that-stop-a-command). A second signal does nothing, and the command ends once the file holds what was given. The rules above hold, and beside them:
 
 - A swipe is a `swipe_between` from where it began, the way it went, as far as a `swipe` reaches and no further than the edge of the screen.
 - Keys of the software keyboard tapped in a row are one `type_text` of the text they compose, or a comment where typing that text would compose it otherwise. A delete takes back what was typed, the keys that only change the keyboard are left out, and a key that types no text is a tap on it.
 - A hardware key is a `press_key` and the home button a `press_button`.
 - A gesture no verb does is a comment, as are a function key, an application coming to the front and the interface turning.
 - A press is named by the look taken after the input before it, and only where the application showed the same element there when it was pressed. Any other is a `tap_point`.
-- That look is taken again, up to five times, until two in a row agree, and the last one taken is the one used, whether or not two agreed. The look the recording begins with, and the one after an input that writes nothing yet, as a key of a text being typed, is taken once.
+- That look is taken again, up to five times, until two in a row agree, and the last one taken is the one used, whether or not two agreed. Where two agreed, it began when the first of the two did. The look the recording begins with, and the one after an input that writes nothing yet, as a key of a text being typed, is taken once.
 - An input given before that look began leaves a comment where the wait would stand.
 
 A recording the device ends fails the command, with what was given so far written.
