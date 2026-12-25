@@ -46,7 +46,7 @@ An input is text, read as the type its parameter of `main` declares: `true` or `
 | outcome | when |
 |---|---|
 | `completed` | `main` returned, or the run reached the stop it was given |
-| `aborted` | a failure left `main`, or the run was interrupted |
+| `aborted` | a failure left `main`, or the run was [interrupted](../../digit/DIGIT-18/SPEC.md#signals-that-stop-a-command) |
 | `refused` | the run did not start |
 
 There is no clean-up step. What must hold after a failure belongs to the caller.
