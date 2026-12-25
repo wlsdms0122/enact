@@ -96,6 +96,9 @@ they were ([ENACT-16](spec/enact/ENACT-16/SPEC.md)).
 - value: { call: { procedure: click, arguments: { on: { ref: save } } } }
 ```
 
+What the pointer draws, selects or carries is one press of a button: `drag_pointer` goes
+through two points or many, and `pointer_gesture` takes the moves and rests it is given.
+
 It needs Accessibility, and Screen Recording for a picture, permitted to the `enact`
 executable itself and not to the terminal that starts it
 ([DIGIT-14](spec/digit/DIGIT-14/SPEC.md#the-permissions-of-a-mac)). A run without one it
