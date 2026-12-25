@@ -95,7 +95,7 @@ A verb declares the kinds it may fail with, and the build refuses a scenario tha
 | a verb aimed by a snapshot: `tap`, `long_press`, `move_slider`, `swipe_on`, `drag_on`, `drag_toward`, `pinch`, `click`, `double_click`, `right_click`, `scroll_by`, `perform_action` | `device_refused`, `argument_refused`, `reference_unfit` |
 | every other verb that acts on the device or reads it, `paste_text` and `clear_text` | `device_refused`, `argument_refused` |
 | `sleep`, `in_area`, `nearest` | `argument_refused` |
-| `record`, `record_log`, `repeat`, `wait_for`, `scroll_to` | anything, since they run what they are handed |
+| `record`, `record_log`, `repeat`, `wait_for`, `scroll_to`, `wait_for_in`, `scroll_to_in` | anything, since they run what they are handed |
 | `within`, `fully_visible`, `screen_point`, `displayed_text` | nothing |
 
 ## Interactions
