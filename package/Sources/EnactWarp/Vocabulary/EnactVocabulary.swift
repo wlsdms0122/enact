@@ -31,6 +31,7 @@ package struct EnactVocabulary: Sendable {
     package static let direction = WordSet<Direction>("Enact.Direction")
     package static let button = WordSet<Button>("Enact.Button")
     package static let modifier = WordSet<Modifier>("Enact.Modifier")
+    static let pointerButton = WordSet<PointerButton>("Enact.PointerButton")
     package static let biometricOutcome = WordSet<BiometricOutcome>("Enact.BiometricOutcome")
     package static let appearance = WordSet<Appearance>("Enact.Appearance")
     package static let contentSize = WordSet<ContentSize>("Enact.ContentSize")
@@ -131,6 +132,7 @@ package struct EnactVocabulary: Sendable {
         "double_click": DoubleClickAction.self,
         "right_click": RightClickAction.self,
         "drag_pointer": DragPointerAction.self,
+        "pointer_gesture": PointerGestureAction.self,
         "scroll_by": ScrollByAction.self,
         "press_key_in": PressKeyInAction.self,
         "insert_text": InsertTextAction.self,

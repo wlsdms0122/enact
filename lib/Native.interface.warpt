@@ -17,6 +17,7 @@
 (import Enact.Modifier)
 (import Enact.Orientation)
 (import Enact.Point)
+(import Enact.PointerButton)
 (import Enact.PrivacyDecision)
 (import Enact.PrivacyService)
 (import Enact.Screen)
@@ -97,9 +98,9 @@
 
 (procedure Enact.Native.drag_pointer
   (parameter window (type Enact.Window))
-  (parameter from (type Enact.Point))
-  (parameter to (type Enact.Point))
+  (parameter points (type (array Enact.Point)))
   (parameter duration (type Double))
+  (parameter button (type Enact.PointerButton))
   (parameter modifiers (type (array Enact.Modifier)))
   (failing argument_refused device_refused))
 
@@ -224,6 +225,14 @@
   (parameter scale (type Double))
   (parameter duration (type Double))
   (failing argument_refused device_refused reference_unfit))
+
+(procedure Enact.Native.pointer_gesture
+  (parameter window (type Enact.Window))
+  (parameter from (type Enact.Point))
+  (parameter steps (type (array Enact.GestureStep)))
+  (parameter button (type Enact.PointerButton))
+  (parameter modifiers (type (array Enact.Modifier)))
+  (failing argument_refused device_refused))
 
 (procedure Enact.Native.press_button
   (parameter button (type Enact.Button))

@@ -97,7 +97,7 @@ extension Invocation {
         }
     }
     
-    // Each an `Enact.GestureStep`, what a finger does on a screen.
+    // Each an `Enact.GestureStep`, what a finger does on a screen or the pointer in a window.
     func steps(_ key: P.Parameters, on screen: Screen) throws -> [GestureStep] {
         guard case let .array(items) = self[key] else { throw unbuilt(key) }
         

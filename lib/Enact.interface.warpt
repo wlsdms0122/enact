@@ -105,6 +105,11 @@
   (case portrait)
   (case portraitUpsideDown))
 
+(enum Enact.PointerButton
+  (case left)
+  (case middle)
+  (case right))
+
 (enum Enact.PrivacyDecision
   (case grant)
   (case reset)

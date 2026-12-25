@@ -63,6 +63,7 @@ struct EnactVocabularyTests {
         (EnactVocabulary.direction.name, EnactVocabulary.direction.declaration),
         (EnactVocabulary.button.name, EnactVocabulary.button.declaration),
         (EnactVocabulary.modifier.name, EnactVocabulary.modifier.declaration),
+        (EnactVocabulary.pointerButton.name, EnactVocabulary.pointerButton.declaration),
         (EnactVocabulary.biometricOutcome.name, EnactVocabulary.biometricOutcome.declaration),
         (EnactVocabulary.appearance.name, EnactVocabulary.appearance.declaration),
         (EnactVocabulary.contentSize.name, EnactVocabulary.contentSize.declaration),

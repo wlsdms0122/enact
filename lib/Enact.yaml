@@ -264,19 +264,34 @@ procedures:
         arguments: [ { ref: on }, { ref: at }, { ref: modifiers } ]
 
   drag_pointer:
-    description: Presses the left button at one point of a window of a Mac, moves to another in a straight line and lets go there. It selects, moves or resizes what it is dragged over; scroll_by moves content.
+    description: Presses a button of the pointer at the first point of a window of a Mac, goes through every other in turn at one speed with the button held, and lets go right as it gets to the last. Two points are a straight line, and a curve is points close together. It selects, draws, moves or resizes what it is dragged over; scroll_by moves content. At each point it passes the pointer rests a thirtieth of a second, or less where the rests would take more than half of duration.
     access: public
     parameters:
       - window: { type: "Enact.Window", hint: "from windows" }
-      - from: { type: "Enact.Point", hint: "fractions of the window" }
-      - to: { type: "Enact.Point", hint: "fractions of the window" }
-      - duration: { type: "Double", default: 0.5, hint: "seconds the move takes" }
+      - points: { type: "Array<Enact.Point>", hint: "two or more, each fractions of the window" }
+      - duration: { type: "Double", default: 0.5, hint: "seconds from the first point to the last" }
+      - button: { type: "Enact.PointerButton", default: { case: left } }
       - modifiers: { type: "Array<Enact.Modifier>", default: [] }
     failing: [device_refused, argument_refused]
     result:
       call:
         procedure: Enact.Native.drag_pointer
-        arguments: [ { ref: window }, { ref: from }, { ref: to }, { ref: duration }, { ref: modifiers } ]
+        arguments: [ { ref: window }, { ref: points }, { ref: duration }, { ref: button }, { ref: modifiers } ]
+
+  pointer_gesture:
+    description: Any whole movement of the pointer with a button held in a window of a Mac, for what drag_pointer is not. The button goes down at from, the pointer takes each step in order, and the button lets go right after the last. A move goes to a point in a straight line over its duration, and a rest stays where the pointer is, as over a folder until it opens. Rests alone are a button held in one place.
+    access: public
+    parameters:
+      - window: { type: "Enact.Window", hint: "from windows" }
+      - from: { type: "Enact.Point", hint: "fractions of the window" }
+      - steps: { type: "Array<Enact.GestureStep>", hint: "one or more, each { case: { move: { to, duration } } } or { case: { rest: { duration } } }, to in fractions of the window and duration in seconds" }
+      - button: { type: "Enact.PointerButton", default: { case: left } }
+      - modifiers: { type: "Array<Enact.Modifier>", default: [] }
+    failing: [device_refused, argument_refused]
+    result:
+      call:
+        procedure: Enact.Native.pointer_gesture
+        arguments: [ { ref: window }, { ref: from }, { ref: steps }, { ref: button }, { ref: modifiers } ]
 
   scroll_by:
     description: Turns the wheel over a snapshot in the window of a Mac it was read in, at the middle of the part the window shows or at a point given as fractions of its frame. How far the content moves for it is the application's. A snapshot read in no window or that the window shows nothing of, or a point off the window, is reference_unfit.

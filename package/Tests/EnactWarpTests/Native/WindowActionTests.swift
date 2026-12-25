@@ -49,9 +49,16 @@ struct WindowActionTests {
         ),
         (
             "drag_pointer",
-            "{ window: \(windowLiteral), from: { struct: { x: 0.25, y: 0.5 } }, to: { struct: { x: 0.5, y: 0.5 } }, modifiers: [ { case: option } ] }",
+            "{ window: \(windowLiteral), points: [ { struct: { x: 0.25, y: 0.5 } }, { struct: { x: 0.5, y: 0.5 } } ], modifiers: [ { case: option } ] }",
             "DragPointerOperator(window: 7, path: Digit.GesturePath(start: Digit.Point(x: 100.0, y: 400.0), steps: [Digit.GestureStep.move(to: Digit.Point(x: 200.0, y: 400.0), duration: 0.5)]), "
                 + "button: Digit.PointerButton.left, modifiers: [Digit.Modifier.option])"
+        ),
+        (
+            "pointer_gesture",
+            "{ window: \(windowLiteral), from: { struct: { x: 0.25, y: 0.5 } }, steps: [ { case: { rest: { duration: 0.6 } } }, "
+                + "{ case: { move: { to: { struct: { x: 0.5, y: 0.5 } }, duration: 1 } } } ], button: { case: middle } }",
+            "DragPointerOperator(window: 7, path: Digit.GesturePath(start: Digit.Point(x: 100.0, y: 400.0), steps: [Digit.GestureStep.rest(duration: 0.6), "
+                + "Digit.GestureStep.move(to: Digit.Point(x: 200.0, y: 400.0), duration: 1.0)]), button: Digit.PointerButton.middle, modifiers: [])"
         ),
         ("scroll_by", "{ on: \(standing), x: 0, y: 120 }", "ScrollOperator(window: 7, point: Digit.Point(x: 140.0, y: 220.0), dx: 0, dy: 120)"),
         (
@@ -124,6 +131,28 @@ struct WindowActionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    @Test("drag_pointer goes through its points as drag_path does, and lets go without a rest at the last")
+    func aDragGoesThroughItsPoints() async throws {
+        // Given
+        let points = "[ { struct: { x: 0, y: 0 } }, { struct: { x: 0.5, y: 0 } }, { struct: { x: 0.5, y: 0.75 } } ]"
+        let mac = MacDeviceStage(elements: [])
+        let phone = try DeviceStage()
+        
+        // When
+        _ = try await mac.run(verbCall("drag_pointer", "{ window: \(windowLiteral), points: \(points), duration: 1, button: { case: right } }"))
+        _ = try await phone.run(verbCall("drag_path", "{ points: \(points), duration: 1 }"))
+        
+        // Then
+        let drag = try #require(mac.backend.performed.first as? DragPointerOperator)
+        let gesture = try #require(phone.backend.performed.first as? GestureOperator)
+        
+        #expect(mac.backend.performed.count == 1)
+        #expect(drag.button == .right)
+        #expect(drag.path.start == gesture.path.start)
+        #expect(drag.path.steps.count == 3)
+        #expect(drag.path.steps == Array(gesture.path.steps.dropLast()))
+    }
+    
     @Test("perform_action reaches an item of a menu that hangs out of the window, which a click does not")
     func anItemOffTheWindowIsReached() async throws {
         // Given
@@ -164,7 +193,10 @@ struct WindowActionTests {
         ("press_key_in", "{ window: \(windowLiteral), key: nokey }", nil),
         ("choose_menu", "{ bundle_id: com.example.notes, path: [] }", nil),
         ("windows", "{ bundle_id: \"\" }", "\"Array<Enact.Window>\""),
-        ("drag_pointer", "{ window: \(windowLiteral), from: { struct: { x: 0.5, y: 0.5 } }, to: { struct: { x: 0.5, y: 0.5 } } }", nil),
+        ("drag_pointer", "{ window: \(windowLiteral), points: [ { struct: { x: 0.5, y: 0.5 } }, { struct: { x: 0.5, y: 0.5 } } ] }", nil),
+        ("drag_pointer", "{ window: \(windowLiteral), points: [ { struct: { x: 0.5, y: 0.5 } } ] }", nil),
+        ("drag_pointer", "{ window: \(windowLiteral), points: [ { struct: { x: 0.25, y: 0.5 } }, { struct: { x: 0.5, y: 0.5 } } ], duration: 0 }", nil),
+        ("pointer_gesture", "{ window: \(windowLiteral), from: { struct: { x: 0.5, y: 0.5 } }, steps: [] }", nil),
         ("element_in", "{ window: \(windowLiteral), at: { struct: { x: 1.5, y: 0.5 } } }", "\"Enact.Snapshot?\""),
         ("screenshot_of", "{ window: \(windowLiteral), name: a/b }", "String")
     ] as [(String, String, String?)])

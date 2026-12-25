@@ -9,12 +9,13 @@ import Digit
 import Foundation
 import Warp
 
+// Drags through every point in turn at one speed, and lets go right as it gets to the last.
 struct DragPointerAction: WindowAction {
     enum Parameters: Int, ParameterSet {
         case window
-        case from
-        case to
+        case points
         case duration
+        case button
         case modifiers
         
         // MARK: - Property
@@ -23,14 +24,14 @@ struct DragPointerAction: WindowAction {
             case .window:
                 Parameter(name: "window")
             
-            case .from:
-                Parameter(name: "from")
-            
-            case .to:
-                Parameter(name: "to")
+            case .points:
+                Parameter(name: "points")
             
             case .duration:
                 Parameter(name: "duration")
+            
+            case .button:
+                Parameter(name: "button")
             
             case .modifiers:
                 Parameter(name: "modifiers")
@@ -54,20 +55,18 @@ struct DragPointerAction: WindowAction {
         in window: WindowSnapshot,
         of environment: EnactEnvironment
     ) async throws -> Warp.Value {
-        let (from, to) = (try invocation.fraction(.from), try invocation.fraction(.to))
+        let path = try PointPath(invocation.points(.points))
+        let duration = try invocation.seconds(.duration)
+        let button = try invocation.word(.button, in: EnactVocabulary.pointerButton)
         let modifiers = try invocation.words(.modifiers, in: EnactVocabulary.modifier)
         let screen = try await environment.device.run(DescribeScreenOperator(window: window.number))
-        let stroke = try Stroke(
-            start: screen.point(at: from),
-            end: screen.point(at: to),
-            duration: try invocation.double(.duration)
-        )
         
         try await environment.device.run(
             DragPointerOperator(
                 window: window.number,
-                from: stroke.start,
-                steps: [.move(to: stroke.end, duration: stroke.duration)],
+                from: path.start(on: screen),
+                steps: path.steps(on: screen, over: duration),
+                button: button,
                 modifiers: modifiers
             )
         )
