@@ -57,10 +57,11 @@ struct ScenarioDraft {
     // MARK: - Public
     // Writes what an operation did. A press is named by the look before it
     // and by what element_at read at its point, and one that may lead on to
-    // another screen leaves a wait open until the next look settles it.
+    // another screen leaves a wait open until the next look settles it. One
+    // written as a comment is not made by the draft, so it leads on to none.
     mutating func write(_ operation: DraftOperation, seen: ObservedScreen?, hit: ObservedElement?) {
         defer {
-            if operation.leadsOn { wait = .open(before: seen) }
+            if operation.leadsOn, statements.last?.value != nil { wait = .open(before: seen) }
         }
         
         let answered = seen.flatMap { seen in hit.flatMap { hit in Self.fills(hit, seen.screen) ? nil : hit } }
