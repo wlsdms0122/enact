@@ -28,6 +28,12 @@ A Mac is also used by a person while a program works on it. A program that moves
 
 The windows that are [shown](#a-window-that-is-shown) come first, from the front to the back, and the others after them, by their numbers from the least.
 
+**Note.** Not measured: whether accessibility gives a window that is on another Space.
+
+**Note.** Not measured: where the frame of a window on a second display comes out.
+
+**Note.** Not measured: how two windows of one application with one frame are told apart. macOS gives a window's number and its elements by two ways, which were matched by the frame.
+
 These operations take the window as `--window <number>`: `describe-ui`, `describe-screen`, `screenshot`, `click`, `drag-pointer`, `scroll`, `press-key`, `insert-text` and `perform-action`. On a Mac each is `argument_refused` without it, and on a simulator with it. A number that is no window's is `device_refused`.
 
 ### Reading a window
@@ -58,9 +64,15 @@ The top left of a window is the top left of its frame, and its size is the size 
 | `toggle` | `AXCheckBox`, `AXDisclosureTriangle`, `AXRadioButton` |
 | `web` | `AXWebArea` |
 
-The element that answers at a point of a window is the last, in reading order, of those whose frame holds the point, as does the frame of every element it is inside. Reading order gives each element before the ones inside it.
+A sheet, and a menu that is open in a window, are no windows of their own. Each is among the elements of the window where macOS gives it inside the window.
+
+The elements at a point of a window are those whose frame holds the point, as does the frame of every element they are inside. The one that answers at the point is the last of them in reading order. Reading order gives each element before the ones inside it.
 
 **Note.** This is worked out from the tree, so it is the same for a window that is covered or minimized. An element drawn over another without being inside it can answer in the other's place, or the other in its place.
+
+**Note.** Not measured: whether a menu that a right click or a `picker` opens comes up in a window that is behind, and whether it is then among the window's elements.
+
+**Note.** Not measured: whether what is sent to a window reaches a sheet on it.
 
 ### A window that is shown
 
@@ -68,18 +80,24 @@ A window is shown where it is on a display's current Space, not minimized, and i
 
 `click`, `drag-pointer`, `scroll`, `press-key` and `insert-text` are `device_refused`, and send nothing, where their window is not shown. The other operations on a window need only that it is there.
 
-While the screen of the Mac is locked, the five and `perform-action` and `choose-menu` are `device_refused`.
+While the Mac is locked, the five and `perform-action` and `choose-menu` are `device_refused`.
+
+**Note.** Only a minimized window was seen not to take the five. Not measured: whether one on another Space, or one whose application is hidden, takes them.
+
+**Note.** Not measured: what a Mac that is locked takes.
 
 ### What stays as it was
 
 No operation on a window or a menu moves the pointer or brings an application to the front, and none changes where the keys a person presses go. What an application does by itself in answer, as one that comes forward when a button of it is pressed, is the application's.
+
+**Note.** Not measured: whether what a person types while an operation goes on stays apart from what the operation sends.
 
 ### What a window is told
 
 An application answers some input only in its key window, the one it takes as having the keyboard. So where the window of a `click`, `drag-pointer`, `scroll`, `press-key` or `insert-text` is not the key window of the application in front, Digit sends its application this with the input, in this order:
 
 1. that the window is key;
-2. for `click` and `drag-pointer`, one press and release of the left button at the point -1,-1 of the window, which is outside it;
+2. for `click` and `drag-pointer`, one press and release of the left button, with no modifier, at the point -1,-1 of the window, which is outside it;
 3. the input;
 4. that the window is no longer key.
 
@@ -87,7 +105,9 @@ The fourth is sent however the input ended. All of it goes to that application a
 
 Where another window of the application in front is its key window, the person's keys go to that one, and to tell the application otherwise would take them away. The five are then `device_refused`, and nothing is sent.
 
-**Note.** The press outside is input nobody asked for. On macOS 27.2, in a window with a web view that was behind another application, the first press after the window was told it is key only woke it, and a press outside was taken so in its place. An application that reads a press outside its window would answer it, and none was looked at that does.
+**Note.** Not measured: whether a key the person presses is lost where an application in front is told that another of its windows is key and then told back.
+
+**Note.** The press outside is input nobody asked for. On macOS 27.2, in a window with a web view that was behind another application, the first press after the window was told it is key only woke it, and a press outside was taken so in its place. An application that reads a press outside its window would answer it. Not measured: whether there is one that does.
 
 ### Menus
 
@@ -113,7 +133,7 @@ Where several processes of one application run, an operation that names it by it
 
 ## Interactions
 
-What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DIGIT-17/SPEC.md). Which operations a Mac has, and the permissions they need, is [DIGIT-14](../DIGIT-14/SPEC.md#what-a-mac-supports).
+What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DIGIT-17/SPEC.md). Which operations a Mac has is in [DIGIT-14](../DIGIT-14/SPEC.md#what-a-mac-supports), and so are [the permissions](../DIGIT-14/SPEC.md#the-permissions-of-a-mac) they need.
 
 ## Alternatives considered
 
