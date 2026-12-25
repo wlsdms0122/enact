@@ -68,7 +68,7 @@ A sheet, a drawer, a popover and an open menu, the `AXSheet`, `AXDrawer`, `AXPop
 
 The elements at a point of a window are these, in reading order, which gives each element before the ones inside it:
 
-- where the frame of anything that lies over the window holds the point, the last such in reading order, and of the elements inside it those whose frame holds the point, as does the frame of every element between the two;
+- where the frame of anything that lies over the window holds the point, or that of an element directly inside it does, the last such in reading order, and of the elements inside it those whose frame holds the point, as does the frame of every element between the two;
 - anywhere else in the window, the elements whose frame holds the point, as does the frame of every element they are inside;
 - anywhere else, none.
 
@@ -76,7 +76,7 @@ The one that answers at the point is the last of them. `describe-ui` refuses no 
 
 **Note.** This is worked out from the tree, so it is the same for a window that is covered or minimized. Beside what is said to lie over a window, an element drawn over another without being inside it can answer in the other's place, or the other in its place.
 
-**Note.** macOS draws what lies over a window in a window of its own, which is why it can reach out of the window it is given in. On macOS 27.2 the menu of an element, opened in a window that was behind, was given inside that element and hung out of its frame.
+**Note.** macOS draws what lies over a window in a window of its own, which is why it can reach out of the window it is given in. On macOS 27.2 the menu of an element, opened in a window that was behind, was given inside that element and hung out of its frame. The frame of the menu itself was empty and thousands of points away, while those of its items were where they were drawn.
 
 ### A window that is shown
 
