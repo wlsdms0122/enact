@@ -54,7 +54,8 @@ struct InputSequence {
         let moves = (1...count).map { index in
             TimedEvent(
                 wait: .seconds(duration / Double(count)),
-                event: event(.dragged, index == count ? path.end : path.point(at: Double(index) / Double(count)))
+                event: event(.dragged, index == count ? path.end : path.point(at: Double(index) / Double(count))),
+                isAsked: true
             )
         }
         
@@ -101,7 +102,7 @@ struct InputSequence {
     
     // MARK: - Private
     private func told() -> [TimedEvent] {
-        isKey ? [] : [TimedEvent(wait: .zero, event: .keyWindow(true))]
+        isKey ? [] : [TimedEvent(wait: .zero, event: .keyWindow(true), isAsked: false)]
     }
     
     // Told that it is key, the window takes the next press only to wake.
@@ -111,7 +112,8 @@ struct InputSequence {
         return told() + [WindowEvent.ButtonPhase.down, .up].map { phase in
             TimedEvent(
                 wait: phase == .down ? Self.wake : Self.gap,
-                event: .button(.left, phase, at: Self.outside, count: 1, modifiers: [])
+                event: .button(.left, phase, at: Self.outside, count: 1, modifiers: []),
+                isAsked: false
             )
         }
     }
@@ -132,6 +134,6 @@ struct InputSequence {
     }
     
     private func spaced(_ events: [WindowEvent]) -> [TimedEvent] {
-        events.map { event in TimedEvent(wait: Self.gap, event: event) }
+        events.map { event in TimedEvent(wait: Self.gap, event: event, isAsked: true) }
     }
 }

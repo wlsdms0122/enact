@@ -48,7 +48,6 @@ struct WindowInputTests {
     }
     
     // MARK: - Property
-    private static let target = WindowTarget(process: 1, window: 7, origin: Point(x: 0, y: 0))
     private static let start = Point(x: 0, y: 0)
     
     private static func drag() throws -> [TimedEvent] {
@@ -58,6 +57,19 @@ struct WindowInputTests {
                 try Stroke(start: start, end: Point(x: 100, y: 0), duration: 0.2),
                 modifiers: [.option]
             )
+        )
+    }
+    
+    private static func window(_ keyboard: FoundWindow.Keyboard) -> FoundWindow {
+        FoundWindow(
+            number: 7,
+            process: 1,
+            title: nil,
+            frame: Element.Frame(x: 0, y: 0, width: 400, height: 300),
+            isMinimized: false,
+            isShown: true,
+            keyboard: keyboard,
+            elements: { [] }
         )
     }
     
@@ -72,7 +84,7 @@ struct WindowInputTests {
         let events = try Self.drag()
         
         // When
-        let dragging = Task { try await sut.send(events, to: Self.target) { .elsewhere } }
+        let dragging = Task { try await sut.send(events, to: Self.window(.elsewhere)) { .elsewhere } }
         
         await turnstile.arrived()
         dragging.cancel()
@@ -100,18 +112,18 @@ struct WindowInputTests {
         let turnstile = Turnstile(stoppingAt: 8)
         let sut = WindowInput(poster: stage) { _ in await turnstile.pass() }
         let events = try Self.drag()
-        let dragging = Task { try await sut.send(events, to: Self.target) { .elsewhere } }
+        let dragging = Task { try await sut.send(events, to: Self.window(.elsewhere)) { .elsewhere } }
         
         await turnstile.arrived()
         
         // When
         let refusal = await #expect(throws: DigitError.self) {
-            try await sut.send(events, to: Self.target) { .elsewhere }
+            try await sut.send(events, to: Self.window(.elsewhere)) { .elsewhere }
         }
-        try await sut.send(InputSequence(isKey: true).insert("a"), to: Self.target) { .here }
+        try await sut.send(InputSequence(isKey: true).insert("a"), to: Self.window(.here)) { .here }
         await turnstile.open()
         try await dragging.value
-        try await sut.send(events, to: Self.target) { .elsewhere }
+        try await sut.send(events, to: Self.window(.elsewhere)) { .elsewhere }
         
         // Then
         #expect(refusal?.refusesArgument == true)
@@ -126,15 +138,15 @@ struct WindowInputTests {
         let turnstile = Turnstile(stoppingAt: 2)
         let sut = WindowInput(poster: stage) { _ in await turnstile.pass() }
         let sequence = InputSequence(isKey: true)
-        let inserting = Task { try await sut.send(sequence.insert("a\n"), to: Self.target) { .here } }
+        let inserting = Task { try await sut.send(sequence.insert("a\n"), to: Self.window(.here)) { .here } }
         
         await turnstile.arrived()
         
         // When
         let refusal = await #expect(throws: DigitError.self) {
-            try await sut.send(sequence.press(36, holding: []), to: Self.target) { .here }
+            try await sut.send(sequence.press(36, holding: []), to: Self.window(.here)) { .here }
         }
-        try await sut.send(sequence.press(0, holding: []), to: Self.target) { .here }
+        try await sut.send(sequence.press(0, holding: []), to: Self.window(.here)) { .here }
         await turnstile.open()
         try await inserting.value
         

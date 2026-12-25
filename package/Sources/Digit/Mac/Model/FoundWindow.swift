@@ -9,13 +9,13 @@ import Foundation
 
 struct FoundWindow: Sendable {
     // Where the person's keys go.
-    enum Keyboard {
-        case here
-        case inSibling
-        // To its application, which is in front and has no key window.
-        case nowhere
-        // To another application.
-        case elsewhere
+    enum Keyboard: String {
+        case here = "the window"
+        case inSibling = "another window of its application, which is in front"
+        case nowhere = "its application, which is in front and has no key window"
+        case elsewhere = "another application"
+        // No window is found then.
+        case locked = "the login window, the Mac being locked"
     }
     
     // MARK: - Property

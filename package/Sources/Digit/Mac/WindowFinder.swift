@@ -77,6 +77,7 @@ struct WindowFinder: Sendable {
     
     // Where the person's keys go now. The application is asked only while it is in front.
     func keyboard(of target: WindowTarget) throws -> FoundWindow.Keyboard {
+        guard !server.isLocked else { return .locked }
         guard workspace.frontProcess == target.process else { return .elsewhere }
         
         return try window(target.window).keyboard

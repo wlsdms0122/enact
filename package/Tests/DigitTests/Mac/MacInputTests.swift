@@ -165,17 +165,28 @@ struct MacInputTests {
         ] + strike(36) + strike(36) + strike(36) + strike(48))
     }
     
-    @Test("text stops once the person comes to another window of the application, which is told nothing more", arguments: [
-        true, false
-    ])
-    func stopsForThePerson(_ isInFront: Bool) async throws {
+    @Test("text stops once the person's keys go somewhere else, and only what was made key is told back", arguments: [
+        // From another application to the window, or to another of its windows.
+        (2, nil, 1, 7, false),
+        (2, nil, 1, 8, false),
+        // From the window to another of its windows, or to another application.
+        (1, 7, 1, 8, false),
+        (1, 7, 2, 7, false),
+        // From an application with no key window to another of its windows, or to another application.
+        (1, nil, 1, 8, false),
+        (1, nil, 2, 7, true)
+    ] as [(Int32, Int?, Int32, Int, Bool)])
+    func stopsForThePerson(_ front: Int32, _ key: Int?, _ nextFront: Int32, _ nextKey: Int, _ isToldBack: Bool) async throws {
         // Given
         let stage = MacStage()
-        stage.add(window: 7, of: 1, isKey: isInFront)
+        stage.add(window: 7, of: 1, isKey: key == 7)
         stage.add(window: 8, of: 1)
-        stage.frontProcess = isInFront ? 1 : 2
+        stage.frontProcess = front
         stage.reaction = { [unowned stage] event in
-            if event == .text("b", isDown: false) { stage.bringForward(1, keyWindow: 8) }
+            guard event == .text("b", isDown: false) else { return }
+            
+            stage.makeKey(nextKey, of: 1)
+            stage.frontProcess = nextFront
         }
         let sut = stage.device()
         
@@ -184,20 +195,46 @@ struct MacInputTests {
         
         // Then
         #expect(refusal?.refusesArgument == false)
-        #expect(refusal?.description.contains("only part of the input was sent") == true)
-        #expect(stage.sent == (isInFront ? [] : [.keyWindow(true)]) + [
+        #expect(refusal?.description.hasPrefix("only part of the input was sent") == true)
+        #expect(stage.sent == (key == 7 ? [] : [.keyWindow(true)]) + [
             .text("a", isDown: true), .text("a", isDown: false), .text("b", isDown: true), .text("b", isDown: false)
+        ] + (isToldBack ? [.keyWindow(false)] : []))
+    }
+    
+    @Test("a window behind is told back once the Mac is locked, and takes no more")
+    func stopsForALock() async throws {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1)
+        stage.frontProcess = 2
+        stage.reaction = { [unowned stage] event in
+            if event == .text("a", isDown: false) { stage.isLocked = true }
+        }
+        let sut = stage.device()
+        
+        // When
+        let refusal = await #expect(throws: DigitError.self) { try await sut.run(InsertTextOperator(window: 7, "ab")) }
+        
+        // Then
+        #expect(refusal?.refusesArgument == false)
+        #expect(refusal?.description.contains("locked") == true)
+        #expect(stage.sent == [
+            .keyWindow(true), .text("a", isDown: true), .text("a", isDown: false), .keyWindow(false)
         ])
     }
     
-    @Test("a drag the person comes in on lets go of the button and the modifier at the last point it was sent")
+    @Test("a drag the person comes in on lets go at the last point, and tells nothing back though the person has left")
     func aDragStopsForThePerson() async throws {
         // Given
         let stage = MacStage()
         stage.add(window: 7, of: 1)
-        stage.add(window: 8, of: 1)
+        stage.frontProcess = 2
         stage.reaction = { [unowned stage] event in
-            if case .button(_, .dragged, _, _, _) = event { stage.bringForward(1, keyWindow: 8) }
+            switch event {
+            case .button(_, .dragged, _, _, _): stage.bringForward(1, keyWindow: 7)
+            case .modifier(_, isDown: false, _): stage.frontProcess = 2
+            default: break
+            }
         }
         let sut = stage.device()
         let stroke = try Stroke(start: Point(x: 0, y: 0), end: Point(x: 40, y: 0), duration: 0.08)
@@ -208,6 +245,7 @@ struct MacInputTests {
         }
         
         // Then
+        #expect(stage.frontProcess == 2)
         #expect(stage.sent.suffix(3) == [
             .button(.left, .dragged, at: Point(x: 10, y: 0), count: 1, modifiers: [.option]),
             .button(.left, .up, at: Point(x: 10, y: 0), count: 1, modifiers: [.option]),
@@ -215,7 +253,27 @@ struct MacInputTests {
         ])
     }
     
-    @Test("a window the person comes to takes the rest, and is not told that it is no longer key")
+    @Test("a click of which only the waking was sent is not told of as sent in part")
+    func tellsWakingFromInput() async throws {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1)
+        stage.add(window: 8, of: 1)
+        stage.frontProcess = 2
+        stage.reaction = { [unowned stage] event in
+            if case .button(_, .up, _, _, _) = event { stage.bringForward(1, keyWindow: 8) }
+        }
+        let sut = stage.device()
+        
+        // When
+        let refusal = await #expect(throws: DigitError.self) { try await sut.run(ClickOperator(window: 7, at: Self.point)) }
+        
+        // Then
+        #expect(refusal?.description.hasPrefix("window 7 takes no input") == true)
+        #expect(stage.sent == Self.waking)
+    }
+    
+    @Test("a window the person comes to after the last of the input is not told back")
     func leavesThePersonsWindowKey() async throws {
         // Given
         let stage = MacStage()
@@ -226,13 +284,10 @@ struct MacInputTests {
         }
         
         // When
-        try await stage.device().run(InsertTextOperator(window: 7, "ab"))
+        try await stage.device().run(InsertTextOperator(window: 7, "a"))
         
         // Then
-        #expect(stage.sent == [
-            .keyWindow(true),
-            .text("a", isDown: true), .text("a", isDown: false), .text("b", isDown: true), .text("b", isDown: false)
-        ])
+        #expect(stage.sent == [.keyWindow(true), .text("a", isDown: true), .text("a", isDown: false)])
     }
     
     @Test("a window that is key only by being told, of an application in front, is told back")

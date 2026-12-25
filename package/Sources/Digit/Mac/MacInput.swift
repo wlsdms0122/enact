@@ -90,10 +90,8 @@ struct MacInput {
     }
     
     private func send(to window: FoundWindow, _ events: (InputSequence) -> [TimedEvent]) async throws {
-        let target = window.target
-        
-        try await input.send(events(InputSequence(isKey: window.keyboard == .here)), to: target) { [finder] in
-            try finder.keyboard(of: target)
+        try await input.send(events(InputSequence(isKey: window.keyboard == .here)), to: window) { [finder] in
+            try finder.keyboard(of: window.target)
         }
     }
     

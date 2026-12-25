@@ -35,9 +35,8 @@ actor WindowInput {
     }
     
     // MARK: - Public
-    // Refused, sending nothing more, once the person's keys go to another window of the
-    // application.
-    func send(_ events: [TimedEvent], to target: WindowTarget, looking look: @escaping Look) async throws {
+    // Goes on only while the person's keys go where they went when the window was found.
+    func send(_ events: [TimedEvent], to window: FoundWindow, looking look: @escaping Look) async throws {
         let controls = events.map(\.event.control).filter { control in control != .keyWindow }
         
         if let held = controls.first(where: taken.contains) {
@@ -50,8 +49,6 @@ actor WindowInput {
         try poster.prepare()
         
         var down: [WindowEvent] = []
-        // Where the person's keys went when the window was told that it is key.
-        var told: FoundWindow.Keyboard?
         var hasBegun = false
         
         do {
@@ -71,14 +68,13 @@ actor WindowInput {
                 if !timed.event.isRelease {
                     let keyboard = try look()
                     
-                    guard keyboard != .inSibling else {
-                        throw DigitError.windowRefused(
-                            target.window,
-                            reason: "another window of its application, which is in front, has the person's keys"
-                        )
+                    if Self.isPersons(keyboard, since: window.keyboard) {
+                        down.removeAll { held in held.control == .keyWindow }
                     }
                     
-                    if timed.event.control == .keyWindow { told = keyboard }
+                    guard Self.isSame(keyboard, as: window.keyboard) else {
+                        throw DigitError.windowRefused(window.number, reason: "the person's keys go to \(keyboard.rawValue)")
+                    }
                 }
                 
                 down.removeAll { held in held.control == timed.event.control }
@@ -86,29 +82,24 @@ actor WindowInput {
                 // It is down from when it is tried.
                 if timed.event.release != nil { down.append(timed.event) }
                 
-                try poster.post(timed.event, to: target)
+                try poster.post(timed.event, to: window.target)
                 
-                if timed.event.control != .keyWindow { hasBegun = true }
+                hasBegun = timed.isAsked
             }
         } catch {
-            _ = await letGo(of: down, to: target, told: told, looking: look)
+            _ = await letGo(of: down, to: window, looking: look)
             
             guard hasBegun, !(error is CancellationError) else { throw error }
             
             throw DigitError.inputUnfinished(reason: "\(error)")
         }
         
-        if let failure = await letGo(of: down, to: target, told: told, looking: look) { throw failure }
+        if let failure = await letGo(of: down, to: window, looking: look) { throw failure }
     }
     
     // MARK: - Private
     // Done in a cancelled task as well.
-    private func letGo(
-        of down: [WindowEvent],
-        to target: WindowTarget,
-        told: FoundWindow.Keyboard?,
-        looking look: @escaping Look
-    ) async -> (any Error)? {
+    private func letGo(of down: [WindowEvent], to window: FoundWindow, looking look: @escaping Look) async -> (any Error)? {
         let poster = poster
         let wait = wait
         
@@ -118,10 +109,12 @@ actor WindowInput {
             for case let release? in down.reversed().map(\.release) {
                 try? await wait(release.control == .keyWindow ? Self.rest : Self.gap)
                 
-                if release.control == .keyWindow, Self.isPersons(try? look(), since: told) { continue }
+                // An application in front that does not say is taken as one with no key window.
+                if release.control == .keyWindow,
+                    Self.isPersons((try? look()) ?? .nowhere, since: window.keyboard) { continue }
                 
                 do {
-                    try poster.post(release, to: target)
+                    try poster.post(release, to: window.target)
                 } catch {
                     failure = failure ?? error
                 }
@@ -131,14 +124,13 @@ actor WindowInput {
         }.value
     }
     
-    // Whether which window is key has become the person's to say since a window was told that
-    // it is. In an application that was in front with no key window, the told one is key by
-    // being told. Nil where the application is in front and does not say.
-    private static func isPersons(_ keyboard: FoundWindow.Keyboard?, since told: FoundWindow.Keyboard?) -> Bool {
-        switch keyboard {
-        case .elsewhere: false
-        case .inSibling: true
-        case .here, .nowhere, nil: told != .nowhere
-        }
+    // In an application that had no key window, the window is key by being told that it is.
+    private static func isSame(_ keyboard: FoundWindow.Keyboard, as start: FoundWindow.Keyboard) -> Bool {
+        keyboard != .inSibling && (keyboard == start || (start == .nowhere && keyboard == .here))
+    }
+    
+    // Whether they have come to the application, so which of its windows is key is theirs.
+    private static func isPersons(_ keyboard: FoundWindow.Keyboard, since start: FoundWindow.Keyboard) -> Bool {
+        keyboard != .elsewhere && keyboard != .locked && !isSame(keyboard, as: start)
     }
 }
