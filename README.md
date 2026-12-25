@@ -2,8 +2,9 @@
 
 Two things in one binary:
 
-- **Scenarios.** Runs a procedure written in YAML (a scenario) on an iOS device,
-  deterministically and with no LLM in the loop, and reports what happened.
+- **Scenarios.** Runs a procedure written in YAML (a scenario) on an iOS device or
+  on the Mac it runs on, deterministically and with no LLM in the loop, and reports
+  what happened.
 - **Device control.** `enact device <op>` drives a device directly, one
   operation at a time (tap, describe-ui, record-video, …), through Digit, the
   same device-control module the scenarios stand on.
@@ -17,6 +18,7 @@ to build it and start using it. Code comments state facts about the code.
 
 ```
 enact run <scenario> --udid <udid>     # perform. plain by default, --json for one JSON line
+enact run <scenario> --udid mac        # on this Mac, by the verbs of its windows
 enact run … --input amount=1000        # an input of the scenario's main, read as its declared type
 enact run … --verbose                  # every statement, not only the failures and what held them
 enact run … --report                   # + the whole record as report.json in --out-dir
@@ -78,6 +80,26 @@ enact draft --udid <udid> --output settings-walk.yaml --record-input
 | the verbs | [ENACT-5](spec/enact/ENACT-5/SPEC.md) to [ENACT-8](spec/enact/ENACT-8/SPEC.md), [ENACT-13](spec/enact/ENACT-13/SPEC.md) to [ENACT-16](spec/enact/ENACT-16/SPEC.md) |
 | how a run ends and what its report says | [ENACT-10](spec/enact/ENACT-10/SPEC.md), [ENACT-17](spec/enact/ENACT-17/SPEC.md) |
 | the commands on scenarios, and drafts | [ENACT-11](spec/enact/ENACT-11/SPEC.md), [ENACT-12](spec/enact/ENACT-12/SPEC.md) |
+
+## On a Mac
+
+`--udid mac` is the Mac enact runs on. A scenario works there in windows and not on a
+screen: `windows` gives them, `look_at` reads one, and a verb such as `click` acts in
+the window its element was read in. The pointer and the application in front stay as
+they were ([ENACT-16](spec/enact/ENACT-16/SPEC.md)).
+
+```yaml
+- let: open
+  value: { call: { procedure: windows, arguments: { bundle_id: com.example.notes } } }
+- let: save
+  value: { call: { procedure: wait_for_in, arguments: { window: { ref: "open[0]" }, where: { closure: { parameters: [ one: Enact.Snapshot ], result: { of: { ref: one.label }, is: Save } } } } } }
+- value: { call: { procedure: click, arguments: { on: { ref: save } } } }
+```
+
+It needs Accessibility, and Screen Recording for a picture, permitted to the `enact`
+executable itself and not to the terminal that starts it
+([DIGIT-14](spec/digit/DIGIT-14/SPEC.md#the-permissions-of-a-mac)). A run without one it
+can need is refused before it starts, as `permission_missing`.
 
 ## Building
 
