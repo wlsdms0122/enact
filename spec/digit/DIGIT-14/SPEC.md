@@ -5,13 +5,13 @@ Supersedes: DIGIT-2
 
 ## Summary
 
-A device is a simulator or the Mac Digit runs on. It is named by its udid, and held by one owner at a time through a lock file that any program can take. A simulator is made and ended by commands, and one that has been booted answers a read of its screen. The Mac is there already, and does the operations given here.
+A device is a simulator or the Mac Digit runs on. It is named by its udid, and held by one owner at a time through a lock file that any program can take. A simulator is made and ended by commands, and one that has been booted answers a read of its screen. The Mac is there already, does the operations given here, and lets one application, enact's own, reach the others.
 
 ## Motivation
 
 There have to be devices, and each has to have a name, before anything can be done to one. Two programs that act on one device at once interleave their input, and neither can tell. A device read before its screen answers can stay unable to name its frontmost application until it boots again. These are facts about the device that every caller meets, and none can repair them from outside.
 
-A Mac is a device in the same sense: two programs that press in it at once interleave too, and each needs a name and a lock they agree on. It differs in that nobody makes it, a person may be at it, and it does only some of what a simulator does, so which operations it has must be told before one is tried.
+A Mac is a device in the same sense: two programs that press in it at once interleave too, and each needs a name and a lock they agree on. It differs in that nobody makes it, a person may be at it, and it does only some of what a simulator does, so which operations it has must be told before one is tried. macOS also lets nothing reach another application until the person permits it. Were that left to whatever program a caller happens to be, one operation would work from one and fail from the next, and neither would be told why.
 
 ## Rules
 
@@ -70,14 +70,22 @@ No operation of Digit holds the device or asks whether it is held. Who may act o
 
 ### The permissions of a Mac
 
-macOS lets a program reach other applications only where the person at the Mac has permitted it.
+macOS lets an application reach the others only where the person at the Mac has permitted it. The enact application, one signed application installed on the Mac, is the one that has these permissions. A program that asks Digit for an operation needs none of its own, and neither does the terminal it was started in.
 
 | permission | operations that need it |
 |---|---|
 | Accessibility | `list-windows`, `describe-ui`, `describe-screen`, `list-menu`, `choose-menu`, `click`, `drag-pointer`, `scroll`, `press-key`, `insert-text`, `perform-action` |
 | Accessibility and Screen Recording | `screenshot` |
 
-An operation without a permission it needs is `device_refused`, and its detail names each permission that is missing. Digit does not have macOS ask the person for one.
+The other operations of a Mac need neither a permission nor the application.
+
+An operation of the table is `device_refused`, and nothing is done, where the application is not installed or does not have a permission the operation needs. Its detail says that the application is missing, or names each permission to turn on for it. Digit does not have macOS ask the person for one.
+
+What a Mac [supports](#what-a-mac-supports), and so what `capabilities` prints, is the same whether or not the application is there and has them.
+
+**Note.** This keeps out a program that does not go through enact. It does not keep out one that can run `enact`, which drives the Mac by these permissions as any caller does. Which programs may run it is not Digit's to decide.
+
+**Note.** Not measured: whether macOS asks the person before `read-pasteboard` gives what another application copied.
 
 ## Interactions
 
@@ -88,6 +96,7 @@ What a read of the screen answers is [DIGIT-3](../DIGIT-3/SPEC.md).
 - **Every operation taking the lock.** Whoever holds the device does its work through these operations, and would be shut out by its own.
 - **Waiting for a device that is held.** How long is worth waiting is the caller's to know, and one that waits can take the lock itself.
 - **`booted` for the Mac as well.** A Mac that runs Digit is always on, so one booted simulator would already be more than one device, and `booted` would name none.
+- **The permissions given to whatever runs `enact`.** For a command started in a terminal that is the terminal, and everything else started there would then have them too.
 - **A lock for each window.** The pasteboard and the state of an application are one for the whole Mac, so two owners of two windows would still meet. What it costs is that two procedures do not run side by side on one Mac.
 
 ## Notes
@@ -96,4 +105,4 @@ What a read of the screen answers is [DIGIT-3](../DIGIT-3/SPEC.md).
 
 **Note.** The lock keeps programs apart and not a person. Whoever is at the Mac goes on using it while it is held.
 
-**Note.** macOS gives a permission to the application that is responsible for a process, so for a command started in a terminal it is the terminal that has to be permitted, and everything else started there then has the permission too.
+**Note.** On macOS 27.2 an application built again and signed as before kept the permissions it had.
