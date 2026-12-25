@@ -173,22 +173,62 @@ struct MacObservationTests {
         #expect(elements.map(\.id) == (expected.map { id in [id] } ?? []))
     }
     
-    @Test("a window has the size of its frame, and a point at that size is off it")
+    @Test("what macOS draws over a window answers wherever it is, and what is under it does not", arguments: [
+        "AXMenu", "AXPopover", "AXSheet", "AXDrawer"
+    ], [
+        (Point(x: 60, y: 310), "last"),
+        (Point(x: 120, y: 40), "first"),
+        (Point(x: 55, y: 35), "first"),
+        (Point(x: 120, y: 100), "over"),
+        (Point(x: 190, y: 40), "under"),
+        (Point(x: 5, y: 5), "opener"),
+        (Point(x: 410, y: 5), nil),
+        (Point(x: -5, y: 5), nil)
+    ] as [(Point, String?)])
+    func answersOverAWindow(_ role: String, _ expected: (point: Point, id: String?)) async throws {
+        // Given
+        let stage = MacStage()
+        let node = { (role: String, id: String, x: Double, y: Double, height: Double, children: [AccessibilityNode]) in
+            stage.node(
+                role,
+                identifier: id,
+                frame: Element.Frame(x: 100 + x, y: 50 + y, width: 100, height: height),
+                children: children
+            )
+        }
+        let over = node(role, "over", 50, 30, 300, [
+            node("AXMenuItem", "first", 50, 30, 20, []),
+            node("AXMenuItem", "last", 50, 300, 20, [])
+        ])
+        stage.add(window: 7, of: 1, elements: [
+            node("AXGroup", "opener", 0, 0, 40, [over]),
+            node("AXButton", "under", 110, 30, 20, []),
+            node("AXButton", "edge", 350, 0, 20, [])
+        ])
+        
+        // When
+        let elements = try await stage.device().run(DescribeUIOperator(window: 7, at: expected.point))
+        
+        // Then
+        #expect(elements.map(\.id) == (expected.id.map { id in [id] } ?? []))
+    }
+    
+    @Test("a window has the size of its frame, and nothing of it answers at that size")
     func measuresAWindow() async throws {
         // Given
         let stage = MacStage()
-        stage.add(window: 7, of: 1, isShown: false, isMinimized: true)
+        let frame = Element.Frame(x: 100, y: 50, width: 500, height: 300)
+        stage.add(window: 7, of: 1, isShown: false, isMinimized: true, elements: [stage.node("AXGroup", frame: frame)])
         let sut = stage.device()
         
         // When
         let screen = try await sut.run(DescribeScreenOperator(window: 7))
-        let refusal = await #expect(throws: DigitError.self) {
-            _ = try await sut.run(DescribeUIOperator(window: 7, at: Point(x: 400, y: 0)))
-        }
+        let last = try await sut.run(DescribeUIOperator(window: 7, at: Point(x: 399, y: 0)))
+        let past = try await sut.run(DescribeUIOperator(window: 7, at: Point(x: 400, y: 0)))
         
         // Then
         #expect(screen == (try Screen(width: 400, height: 300)))
-        #expect(refusal?.refusesArgument == true)
+        #expect(last.count == 1 && past.isEmpty)
         #expect(try await sut.run(ScreenshotOperator(window: 7, format: .jpeg)) == Data("7 jpeg".utf8))
     }
     

@@ -38,11 +38,10 @@ struct FoundWindow: Sendable {
         try Screen(width: frame.width, height: frame.height)
     }
     
-    // Where a point of the window is on the displays, refused for one off the window.
-    func place(of point: Point) throws -> Point {
-        try screen().refuseOutside(point)
-        
-        return Point(x: frame.x + point.x, y: frame.y + point.y)
+    // The elements at a point of the window, the one that answers there last. What is drawn
+    // over the window can answer at a point off it.
+    func elements(at point: Point) throws -> [AccessibilityNode] {
+        HitTest(try elements(), in: frame).elements(at: Point(x: frame.x + point.x, y: frame.y + point.y))
     }
     
     // MARK: - Private

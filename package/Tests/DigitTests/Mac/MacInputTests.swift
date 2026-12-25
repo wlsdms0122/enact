@@ -384,15 +384,47 @@ struct MacInputTests {
             await #expect(throws: DigitError.self) {
                 try await sut.run(DragPointerOperator(window: 7, Stroke(start: Self.point, end: point, duration: 1)))
             },
-            await #expect(throws: DigitError.self) { try await sut.run(ScrollOperator(window: 7, at: point, dx: 0, dy: 1)) },
-            await #expect(throws: DigitError.self) {
-                try await sut.run(PerformActionOperator(window: 7, at: point, action: "press"))
-            }
+            await #expect(throws: DigitError.self) { try await sut.run(ScrollOperator(window: 7, at: point, dx: 0, dy: 1)) }
         ]
         
         // Then
         #expect(refusals.allSatisfy { refusal in refusal?.refusesArgument == true })
         #expect(stage.sent.isEmpty)
+    }
+    
+    @Test("an item of an open menu is pressed off the window, and nothing under the menu is in its place")
+    func pressesAnItemOfAMenu() async throws {
+        // Given
+        let stage = MacStage()
+        let node = { (role: String, id: String, y: Double, height: Double, children: [AccessibilityNode]) in
+            stage.node(
+                role,
+                identifier: id,
+                frame: Element.Frame(x: 100, y: 50 + y, width: 100, height: height),
+                actions: role == "AXMenu" ? [] : ["AXPress"],
+                children: children
+            )
+        }
+        stage.add(window: 7, of: 1, elements: [
+            node("AXButton", "opener", 0, 20, [node("AXMenu", "menu", 20, 400, [node("AXMenuItem", "item", 380, 20, [])])]),
+            node("AXButton", "under", 20, 100, [])
+        ])
+        let sut = stage.device()
+        
+        // When
+        try await sut.run(PerformActionOperator(window: 7, at: Point(x: 10, y: 390), action: "press"))
+        let refusals = [
+            await #expect(throws: DigitError.self) {
+                try await sut.run(PerformActionOperator(window: 7, at: Point(x: 10, y: 50), action: "press"))
+            },
+            await #expect(throws: DigitError.self) {
+                try await sut.run(PerformActionOperator(window: 7, at: Point(x: 10, y: 500), action: "press"))
+            }
+        ]
+        
+        // Then
+        #expect(stage.performed == ["item AXPress"])
+        #expect(refusals.allSatisfy { refusal in refusal?.refusesArgument == false })
     }
     
     @Test("an action is done by the innermost element at the point that offers it, in a window that is not shown")

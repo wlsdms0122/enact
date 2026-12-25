@@ -35,16 +35,13 @@ struct MacObservation {
     
     private func describeUI(_ operation: DescribeUIOperator) async throws -> [Element] {
         let window = try finder.window(named: operation)
-        
-        guard let point = operation.point else {
-            return try window.elements().map { element in Element(element, in: window.frame) }
+        let elements = if let point = operation.point {
+            try window.elements(at: point).suffix(1)
+        } else {
+            try window.elements()[...]
         }
         
-        let place = try window.place(of: point)
-        
-        return HitTest(try window.elements()).elements(at: place)
-            .suffix(1)
-            .map { element in Element(element, in: window.frame) }
+        return elements.map { element in Element(element, in: window.frame) }
     }
     
     private func describeScreen(_ operation: DescribeScreenOperator) async throws -> Screen {
