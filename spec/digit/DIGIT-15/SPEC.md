@@ -101,9 +101,19 @@ An application answers some input only in its key window, the one it takes as ha
 3. the input;
 4. that the window is no longer key.
 
-The fourth is sent however the input ended. All of it goes to that application alone.
+The fourth is sent however the input ended, unless the person's keys have come to go to the application since the first. Which of its windows is key is then no longer what Digit told it, and it is told nothing more. All of it goes to that application alone.
 
 Where another window of the application in front is its key window, the person's keys go to that one, and to tell the application otherwise would take them away. The five are then `device_refused`, and nothing is sent.
+
+A person can come to the application while an operation goes on. So where the person's keys go is looked at again before each thing that is sent, but for what only lets go of something that is down. Once they go to another window of the application, what is down is let go of, nothing more is sent, and the operation is `device_refused`. The detail of a failure that comes after part of the input was sent says that it was.
+
+**Note.** Whoever is refused so and asks for the whole input again gives the first part of it twice. The window says what it took.
+
+**Note.** What only lets go is sent without a look because the input itself may have moved the person's keys, as Command-N does with the window it opens, and was then done as asked.
+
+**Note.** Between a look and what is sent after it a person can still come. What reaches the other window then is one thing, as a character is, and not the rest of a text.
+
+**Note.** Not measured: how soon Digit is told that another application has come to the front.
 
 **Note.** Not measured: whether a key the person presses is lost where an application in front is told that another of its windows is key and then told back.
 
