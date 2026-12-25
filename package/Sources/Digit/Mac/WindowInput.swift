@@ -50,6 +50,8 @@ actor WindowInput {
         
         var down: [WindowEvent] = []
         var hasBegun = false
+        // Once they were seen to leave the application, being in it is having come to it.
+        var start = window.keyboard
         
         do {
             // Each is sent at the time the waits before it add up to, so one that is late is
@@ -67,6 +69,8 @@ actor WindowInput {
                 // does, and what it put down is let go of all the same.
                 if !timed.event.isRelease {
                     let keyboard = try look()
+                    
+                    if keyboard == .elsewhere { start = .elsewhere }
                     
                     if Self.isPersons(keyboard, since: window.keyboard) {
                         down.removeAll { held in held.control == .keyWindow }
@@ -87,19 +91,24 @@ actor WindowInput {
                 hasBegun = timed.isAsked
             }
         } catch {
-            _ = await letGo(of: down, to: window, looking: look)
+            _ = await letGo(of: down, to: window, since: start, looking: look)
             
             guard hasBegun, !(error is CancellationError) else { throw error }
             
             throw DigitError.inputUnfinished(reason: "\(error)")
         }
         
-        if let failure = await letGo(of: down, to: window, looking: look) { throw failure }
+        if let failure = await letGo(of: down, to: window, since: start, looking: look) { throw failure }
     }
     
     // MARK: - Private
     // Done in a cancelled task as well.
-    private func letGo(of down: [WindowEvent], to window: FoundWindow, looking look: @escaping Look) async -> (any Error)? {
+    private func letGo(
+        of down: [WindowEvent],
+        to window: FoundWindow,
+        since start: FoundWindow.Keyboard,
+        looking look: @escaping Look
+    ) async -> (any Error)? {
         let poster = poster
         let wait = wait
         
@@ -111,7 +120,7 @@ actor WindowInput {
                 
                 // An application in front that does not say is taken as one with no key window.
                 if release.control == .keyWindow,
-                    Self.isPersons((try? look()) ?? .nowhere, since: window.keyboard) { continue }
+                    Self.isPersons((try? look()) ?? .nowhere, since: start) { continue }
                 
                 do {
                     try poster.post(release, to: window.target)

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import Testing
 @testable import Digit
 
@@ -103,6 +104,25 @@ struct WindowInputTests {
             .modifier(.option, isDown: false, held: []),
             .keyWindow(false)
         ])
+    }
+    
+    @Test("input that stopped as the person left tells nothing back to a window they have come back to")
+    func aPersonWhoIsBackKeepsTheWindow() async throws {
+        // Given
+        let stage = MacStage()
+        let sut = WindowInput(poster: stage) { _ in }
+        let places = OSAllocatedUnfairLock(initialState: [FoundWindow.Keyboard.nowhere, .here, .elsewhere])
+        
+        // When
+        let refusal = await #expect(throws: DigitError.self) {
+            try await sut.send(InputSequence(isKey: false).insert("ab"), to: Self.window(.nowhere)) {
+                places.withLock { left in left.isEmpty ? .here : left.removeFirst() }
+            }
+        }
+        
+        // Then
+        #expect(refusal?.description.contains("another application") == true)
+        #expect(stage.sent == [.keyWindow(true), .text("a", isDown: true), .text("a", isDown: false)])
     }
     
     @Test("an operation of the pointer is refused while another is not done, and one that shares nothing goes on")
