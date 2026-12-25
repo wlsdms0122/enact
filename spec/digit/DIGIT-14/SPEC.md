@@ -5,7 +5,7 @@ Supersedes: DIGIT-2
 
 ## Summary
 
-A device is a simulator or the Mac Digit runs on. It is named by its udid, and held by one owner at a time through a lock file that any program can take. A simulator is made and ended by commands, and one that has been booted answers a read of its screen. The Mac is there already, does the operations given here, and lets one application, enact's own, reach the others.
+A device is a simulator or the Mac Digit runs on. It is named by its udid, and held by one owner at a time through a lock file that any program can take. A simulator is made and ended by commands, and one that has been booted answers a read of its screen. The Mac is there already, and does the operations given here by permissions that are `enact`'s own.
 
 ## Motivation
 
@@ -70,20 +70,22 @@ No operation of Digit holds the device or asks whether it is held. Who may act o
 
 ### The permissions of a Mac
 
-macOS lets an application reach the others only where the person at the Mac has permitted it. The enact application, one signed application installed on the Mac, is the one that has these permissions. A program that asks Digit for an operation needs none of its own, and neither does the terminal it was started in.
+macOS lets a program reach other applications only where the person at the Mac has permitted it. The permissions Digit's operations need are those of the `enact` executable. They are not those of the program that started it, as a terminal: that program needs none, and one it has is not `enact`'s.
 
 | permission | operations that need it |
 |---|---|
 | Accessibility | `list-windows`, `describe-ui`, `describe-screen`, `list-menu`, `choose-menu`, `click`, `drag-pointer`, `scroll`, `press-key`, `insert-text`, `perform-action` |
 | Accessibility and Screen Recording | `screenshot` |
 
-The other operations of a Mac need neither a permission nor the application.
+The other operations of a Mac need none.
 
-An operation of the table is `device_refused`, and nothing is done, where the application is not installed or does not have a permission the operation needs. Its detail says that the application is missing, or names each permission to turn on for it. Digit does not have macOS ask the person for one.
+An operation is `device_refused`, and nothing is done, where `enact` does not have a permission it needs at the time it is asked for. Its detail names each permission that is missing. Digit does not have macOS ask the person for one.
 
-What a Mac [supports](#what-a-mac-supports), and so what `capabilities` prints, is the same whether or not the application is there and has them.
+What a Mac [supports](#what-a-mac-supports), and so what `capabilities` prints, is the same whether or not `enact` has them.
 
 **Note.** This keeps out a program that does not go through enact. It does not keep out one that can run `enact`, which drives the Mac by these permissions as any caller does. Which programs may run it is not Digit's to decide.
+
+**Note.** Not measured: whether an executable that is no application can be given these permissions in the settings of the Mac, and whether one that is running is told at once that a permission was turned off.
 
 **Note.** Not measured: whether macOS asks the person before `read-pasteboard` gives what another application copied.
 
@@ -105,4 +107,6 @@ What a read of the screen answers is [DIGIT-3](../DIGIT-3/SPEC.md).
 
 **Note.** The lock keeps programs apart and not a person. Whoever is at the Mac goes on using it while it is held.
 
-**Note.** On macOS 27.2 an application built again and signed as before kept the permissions it had.
+**Note.** For a command started in a terminal, macOS looks at the permissions of the terminal. That it looks at `enact`'s own rests on a way macOS has not published, so a release of macOS can take it away. On macOS 27.2 one executable had no permission when started from a terminal as usual, and had its own when started this way.
+
+**Note.** On macOS 27.2 a program built again, signed as before and put in the same place, kept the permissions it had. Not measured: whether it keeps them where the signature or the place is another, so a new `enact` may have to be permitted again there.
