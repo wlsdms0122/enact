@@ -45,27 +45,41 @@ struct InputSequence {
     
     func drag(_ operation: DragPointerOperator) -> [TimedEvent] {
         let modifiers = Set(operation.modifiers)
-        let path = FingerPath(start: operation.stroke.start, end: operation.stroke.end)
-        let duration = operation.stroke.duration
-        
-        // As often as the gap, and no more than once a point.
-        let count = max(1, Int(min(duration / 0.02, path.length)))
         let event = { (phase: WindowEvent.ButtonPhase, point: Point) in
             WindowEvent.button(operation.button, phase, at: point, count: 1, modifiers: modifiers)
         }
-        let moves = (1...count).map { index in
-            TimedEvent(
-                wait: .seconds(duration / Double(count)),
-                event: event(.dragged, index == count ? path.end : path.point(at: Double(index) / Double(count))),
-                isAsked: true
-            )
+        
+        var moves: [TimedEvent] = []
+        var end = operation.path.start
+        // Nothing is sent of a pointer that rests, so what comes next waits for it.
+        var rest: Duration = .zero
+        
+        for (leg, step) in zip(operation.path.legs, operation.path.steps) {
+            guard leg.length > 0 else {
+                rest += .seconds(step.duration)
+                
+                continue
+            }
+            
+            // As often as the gap, and no more than once a point.
+            let count = max(1, Int(min(step.duration / 0.02, leg.length)))
+            
+            moves += (1...count).map { index in
+                TimedEvent(
+                    wait: .seconds(step.duration / Double(count)) + (index == 1 ? rest : .zero),
+                    event: event(.dragged, index == count ? leg.end : leg.point(at: Double(index) / Double(count))),
+                    isAsked: true
+                )
+            }
+            end = leg.end
+            rest = .zero
         }
         
         return woken()
             + held(operation.modifiers)
-            + spaced([event(.down, path.start)])
+            + spaced([event(.down, operation.path.start)])
             + moves
-            + spaced([event(.up, path.end)])
+            + [TimedEvent(wait: rest + Self.gap, event: event(.up, end), isAsked: true)]
     }
     
     func scroll(_ operation: ScrollOperator) -> [TimedEvent] {

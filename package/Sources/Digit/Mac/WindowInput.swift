@@ -22,6 +22,9 @@ actor WindowInput {
     private static let rest: Duration = .milliseconds(200)
     private static let gap: Duration = .milliseconds(20)
     
+    // The longest the person is not looked for, while nothing is sent.
+    private static let watch: Duration = .milliseconds(100)
+    
     private let poster: any EventPoster
     private let clock = ContinuousClock()
     private let wait: Wait
@@ -53,6 +56,20 @@ actor WindowInput {
         // Once they were seen to leave the application, being in it is having come to it.
         var start = window.keyboard
         
+        func refusePersonMoved() throws {
+            let keyboard = try look()
+            
+            if keyboard == .elsewhere { start = .elsewhere }
+            
+            if Self.isPersons(keyboard, since: window.keyboard) {
+                down.removeAll { held in held.control == .keyWindow }
+            }
+            
+            guard Self.isSame(keyboard, as: window.keyboard) else {
+                throw DigitError.windowRefused(window.number, reason: "the person's keys go to \(keyboard.rawValue)")
+            }
+        }
+        
         do {
             // Each is sent at the time the waits before it add up to, so one that is late is
             // caught up with.
@@ -61,25 +78,22 @@ actor WindowInput {
             for timed in events {
                 due += timed.wait
                 
-                if due > clock.now { try await wait(due - clock.now) }
+                // What is left of its own wait.
+                var left = min(timed.wait, due - clock.now)
+                
+                while left > Self.watch {
+                    try await wait(Self.watch)
+                    try refusePersonMoved()
+                    left = min(left - Self.watch, due - clock.now)
+                }
+                
+                if left > .zero { try await wait(left) }
                 
                 try Task.checkCancellation()
                 
                 // The input itself can move the person's keys, as one that opens a window
                 // does, and what it put down is let go of all the same.
-                if !timed.event.isRelease {
-                    let keyboard = try look()
-                    
-                    if keyboard == .elsewhere { start = .elsewhere }
-                    
-                    if Self.isPersons(keyboard, since: window.keyboard) {
-                        down.removeAll { held in held.control == .keyWindow }
-                    }
-                    
-                    guard Self.isSame(keyboard, as: window.keyboard) else {
-                        throw DigitError.windowRefused(window.number, reason: "the person's keys go to \(keyboard.rawValue)")
-                    }
-                }
+                if !timed.event.isRelease { try refusePersonMoved() }
                 
                 down.removeAll { held in held.control == timed.event.control }
                 

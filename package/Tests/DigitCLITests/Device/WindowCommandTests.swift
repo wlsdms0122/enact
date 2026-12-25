@@ -31,6 +31,23 @@ struct WindowCommandTests {
         #expect(full.button == .middle && full.count == 3 && full.modifiers == [.shift, .command])
     }
     
+    @Test("a drag of the pointer takes the steps of a gesture, and its button is the left one where it is left out")
+    func readsADrag() throws {
+        // When
+        let line = try DragPointer.parse(Self.device + ["--from", "1,2", "--step", "3,4,0.5"])
+        let path = try DragPointer.parse(
+            Self.device + ["--from", "1,2", "--step", "0.2", "--step", "-3,4,0.5", "--button", "middle", "--modifier", "shift"]
+        )
+        
+        // Then
+        #expect(line.path.from == Point(x: 1, y: 2) && line.path.step == [.move(to: Point(x: 3, y: 4), duration: 0.5)])
+        #expect(line.button == .left && line.modifiers.isEmpty)
+        #expect(path.path.step == [.rest(duration: 0.2), .move(to: Point(x: -3, y: 4), duration: 0.5)])
+        #expect(path.button == .middle && path.modifiers == [.shift])
+        #expect(throws: (any Error).self) { try DragPointer.parse(Self.device + ["--from", "1,2"]) }
+        #expect(throws: (any Error).self) { try DragPointer.parse(Self.device + ["--from", "1,2", "--to", "3,4"]) }
+    }
+    
     @Test("a scroll takes whole points, below 0 too", arguments: [
         ("-5,10", true), ("0,-10", true), ("1.5,0", false), ("5", false), ("5,", false)
     ])
@@ -58,7 +75,7 @@ struct WindowCommandTests {
     
     @Test("a session carries each of them", arguments: [
         "list-windows", "describe-ui --window 7", "click --window 7 --point 1,2", "scroll --window 7 --point 1,2 --by 0,-5",
-        "drag-pointer --window 7 --from 1,2 --to 3,4", "insert-text --window 7 'a b'", "list-menu --bundle-id com.one",
+        "drag-pointer --window 7 --from 1,2 --step 3,4,0.5 --step 0.2", "insert-text --window 7 'a b'", "list-menu --bundle-id com.one",
         "choose-menu --bundle-id com.one File New", "perform-action --window 7 --point 1,2 press"
     ])
     func aSessionCarriesThem(_ line: String) throws {

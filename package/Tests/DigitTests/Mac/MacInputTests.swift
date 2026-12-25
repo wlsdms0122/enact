@@ -103,13 +103,14 @@ struct MacInputTests {
         let stage = MacStage()
         stage.add(window: 7, of: 1, isKey: true)
         stage.front = 1
-        let stroke = try Stroke(start: Point(x: 0, y: 10), end: Point(x: 40, y: 30), duration: 0.08)
         let button = { (phase: WindowEvent.ButtonPhase, x: Double, y: Double) in
             WindowEvent.button(.left, phase, at: Point(x: x, y: y), count: 1, modifiers: [])
         }
         
         // When
-        try await stage.device().run(DragPointerOperator(window: 7, stroke))
+        try await stage.device().run(
+            DragPointerOperator(window: 7, from: Point(x: 0, y: 10), steps: [.move(to: Point(x: 40, y: 30), duration: 0.08)])
+        )
         
         // Then
         #expect(stage.sent == [
@@ -120,6 +121,79 @@ struct MacInputTests {
             button(.dragged, 40, 30),
             button(.up, 40, 30)
         ])
+    }
+    
+    @Test("a drag presses its button once, goes through every corner, and lets go at the last point it moved to")
+    func dragsThroughCorners() async throws {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1, isKey: true)
+        stage.front = 1
+        let button = { (phase: WindowEvent.ButtonPhase, x: Double, y: Double) in
+            WindowEvent.button(.middle, phase, at: Point(x: x, y: y), count: 1, modifiers: [])
+        }
+        
+        // When
+        try await stage.device().run(
+            DragPointerOperator(
+                window: 7,
+                from: Point(x: 0, y: 0),
+                steps: [
+                    .move(to: Point(x: 20, y: 0), duration: 0.04),
+                    .rest(duration: 0.01),
+                    .move(to: Point(x: 20, y: 0), duration: 0.01),
+                    .move(to: Point(x: 20, y: 10), duration: 0.02),
+                    .rest(duration: 0.01)
+                ],
+                button: .middle
+            )
+        )
+        
+        // Then
+        #expect(stage.sent == [
+            button(.down, 0, 0),
+            button(.dragged, 10, 0),
+            button(.dragged, 20, 0),
+            button(.dragged, 20, 10),
+            button(.up, 20, 10)
+        ])
+    }
+    
+    @Test("a drag that only rests is its button pressed and let go of where it went down")
+    func holdsAButton() async throws {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1, isKey: true)
+        stage.front = 1
+        
+        // When
+        try await stage.device().run(DragPointerOperator(window: 7, from: Self.point, steps: [.rest(duration: 0.01)]))
+        
+        // Then
+        #expect(stage.sent == [
+            .button(.left, .down, at: Self.point, count: 1, modifiers: []),
+            .button(.left, .up, at: Self.point, count: 1, modifiers: [])
+        ])
+    }
+    
+    @Test("a point between the ends of a drag is in the window as they are")
+    func refusesACornerOffTheWindow() async {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1)
+        let sut = stage.device()
+        
+        // When
+        let refusal = await #expect(throws: DigitError.self) {
+            try await sut.run(DragPointerOperator(window: 7, from: Self.point, steps: [
+                .move(to: Point(x: 400, y: 20), duration: 1), .move(to: Self.point, duration: 1)
+            ]))
+        }
+        
+        // Then
+        #expect(refusal?.refusesArgument == true)
+        #expect(refusal?.description.contains("off window 7") == true)
+        #expect(stage.sent.isEmpty)
     }
     
     @Test("a scroll turns the wheel by all it was given and wakes no window with a press", arguments: [
@@ -237,11 +311,15 @@ struct MacInputTests {
             }
         }
         let sut = stage.device()
-        let stroke = try Stroke(start: Point(x: 0, y: 0), end: Point(x: 40, y: 0), duration: 0.08)
         
         // When
         await #expect(throws: DigitError.self) {
-            try await sut.run(DragPointerOperator(window: 7, stroke, modifiers: [.option]))
+            try await sut.run(DragPointerOperator(
+                window: 7,
+                from: Point(x: 0, y: 0),
+                steps: [.move(to: Point(x: 40, y: 0), duration: 0.08)],
+                modifiers: [.option]
+            ))
         }
         
         // Then
@@ -357,7 +435,7 @@ struct MacInputTests {
         let refusals = [
             await #expect(throws: DigitError.self) { try await sut.run(ClickOperator(window: 7, at: Self.point)) },
             await #expect(throws: DigitError.self) {
-                try await sut.run(DragPointerOperator(window: 7, Stroke(start: Self.point, end: Point(x: 0, y: 0), duration: 1)))
+                try await sut.run(DragPointerOperator(window: 7, from: Self.point, steps: [.move(to: Point(x: 0, y: 0), duration: 1)]))
             },
             await #expect(throws: DigitError.self) {
                 try await sut.run(ScrollOperator(window: 7, at: Self.point, dx: 0, dy: 1))
@@ -384,7 +462,7 @@ struct MacInputTests {
         let refusals = [
             await #expect(throws: DigitError.self) { try await sut.run(ClickOperator(window: 7, at: point)) },
             await #expect(throws: DigitError.self) {
-                try await sut.run(DragPointerOperator(window: 7, Stroke(start: Self.point, end: point, duration: 1)))
+                try await sut.run(DragPointerOperator(window: 7, from: Self.point, steps: [.move(to: point, duration: 1)]))
             },
             await #expect(throws: DigitError.self) { try await sut.run(ScrollOperator(window: 7, at: point, dx: 0, dy: 1)) }
         ]
@@ -411,7 +489,7 @@ struct MacInputTests {
         let refusals = [
             await #expect(throws: DigitError.self) { try await sut.run(ClickOperator(window: 7, at: Self.point)) },
             await #expect(throws: DigitError.self) {
-                try await sut.run(DragPointerOperator(window: 7, Stroke(start: Self.point, end: Point(x: 0, y: 0), duration: 1)))
+                try await sut.run(DragPointerOperator(window: 7, from: Self.point, steps: [.move(to: Point(x: 0, y: 0), duration: 1)]))
             },
             await #expect(throws: DigitError.self) { try await sut.run(ScrollOperator(window: 7, at: Self.point, dx: 0, dy: 1)) }
         ]

@@ -52,10 +52,11 @@ struct WindowInputTests {
     private static let start = Point(x: 0, y: 0)
     
     private static func drag() throws -> [TimedEvent] {
-        InputSequence(isKey: false).drag(
+        try InputSequence(isKey: false).drag(
             DragPointerOperator(
                 window: 7,
-                try Stroke(start: start, end: Point(x: 100, y: 0), duration: 0.2),
+                from: start,
+                steps: [.move(to: Point(x: 100, y: 0), duration: 0.2)],
                 modifiers: [.option]
             )
         )
@@ -124,6 +125,37 @@ struct WindowInputTests {
         // Then
         #expect(refusal?.description.contains("another application") == true)
         #expect(stage.sent == [.keyWindow(true), .text("a", isDown: true), .text("a", isDown: false)])
+    }
+    
+    @Test("the person is seen to come while the pointer rests, and the button is let go of where it is")
+    func aRestIsLookedThrough() async throws {
+        // Given
+        let stage = MacStage()
+        let sut = WindowInput(poster: stage)
+        let corner = Point(x: 10, y: 0)
+        let events = try InputSequence(isKey: false).drag(
+            DragPointerOperator(window: 7, from: Self.start, steps: [
+                .move(to: corner, duration: 0.02), .rest(duration: 60), .move(to: Self.start, duration: 0.02)
+            ])
+        )
+        let hasMoved = OSAllocatedUnfairLock(initialState: false)
+        stage.reaction = { event in
+            if case .button(_, .dragged, _, _, _) = event { hasMoved.withLock { moved in moved = true } }
+        }
+        
+        // When
+        let refusal = await #expect(throws: DigitError.self) {
+            try await sut.send(events, to: Self.window(.elsewhere)) {
+                hasMoved.withLock { moved in moved } ? .here : .elsewhere
+            }
+        }
+        
+        // Then
+        #expect(refusal?.description.contains("only part of the input") == true)
+        #expect(stage.sent.suffix(2) == [
+            .button(.left, .dragged, at: corner, count: 1, modifiers: []),
+            .button(.left, .up, at: corner, count: 1, modifiers: [])
+        ])
     }
     
     @Test("input is refused, and sends nothing, while other input is not done, whatever either is", arguments: ["drag", "text"])

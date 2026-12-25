@@ -364,7 +364,7 @@ struct DeviceTests {
         _ = try await sut.run(ListMenuOperator(bundleID: "com.example"))
         try await sut.run(ChooseMenuOperator(bundleID: "com.example", path: ["File"]))
         try await sut.run(ClickOperator(window: 1, at: line.start))
-        try await sut.run(DragPointerOperator(window: 1, line))
+        try await sut.run(DragPointerOperator(window: 1, from: line.start, steps: [.move(to: line.end, duration: 0.5)]))
         try await sut.run(ScrollOperator(window: 1, at: line.start, dx: 0, dy: 1))
         try await sut.run(InsertTextOperator(window: 1, "a"))
         try await sut.run(PerformActionOperator(window: 1, at: line.start, action: "press"))

@@ -13,15 +13,21 @@ struct DragPointer: DeviceCommand {
     // MARK: - Property
     static let configuration = CommandConfiguration(
         commandName: Operation.dragPointer.rawValue,
-        abstract: "Drag the pointer between two points of a window of a Mac, a button held.",
-        discussion: "Takes 0.5 seconds unless --duration says otherwise."
+        abstract: "Drag the pointer through any number of steps in a window of a Mac, a button held.",
+        discussion: """
+            The button goes down at --from, the pointer takes each --step in \
+            order, and the button lets go right after the last. A step \
+            x,y,seconds moves it there over that time, and a step of seconds \
+            alone rests it where it is. One step that moves is a straight line.
+            
+            The steps are those of gesture. Points are of the window, from its \
+            top left.
+            """
     )
-    
-    private static let duration = 0.5
     
     @OptionGroup var target: DeviceOption
     @Option(help: "number of the window") var window: Int
-    @OptionGroup var stroke: StrokeOption
+    @OptionGroup var path: GesturePathOption
     @Option(help: "left, right or middle") var button: PointerButton = .left
     @Option(name: .customLong("modifier"), help: "shift, control, option or command (repeatable)")
     var modifiers: [Modifier] = []
@@ -32,7 +38,8 @@ struct DragPointer: DeviceCommand {
         try await device.run(
             DragPointerOperator(
                 window: window,
-                stroke.value(default: Self.duration),
+                from: path.from,
+                steps: path.step,
                 button: button,
                 modifiers: modifiers
             )

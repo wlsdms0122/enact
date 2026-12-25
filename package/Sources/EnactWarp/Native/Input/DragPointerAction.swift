@@ -63,7 +63,14 @@ struct DragPointerAction: WindowAction {
             duration: try invocation.double(.duration)
         )
         
-        try await environment.device.run(DragPointerOperator(window: window.number, stroke, modifiers: modifiers))
+        try await environment.device.run(
+            DragPointerOperator(
+                window: window.number,
+                from: stroke.start,
+                steps: [.move(to: stroke.end, duration: stroke.duration)],
+                modifiers: modifiers
+            )
+        )
         
         return .null
     }

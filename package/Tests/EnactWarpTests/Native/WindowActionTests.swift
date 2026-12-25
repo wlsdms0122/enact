@@ -50,7 +50,7 @@ struct WindowActionTests {
         (
             "drag_pointer",
             "{ window: \(windowLiteral), from: { struct: { x: 0.25, y: 0.5 } }, to: { struct: { x: 0.5, y: 0.5 } }, modifiers: [ { case: option } ] }",
-            "DragPointerOperator(window: 7, stroke: Digit.Stroke(start: Digit.Point(x: 100.0, y: 400.0), end: Digit.Point(x: 200.0, y: 400.0), duration: 0.5), "
+            "DragPointerOperator(window: 7, path: Digit.GesturePath(start: Digit.Point(x: 100.0, y: 400.0), steps: [Digit.GestureStep.move(to: Digit.Point(x: 200.0, y: 400.0), duration: 0.5)]), "
                 + "button: Digit.PointerButton.left, modifiers: [Digit.Modifier.option])"
         ),
         ("scroll_by", "{ on: \(standing), x: 0, y: 120 }", "ScrollOperator(window: 7, point: Digit.Point(x: 140.0, y: 220.0), dx: 0, dy: 120)"),

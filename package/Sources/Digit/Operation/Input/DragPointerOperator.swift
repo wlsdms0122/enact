@@ -12,19 +12,20 @@ public struct DragPointerOperator: Operator {
     public static let operation = Operation.dragPointer
     
     public let window: Int
-    public let stroke: Stroke
+    public let path: GesturePath
     public let button: PointerButton
     public let modifiers: [Modifier]
     
     // MARK: - Initializer
     public init(
         window: Int,
-        _ stroke: Stroke,
+        from start: Point,
+        steps: [GestureStep],
         button: PointerButton = .left,
         modifiers: [Modifier] = []
-    ) {
+    ) throws {
         self.window = window
-        self.stroke = stroke
+        self.path = try GesturePath(from: start, steps: steps)
         self.button = button
         self.modifiers = modifiers
     }
