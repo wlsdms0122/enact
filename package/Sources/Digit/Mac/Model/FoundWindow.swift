@@ -1,0 +1,46 @@
+//
+//  FoundWindow.swift
+//  Digit
+//
+//  Created by JSilver on 12/25/26.
+//
+
+import Foundation
+
+struct FoundWindow: Sendable {
+    // Where the person's keys go.
+    enum Keyboard {
+        case here
+        case inSibling
+        case elsewhere
+    }
+    
+    // MARK: - Property
+    let number: Int
+    let process: Int32
+    let title: String?
+    let frame: Element.Frame
+    let isMinimized: Bool
+    let isShown: Bool
+    let keyboard: Keyboard
+    let elements: @Sendable () throws -> [AccessibilityNode]
+    
+    var target: WindowTarget {
+        WindowTarget(process: process, window: number, origin: Point(x: frame.x, y: frame.y))
+    }
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    func screen() throws -> Screen {
+        try Screen(width: frame.width, height: frame.height)
+    }
+    
+    // Where a point of the window is on the displays, refused for one off the window.
+    func place(of point: Point) throws -> Point {
+        try screen().refuseOutside(point)
+        
+        return Point(x: frame.x + point.x, y: frame.y + point.y)
+    }
+    
+    // MARK: - Private
+}

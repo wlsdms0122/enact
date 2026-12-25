@@ -1,0 +1,173 @@
+//
+//  MacStage.swift
+//  DigitTests
+//
+//  Created by JSilver on 12/25/26.
+//
+
+import Foundation
+@testable import Digit
+
+// A Mac made of what a test gives it. It keeps what is sent to its windows, and nothing of
+// it reaches the Mac the test runs on.
+final class MacStage: @unchecked Sendable {
+    // MARK: - Property
+    static let info = DeviceInfo(kind: .mac, udid: "MAC", name: "stub", osVersion: "macOS 27.2", state: .booted)
+    
+    var server: [ServerWindow] = []
+    var isLocked = false
+    var applications: [Int32: AccessibilityApplication] = [:]
+    var menuBars: [Int32: AccessibilityNode] = [:]
+    var permitted: Set<Permission> = Set(Permission.allCases)
+    var frontProcess: Int32?
+    var processes: [String: [RunningProcess]] = [:]
+    var locations: [String: URL] = [:]
+    // The processes that do not quit when they are asked to.
+    var stubborn: Set<Int32> = []
+    var missingFunction: String?
+    
+    var sent: [WindowEvent] { lock.withLock { posted.map(\.event) } }
+    var targets: [WindowTarget] { lock.withLock { posted.map(\.target) } }
+    var performed: [String] { lock.withLock { actions } }
+    var launches: [AppLaunch] { lock.withLock { launched } }
+    var quits: [Int32] { lock.withLock { asked } }
+    
+    private let lock = NSLock()
+    private var posted: [(event: WindowEvent, target: WindowTarget)] = []
+    private var actions: [String] = []
+    private var launched: [AppLaunch] = []
+    private var asked: [Int32] = []
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    func device() -> Device {
+        Device(
+            backend: MacBackend(
+                info: Self.info,
+                server: self,
+                accessibility: self,
+                capture: self,
+                poster: self,
+                workspace: self,
+                permits: { [self] permission in permitted.contains(permission) }
+            )
+        )
+    }
+    
+    // A window of an application, 400 by 300 at 100,50, told by the window server and by
+    // accessibility.
+    func add(
+        window number: Int,
+        of process: Int32,
+        title: String? = nil,
+        frame: Element.Frame = Element.Frame(x: 100, y: 50, width: 400, height: 300),
+        isShown: Bool = true,
+        isMinimized: Bool = false,
+        isKey: Bool = false,
+        isNumbered: Bool = true,
+        elements: [AccessibilityNode] = []
+    ) {
+        let there = applications[process]
+        let window = AccessibilityWindow(
+            number: isNumbered ? number : nil,
+            title: title,
+            frame: frame,
+            isMinimized: isMinimized,
+            isKey: isKey,
+            elements: { elements }
+        )
+        
+        server.append(ServerWindow(number: number, process: process, frame: frame, isShown: isShown))
+        applications[process] = AccessibilityApplication(
+            windows: (there?.windows ?? []) + [window],
+            hasKeyWindow: isKey || there?.hasKeyWindow == true
+        )
+    }
+    
+    func node(
+        _ role: String,
+        subrole: String? = nil,
+        identifier: String? = nil,
+        title: String? = nil,
+        description: String? = nil,
+        value: String? = nil,
+        frame: Element.Frame? = nil,
+        isEnabled: Bool = true,
+        actions: [String] = [],
+        children: [AccessibilityNode] = []
+    ) -> AccessibilityNode {
+        AccessibilityNode(
+            role: role,
+            subrole: subrole,
+            identifier: identifier,
+            title: title,
+            description: description,
+            value: value,
+            frame: frame,
+            isEnabled: isEnabled,
+            actions: actions,
+            children: children,
+            perform: { [self] action in lock.withLock { self.actions.append("\(identifier ?? title ?? role) \(action)") } }
+        )
+    }
+    
+    // MARK: - Private
+}
+
+extension MacStage: WindowServer {
+    func windows() throws -> [ServerWindow] { server }
+}
+
+extension MacStage: AccessibilityProvider {
+    func application(_ process: Int32) throws -> AccessibilityApplication {
+        guard let application = applications[process] else {
+            throw DigitError.unreadableOutput(of: "accessibility tree", reason: "no answer")
+        }
+        
+        return application
+    }
+    
+    func menuBar(of process: Int32) throws -> AccessibilityNode? { menuBars[process] }
+}
+
+extension MacStage: WindowCapture {
+    func image(of window: Int, as format: ImageFormat) async throws -> Data { Data("\(window) \(format.rawValue)".utf8) }
+}
+
+extension MacStage: EventPoster {
+    func prepare() throws {
+        if let missingFunction { throw DigitError.functionMissing(name: missingFunction) }
+    }
+    
+    func post(_ event: WindowEvent, to target: WindowTarget) throws {
+        lock.withLock { posted.append((event, target)) }
+    }
+}
+
+extension MacStage: Workspace {
+    func processes(of bundleID: String) -> [RunningProcess] {
+        (processes[bundleID] ?? []).filter { process in isRunning(process.identifier) }
+    }
+    
+    func bundleID(of process: Int32) -> String? {
+        processes.first { _, running in running.contains { one in one.identifier == process } }?.key
+    }
+    
+    func isRunning(_ process: Int32) -> Bool {
+        lock.withLock { !asked.contains(process) || stubborn.contains(process) }
+    }
+    
+    func quit(_ process: Int32) { lock.withLock { asked.append(process) } }
+    
+    func location(of bundleID: String) -> URL? { locations[bundleID] }
+    
+    func launch(_: URL, with launch: AppLaunch) async throws -> Int32 {
+        lock.withLock {
+            launched.append(launch)
+            
+            return 900
+        }
+    }
+    
+    func open(_: URL) async throws {}
+}
