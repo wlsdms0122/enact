@@ -34,7 +34,7 @@ struct MacInput {
     private func click(_ operation: ClickOperator) async throws {
         let window = try shown(operation.window)
         
-        _ = try window.place(of: operation.point)
+        try window.screen().refuseOutside(operation.point)
         
         try await send(to: window) { sequence in sequence.click(operation) }
     }
@@ -42,8 +42,8 @@ struct MacInput {
     private func dragPointer(_ operation: DragPointerOperator) async throws {
         let window = try shown(operation.window)
         
-        _ = try window.place(of: operation.stroke.start)
-        _ = try window.place(of: operation.stroke.end)
+        try window.screen().refuseOutside(operation.stroke.start)
+        try window.screen().refuseOutside(operation.stroke.end)
         
         try await send(to: window) { sequence in sequence.drag(operation) }
     }
@@ -51,7 +51,7 @@ struct MacInput {
     private func scroll(_ operation: ScrollOperator) async throws {
         let window = try shown(operation.window)
         
-        _ = try window.place(of: operation.point)
+        try window.screen().refuseOutside(operation.point)
         
         try await send(to: window) { sequence in sequence.scroll(operation) }
     }
