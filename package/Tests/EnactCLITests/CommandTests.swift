@@ -52,15 +52,26 @@ struct CommandTests {
     
     @Test(
         "a signal ends a run still reading its scenario from standard input, whichever device it is for",
-        arguments: [SIGINT, SIGTERM, SIGHUP], ["booted", "mac"]
+        arguments: [
+            ([], [SIGINT]),
+            ([], [SIGTERM]),
+            ([], [SIGHUP]),
+            (Self.ignoringInterrupts, [SIGINT]),
+            (["/usr/bin/nohup"], [SIGHUP, SIGINT])
+        ] as [([String], [Int32])],
+        ["booted", "mac"]
     )
-    func aSignalEndsTheReading(_ signal: Int32, _ udid: String) async throws {
+    func aSignalEndsTheReading(_ start: ([String], [Int32]), _ udid: String) async throws {
         defer { cleanUp() }
         
+        // Given
+        let (starter, signals) = start
+        
         // When
-        let ended = try await sut.run(["run", "-", "--udid", udid], signalled: [signal], within: 10)
+        let ended = try await sut.run(["run", "-", "--udid", udid], startedBy: starter, signalled: signals, within: 10)
         
         // Then
+        #expect(ended?.count == signals.count)
         #expect(ended?.reason == .uncaughtSignal)
     }
     
