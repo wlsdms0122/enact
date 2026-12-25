@@ -389,6 +389,7 @@ struct MacInputTests {
         
         // Then
         #expect(refusals.allSatisfy { refusal in refusal?.refusesArgument == true })
+        #expect(refusals.allSatisfy { refusal in refusal?.description.contains("off window 7") == true })
         #expect(stage.sent.isEmpty)
     }
     

@@ -44,5 +44,11 @@ struct FoundWindow: Sendable {
         HitTest(try elements(), in: frame).elements(at: Point(x: frame.x + point.x, y: frame.y + point.y))
     }
     
+    func refuseOutside(_ point: Point) throws {
+        let size = try screen()
+        
+        guard size.contains(point) else { throw DigitError.offWindow(point, window: number, size: size) }
+    }
+    
     // MARK: - Private
 }

@@ -13,6 +13,7 @@ public enum DigitError: Error, CustomStringConvertible {
     case outOfRange(field: String, value: Int, allowed: ClosedRange<Int>)
     case outOfInterval(field: String, value: Double, allowed: ClosedRange<Double>)
     case offScreen(Point, screen: Screen)
+    case offWindow(Point, window: Int, size: Screen)
     case nothingToDo(field: String)
     case tooFew(field: String, count: Int, least: Int)
     case malformedPayload(reason: String)
@@ -51,8 +52,8 @@ public enum DigitError: Error, CustomStringConvertible {
     // MARK: - Property
     public var refusesArgument: Bool {
         switch self {
-        case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .offScreen, .nothingToDo, .tooFew,
-            .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey, .unwritable, .notURL,
+        case .untypeableCharacter, .joinedJamo, .outOfRange, .outOfInterval, .offScreen, .offWindow, .nothingToDo,
+            .tooFew, .malformedPayload, .noSuchOption, .notPositive, .outOfPhase, .noSuchKey, .unwritable, .notURL,
             .noSuchFile, .windowUnnamed, .windowOnSimulator, .notForMac:
             return true
         
@@ -101,6 +102,9 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .offScreen(point, screen):
             return "the point \(point.x),\(point.y) is off the screen, which is \(screen.width) by \(screen.height)"
+        
+        case let .offWindow(point, window, size):
+            return "the point \(point.x),\(point.y) is off window \(window), which is \(size.width) by \(size.height)"
         
         case let .deviceBusy(udid):
             return "\(udid) is in use"
