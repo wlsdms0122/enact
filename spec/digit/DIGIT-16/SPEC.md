@@ -29,13 +29,17 @@ What breaks any of these is `argument_refused`, and nothing is sent.
 
 What is at the points is not read, and nothing is refused for it. An operation is answered once all of it is sent.
 
+**Note.** Not measured: whether a drag that ends outside its window is taken. The drags that were measured stayed inside.
+
+**Note.** Not measured: whether the way a person has set scrolling to go turns what is sent to a window.
+
 ### What is down
 
 A button of the pointer is kept as [what is down](../DIGIT-9/SPEC.md#what-is-down) is. It is let go of however the operation that pressed it ends, at the last point it was sent, and an operation of the pointer is `argument_refused` while another of its connection is not done.
 
 ## Interactions
 
-A window has to be shown to take any of these, and is told that it is key around them ([DIGIT-15](../DIGIT-15/SPEC.md#a-window-that-is-shown)).
+A window has to be [shown](../DIGIT-15/SPEC.md#a-window-that-is-shown) to take any of these, and is [told that it is key](../DIGIT-15/SPEC.md#what-a-window-is-told) around them.
 
 ## Alternatives considered
 
