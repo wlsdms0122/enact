@@ -75,6 +75,13 @@ struct WindowFinder: Sendable {
         return found
     }
     
+    // Where the person's keys go now. The application is asked only while it is in front.
+    func keyboard(of target: WindowTarget) throws -> FoundWindow.Keyboard {
+        guard workspace.frontProcess == target.process else { return .elsewhere }
+        
+        return try window(target.window).keyboard
+    }
+    
     // MARK: - Private
     private func drawn() throws -> [ServerWindow] {
         guard !server.isLocked else { throw DigitError.locked }
@@ -91,7 +98,10 @@ struct WindowFinder: Sendable {
             guard let match = try match(window, among: own) else { return nil }
             
             let keyboard: FoundWindow.Keyboard =
-                if !isInFront || !application.hasKeyWindow { .elsewhere } else if window.isKey { .here } else { .inSibling }
+                if !isInFront { .elsewhere }
+                else if !application.hasKeyWindow { .nowhere }
+                else if window.isKey { .here }
+                else { .inSibling }
             
             return FoundWindow(
                 number: match.number,

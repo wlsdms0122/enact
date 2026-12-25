@@ -25,7 +25,9 @@ final class MacStage: @unchecked Sendable {
     // The processes that do not quit when they are asked to.
     var stubborn: Set<Int32> = []
     var missingFunction: String?
-    
+    // What happens on the Mac once an event has been sent.
+    var reaction: (WindowEvent) -> Void = { _ in }
+
     var sent: [WindowEvent] { lock.withLock { posted.map(\.event) } }
     var targets: [WindowTarget] { lock.withLock { posted.map(\.target) } }
     var performed: [String] { lock.withLock { actions } }
@@ -84,6 +86,30 @@ final class MacStage: @unchecked Sendable {
         )
     }
     
+    // Has the application be in front with this as its key window.
+    func bringForward(_ process: Int32, keyWindow number: Int) {
+        frontProcess = process
+        makeKey(number, of: process)
+    }
+
+    func makeKey(_ number: Int, of process: Int32) {
+        applications[process] = applications[process].map { application in
+            AccessibilityApplication(
+                windows: application.windows.map { window in
+                    AccessibilityWindow(
+                        number: window.number,
+                        title: window.title,
+                        frame: window.frame,
+                        isMinimized: window.isMinimized,
+                        isKey: window.number == number,
+                        elements: window.elements
+                    )
+                },
+                hasKeyWindow: true
+            )
+        }
+    }
+
     func node(
         _ role: String,
         subrole: String? = nil,
@@ -141,6 +167,7 @@ extension MacStage: EventPoster {
     
     func post(_ event: WindowEvent, to target: WindowTarget) throws {
         lock.withLock { posted.append((event, target)) }
+        reaction(event)
     }
 }
 

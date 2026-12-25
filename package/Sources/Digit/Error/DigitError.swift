@@ -39,6 +39,7 @@ public enum DigitError: Error, CustomStringConvertible {
     case notForMac(command: String)
     case noSuchWindow(Int)
     case windowRefused(Int, reason: String)
+    case inputUnfinished(reason: String)
     case permissionMissing([Permission])
     case locked
     case notRunning(bundleID: String)
@@ -57,8 +58,8 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed,
             .interrupted, .ambiguousAlias, .unreadableOutput, .noSuchContainer, .noSoftwareKeyboard,
-            .keyboardFailed, .noSuchWindow, .windowRefused, .permissionMissing, .locked, .notRunning,
-            .noSuchMenuItem, .actionFailed, .keyMissing, .functionMissing:
+            .keyboardFailed, .noSuchWindow, .windowRefused, .inputUnfinished, .permissionMissing, .locked,
+            .notRunning, .noSuchMenuItem, .actionFailed, .keyMissing, .functionMissing:
             return false
         }
     }
@@ -173,6 +174,9 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .windowRefused(number, reason):
             return "window \(number) takes no input: \(reason)"
+        
+        case let .inputUnfinished(reason):
+            return "only part of the input was sent: \(reason)"
         
         case let .permissionMissing(permissions):
             return "this program has not been permitted "

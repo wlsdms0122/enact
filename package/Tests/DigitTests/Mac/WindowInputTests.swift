@@ -72,7 +72,7 @@ struct WindowInputTests {
         let events = try Self.drag()
         
         // When
-        let dragging = Task { try await sut.send(events, holding: [.pointer], to: Self.target) }
+        let dragging = Task { try await sut.send(events, to: Self.target) { .elsewhere } }
         
         await turnstile.arrived()
         dragging.cancel()
@@ -100,22 +100,46 @@ struct WindowInputTests {
         let turnstile = Turnstile(stoppingAt: 8)
         let sut = WindowInput(poster: stage) { _ in await turnstile.pass() }
         let events = try Self.drag()
-        let dragging = Task { try await sut.send(events, holding: [.pointer], to: Self.target) }
+        let dragging = Task { try await sut.send(events, to: Self.target) { .elsewhere } }
         
         await turnstile.arrived()
         
         // When
         let refusal = await #expect(throws: DigitError.self) {
-            try await sut.send(events, holding: [.pointer], to: Self.target)
+            try await sut.send(events, to: Self.target) { .elsewhere }
         }
-        try await sut.send(InputSequence(isKey: true).insert("a"), holding: [.text], to: Self.target)
+        try await sut.send(InputSequence(isKey: true).insert("a"), to: Self.target) { .here }
         await turnstile.open()
         try await dragging.value
-        try await sut.send(events, holding: [.pointer], to: Self.target)
+        try await sut.send(events, to: Self.target) { .elsewhere }
         
         // Then
         #expect(refusal?.refusesArgument == true)
         #expect(stage.sent.contains(.text("a", isDown: true)))
         #expect(stage.sent.filter { event in event == .keyWindow(false) }.count == 2)
+    }
+    
+    @Test("text that holds a line break has the return key while it is entered")
+    func textHasTheKeysItPresses() async throws {
+        // Given
+        let stage = MacStage()
+        let turnstile = Turnstile(stoppingAt: 2)
+        let sut = WindowInput(poster: stage) { _ in await turnstile.pass() }
+        let sequence = InputSequence(isKey: true)
+        let inserting = Task { try await sut.send(sequence.insert("a\n"), to: Self.target) { .here } }
+        
+        await turnstile.arrived()
+        
+        // When
+        let refusal = await #expect(throws: DigitError.self) {
+            try await sut.send(sequence.press(36, holding: []), to: Self.target) { .here }
+        }
+        try await sut.send(sequence.press(0, holding: []), to: Self.target) { .here }
+        await turnstile.open()
+        try await inserting.value
+        
+        // Then
+        #expect(refusal?.refusesArgument == true)
+        #expect(stage.sent.filter { event in event.control == .key(36) }.count == 2)
     }
 }

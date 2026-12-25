@@ -12,6 +12,9 @@ struct FoundWindow: Sendable {
     enum Keyboard {
         case here
         case inSibling
+        // To its application, which is in front and has no key window.
+        case nowhere
+        // To another application.
         case elsewhere
     }
     

@@ -32,62 +32,42 @@ struct MacInput {
     // MARK: - Public
     // MARK: - Private
     private func click(_ operation: ClickOperator) async throws {
-        let window = try taking(operation.window)
+        let window = try shown(operation.window)
         
         _ = try window.place(of: operation.point)
         
-        try await input.send(
-            InputSequence(isKey: window.keyboard == .here).click(operation),
-            holding: [.pointer] + operation.modifiers.map(WindowInput.Control.modifier),
-            to: window.target
-        )
+        try await send(to: window) { sequence in sequence.click(operation) }
     }
     
     private func dragPointer(_ operation: DragPointerOperator) async throws {
-        let window = try taking(operation.window)
+        let window = try shown(operation.window)
         
         _ = try window.place(of: operation.stroke.start)
         _ = try window.place(of: operation.stroke.end)
         
-        try await input.send(
-            InputSequence(isKey: window.keyboard == .here).drag(operation),
-            holding: [.pointer] + operation.modifiers.map(WindowInput.Control.modifier),
-            to: window.target
-        )
+        try await send(to: window) { sequence in sequence.drag(operation) }
     }
     
     private func scroll(_ operation: ScrollOperator) async throws {
-        let window = try taking(operation.window)
+        let window = try shown(operation.window)
         
         _ = try window.place(of: operation.point)
         
-        try await input.send(
-            InputSequence(isKey: window.keyboard == .here).scroll(operation),
-            holding: [.pointer],
-            to: window.target
-        )
+        try await send(to: window) { sequence in sequence.scroll(operation) }
     }
     
     private func pressKey(_ operation: PressKeyOperator) async throws {
         let code = try MacKeyboard().code(of: operation.press)
         let modifiers = operation.modifiers + (operation.press.shifted ? [.shift] : [])
-        let window = try taking(finder.number(named: operation))
+        let window = try shown(finder.number(named: operation))
         
-        try await input.send(
-            InputSequence(isKey: window.keyboard == .here).press(code, holding: modifiers),
-            holding: [.key(code)] + modifiers.map(WindowInput.Control.modifier),
-            to: window.target
-        )
+        try await send(to: window) { sequence in sequence.press(code, holding: modifiers) }
     }
     
     private func insertText(_ operation: InsertTextOperator) async throws {
-        let window = try taking(operation.window)
+        let window = try shown(operation.window)
         
-        try await input.send(
-            InputSequence(isKey: window.keyboard == .here).insert(operation.text),
-            holding: [.text],
-            to: window.target
-        )
+        try await send(to: window) { sequence in sequence.insert(operation.text) }
     }
     
     // It is the element's own, so the window need not be shown nor be key.
@@ -109,21 +89,22 @@ struct MacInput {
         try element.perform(action.name)
     }
     
+    private func send(to window: FoundWindow, _ events: (InputSequence) -> [TimedEvent]) async throws {
+        let target = window.target
+        
+        try await input.send(events(InputSequence(isKey: window.keyboard == .here)), to: target) { [finder] in
+            try finder.keyboard(of: target)
+        }
+    }
+    
     // The window, where it takes input that is sent to it.
-    private func taking(_ number: Int) throws -> FoundWindow {
+    private func shown(_ number: Int) throws -> FoundWindow {
         let window = try finder.window(number)
         
         guard window.isShown else {
             throw DigitError.windowRefused(
                 number,
                 reason: "it is minimized, on another Space or of an application that is hidden"
-            )
-        }
-        
-        guard window.keyboard != .inSibling else {
-            throw DigitError.windowRefused(
-                number,
-                reason: "another window of its application, which is in front, has the person's keys"
             )
         }
         

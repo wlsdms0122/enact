@@ -15,14 +15,28 @@ enum WindowEvent: Sendable, Equatable {
         case up
     }
     
-    // What an event puts down or lets go of.
-    enum Control: Equatable {
+    // What an event puts down or lets go of. The buttons and the wheel are of one pointer.
+    enum Control: Hashable {
         case keyWindow
-        case button(PointerButton)
-        case wheel
+        case pointer
         case modifier(Modifier)
         case key(UInt16)
         case text
+        
+        // MARK: - Property
+        var name: String {
+            switch self {
+            case .keyWindow: "the key window"
+            case .pointer: "the pointer"
+            case let .modifier(modifier): modifier.rawValue
+            case .key: "the key"
+            case .text: "text that is being entered"
+            }
+        }
+        
+        // MARK: - Initializer
+        // MARK: - Public
+        // MARK: - Private
     }
     
     case keyWindow(Bool)
@@ -37,11 +51,21 @@ enum WindowEvent: Sendable, Equatable {
     var control: Control {
         switch self {
         case .keyWindow: .keyWindow
-        case let .button(button, _, _, _, _): .button(button)
-        case .wheel: .wheel
+        case .button, .wheel: .pointer
         case let .modifier(modifier, _, _): .modifier(modifier)
         case let .key(code, _, _): .key(code)
         case .text: .text
+        }
+    }
+    
+    // Whether it only lets go of what one before it put down.
+    var isRelease: Bool {
+        switch self {
+        case .keyWindow(false), .button(_, .up, _, _, _), .modifier(_, false, _), .key(_, false, _), .text(_, false):
+            true
+        
+        case .keyWindow, .button, .wheel, .modifier, .key, .text:
+            false
         }
     }
     
