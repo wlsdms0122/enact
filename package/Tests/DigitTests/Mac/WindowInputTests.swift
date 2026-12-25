@@ -126,53 +126,42 @@ struct WindowInputTests {
         #expect(stage.sent == [.keyWindow(true), .text("a", isDown: true), .text("a", isDown: false)])
     }
     
-    @Test("an operation of the pointer is refused while another is not done, and one that shares nothing goes on")
-    func onePointerAtATime() async throws {
+    @Test("input is refused, and sends nothing, while other input is not done, whatever either is", arguments: ["drag", "text"])
+    func oneAtATime(_ first: String) async throws {
         // Given
         let stage = MacStage()
         let turnstile = Turnstile(stoppingAt: 8)
         let sut = WindowInput(poster: stage) { _ in await turnstile.pass() }
-        let events = try Self.drag()
-        let dragging = Task { try await sut.send(events, to: Self.window(.elsewhere)) { .elsewhere } }
+        let sequence = InputSequence(isKey: false)
+        let drag = try Self.drag()
+        let events = first == "drag" ? drag : sequence.insert("a long text")
+        let going = Task { try await sut.send(events, to: Self.window(.elsewhere)) { .elsewhere } }
         
         await turnstile.arrived()
         
-        // When
-        let refusal = await #expect(throws: DigitError.self) {
-            try await sut.send(events, to: Self.window(.elsewhere)) { .elsewhere }
-        }
-        try await sut.send(InputSequence(isKey: true).insert("a"), to: Self.window(.here)) { .here }
-        await turnstile.open()
-        try await dragging.value
-        try await sut.send(events, to: Self.window(.elsewhere)) { .elsewhere }
+        let sent = stage.sent
+        let others = [
+            drag,
+            try sequence.click(ClickOperator(window: 7, at: Self.start)),
+            try sequence.scroll(ScrollOperator(window: 7, at: Self.start, dx: 0, dy: 1)),
+            sequence.press(0, holding: []),
+            sequence.insert("b")
+        ]
         
-        // Then
-        #expect(refusal?.refusesArgument == true)
-        #expect(stage.sent.contains(.text("a", isDown: true)))
+        // When
+        for other in others {
+            let refusal = await #expect(throws: DigitError.self) {
+                try await sut.send(other, to: Self.window(.elsewhere)) { .elsewhere }
+            }
+            
+            // Then
+            #expect(refusal?.refusesArgument == true)
+        }
+        
+        #expect(stage.sent == sent)
+        await turnstile.open()
+        try await going.value
+        try await sut.send(sequence.insert("b"), to: Self.window(.elsewhere)) { .elsewhere }
         #expect(stage.sent.filter { event in event == .keyWindow(false) }.count == 2)
-    }
-    
-    @Test("text that holds a line break has the return key while it is entered")
-    func textHasTheKeysItPresses() async throws {
-        // Given
-        let stage = MacStage()
-        let turnstile = Turnstile(stoppingAt: 2)
-        let sut = WindowInput(poster: stage) { _ in await turnstile.pass() }
-        let sequence = InputSequence(isKey: true)
-        let inserting = Task { try await sut.send(sequence.insert("a\n"), to: Self.window(.here)) { .here } }
-        
-        await turnstile.arrived()
-        
-        // When
-        let refusal = await #expect(throws: DigitError.self) {
-            try await sut.send(sequence.press(36, holding: []), to: Self.window(.here)) { .here }
-        }
-        try await sut.send(sequence.press(0, holding: []), to: Self.window(.here)) { .here }
-        await turnstile.open()
-        try await inserting.value
-        
-        // Then
-        #expect(refusal?.refusesArgument == true)
-        #expect(stage.sent.filter { event in event.control == .key(36) }.count == 2)
     }
 }

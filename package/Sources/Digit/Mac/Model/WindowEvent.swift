@@ -22,21 +22,6 @@ enum WindowEvent: Sendable, Equatable {
         case modifier(Modifier)
         case key(UInt16)
         case text
-        
-        // MARK: - Property
-        var name: String {
-            switch self {
-            case .keyWindow: "the key window"
-            case .pointer: "the pointer"
-            case let .modifier(modifier): modifier.rawValue
-            case .key: "the key"
-            case .text: "text that is being entered"
-            }
-        }
-        
-        // MARK: - Initializer
-        // MARK: - Public
-        // MARK: - Private
     }
     
     case keyWindow(Bool)

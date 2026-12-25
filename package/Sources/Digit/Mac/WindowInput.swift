@@ -7,8 +7,9 @@
 
 import Foundation
 
-// The one way input goes to a window through one connection. Whatever a sequence put down
-// is let go of when it ends, however it ends, the last down first.
+// The one way input goes to a window through one connection, one operation at a time.
+// Whatever a sequence put down is let go of when it ends, however it ends, the last down
+// first.
 actor WindowInput {
     typealias Wait = @Sendable (Duration) async throws -> Void
     
@@ -25,8 +26,9 @@ actor WindowInput {
     private let clock = ContinuousClock()
     private let wait: Wait
     
-    // What the operations that are not done have, which no other may have beside them.
-    private var taken: Set<WindowEvent.Control> = []
+    // Whether an operation is not done. Another beside it would, as it ends, tell the
+    // application that its window is no longer key.
+    private var isTaken = false
     
     // MARK: - Initializer
     init(poster: any EventPoster, wait: @escaping Wait = { duration in try await Task.sleep(for: duration) }) {
@@ -37,14 +39,12 @@ actor WindowInput {
     // MARK: - Public
     // Goes on only while the person's keys go where they went when the window was found.
     func send(_ events: [TimedEvent], to window: FoundWindow, looking look: @escaping Look) async throws {
-        let controls = events.map(\.event.control).filter { control in control != .keyWindow }
-        
-        if let held = controls.first(where: taken.contains) {
-            throw DigitError.outOfPhase(reason: "\(held.name) is still in use by another operation")
+        guard !isTaken else {
+            throw DigitError.outOfPhase(reason: "other input to a window is not done yet")
         }
         
-        taken.formUnion(controls)
-        defer { taken.subtract(controls) }
+        isTaken = true
+        defer { isTaken = false }
         
         try poster.prepare()
         
