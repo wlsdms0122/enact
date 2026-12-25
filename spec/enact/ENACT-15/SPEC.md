@@ -80,4 +80,6 @@ A snapshot is what a press is aimed by, on a simulator by [ENACT-5](../ENACT-5/S
 
 **Note.** A closure's parameter written without its type reads as `Any`, which has no fields.
 
+**Note.** Warp leaves no field out of a struct that a text writes by hand. A scenario that writes an `Enact.Screen` or an `Enact.Snapshot` itself, and does not take it from a look, writes `window: null` in it, and one written before there was a `window` does not build without it.
+
 **Note.** A look is the dearest thing a scenario does often. Questions cost nothing beside it, so a scenario asks many of one look.
