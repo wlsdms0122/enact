@@ -297,8 +297,8 @@ enum Library {
             parameters:
               - on: { type: "Enact.Snapshot", hint: "what to scroll, such as a list, from a look_at" }
               - at: { type: "Enact.Point?", hint: "fractions of its frame, the middle of the part shown where left out" }
-              - x: { type: Int, default: 0, hint: "points, above 0 for what is to the right" }
-              - y: { type: Int, default: 0, hint: "points, above 0 for what is below" }
+              - x: { type: Int, hint: "points, above 0 for what is to the right" }
+              - y: { type: Int, hint: "points, above 0 for what is below" }
             failing: [device_refused, argument_refused, reference_unfit]
             result:
               call:
@@ -1168,7 +1168,7 @@ enum Library {
                   unwrap:
                     of: { ref: on.window }
                     else:
-                      - value: { call: { procedure: scroll_by, arguments: { on: { ref: on }, y: 1 } } }
+                      - value: { call: { procedure: scroll_by, arguments: { on: { ref: on }, x: 0, y: 1 } } }
                       - value: { call: { procedure: Standard.Control.abort, arguments: { message: "scroll_to_in was given an on read in no window" } } }
               - let: found
                 value:

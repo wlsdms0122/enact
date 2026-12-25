@@ -53,15 +53,15 @@ struct WindowActionTests {
             "DragPointerOperator(window: 7, stroke: Digit.Stroke(start: Digit.Point(x: 100.0, y: 400.0), end: Digit.Point(x: 200.0, y: 400.0), duration: 0.5), "
                 + "button: Digit.PointerButton.left, modifiers: [Digit.Modifier.option])"
         ),
-        ("scroll_by", "{ on: \(standing), y: 120 }", "ScrollOperator(window: 7, point: Digit.Point(x: 140.0, y: 220.0), dx: 0, dy: 120)"),
+        ("scroll_by", "{ on: \(standing), x: 0, y: 120 }", "ScrollOperator(window: 7, point: Digit.Point(x: 140.0, y: 220.0), dx: 0, dy: 120)"),
         (
             "scroll_by",
-            "{ on: \(standing), at: { struct: { x: 0, y: 1 } }, x: -30 }",
+            "{ on: \(standing), at: { struct: { x: 0, y: 1 } }, x: -30, y: 0 }",
             "ScrollOperator(window: 7, point: Digit.Point(x: 100.0, y: 240.0), dx: -30, dy: 0)"
         ),
         (
             "scroll_by",
-            "{ on: \(snapshotLiteral(role: "container", frame: (0, 700, 400, 400), window: windowLiteral)), y: 1 }",
+            "{ on: \(snapshotLiteral(role: "container", frame: (0, 700, 400, 400), window: windowLiteral)), x: 0, y: 1 }",
             "ScrollOperator(window: 7, point: Digit.Point(x: 200.0, y: 750.0), dx: 0, dy: 1)"
         ),
         (
@@ -98,7 +98,7 @@ struct WindowActionTests {
         ("click", "{ on: \(snapshotLiteral()) }", "in no window"),
         ("double_click", "{ on: \(snapshotLiteral()) }", "in no window"),
         ("right_click", "{ on: \(snapshotLiteral()) }", "in no window"),
-        ("scroll_by", "{ on: \(snapshotLiteral()), y: 1 }", "in no window"),
+        ("scroll_by", "{ on: \(snapshotLiteral()), x: 0, y: 1 }", "in no window"),
         ("perform_action", "{ on: \(snapshotLiteral(actions: ["press"])), action: press }", "in no window"),
         ("click", "{ on: \(snapshotLiteral(enabled: false, window: windowLiteral)) }", "not enabled"),
         ("click", "{ on: \(snapshotLiteral(frame: (100, 200, 0, 40), window: windowLiteral)) }", "no width"),
@@ -108,8 +108,8 @@ struct WindowActionTests {
         ("perform_action", "{ on: \(standing), action: show-menu }", "offers: press"),
         ("perform_action", "{ on: \(snapshotLiteral(frame: (0, 900, 80, 40), actions: ["press"], window: windowLiteral)), action: press }", "nothing answers"),
         ("perform_action", "{ on: \(snapshotLiteral(actions: ["press"], enabled: false, window: windowLiteral)), action: press }", "not enabled"),
-        ("scroll_by", "{ on: \(snapshotLiteral(frame: (0, 800, 80, 40), window: windowLiteral)), y: 1 }", "off the window"),
-        ("scroll_by", "{ on: \(snapshotLiteral(frame: (0, 700, 80, 400), window: windowLiteral)), at: { struct: { x: 0, y: 1 } }, y: 1 }", "off the window")
+        ("scroll_by", "{ on: \(snapshotLiteral(frame: (0, 800, 80, 40), window: windowLiteral)), x: 0, y: 1 }", "off the window"),
+        ("scroll_by", "{ on: \(snapshotLiteral(frame: (0, 700, 80, 400), window: windowLiteral)), at: { struct: { x: 0, y: 1 } }, x: 0, y: 1 }", "off the window")
     ])
     func aMissIsUnfit(_ verb: String, _ arguments: String, _ detail: String) async throws {
         // Given
@@ -142,9 +142,24 @@ struct WindowActionTests {
         ])
     }
     
+    @Test("scroll_by does not build without both ways it scrolls", arguments: ["", ", x: 1", ", y: 1"])
+    func aWheelIsGivenBothWays(_ ways: String) async throws {
+        // Given
+        let sut = MacDeviceStage(elements: [Self.save])
+        
+        // When
+        let refusal = await #expect(throws: (any Error).self) {
+            _ = try await sut.run(verbCall("scroll_by", "{ on: \(Self.standing)\(ways) }"))
+        }
+        
+        // Then
+        #expect(refusal != nil && !(refusal is StepFailure))
+        #expect(sut.backend.performed.isEmpty)
+    }
+    
     @Test("what an operation cannot take is refused as an argument, and nothing is sent", arguments: [
-        ("scroll_by", "{ on: \(standing) }", nil),
-        ("scroll_by", "{ on: \(standing), y: 10001 }", nil),
+        ("scroll_by", "{ on: \(standing), x: 0, y: 0 }", nil),
+        ("scroll_by", "{ on: \(standing), x: 0, y: 10001 }", nil),
         ("insert_text", "{ window: \(windowLiteral), text: \"\" }", nil),
         ("press_key_in", "{ window: \(windowLiteral), key: nokey }", nil),
         ("choose_menu", "{ bundle_id: com.example.notes, path: [] }", nil),
