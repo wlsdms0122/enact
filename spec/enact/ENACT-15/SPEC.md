@@ -5,7 +5,7 @@ Supersedes: ENACT-4
 
 ## Summary
 
-A look reads the screen once and gives everything on it as values: the size of the screen and each element as a snapshot. On a Mac a look is of one window, which a scenario picks from the windows there are. Questions are then asked of those values and touch no device. One more verb reads the element that answers at a point.
+A look reads the screen once and gives everything on it as values: the size of the screen and each element as a snapshot. On a Mac a look is of one window, which a scenario picks from the windows there are. Questions are then asked of those values and touch no device. Two more verbs read the element that answers at a point, one of a screen and one of a window.
 
 ## Motivation
 
@@ -33,16 +33,16 @@ A Mac has no one screen to look at. What a scenario reads there is a window, and
 | | `index_path` | `Array<Int>` | its place among its parent's children, after its parent's own path |
 | | `window` | `Enact.Window?` | the window it was read in, and none where it was read from a screen |
 | `Enact.Frame` | `x`, `y`, `width`, `height` | `Double` | an area |
-| `Enact.Window` | `number` | `Int` | the window's [number](../../digit/DIGIT-15/SPEC.md#naming-a-window) |
-| | `bundle_id`, `title` | `String?` | the application's bundle id and the window's title |
-| | `frame` | `Enact.Frame` | where the window stands, from the top left of the Mac's main display, in points |
-| | `minimized` | `Bool` | whether it is minimized |
+| `Enact.Window` | `number` | `Int` | the window's number, the `window` of [`list-windows`](../../digit/DIGIT-15/SPEC.md#naming-a-window) |
+| | `bundle_id`, `title` | `String?` | its `bundleID` and its `title` there |
+| | `frame` | `Enact.Frame` | its `frame` there |
+| | `minimized` | `Bool` | its `minimized` there |
 
 What this series says of the screen is said of the window, where a snapshot, an `Enact.Screen` or a point is of a window.
 
 ### The windows
 
-`windows(bundle_id: String?)` returns the windows of the application, or of every application where it is left out, as an `Array<Enact.Window>` in the order [`list-windows`](../../digit/DIGIT-15/SPEC.md#naming-a-window) gives them. It is empty where there are none. An `Enact.Window` says what was so when it was read, and a verb given one goes by its `number` alone.
+`windows(bundle_id: String?)` returns the windows of the application, or of every application where it is left out, as an `Array<Enact.Window>` in the order [`list-windows`](../../digit/DIGIT-15/SPEC.md#naming-a-window) gives them. An `Enact.Window` says what was so when it was read, and a verb given one goes by its `number` alone.
 
 ### Questions of a look
 
