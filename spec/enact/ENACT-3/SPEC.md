@@ -49,6 +49,7 @@ Where the words are Digit's, the cases are those and no others, each in lower ca
 |---|---|
 | `Enact.Role` | [an element's `role`](../../digit/DIGIT-3/SPEC.md#an-element) |
 | `Enact.Button`, `Enact.Modifier` | [a button](../../digit/DIGIT-5/SPEC.md#pressing), [a modifier](../../digit/DIGIT-5/SPEC.md#naming-a-key) |
+| `Enact.PointerButton` | [a button of the pointer](../../digit/DIGIT-16/SPEC.md#operations) |
 | `Enact.AppState` | [`app-state`](../../digit/DIGIT-6/SPEC.md#applications) |
 | `Enact.Appearance`, `Enact.ContentSize`, `Enact.Contrast`, `Enact.Orientation`, `Enact.BiometricOutcome` | [the setting of each](../../digit/DIGIT-6/SPEC.md#settings) |
 | `Enact.DataNetwork`, `Enact.WifiMode`, `Enact.CellularMode`, `Enact.BatteryState` | the options of [`set-status-bar`](../../digit/DIGIT-6/SPEC.md#settings) |

@@ -21,7 +21,8 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 | `click` | `on: Enact.Snapshot`, `at: Enact.Point?`, `modifiers: Array<Enact.Modifier> = []` | [`click`](../../digit/DIGIT-16/SPEC.md#operations), at the middle of `on` or at fractions `at` of its frame |
 | `double_click` | the same | `click` with a count of 2 |
 | `right_click` | the same | `click` with the right button |
-| `drag_pointer` | `window: Enact.Window`, `from: Enact.Point`, `to: Enact.Point`, `duration: Double = 0.5`, `modifiers: Array<Enact.Modifier> = []` | [`drag-pointer`](../../digit/DIGIT-16/SPEC.md#operations) with the left button, from one point of the window to another |
+| `drag_pointer` | `window: Enact.Window`, `points: Array<Enact.Point>`, `duration: Double = 0.5`, `button: Enact.PointerButton = left`, `modifiers: Array<Enact.Modifier> = []` | [`drag-pointer`](../../digit/DIGIT-16/SPEC.md#operations) through points of the window, by [the steps below](#dragging-the-pointer) |
+| `pointer_gesture` | `window: Enact.Window`, `from: Enact.Point`, `steps: Array<Enact.GestureStep>`, `button: Enact.PointerButton = left`, `modifiers: Array<Enact.Modifier> = []` | [`drag-pointer`](../../digit/DIGIT-16/SPEC.md#operations) by the steps given |
 | `scroll_by` | `on: Enact.Snapshot`, `at: Enact.Point?`, `x: Int`, `y: Int` | [`scroll`](../../digit/DIGIT-16/SPEC.md#operations) by `x` and `y` points, at the middle of the part of `on` the window shows, or at fractions `at` of its frame |
 | `press_key_in` | `window: Enact.Window`, `key: String`, `modifiers: Array<Enact.Modifier> = []` | [`press-key`](../../digit/DIGIT-17/SPEC.md#pressing-a-key) in the window. A key's name is read as [`press_key`](../ENACT-6/SPEC.md#keys-buttons-and-text) reads it |
 | `insert_text` | `window: Enact.Window`, `text: String` | [`insert-text`](../../digit/DIGIT-17/SPEC.md#inserting-text) |
@@ -40,7 +41,16 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 - `perform_action` what a `tap` does but for a point off the window, where [an item of an open menu](../../digit/DIGIT-15/SPEC.md#reading-a-window) can be, and also an `action` that is not among the `actions` of `on`;
 - `scroll_by` an `on` the window shows nothing of, and a point `at` that is off the window.
 
-`drag_pointer`, `press_key_in` and `insert_text` are checked against no element. A point of `drag_pointer` at a far edge of the window, a fraction of 1, is off it and `argument_refused`.
+`drag_pointer`, `pointer_gesture`, `press_key_in` and `insert_text` are checked against no element. A point of the first two at a far edge of the window, a fraction of 1, is off it and `argument_refused`.
+
+### Dragging the pointer
+
+`drag_pointer` presses the button at the first point, moves the pointer to each of the others in turn, and lets the button go right as it gets to the last. Two points are a straight line.
+
+- `duration` is from the first point to the last. The pointer moves at one speed, and rests at each point between the two as the finger of [`drag_path`](../ENACT-14/SPEC.md#a-drag-through-points) does.
+- Fewer than two points, and points that are all one, are `argument_refused`.
+
+A step of `pointer_gesture` is [a step of `gesture`](../ENACT-14/SPEC.md#rules), taken by the pointer with its button held, and its `to` is a point of the window.
 
 ### Waiting and scrolling to an element
 
@@ -78,6 +88,9 @@ What a scenario waits for in a window that is not an element, it waits for with 
 - **A window beside the element**, as `click(window, on)`. The two could disagree.
 - **A window that later verbs take without naming it.** What a statement does would depend on one that ran before, and a verb would say something other than what its call shows.
 - **`button` and `count` on `click`.** Right click and double click are what they are called, and each would be written a second way.
+- **A verb for the straight line and another for many points**, as `drag` and `drag_path` of a finger are. Those two end alike and are aimed alike, and are two since the first was there before the second. A line is two points.
+- **A rest at the last point of `drag_pointer`**, as `drag_path` has. A finger's keeps content that scrolls from going on, and what a pointer drags stays where it is let go of. Where the application needs one, `pointer_gesture` has it.
+- **`gesture` with a window.** It could ask for the operations of both devices, as `wait_for` with one could, and be refused on both.
 - **A draft that names a window by its number.** The number is another the next time the application runs, so the draft would run once. How a draft would name a window instead is a decision of its own.
 
 ## Notes
@@ -92,4 +105,4 @@ What a scenario waits for in a window that is not an element, it waits for with 
 
 **Note.** An element in a popover or an open menu passes the check where it is in the window, and a `click` or a `scroll_by` sent at it [is not refused](../../digit/DIGIT-16/SPEC.md#operations) and may not reach it. A click at an item of an open menu was seen to close the menu and choose nothing. `perform_action` acts on it.
 
-**Note.** No verb clicks the middle button or three times, or drags with a button other than the left, though [Digit does](../../digit/DIGIT-16/SPEC.md#operations). What such a click is for, as a link opened beside the page or a paragraph selected, a scenario asks for by a click with a modifier, by keys or by an action the element offers. An application that answers one of these inputs and gives no other way to the same is driven by `enact device`, and not by a scenario.
+**Note.** No verb clicks three times, though [Digit does](../../digit/DIGIT-16/SPEC.md#operations). What such a click is for, as a paragraph selected, a scenario asks for by a click and one with shift, by keys or by `drag_pointer`. No verb is named for a click of the middle button either, and `pointer_gesture` with that button and one short rest is one. It is aimed by a point and not by an element, so no check of what answers there is made before it.
