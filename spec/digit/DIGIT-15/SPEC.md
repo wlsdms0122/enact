@@ -16,7 +16,7 @@ A Mac is also used by a person while a program works on it. A program that moves
 
 ### Naming a window
 
-`list-windows --udid <udid> [--bundle-id <id>] [--json]` prints the windows of every application, or of the one named, and none where that one has none or is not running. An empty bundle id is `argument_refused`. A window is what accessibility gives as a window of an application. In JSON each is an object of these.
+`list-windows --udid <udid> [--bundle-id <id>] [--json]` prints the windows of every application, or of the one named, and none where that one has none or is not running. An empty bundle id is `argument_refused`. An application that does not answer is left out of the windows of every application, and is `device_refused` where it is the one named. A window is what accessibility gives as a window of an application. In JSON each is an object of these.
 
 | field | value |
 |---|---|
@@ -80,11 +80,11 @@ A window is shown where it is on a display's current Space, not minimized, and i
 
 `click`, `drag-pointer`, `scroll`, `press-key` and `insert-text` are `device_refused`, and send nothing, where their window is not shown. The other operations on a window need only that it is there.
 
-While the Mac is locked, the five and `perform-action` and `choose-menu` are `device_refused`.
+While the Mac is locked, `list-windows`, every operation that takes a window and `choose-menu` are `device_refused`, and nothing is read or sent.
 
 **Note.** Only a minimized window was seen not to take the five. Not measured: whether one on another Space, or one whose application is hidden, takes them.
 
-**Note.** Not measured: what a Mac that is locked takes.
+**Note.** On macOS 27.2, while the Mac was locked, accessibility gave no window: the application itself stood where each window would, and again among its own children, so a read that followed the children would not have ended. A press sent to a window did not reach its application.
 
 ### What stays as it was
 
@@ -126,7 +126,7 @@ The [operations on applications](../DIGIT-6/SPEC.md#applications) a Mac supports
 
 - `launch-app` and `open-url` have macOS open the application without bringing it to the front. `activate-app` is the operation that brings one there.
 - `terminate-app`, and `launch-app` for one that is running, asks the application to quit, as its Quit does. One still running after 10 seconds is left running and the operation is `device_refused`, and `launch-app` then launches nothing.
-- `app-state` prints `foreground` for the application in front, whose menus the menu bar shows, and `background` for any other that is running.
+- `app-state` prints `foreground` for the application in front, the one the person's keys go to, and `background` for any other that is running.
 - `list-apps` prints the applications in `/Applications`, `/System/Applications` and `~/Applications`, at any depth and none that is inside another. The `installKind` of each is `mac`, and it has no `dataContainer`.
 
 Where several processes of one application run, an operation that names it by its bundle id is on the one launched last, but `terminate-app` and `launch-app` end them all, and `list-windows` gives the windows of all.
@@ -142,6 +142,7 @@ What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DI
 - **Bringing a window forward before input.** It is `activate-app` for whoever wants it. Built into every input it could not be left out.
 - **Ending an application at once, as a simulator does.** What a person has not saved in it would be gone.
 - **Telling an application in front that another of its windows is key, and then that the first is again.** What the person types in between would go to the wrong window.
+- **A picture of a window while the Mac is locked.** macOS gave one, of the window as it was then. Whoever locks a Mac takes what is on it to be out of sight.
 - **Menus as elements of a window.** They are in none, and an application with no window has them too.
 
 ## Notes
