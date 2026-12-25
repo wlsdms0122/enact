@@ -40,9 +40,9 @@ What a key types is by the input source the Mac is set to, which no operation ch
 
 ### Accessibility actions
 
-`perform-action --udid <udid> --window <number> --point <x,y> <action>` has an element do an accessibility action. The element is the last, in reading order, that offers the action among those whose frame holds the point, as does the frame of every element it is inside.
+`perform-action --udid <udid> --window <number> --point <x,y> <action>` has an element do an accessibility action. The element is the last, in reading order, of [the elements at the point](../DIGIT-15/SPEC.md#reading-a-window) that offer it.
 
-An element's `actions` on a Mac are the ones macOS has for it, by these words, and then the application's own, each by the name the application gives it, with no two alike.
+An element's `actions` on a Mac are the ones macOS has for it, by these words and in this order, and then the application's own, each by the name the application gives it, with no two alike.
 
 | word | what the element does |
 |---|---|
@@ -59,7 +59,7 @@ A point off the window and an empty action are `argument_refused`. Where no elem
 
 ## Interactions
 
-A window has to be shown to take a key or text, and does not for an action. It is told that it is key around a key and text ([DIGIT-15](../DIGIT-15/SPEC.md#what-a-window-is-told)).
+A window has to be [shown](../DIGIT-15/SPEC.md#a-window-that-is-shown) to take a key or text, and does not for an action. It is [told that it is key](../DIGIT-15/SPEC.md#what-a-window-is-told) around a key and text.
 
 ## Alternatives considered
 
