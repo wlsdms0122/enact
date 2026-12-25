@@ -8,7 +8,7 @@ The pointer of a Mac clicks a window with one of its buttons, drags with one hel
 
 ## Motivation
 
-The gestures of [DIGIT-4](../DIGIT-4/SPEC.md) are a finger's. A finger has no second button, no count of clicks and no wheel, and one that moves across content scrolls it, where a pointer that moves with its button held selects text, moves a thing or resizes one. To open a context menu, select a word by a double click or extend a selection with shift there is no gesture to send, and a `drag` that meant one thing on one device and another on the next would be no word at all.
+The gestures of [DIGIT-4](../DIGIT-4/SPEC.md) are a finger's. A finger has no second button, no count of clicks and no wheel, and one that moves across content scrolls it, where a pointer that moves with its button held selects text, moves a thing or resizes one. To press a second button, select a word by a double click or extend a selection with shift there is no gesture to send, and a `drag` that meant one thing on one device and another on the next would be no word at all.
 
 ## Rules
 
@@ -27,7 +27,15 @@ The gestures of [DIGIT-4](../DIGIT-4/SPEC.md) are a finger's. A finger has no se
 
 What breaks any of these is `argument_refused`, and nothing is sent.
 
-What is at the points is not read, and nothing is refused for it. An operation is answered once all of it is sent.
+While a sheet is on the window, each of the three is `device_refused`, and nothing is sent. What is in the sheet is reached by [`perform-action`](../DIGIT-17/SPEC.md#accessibility-actions).
+
+What else is at the points is not read, and nothing is refused for it. An operation is answered once all of it is sent.
+
+**Note.** A sheet is a window of its own to macOS, and the pointer is sent to the window that is named. On macOS 27.2 a click sent to a window at a button of the sheet on it did not reach the button, and would have been answered as done. A popover and an open menu are windows of their own as well, and a click at one is not refused: to know of one, everything in the window would have to be read before each click.
+
+**Note.** On macOS 27.2 a click of the right button in a window that was behind opened a context menu that closed at once, it is thought because the window is then told that it is no longer key. The way to open one and have it stay is `perform-action` with `show-menu`.
+
+**Note.** Not measured: whether a window with a sheet on it would take a turn of the wheel.
 
 **Note.** Not measured: whether a drag that ends outside its window is taken. The drags that were measured stayed inside.
 
@@ -43,6 +51,7 @@ A window has to be [shown](../DIGIT-15/SPEC.md#a-window-that-is-shown) to take a
 
 ## Alternatives considered
 
+- **Leaving a window key while a menu a click opened in it is open.** The operation would end with the window told that it is key and nobody to take that back.
 - **`tap`, `drag` and `swipe` for the pointer.** A drag of a finger leaves content where the stroke did, and one of the pointer mostly moves no content. One name would be two operations, and a caller could not tell from what a device supports which it would get.
 - **Moving the pointer over a place without a press.** No way was found that an application takes as the pointer resting over it while the pointer stays where it is. A caller would be told it was done, and nothing would show.
 - **The button held in phases**, as [a finger](../DIGIT-9/SPEC.md#phases) can be. A window is told that it is key only while an operation on it goes on, so a button left down between two would be down in a window that is no longer key.

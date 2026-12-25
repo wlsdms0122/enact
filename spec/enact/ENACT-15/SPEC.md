@@ -63,7 +63,7 @@ Every other question is the language's, over the collection `elements` is.
 
 ### The element at a point
 
-`element_at(at)` returns the snapshot of the element that answers at a point of the screen, or none where nothing answers. `element_in(window: Enact.Window, at: Enact.Point)` returns the one that answers at a point of a window. At a far edge, a fraction of 1, the point is off the screen and `argument_refused`. It stands in no look, so its `index_path` is empty.
+`element_at(at)` returns the snapshot of the element that answers at a point of the screen, or none where nothing answers. At a far edge, a fraction of 1, the point is off the screen and `argument_refused`. `element_in(window: Enact.Window, at: Enact.Point)` returns the one that answers at a point of a window. At a far edge the point is off the window, where only [what lies over the window](../../digit/DIGIT-15/SPEC.md#reading-a-window), as an open menu, can answer. Either stands in no look, so its `index_path` is empty.
 
 ## Interactions
 

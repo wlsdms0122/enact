@@ -55,7 +55,7 @@ An element's `actions` on a Mac are the ones macOS has for it, by these words an
 
 Another action macOS has for an element is not among its `actions`, bringing its window forward among them.
 
-A point off the window and an empty action are `argument_refused`. Where no element at the point offers the action, or the application answers that it did not do it or does not answer, it is `device_refused`.
+An empty action is `argument_refused`. The point may be off the window, where an item of an open menu can be. Where no element at the point offers the action, or the application answers that it did not do it or does not answer, it is `device_refused`.
 
 ## Interactions
 
@@ -76,4 +76,8 @@ A window has to be [shown](../DIGIT-15/SPEC.md#a-window-that-is-shown) to take a
 
 **Note.** An application that did not answer may have done the action, as one may that opens a dialog and answers nothing until it is closed. Whoever is refused so reads the window before asking again.
 
-**Note.** On macOS 27.2, text entered this way in Korean and English came out as written in a SwiftUI field, in a field of a web view and in Chrome, each behind another application.
+**Note.** On macOS 27.2, `show-menu` opened a context menu in a window that was behind and left it open, with its items among the window's elements. `press` on a button in a sheet did what the button does, where a click did not reach it.
+
+**Note.** Not measured: whether a key or text sent to a window with a sheet on it reaches the sheet.
+
+**Note.** On macOS 27.2, text entered this way in Korean and English came out as written in a SwiftUI field, in a field of a web view and in Chrome, each behind another application, and an emoji did in the field of the web view.

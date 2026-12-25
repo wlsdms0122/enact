@@ -32,7 +32,7 @@ The windows that are [shown](#a-window-that-is-shown) come first, from the front
 
 **Note.** Not measured: where the frame of a window on a second display comes out.
 
-**Note.** Not measured: how two windows of one application with one frame are told apart. macOS gives a window's number and its elements by two ways, which were matched by the frame.
+**Note.** On macOS 27.2 two windows of one application with one frame were told apart: each number gave its own window's elements, and a click went to its own window.
 
 These operations take the window as `--window <number>`: `describe-ui`, `describe-screen`, `screenshot`, `click`, `drag-pointer`, `scroll`, `press-key`, `insert-text` and `perform-action`. On a Mac each is `argument_refused` without it, and on a simulator with it. A number that is no window's is `device_refused`.
 
@@ -64,15 +64,19 @@ The top left of a window is the top left of its frame, and its size is the size 
 | `toggle` | `AXCheckBox`, `AXDisclosureTriangle`, `AXRadioButton` |
 | `web` | `AXWebArea` |
 
-A sheet, and a menu that is open in a window, are no windows of their own. Each is among the elements of the window where macOS gives it inside the window.
+A sheet, a drawer, a popover and an open menu, the `AXSheet`, `AXDrawer`, `AXPopover` and `AXMenu` of macOS, are not windows here. Each is among the elements of the window where macOS gives it inside the window, and lies over the window: what is under it does not answer, and the frames of what it is inside, the window's among them, do not bound it.
 
-The elements at a point of a window are those whose frame holds the point, as does the frame of every element they are inside. The one that answers at the point is the last of them in reading order. Reading order gives each element before the ones inside it.
+The elements at a point of a window are these, in reading order, which gives each element before the ones inside it:
 
-**Note.** This is worked out from the tree, so it is the same for a window that is covered or minimized. An element drawn over another without being inside it can answer in the other's place, or the other in its place.
+- where the frame of anything that lies over the window holds the point, the last such in reading order, and of the elements inside it those whose frame holds the point, as does the frame of every element between the two;
+- anywhere else in the window, the elements whose frame holds the point, as does the frame of every element they are inside;
+- anywhere else, none.
 
-**Note.** Not measured: whether a menu that a right click or a `picker` opens comes up in a window that is behind, and whether it is then among the window's elements.
+The one that answers at the point is the last of them. `describe-ui` refuses no point of a window for being off it.
 
-**Note.** Not measured: whether what is sent to a window reaches a sheet on it.
+**Note.** This is worked out from the tree, so it is the same for a window that is covered or minimized. Beside what is said to lie over a window, an element drawn over another without being inside it can answer in the other's place, or the other in its place.
+
+**Note.** macOS draws what lies over a window in a window of its own, which is why it can reach out of the window it is given in. On macOS 27.2 the menu of an element, opened in a window that was behind, was given inside that element and hung out of its frame.
 
 ### A window that is shown
 
@@ -82,7 +86,7 @@ A window is shown where it is on a display's current Space, not minimized, and i
 
 While the Mac is locked, `list-windows`, every operation that takes a window and `choose-menu` are `device_refused`, and nothing is read or sent.
 
-**Note.** Only a minimized window was seen not to take the five. Not measured: whether one on another Space, or one whose application is hidden, takes them.
+**Note.** Only a minimized window was seen not to take the five. On macOS 27.2 a window whose application was hidden was listed, and an element of it did an action. Not measured: whether such a window, or one on another Space, would take the five.
 
 **Note.** On macOS 27.2, while the Mac was locked, accessibility gave no window: the application itself stood where each window would, and again among its own children, so a read that followed the children would not have ended. A press sent to a window did not reach its application.
 
@@ -117,7 +121,7 @@ The fourth takes back what the first did, and is sent however the input ended, o
 
 **Note.** Between a look and what is sent after it the person's keys can still go elsewhere. What is sent then is one thing, as a character is, and not the rest of a text. Where they go and come back between two looks, it is not seen.
 
-**Note.** Not measured: how soon Digit is told that another application has come to the front.
+**Note.** On macOS 27.2 Digit was told of another application in front as soon as its windows were, asked every 15 milliseconds. A long text stopped partway when the person came to its window, and when they left it, and went on when they went from one other application to another.
 
 **Note.** Not measured: whether a key the person presses is lost where an application in front is told that another of its windows is key and then told back.
 
@@ -164,7 +168,7 @@ What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DI
 
 ## Notes
 
-**Note.** macOS has no published way to give input to a window that is behind, nor to tell one window that it is key. Digit uses ones that are not published, so a release of macOS can take them away. What reads a window, its elements and its picture, is published.
+**Note.** macOS has no published way to give input to a window that is behind, nor to tell one window that it is key. Digit uses ones that are not published, so a release of macOS can take them away. What reads a window's elements and its picture is published, and what tells its number for certain and which application is in front is not.
 
 **Note.** On macOS 27.2, a window behind, one that was covered and one that was minimized were all read, and their pictures showed them as they were then, a change made after minimizing included. Input reached the first two. The window was one made for this, of SwiftUI with a web view in it. Input to it, to an AppKit window, to Calculator and to Chrome, each behind another application, neither moved the pointer nor changed the application in front.
 

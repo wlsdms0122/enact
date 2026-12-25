@@ -36,7 +36,8 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 
 `click`, `double_click`, `right_click`, `scroll_by` and `perform_action` act in the `window` of `on`, and are `reference_unfit`, doing nothing, where it has none. The rest of what they refuse so is [what a verb of a finger does](../ENACT-5/SPEC.md#aiming), read in that window:
 
-- `click`, `double_click`, `right_click` and `perform_action` what a `tap` does, and `perform_action` also an `action` that is not among the `actions` of `on`;
+- `click`, `double_click` and `right_click` what a `tap` does;
+- `perform_action` what a `tap` does but for a point off the window, where [an item of an open menu](../../digit/DIGIT-15/SPEC.md#reading-a-window) can be, and also an `action` that is not among the `actions` of `on`;
 - `scroll_by` what a `drag_on` does, and also a point `at` that is off the window.
 
 `drag_pointer`, `press_key_in` and `insert_text` are checked against no element. A point of `drag_pointer` at a far edge of the window, a fraction of 1, is off it and `argument_refused`.
@@ -84,6 +85,8 @@ What a scenario waits for in a window that is not an element, it waits for with 
 **Note.** The check before a press reads the window again, so it catches an element that moved. A window that itself was moved is no miss, since what is in it is placed from its own corner.
 
 **Note.** `perform_action` acts on the innermost element at the point that offers the action. Where an element and one inside it at its middle both offer it, as a row that can be pressed with a button in its middle, it is the inner one that acts. The check does not catch that, as `tap`'s does not.
+
+**Note.** A context menu is opened by `perform_action` with `show-menu`, and an item of it chosen by `perform_action` with `press` on the item, read by a `look_at` in between. The menu a `right_click` opens [was seen to close at once](../../digit/DIGIT-16/SPEC.md#operations).
 
 **Note.** How far a `scroll_by` moves content is the application's, so a round of `scroll_to_in` can fall short of the element or pass it. The next round looks again.
 
