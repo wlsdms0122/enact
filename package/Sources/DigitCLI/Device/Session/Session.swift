@@ -43,6 +43,8 @@ struct Session: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
+        try target.becomeResponsible()
+        
         let device = try target.device()
         let interpreter = SessionInterpreter(udid: target.udid)
         

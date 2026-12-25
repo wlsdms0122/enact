@@ -11,7 +11,7 @@ import Foundation
 
 package struct DeviceOption: ParsableArguments, Sendable {
     // MARK: - Property
-    @Option(name: .customLong("udid"), help: "udid of the target device")
+    @Option(name: .customLong("udid"), help: "udid of the target device, booted, or mac")
     package var udid: String
     
     // MARK: - Initializer
@@ -20,6 +20,15 @@ package struct DeviceOption: ParsableArguments, Sendable {
     // MARK: - Public
     package func device() throws -> Device {
         try DeviceSet().open(udid: udid)
+    }
+    
+    // Where it names the Mac, has macOS look at the permissions of this program and not at
+    // those of the one that started it. It can start the program again, so it comes before
+    // anything is read from standard input.
+    package func becomeResponsible() throws {
+        guard DeviceSet().isMac(udid) else { return }
+        
+        try ResponsibleProcess().become()
     }
     
     // MARK: - Private

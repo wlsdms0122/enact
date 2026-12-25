@@ -15,8 +15,8 @@ struct Lookup: AsyncParsableCommand {
         commandName: "resolve",
         abstract: "Print the concrete udid an argument names.",
         discussion: """
-            `--udid booted` is accepted by every command that addresses a \
-            device, so this is for callers that need the udid itself: to key \
+            `--udid booted` and `--udid mac` are accepted by every command that \
+            addresses a device, so this is for callers that need the udid itself: to key \
             a lock file by it, or to say in an answer which device was meant.
             """
     )

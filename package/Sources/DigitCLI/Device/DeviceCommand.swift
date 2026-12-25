@@ -25,7 +25,14 @@ package protocol DeviceCommand: AsyncParsableCommand, Sendable {
 }
 
 extension DeviceCommand {
+    // Whether it is an operation of the device, and not a question about the device.
+    static var isOperation: Bool {
+        configuration.commandName.flatMap(Operation.init(rawValue:)) != nil
+    }
+    
     package func run() async throws {
+        if Self.isOperation { try target.becomeResponsible() }
+        
         let command = try reading(StandardInput())
         
         let device = try target.device()
