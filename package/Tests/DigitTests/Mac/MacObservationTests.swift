@@ -294,4 +294,28 @@ struct MacObservationTests {
         // Then
         #expect(refusal?.refusesArgument == false)
     }
+    
+    @Test(
+        "a number accessibility gives no window for is told as one that may be on another Space, unless it is shown",
+        arguments: [false, true]
+    )
+    func refusesAWindowOutOfReach(isShown: Bool) async {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1)
+        stage.server.append(ServerWindow(number: 8, process: 1, frame: .nowhere, isShown: isShown))
+        let sut = stage.device()
+        
+        // When
+        let refusals = [
+            await #expect(throws: DigitError.self) { _ = try await sut.run(DescribeUIOperator(window: 8)) },
+            await #expect(throws: DigitError.self) { _ = try await sut.run(ScreenshotOperator(window: 8)) },
+            await #expect(throws: DigitError.self) { try await sut.run(InsertTextOperator(window: 8, "a")) }
+        ]
+        
+        // Then
+        #expect(refusals.allSatisfy { refusal in refusal?.refusesArgument == false })
+        #expect(refusals.allSatisfy { refusal in refusal?.description.contains("another Space") == !isShown })
+        #expect(stage.sent.isEmpty)
+    }
 }

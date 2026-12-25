@@ -39,6 +39,7 @@ public enum DigitError: Error, CustomStringConvertible {
     case windowOnSimulator(Int)
     case notForMac(command: String)
     case noSuchWindow(Int)
+    case windowOutOfReach(Int)
     case windowRefused(Int, reason: String)
     case inputUnfinished(reason: String)
     case permissionMissing([Permission])
@@ -59,8 +60,8 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed,
             .interrupted, .ambiguousAlias, .unreadableOutput, .noSuchContainer, .noSoftwareKeyboard,
-            .keyboardFailed, .noSuchWindow, .windowRefused, .inputUnfinished, .permissionMissing, .locked,
-            .notRunning, .noSuchMenuItem, .actionFailed, .keyMissing, .functionMissing:
+            .keyboardFailed, .noSuchWindow, .windowOutOfReach, .windowRefused, .inputUnfinished,
+            .permissionMissing, .locked, .notRunning, .noSuchMenuItem, .actionFailed, .keyMissing, .functionMissing:
             return false
         }
     }
@@ -175,6 +176,9 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .noSuchWindow(number):
             return "no window is \(number)"
+        
+        case let .windowOutOfReach(number):
+            return "accessibility does not give window \(number): it may be on another Space"
         
         case let .windowRefused(number, reason):
             return "window \(number) takes no input: \(reason)"

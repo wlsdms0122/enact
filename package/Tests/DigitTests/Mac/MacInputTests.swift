@@ -335,14 +335,14 @@ struct MacInputTests {
     }
     
     @Test("a window that takes no input is refused, and is sent nothing", arguments: [
-        "locked", "minimized", "elsewhere", "sibling", "function", "front"
+        "locked", "minimized", "hidden", "sibling", "function", "front"
     ])
     func refusesAWindow(_ reason: String) async {
         // Given
         let stage = MacStage()
         stage.isLocked = reason == "locked"
         stage.missingFunction = reason == "function" ? "CGEventSetWindowLocation" : nil
-        stage.add(window: 7, of: 1, isShown: reason != "elsewhere" && reason != "minimized", isMinimized: reason == "minimized")
+        stage.add(window: 7, of: 1, isShown: reason != "hidden" && reason != "minimized", isMinimized: reason == "minimized")
         
         if reason == "sibling" {
             stage.add(window: 8, of: 1, isKey: true)

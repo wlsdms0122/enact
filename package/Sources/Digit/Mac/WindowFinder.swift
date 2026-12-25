@@ -67,10 +67,15 @@ struct WindowFinder: Sendable {
     func window(_ number: Int) throws -> FoundWindow {
         let drawn = try drawn()
         
-        guard let process = drawn.first(where: { window in window.number == number })?.process,
-            let found = try windows(of: process, among: drawn, front: workspace.frontProcess()).first(where: { window in window.number == number })
-        else {
+        guard let known = drawn.first(where: { window in window.number == number }) else {
             throw DigitError.noSuchWindow(number)
+        }
+        
+        let own = try windows(of: known.process, among: drawn, front: workspace.frontProcess())
+        
+        guard let found = own.first(where: { window in window.number == number }) else {
+            // What is shown is not on another Space. It is no window, as an open menu is none.
+            throw known.isShown ? DigitError.noSuchWindow(number) : DigitError.windowOutOfReach(number)
         }
         
         return found

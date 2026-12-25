@@ -110,7 +110,7 @@ struct MacInput {
         guard window.isShown else {
             throw DigitError.windowRefused(
                 number,
-                reason: "it is minimized, on another Space or of an application that is hidden"
+                reason: "it is minimized or of an application that is hidden"
             )
         }
         
