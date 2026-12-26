@@ -1,6 +1,7 @@
 # DIGIT-21: The video of a window
 
 Status: accepted
+Release: 0.6.0
 
 ## Summary
 
