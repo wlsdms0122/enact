@@ -924,7 +924,7 @@ enum Library {
                 arguments: [ { ref: elements }, { ref: to }, { ref: screen } ]
         
           screen_point:
-            description: The point of the screen at fractions of a snapshot's frame, as fractions of the screen, for a verb that takes one, as element_at, tap_point, drag_path, gesture and drag_pointer. The fractions may fall outside the frame, beside it, as a menu shown under a field stands.
+            description: The point of the screen at fractions of a snapshot's frame, as fractions of the screen, for a verb that takes one, as element_at, tap_point, drag_path, gesture, drag_pointer and pointer_gesture. The fractions may fall outside the frame, beside it, as a menu shown under a field stands.
             access: public
             const: true
             isolated: true
