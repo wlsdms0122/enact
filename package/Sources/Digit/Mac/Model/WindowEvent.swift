@@ -26,7 +26,7 @@ enum WindowEvent: Sendable, Equatable {
     
     case keyWindow(Bool)
     case button(PointerButton, ButtonPhase, at: Point, count: Int, modifiers: Set<Modifier>)
-    case wheel(dx: Int, dy: Int, at: Point)
+    case wheel(dx: Int, dy: Int, at: Point, modifiers: Set<Modifier>)
     // `held` is every modifier that is down once it is sent.
     case modifier(Modifier, isDown: Bool, held: Set<Modifier>)
     case key(UInt16, isDown: Bool, modifiers: Set<Modifier>)

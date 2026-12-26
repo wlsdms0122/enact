@@ -57,7 +57,16 @@ struct WindowCommandTests {
         
         // Then
         #expect((sut != nil) == isRead)
-        if let sut { #expect("\(sut.by.dx),\(sut.by.dy)" == by) }
+        if let sut { #expect("\(sut.by.dx),\(sut.by.dy)" == by && sut.modifiers.isEmpty) }
+    }
+    
+    @Test("a scroll takes its modifiers as a click does")
+    func readsTheModifiersOfAScroll() throws {
+        // When
+        let sut = try Scroll.parse(Self.device + ["--point", "1,2", "--by", "0,5", "--modifier", "command", "--modifier", "shift"])
+        
+        // Then
+        #expect(sut.modifiers == [.command, .shift])
     }
     
     @Test("the titles of a menu are its words in order, and a window is no option of a screen's own commands")

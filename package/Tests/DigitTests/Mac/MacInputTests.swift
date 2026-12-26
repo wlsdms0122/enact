@@ -210,13 +210,38 @@ struct MacInputTests {
         // Then
         var turned = (dx: 0, dy: 0)
         
-        for case let .wheel(dx, dy, point) in stage.sent {
+        for case let .wheel(dx, dy, point, _) in stage.sent {
             turned = (turned.dx + dx, turned.dy + dy)
             #expect(abs(dx) <= 80 && abs(dy) <= 80 && point == Self.point)
         }
         #expect(turned == (dx, dy))
         #expect(stage.sent.first == .keyWindow(true) && stage.sent.last == .keyWindow(false))
         #expect(!stage.sent.contains { event in if case .button = event { true } else { false } })
+    }
+    
+    @Test("a scroll holds its modifiers from before its first turn until after its last")
+    func scrollsHoldingModifiers() async throws {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1, isKey: true)
+        stage.front = 1
+        
+        // When
+        try await stage.device().run(
+            ScrollOperator(window: 7, at: Self.point, dx: 0, dy: 120, modifiers: [.command, .shift, .command])
+        )
+        
+        // Then
+        let turn = WindowEvent.wheel(dx: 0, dy: 60, at: Self.point, modifiers: [.command, .shift])
+        
+        #expect(stage.sent == [
+            .modifier(.command, isDown: true, held: [.command]),
+            .modifier(.shift, isDown: true, held: [.command, .shift]),
+            turn,
+            turn,
+            .modifier(.shift, isDown: false, held: [.command]),
+            .modifier(.command, isDown: false, held: [])
+        ])
     }
     
     @Test("text goes a character at a time, a line break of any kind as return and a tab as tab")

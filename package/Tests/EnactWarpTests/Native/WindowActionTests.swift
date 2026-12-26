@@ -60,16 +60,16 @@ struct WindowActionTests {
             "DragPointerOperator(window: 7, path: Digit.GesturePath(start: Digit.Point(x: 100.0, y: 400.0), steps: [Digit.GestureStep.rest(duration: 0.6), "
                 + "Digit.GestureStep.move(to: Digit.Point(x: 200.0, y: 400.0), duration: 1.0)]), button: Digit.PointerButton.middle, modifiers: [])"
         ),
-        ("scroll_by", "{ on: \(standing), x: 0, y: 120 }", "ScrollOperator(window: 7, point: Digit.Point(x: 140.0, y: 220.0), dx: 0, dy: 120)"),
+        ("scroll_by", "{ on: \(standing), x: 0, y: 120 }", "ScrollOperator(window: 7, point: Digit.Point(x: 140.0, y: 220.0), dx: 0, dy: 120, modifiers: [])"),
         (
             "scroll_by",
             "{ on: \(standing), at: { struct: { x: 0, y: 1 } }, x: -30, y: 0 }",
-            "ScrollOperator(window: 7, point: Digit.Point(x: 100.0, y: 240.0), dx: -30, dy: 0)"
+            "ScrollOperator(window: 7, point: Digit.Point(x: 100.0, y: 240.0), dx: -30, dy: 0, modifiers: [])"
         ),
         (
             "scroll_by",
             "{ on: \(snapshotLiteral(role: "container", frame: (0, 700, 400, 400), window: windowLiteral)), x: 0, y: 1 }",
-            "ScrollOperator(window: 7, point: Digit.Point(x: 200.0, y: 750.0), dx: 0, dy: 1)"
+            "ScrollOperator(window: 7, point: Digit.Point(x: 200.0, y: 750.0), dx: 0, dy: 1, modifiers: [])"
         ),
         (
             "press_key_in",

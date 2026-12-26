@@ -50,7 +50,7 @@ struct MacEventPoster: EventPoster {
             
             return try aimed(made, at: point, in: target)
         
-        case let .wheel(dx, dy, point):
+        case let .wheel(dx, dy, point, modifiers):
             // macOS counts what is above and to the left of what is shown as positive.
             let made = CGEvent(
                 scrollWheelEvent2Source: nil,
@@ -62,7 +62,7 @@ struct MacEventPoster: EventPoster {
             )
             
             made?.location = place(of: point, in: target)
-            made?.flags = []
+            made?.flags = flags(modifiers)
             
             return try aimed(made, at: point, in: target)
         

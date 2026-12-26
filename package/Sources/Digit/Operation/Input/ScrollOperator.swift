@@ -18,9 +18,10 @@ public struct ScrollOperator: Operator {
     // In points. A positive one asks for what is to the right of what is shown, or below it.
     public let dx: Int
     public let dy: Int
+    public let modifiers: [Modifier]
     
     // MARK: - Initializer
-    public init(window: Int, at point: Point, dx: Int, dy: Int) throws {
+    public init(window: Int, at point: Point, dx: Int, dy: Int, modifiers: [Modifier] = []) throws {
         for (field, value) in [("dx", dx), ("dy", dy)] where !Self.reach.contains(value) {
             throw DigitError.outOfRange(field: field, value: value, allowed: Self.reach)
         }
@@ -31,6 +32,7 @@ public struct ScrollOperator: Operator {
         self.point = point
         self.dx = dx
         self.dy = dy
+        self.modifiers = modifiers
     }
     
     // MARK: - Public

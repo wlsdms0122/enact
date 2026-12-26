@@ -83,16 +83,18 @@ struct InputSequence {
     }
     
     func scroll(_ operation: ScrollOperator) -> [TimedEvent] {
+        let modifiers = Set(operation.modifiers)
         let count = (max(abs(operation.dx), abs(operation.dy)) + Self.turn - 1) / Self.turn
         let turns = (1...count).map { index in
             WindowEvent.wheel(
                 dx: operation.dx * index / count - operation.dx * (index - 1) / count,
                 dy: operation.dy * index / count - operation.dy * (index - 1) / count,
-                at: operation.point
+                at: operation.point,
+                modifiers: modifiers
             )
         }
         
-        return told() + spaced(turns)
+        return told() + held(operation.modifiers) + spaced(turns)
     }
     
     func press(_ code: UInt16, holding modifiers: [Modifier]) -> [TimedEvent] {

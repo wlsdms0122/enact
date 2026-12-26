@@ -41,15 +41,20 @@ struct MacEventPosterTests {
         #expect(sut.getIntegerValueField(try #require(CGEventField(rawValue: 51))) == 77)
     }
     
-    @Test("a wheel that asks for what is below and to the right turns down and to the right in points")
-    func makesATurn() throws {
+    @Test("a wheel that asks for what is below and to the right turns down and to the right in points", arguments: [
+        ([], []), ([.command, .option], [.maskCommand, .maskAlternate])
+    ] as [(Set<Modifier>, CGEventFlags)])
+    func makesATurn(_ modifiers: Set<Modifier>, _ flags: CGEventFlags) throws {
+        // Given
+        let turn = WindowEvent.wheel(dx: 7, dy: 80, at: Self.point, modifiers: modifiers)
+        
         // When
-        let sut = try #require(try MacEventPoster().made(of: .wheel(dx: 7, dy: 80, at: Self.point), in: Self.target))
+        let sut = try #require(try MacEventPoster().made(of: turn, in: Self.target))
         
         // Then
         #expect(sut.type == .scrollWheel)
         #expect(sut.location == CGPoint(x: 110, y: 70))
-        #expect(sut.flags == [])
+        #expect(sut.flags == flags)
         #expect(sut.getIntegerValueField(.scrollWheelEventPointDeltaAxis1) == -80)
         #expect(sut.getIntegerValueField(.scrollWheelEventPointDeltaAxis2) == -7)
     }
