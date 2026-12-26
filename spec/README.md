@@ -6,15 +6,15 @@ This is where what is decided about enact is kept. Whatever is built or done for
 
 ## What enact is
 
-enact is an automation engine for iOS devices, in two parts, each with a series of its own. **Digit** gives what can be done to a device and read from it, one operation at a time ([`digit/`](digit/DIGIT-1/SPEC.md)). **Enact** carries out a procedure written down as a scenario on a device, deterministically and with no language model in the loop, and says what happened ([`enact/`](enact/ENACT-1/SPEC.md)).
+enact is an automation engine for iOS devices and the Mac it runs on, in two parts, each with a series of its own. **Digit** gives what can be done to a device and read from it, one operation at a time ([`digit/`](digit/DIGIT-13/SPEC.md)). **Enact** carries out a procedure written down as a scenario on a device, deterministically and with no language model in the loop, and says what happened ([`enact/`](enact/ENACT-1/SPEC.md)).
 
 - **Enact is built on Digit, and Digit does not know it.** Digit has users of its own, who drive a device and write no scenario, and it changes when what a device can do changes. So a spec of ENACT links to DIGIT, and a spec of DIGIT names nothing of ENACT.
-- **Digit has no policy.** It gives a capability as it is, in its own words, and reads nothing into what it answers ([DIGIT-1](digit/DIGIT-1/SPEC.md)).
+- **Digit has no policy.** It gives a capability as it is, in its own words, and reads nothing into what it answers ([DIGIT-13](digit/DIGIT-13/SPEC.md)).
 - **Enact is an engine and not a test runner.** Checking is one use of it. It reports how a run ended and which statements failed, and what counts as success is the reader's: a macro succeeded if it completed, a check succeeded if nothing failed ([ENACT-10](enact/ENACT-10/SPEC.md)).
-- **It observes the screen and does not control it.** The screen is free to change between any two statements, so whatever waits, repeats or judges reads the screen again rather than assume it ([ENACT-4](enact/ENACT-4/SPEC.md), [ENACT-7](enact/ENACT-7/SPEC.md)).
+- **It observes the screen and does not control it.** The screen is free to change between any two statements, so whatever waits, repeats or judges reads the screen again rather than assume it ([ENACT-15](enact/ENACT-15/SPEC.md), [ENACT-7](enact/ENACT-7/SPEC.md)).
 - **The language is not its own.** A scenario is a [Warp](https://github.com/wlsdms0122/warp-runtime-swift) module in Warp's [YAML notation](https://github.com/wlsdms0122/warp-frontend-yaml). Enact lends it a vocabulary, the verbs that touch a device, and adds nothing to the language ([ENACT-2](enact/ENACT-2/SPEC.md), [ENACT-3](enact/ENACT-3/SPEC.md)).
 - **What is not known is refused.** A name, an argument or a type that does not fit is refused before a device is touched, and nothing enact was given is dropped in silence ([ENACT-3](enact/ENACT-3/SPEC.md#refusal)).
-- **The device is an argument.** A scenario does not know which device it runs on, only the application it talks to, which it is handed as it is any other input ([ENACT-9](enact/ENACT-9/SPEC.md)).
+- **The device is an argument.** A scenario does not know which device it runs on, only the application it talks to, which it is handed as it is any other input ([ENACT-17](enact/ENACT-17/SPEC.md)).
 - **What a procedure is for is the user's.** Which screens an application has, how to find a thing in one and what a result means is built on the two and is in neither ([ENACT-1](enact/ENACT-1/SPEC.md)).
 
 ## How the specification works

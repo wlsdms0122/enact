@@ -29,6 +29,14 @@ public struct Device: @unchecked Sendable {
         return try await backend.supports(operation)
     }
     
+    // Whether it does an operation to the surface. The surface says nothing of an operation
+    // every device does to the same thing.
+    public func supports(_ operation: Operation, on surface: Surface) async throws -> Bool {
+        guard try await supports(operation) else { return false }
+        
+        return !dispatchTable.windowed.contains(operation) || backend.info.kind.surface == surface
+    }
+    
     public func capabilities() async throws -> Set<Operation> {
         var supported: Set<Operation> = []
         
@@ -37,10 +45,24 @@ public struct Device: @unchecked Sendable {
         return supported
     }
     
+    // The permissions any of the operations needs and this program does not have now. It
+    // asks the person for none.
+    public func missingPermissions(for operations: Set<Operation>) -> [Permission] {
+        let missing = Set(operations.flatMap(backend.missingPermissions))
+        
+        return Permission.allCases.filter(missing.contains)
+    }
+    
     public func run<O: Operator>(_ operation: O) async throws -> O.Result {
         guard let perform = dispatchTable.body(for: O.self) else {
             throw CapabilityError(operation: O.operation, target: backend.info)
         }
+        
+        if let windowed = operation as? any WindowedOperator { try windowed.refuseUnfit(for: backend.info.kind) }
+        
+        let missing = missingPermissions(for: [O.operation])
+        
+        guard missing.isEmpty else { throw DigitError.permissionMissing(missing) }
         
         // What the device's frameworks throw leaves Digit as a DigitError, so a
         // caller tells every failure of an operation by Digit's own errors.
@@ -140,7 +162,7 @@ public struct Device: @unchecked Sendable {
         stoppingWhenLost: Bool,
         while running: @escaping @Sendable () async throws -> Work
     ) async throws -> Recorded<Work> {
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         let recording: Recording

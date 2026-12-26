@@ -95,6 +95,8 @@ A value outside its range, an empty bundle id, an empty list of services or of p
 
 ## Interactions
 
+What a Mac adds to the operations on applications is [DIGIT-15](../DIGIT-15/SPEC.md#applications-on-a-mac).
+
 ## Alternatives considered
 
 - **An option of `launch-app` that keeps a running application.** Its arguments, its locale and its language can only be given to a process that starts, so the option would leave them without effect.

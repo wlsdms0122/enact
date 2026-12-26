@@ -63,6 +63,41 @@ struct ElementSimulatorTests {
         #expect(sut.value == expected)
     }
     
+    @Test("it is selected or open where the device says so, and where it does not that is none and not a no")
+    func aNoIsNotTold() {
+        // Given
+        var row = element(frame: nil)
+        row.traits = .some(["StaticText", "Selected"])
+        row.expanded = .some(false)
+        var section = element(frame: nil)
+        section.traits = .some(["Button"])
+        section.expanded = .some(true)
+        
+        // When
+        let sut = (row: Element(row), section: Element(section))
+        
+        // Then
+        #expect(sut.row.selected == true && sut.row.expanded == nil)
+        #expect(sut.section.selected == nil && sut.section.expanded == true)
+    }
+    
+    @Test("a field tells its placeholder and its hint, and an empty one is none")
+    func aFieldTellsWhatItIsFor() {
+        // Given
+        var field = element(frame: nil)
+        field.placeholder = .some("Name")
+        field.help = .some("As on your card")
+        var bare = element(frame: nil)
+        bare.placeholder = .some("")
+        
+        // When
+        let sut = (field: Element(field), bare: Element(bare))
+        
+        // Then
+        #expect(sut.field.placeholder == "Name" && sut.field.help == "As on your card")
+        #expect(sut.bare.placeholder == nil && sut.bare.help == nil && sut.bare.mark == nil)
+    }
+    
     // MARK: - Private
     private func element(
         frame: AccessibilityFrame?,

@@ -27,8 +27,8 @@ struct GestureOperatorTests {
         ])
         
         // Then
-        #expect(sut.moves)
-        #expect(sut.paths == [
+        #expect(sut.path.moves)
+        #expect(sut.path.legs == [
             FingerPath(start: start, end: corner), FingerPath(start: corner, end: corner), FingerPath(start: corner, end: end)
         ])
     }

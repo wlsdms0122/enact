@@ -1,6 +1,7 @@
 # DIGIT-2: Devices
 
 Status: accepted
+Superseded-By: DIGIT-14
 Release: 0.2.0
 
 ## Summary

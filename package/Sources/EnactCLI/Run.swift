@@ -37,7 +37,7 @@ struct Run: AsyncParsableCommand {
     
     @OptionGroup var scenario: ScenarioOption
     
-    @Option(name: .customLong("udid"), help: "Target device, or 'booted'.")
+    @Option(name: .customLong("udid"), help: "Target device, 'booted', or 'mac'.")
     var udid: String = DeviceSet.bootedAlias
     
     @Option(name: .customLong("out-dir"), help: "Where screenshots, videos, logs and failure dumps land.")
@@ -93,13 +93,17 @@ struct Run: AsyncParsableCommand {
     }
     
     func run() async throws {
+        try await DeviceOption.becomeResponsible(for: udid)
+        
         let inputs = try Self.read(inputs)
         let stop = stopAt.map(StopPoint.after) ?? stopBefore.map(StopPoint.before)
         
         // A signal is held for the run to end by once there is a run. One that
         // comes while the scenario is read from standard input ends the command.
+        SignalWaiter.restoreDefaults()
+        
         let entry = try scenario.entry()
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         var events: Journal.Sink?

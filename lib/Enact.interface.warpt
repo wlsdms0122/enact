@@ -85,6 +85,11 @@
   (case rest
     (field duration Double)))
 
+(struct Enact.MenuItem
+  (field enabled Bool)
+  (field mark (optional String))
+  (field path (array String)))
+
 (enum Enact.Modifier
   (case command)
   (case control)
@@ -100,6 +105,11 @@
   (case landscapeRight)
   (case portrait)
   (case portraitUpsideDown))
+
+(enum Enact.PointerButton
+  (case left)
+  (case middle)
+  (case right))
 
 (enum Enact.PrivacyDecision
   (case grant)
@@ -135,9 +145,13 @@
   (case map)
   (case picker)
   (case progress)
+  (case scrollBar)
   (case secureField)
+  (case separator)
   (case slider)
+  (case stepper)
   (case text)
+  (case thumb)
   (case toggle)
   (case unknown)
   (case web))
@@ -145,18 +159,25 @@
 (struct Enact.Screen
   (field elements (array Enact.Snapshot))
   (field height Double)
-  (field width Double))
+  (field width Double)
+  (field window (optional Enact.Window)))
 
 (struct Enact.Snapshot
   (field actions (array String))
   (field enabled Bool)
+  (field expanded (optional Bool))
   (field frame Enact.Frame)
+  (field help (optional String))
   (field id (optional String))
   (field index_path (array Int))
   (field label (optional String))
+  (field mark (optional String))
+  (field placeholder (optional String))
   (field role Enact.Role)
+  (field selected (optional Bool))
   (field track (optional Enact.Frame))
-  (field value (optional String)))
+  (field value (optional String))
+  (field window (optional Enact.Window)))
 
 (struct Enact.Stroke
   (field from Enact.Point)
@@ -166,3 +187,12 @@
   (case active)
   (case failed)
   (case searching))
+
+(struct Enact.Window
+  (field bundle_id (optional String))
+  (field frame Enact.Frame)
+  (field key_window Bool)
+  (field minimized Bool)
+  (field number Int)
+  (field shown Bool)
+  (field title (optional String)))

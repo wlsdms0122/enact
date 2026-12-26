@@ -22,7 +22,9 @@ struct DraftOperationTests {
         let interpreter = SessionInterpreter(udid: "probe")
         
         // When
-        let reads = try ["describe-ui", "describe-screen", "app-state --bundle-id a.b", "hinge-angle"].map { line in
+        let reads = try [
+            "describe-ui", "describe-screen", "app-state --bundle-id a.b", "hinge-angle", "list-windows", "list-menu --bundle-id a.b"
+        ].map { line in
             try DraftOperation(try #require(try interpreter.command(Data(line.utf8))), line: line)
         }
         let typed = try DraftOperation(try #require(try interpreter.command(Data("type-text wifi".utf8))), line: "type-text wifi")

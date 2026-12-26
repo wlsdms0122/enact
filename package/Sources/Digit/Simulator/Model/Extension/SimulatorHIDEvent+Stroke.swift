@@ -73,13 +73,13 @@ extension SimulatorHIDEvent {
             .touch(direction: direction, x: point.x, y: point.y, edge: edge)
         }
         
-        var events = [touch(.down, operation.start)]
-        var end = operation.start
+        var events = [touch(.down, operation.path.start)]
+        var end = operation.path.start
         var moved: FingerPath?
-        let paths = operation.paths
-        let lastMove = paths.lastIndex { path in path.start != path.end } ?? 0
+        let legs = operation.path.legs
+        let lastMove = legs.lastIndex { path in path.start != path.end } ?? 0
         
-        for (index, (path, step)) in zip(paths, operation.steps).enumerated() {
+        for (index, (path, step)) in zip(legs, operation.path.steps).enumerated() {
             if path.start != path.end {
                 events += moves(path, duration: step.duration, delta: delta, touch)
                 moved = path

@@ -29,11 +29,18 @@ struct EnactCommand {
     
     // MARK: - Initializer
     // MARK: - Public
-    // Carries it out to its end, in a folder, with this on standard input.
-    func run(_ arguments: [String], in folder: URL? = nil, input: Data = Data()) throws -> Ending {
+    // Carries it out to its end, in a folder, with this on standard input and these in
+    // its environment beside the ones of the tests.
+    func run(
+        _ arguments: [String],
+        in folder: URL? = nil,
+        input: Data = Data(),
+        environment: [String: String] = [:]
+    ) throws -> Ending {
         let (process, given, output, error) = (Process(), Pipe(), Pipe(), Pipe())
         
         process.currentDirectoryURL = folder
+        process.environment = ProcessInfo.processInfo.environment.merging(environment) { _, given in given }
         process.executableURL = executable
         process.arguments = arguments
         process.standardInput = given
@@ -54,23 +61,50 @@ struct EnactCommand {
         )
     }
     
-    // Leaves it reading a standard input that does not close, and gives how it
-    // ended once signalled, nil where it had not within the seconds given.
-    func run(_ arguments: [String], signalled signal: Int32, within seconds: Double) async throws -> Process.TerminationReason? {
-        let (process, given) = (Process(), Pipe())
+    // Leaves it with a standard input that does not close and with nobody reading what it
+    // prints, once it has nothing more to print. Gives how many of the signals it took to
+    // end it and how it ended, nil where they did not. Each but the last is given a second,
+    // and the last is sent until it ends or the seconds are over.
+    func run(
+        _ arguments: [String],
+        startedBy starter: [String] = [],
+        input: Data = Data(),
+        signalled signals: [Int32],
+        within seconds: Double
+    ) async throws -> (count: Int, reason: Process.TerminationReason)? {
+        let (process, given, output) = (Process(), Pipe(), Pipe())
+        let command = starter + [executable.path] + arguments
         
-        process.executableURL = executable
-        process.arguments = arguments
+        process.executableURL = URL(fileURLWithPath: command[0])
+        process.arguments = Array(command.dropFirst())
         process.standardInput = given
-        process.standardOutput = FileHandle.nullDevice
+        process.standardOutput = output
         process.standardError = FileHandle.nullDevice
         try process.run()
-        try await Task.sleep(for: .seconds(1))
-        kill(process.processIdentifier, signal)
+        try given.fileHandleForWriting.write(contentsOf: input)
+        
+        if input.isEmpty {
+            try await Task.sleep(for: .seconds(1))
+        } else {
+            try await waitUntilSettled(output, within: seconds)
+        }
+        
+        for (count, signal) in signals.dropLast().enumerated() {
+            kill(process.processIdentifier, signal)
+            
+            let deadline = Date().addingTimeInterval(1)
+            
+            while process.isRunning, Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+            
+            guard process.isRunning else { return (count + 1, process.terminationReason) }
+        }
         
         let deadline = Date().addingTimeInterval(seconds)
         
-        while process.isRunning, Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        while process.isRunning, Date() < deadline {
+            kill(process.processIdentifier, signals[signals.count - 1])
+            try await Task.sleep(for: .milliseconds(200))
+        }
         
         guard !process.isRunning else {
             kill(process.processIdentifier, SIGKILL)
@@ -79,10 +113,25 @@ struct EnactCommand {
             return nil
         }
         
-        try given.fileHandleForWriting.close()
-        
-        return process.terminationReason
+        return (signals.count, process.terminationReason)
     }
     
     // MARK: - Private
+    // Until something waits to be read in the pipe and no more of it comes.
+    private func waitUntilSettled(_ pipe: Pipe, within seconds: Double) async throws {
+        let deadline = Date().addingTimeInterval(seconds)
+        var seen: off_t = 0
+        
+        while Date() < deadline {
+            var status = stat()
+            
+            // The size of a pipe is what waits in it.
+            fstat(pipe.fileHandleForReading.fileDescriptor, &status)
+            
+            if status.st_size > 0, status.st_size == seen { return }
+            
+            seen = status.st_size
+            try await Task.sleep(for: .milliseconds(300))
+        }
+    }
 }

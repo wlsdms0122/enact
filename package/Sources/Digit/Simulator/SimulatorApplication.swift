@@ -47,20 +47,10 @@ struct SimulatorApplication {
     }
     
     private func launchApp(_ operation: LaunchAppOperator) async throws -> Int32 {
-        var arguments = operation.arguments
-        
-        if let locale = operation.locale {
-            arguments += ["-AppleLocale", locale]
-        }
-        
-        if let language = operation.language {
-            arguments += ["-AppleLanguages", "(\(language))"]
-        }
-        
         let configuration = ApplicationLaunchConfiguration(
             bundleID: operation.bundleID,
             bundleName: nil,
-            arguments: arguments,
+            arguments: operation.launchArguments,
             environment: operation.environment,
             waitForDebugger: false,
             launchMode: .relaunchIfRunning

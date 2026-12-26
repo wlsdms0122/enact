@@ -15,7 +15,7 @@ struct RecordVideo: AsyncParsableCommand {
         commandName: Operation.recordVideo.rawValue,
         abstract: "Record the screen until this command is stopped.",
         discussion: """
-            Runs until interrupted (Ctrl-C, or SIGTERM from whoever started it) \
+            Runs until interrupted (Ctrl-C, SIGTERM or SIGHUP from whoever started it) \
             and closes the file before exiting, or fails once the device ends \
             the recording, as one shut down does. How long to record is the \
             caller's decision, so this process staying alive is the handle for \

@@ -16,7 +16,7 @@ struct RecordLog: AsyncParsableCommand {
         abstract: "Write the device's log stream until this command is stopped.",
         discussion: """
             Writes what `log stream` prints on the device, the lines --predicate \
-            holds of where it is given, until interrupted (Ctrl-C, or SIGTERM \
+            holds of where it is given, until interrupted (Ctrl-C, SIGTERM or SIGHUP \
             from whoever started it), and closes the file before exiting, or \
             fails once the device ends it, as one shut down does. It \
             runs beside a recording and other logs.

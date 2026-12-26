@@ -16,6 +16,9 @@ struct CommandTests {
     // MARK: - Property
     private static let latin = Data([0x6E, 0x61, 0x6D, 0x65, 0x3A, 0x20, 0xE9])
     
+    // Starts a command as a script does one it leaves in the background.
+    private static let ignoringInterrupts = ["/bin/sh", "-c", #"trap "" INT; exec "$@""#, "sh"]
+    
     private let directory: URL
     private let sut = EnactCommand()
     
@@ -47,15 +50,84 @@ struct CommandTests {
         #expect((report["detail"] as? String)?.hasPrefix("\(named): ") == true)
     }
     
-    @Test("a signal ends a run still reading its scenario from standard input", arguments: [SIGINT, SIGTERM])
-    func aSignalEndsTheReading(_ signal: Int32) async throws {
+    @Test(
+        "a signal ends a command still reading from standard input, whichever device it is for",
+        arguments: [
+            ([], [SIGINT]),
+            ([], [SIGTERM]),
+            ([], [SIGHUP]),
+            (Self.ignoringInterrupts, [SIGINT]),
+            (["/usr/bin/nohup"], [SIGHUP, SIGINT])
+        ] as [([String], [Int32])],
+        [
+            ["run", "-", "--udid", "booted"],
+            ["run", "-", "--udid", "mac"],
+            ["device", "set-pasteboard", "--udid", "booted", "-"]
+        ]
+    )
+    func aSignalEndsTheReading(_ start: ([String], [Int32]), _ command: [String]) async throws {
+        defer { cleanUp() }
+        
+        // Given
+        let (starter, signals) = start
+        
+        // When
+        let ended = try await sut.run(command, startedBy: starter, signalled: signals, within: 10)
+        
+        // Then
+        #expect(ended?.count == signals.count)
+        #expect(ended?.reason == .uncaughtSignal)
+    }
+    
+    // Nobody reads the answers, so the line in hand does not end. No line is one of a command.
+    @Test("a second signal ends a session that the first does not, and a hangup sent again is no second", arguments: [
+        ([], [SIGINT, SIGINT]),
+        ([], [SIGTERM, SIGTERM]),
+        ([], [SIGHUP, SIGHUP, SIGTERM]),
+        (Self.ignoringInterrupts, [SIGINT, SIGINT]),
+        (Self.ignoringInterrupts, [SIGINT, SIGTERM]),
+        (Self.ignoringInterrupts, [SIGTERM, SIGINT])
+    ] as [([String], [Int32])])
+    func aSecondSignalEndsASession(_ starter: [String], _ signals: [Int32]) async throws {
+        defer { cleanUp() }
+        
+        // Given
+        let lines = Data(String(repeating: "nonsense\n", count: 5_000).utf8)
+        
+        // When
+        let ended = try await sut.run(
+            ["device", "session", "--udid", "mac"],
+            startedBy: starter,
+            input: lines,
+            signalled: signals,
+            within: 10
+        )
+        
+        // Then
+        #expect(ended?.count == signals.count)
+        #expect(ended?.reason == .uncaughtSignal)
+    }
+    
+    @Test("a hangup ends a session as an interrupt does, but for one started to outlive its terminal", arguments: [
+        ([], [SIGINT], 1),
+        ([], [SIGHUP, SIGINT], 1),
+        (["/usr/bin/nohup"], [SIGHUP, SIGINT], 2)
+    ] as [([String], [Int32], Int)])
+    func aHangupEndsASession(_ starter: [String], _ signals: [Int32], _ count: Int) async throws {
         defer { cleanUp() }
         
         // When
-        let ended = try await sut.run(["run", "-"], signalled: signal, within: 10)
+        let ended = try await sut.run(
+            ["device", "session", "--udid", "mac"],
+            startedBy: starter,
+            input: Data("nonsense\n".utf8),
+            signalled: signals,
+            within: 10
+        )
         
         // Then
-        #expect(ended == .uncaughtSignal)
+        #expect(ended?.count == count)
+        #expect(ended?.reason == .exit)
     }
     
     @Test("a record that cannot be written is told in the report, and the stream stays one JSON object a line")
@@ -119,6 +191,43 @@ struct CommandTests {
         #expect(ended.status == status, "\(ended)")
         #expect(output.isEmpty ? ended.output.isEmpty : ended.output.hasPrefix(output), "\(ended)")
         #expect(ended.error.isEmpty == (status != 64), "\(ended)")
+    }
+    
+    // It takes the lock and reads no window: a verb of the screen is refused before the
+    // permissions are looked at.
+    @Test("a run on the Mac reads its scenario from standard input and is refused what a Mac does not do")
+    func aRunOnTheMacReadsStandardInput() throws {
+        defer { cleanUp() }
+        
+        // When
+        let ended = try sut.run(
+            ["run", "-", "--udid", "mac", "--json"],
+            input: Data(Self.home.utf8),
+            environment: ["DIGIT_LOCK_DIR": directory.path]
+        )
+        
+        // Then
+        let report = try #require(try JSONSerialization.jsonObject(with: Data(ended.output.utf8)) as? [String: Any], "\(ended)")
+        
+        #expect(ended.status == 1)
+        #expect(report["scenario"] as? String == "Home")
+        #expect(report["refused"] as? String == "unsupported_device")
+    }
+    
+    @Test("a draft is not written from the Mac, by lines or by its input", arguments: [[], ["--record-input"]])
+    func aDraftIsNotOfTheMac(_ options: [String]) throws {
+        defer { cleanUp() }
+        
+        // Given
+        let file = directory.appendingPathComponent("draft.yaml")
+        
+        // When
+        let ended = try sut.run(["draft", "--udid", "mac", "--output", file.path] + options)
+        
+        // Then
+        #expect(ended.status == 64)
+        #expect(ended.error.contains("draft is for a simulator"), "\(ended)")
+        #expect(!FileManager.default.fileExists(atPath: file.path))
     }
     
     // MARK: - Private

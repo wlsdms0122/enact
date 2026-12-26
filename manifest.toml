@@ -6,7 +6,7 @@ version = "1.0.0"
 [package]
 name = "enact"
 version = "0.4.1"
-description = "Runs YAML scenarios on iOS simulators with no LLM in the loop, and drives the devices directly"
+description = "Runs YAML scenarios on iOS simulators and the Mac it runs on with no LLM in the loop, and drives the devices directly"
 requires = ["swift", "bash", "git", "xcodebuild"]
 
 [command]

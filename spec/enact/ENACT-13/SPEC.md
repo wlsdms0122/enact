@@ -34,7 +34,7 @@ Most of what two fingers are for in a scenario is a pinch over an element, whose
 
 ### Phases are not verbs
 
-A scenario writes a gesture whole, so no verb is [a phase](../../digit/DIGIT-9/SPEC.md#phases). A draft writes each phase as it writes [anything no verb does](../ENACT-12/SPEC.md#from-the-lines-of-a-session), a comment.
+A scenario writes a gesture whole, so no verb is [a phase](../../digit/DIGIT-9/SPEC.md#phases). A draft writes each phase as it writes [anything no verb does](../ENACT-18/SPEC.md#from-the-lines-of-a-session), a comment.
 
 ## Interactions
 

@@ -72,6 +72,8 @@ struct Draft: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
+        guard !DeviceSet().isMac(target.udid) else { throw DigitError.notForMac(command: "draft") }
+        
         let device = try target.device()
         let observer = try await ScreenObserver(device: device)
         let file = URL(fileURLWithPath: output)
@@ -147,7 +149,7 @@ struct Draft: AsyncParsableCommand {
         var draft = ScenarioDraft(for: file)
         var input = RecordedInput()
         let (events, received) = AsyncStream<(event: InputEvent, told: Date)>.makeStream()
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         save(draft, to: file)

@@ -55,7 +55,7 @@ A finger that is to move comes from beyond the edge of the screen where it goes 
 
 ## Interactions
 
-[DIGIT-4](../DIGIT-4/SPEC.md) says what each whole gesture is, and [DIGIT-5](../DIGIT-5/SPEC.md) what a key and a button are. A session is what keeps a connection from one line to the next ([DIGIT-8](../DIGIT-8/SPEC.md#the-session)).
+[DIGIT-4](../DIGIT-4/SPEC.md) says what each whole gesture is, and [DIGIT-5](../DIGIT-5/SPEC.md) what a key and a button are. A session is what keeps a connection from one line to the next ([DIGIT-18](../DIGIT-18/SPEC.md#the-session)). A button of a Mac's pointer is kept as these are ([DIGIT-16](../DIGIT-16/SPEC.md#what-is-down)).
 
 ## Alternatives considered
 

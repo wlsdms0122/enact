@@ -139,6 +139,18 @@ extension Role {
         case "NavigationBar", "TabBar", "Toolbar", "StatusBar":
             self = .bar
         
+        case "ScrollBar":
+            self = .scrollBar
+        
+        case "Splitter":
+            self = .separator
+        
+        case "Stepper", "Incrementor":
+            self = .stepper
+        
+        case "ValueIndicator":
+            self = .thumb
+        
         case "Map":
             self = .map
         
@@ -153,7 +165,7 @@ extension Role {
         
         case "Application", "Group", "Window", "Other", "ScrollView", "ScrollArea", "Table",
             "CollectionView", "Cell", "TableRow", "Outline", "SplitGroup", "LayoutArea",
-            "LayoutItem", "TabGroup", "Grid":
+            "LayoutItem", "TabGroup", "Grid", "SegmentedControl":
             self = .container
         
         case "GenericElement":

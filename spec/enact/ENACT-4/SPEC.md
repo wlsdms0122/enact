@@ -1,6 +1,7 @@
 # ENACT-4: Looking
 
 Status: accepted
+Superseded-By: ENACT-15
 Release: 0.2.0
 
 ## Summary

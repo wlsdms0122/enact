@@ -14,6 +14,7 @@ public enum Role: String, Sendable, Codable, CaseIterable {
     case secureField = "secure-field"
     case toggle
     case slider
+    case stepper
     case picker
     case key
     case text
@@ -24,6 +25,9 @@ public enum Role: String, Sendable, Codable, CaseIterable {
     case map
     case web
     case progress
+    case scrollBar = "scroll-bar"
+    case thumb
+    case separator
     case container
     case unknown
 }

@@ -58,6 +58,10 @@ func run(
     try await Executor(environment: environment).run(try await image(of: text), entry: entry)
 }
 
+// The window a recording Mac has, as a scenario writes an `Enact.Window`.
+let windowLiteral = "{ struct: { number: 7, bundle_id: com.example.notes, title: Notes, "
+    + "frame: { struct: { x: 100, y: 50, width: 400, height: 800 } }, minimized: false, shown: true, key_window: false } }"
+
 // An `Enact.Snapshot` as a scenario writes one, of a frame given as x, y,
 // width and height.
 func snapshotLiteral(
@@ -67,7 +71,9 @@ func snapshotLiteral(
     frame: (Double, Double, Double, Double) = (100, 200, 80, 40),
     track: (Double, Double, Double, Double)? = nil,
     indexPath: [Int] = [],
-    enabled: Bool = true
+    actions: [String] = [],
+    enabled: Bool = true,
+    window: String = "null"
 ) -> String {
     func written(_ frame: (Double, Double, Double, Double)) -> String {
         "{ struct: { x: \(frame.0), y: \(frame.1), width: \(frame.2), height: \(frame.3) } }"
@@ -77,8 +83,9 @@ func snapshotLiteral(
     let value = value.map { value in "\"\(value)\"" } ?? "null"
     let track = track.map(written) ?? "null"
     
-    return "{ struct: { id: null, label: \(label), value: \(value), role: { case: { \(role): {} } }, enabled: \(enabled), actions: [], "
-        + "frame: \(written(frame)), track: \(track), index_path: \(indexPath) } }"
+    return "{ struct: { id: null, label: \(label), value: \(value), role: { case: { \(role): {} } }, enabled: \(enabled), "
+        + "selected: null, expanded: null, placeholder: null, help: null, mark: null, actions: \(actions), "
+        + "frame: \(written(frame)), track: \(track), index_path: \(indexPath), window: \(window) } }"
 }
 
 // A scenario that calls one verb and returns what it returns.

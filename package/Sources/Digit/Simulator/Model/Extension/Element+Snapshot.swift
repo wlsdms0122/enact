@@ -27,19 +27,22 @@ extension Element {
         "Stepper", "Tab", "TouchBar", "StatusItem"
     ]
     
+    private static let placeholder = NSSelectorFromString("placeholderValue")
+    
     // MARK: - Initializer
     // An element of the test daemon's snapshot, read the way a describe-ui element is:
     // its role from the same traits, an empty label or identifier as none.
     init(snapshot: NSObject) {
         let type = (snapshot.value(forKey: "elementType") as? NSNumber)?.intValue
-        let traits = (snapshot.value(forKey: "traits") as? NSNumber)?.uint64Value ?? 0
+        let traits = AXExtractTraits((snapshot.value(forKey: "traits") as? NSNumber)?.uint64Value ?? 0)
+        let placeholder = snapshot.responds(to: Self.placeholder) ? snapshot.value(forKey: "placeholderValue") : nil
         let frame = (snapshot.value(forKey: "frame") as? NSValue)?.rectValue
         
         self.init(
             id: Self.text(snapshot.value(forKey: "identifier")),
             label: Self.text(snapshot.value(forKey: "label")),
             value: Self.text(snapshot.value(forKey: "value")),
-            role: Role(traits: AXExtractTraits(traits), type: type.flatMap { type in Self.types.indices.contains(type) ? Self.types[type] : nil }),
+            role: Role(traits: traits, type: type.flatMap { type in Self.types.indices.contains(type) ? Self.types[type] : nil }),
             frame: Frame.read(
                 x: frame.map { frame in Double(frame.origin.x) },
                 y: frame.map { frame in Double(frame.origin.y) },
@@ -47,6 +50,8 @@ extension Element {
                 height: frame.map { frame in Double(frame.size.height) }
             ) ?? .nowhere,
             enabled: (snapshot.value(forKey: "enabled") as? NSNumber)?.boolValue ?? true,
+            selected: traits.contains("Selected") ? true : nil,
+            placeholder: Self.text(placeholder),
             actions: [],
             children: (snapshot.value(forKey: "children") as? [NSObject] ?? []).map(Element.init(snapshot:))
         )

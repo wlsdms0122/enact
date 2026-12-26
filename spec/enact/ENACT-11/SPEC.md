@@ -17,11 +17,11 @@ The usual caller of enact is another program. It has to tell a scenario that fai
 
 | command | what it does |
 |---|---|
-| `enact run <scenario>` | carries it out on a device ([ENACT-9](../ENACT-9/SPEC.md)) and prints the report |
+| `enact run <scenario>` | carries it out on a device ([ENACT-17](../ENACT-17/SPEC.md)) and prints the report |
 | `enact check <scenario>` | reads and builds it, as a run does first, and touches no device |
 | `enact graph <scenario>` | prints each scenario it reaches, with the scenarios that one calls, and which verbs that act on a device or read it its `main` can reach |
 | `enact eval <Module.query> --look <file>` | answers [a query](../ENACT-10/SPEC.md#asking-of-a-look) of the look in a file, as JSON |
-| `enact draft` | writes a scenario from what is done to a device ([ENACT-12](../ENACT-12/SPEC.md)) |
+| `enact draft` | writes a scenario from what is done to a device ([ENACT-18](../ENACT-18/SPEC.md)) |
 
 `check` is not a second checker: it is the same reading and building a run begins with. `graph` says what a scenario can reach and is no assessment of risk.
 
@@ -61,13 +61,13 @@ Standard output holds the report and nothing else.
 |---|---|
 | 0 | the command did what it was asked. For `run`, the run completed, nothing failed, and the record `--report` asks for was written |
 | 1 | it did not: a run that failed, was aborted or was refused, or whose record could not be written, a scenario that does not read or build |
-| 64 | the command line itself does not read: an option it does not have, a file that is not there, a name with no search list. So does one that gives an operation what is [`argument_refused`](../../digit/DIGIT-1/SPEC.md#failure). A statement of a run that is refused so fails the run, which is 1 |
+| 64 | the command line itself does not read: an option it does not have, a file that is not there, a name with no search list. So does one that gives an operation what is [`argument_refused`](../../digit/DIGIT-13/SPEC.md#failure). A statement of a run that is refused so fails the run, which is 1 |
 
 The status of a run is this command's reading of the report, for a shell. The report judges nothing.
 
 ## Interactions
 
-`enact device` stands beside these commands and is Digit's ([DIGIT-8](../../digit/DIGIT-8/SPEC.md)). The statuses are the same.
+`enact device` stands beside these commands and is Digit's ([DIGIT-18](../../digit/DIGIT-18/SPEC.md)). The statuses are the same.
 
 ## Alternatives considered
 
