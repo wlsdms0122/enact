@@ -21,7 +21,14 @@ struct RoleMacTests {
         ("AXPopUpButton", nil, .picker),
         ("AXRadioButton", nil, .toggle),
         ("AXWebArea", nil, .web),
-        ("AXSplitter", nil, .unknown),
+        ("AXButton", "AXSwitch", .toggle),
+        ("AXDateTimeArea", nil, .picker),
+        ("AXGrid", nil, .container),
+        ("AXIncrementor", nil, .stepper),
+        ("AXScrollBar", nil, .scrollBar),
+        ("AXSplitter", nil, .separator),
+        ("AXValueIndicator", nil, .thumb),
+        ("AXRuler", nil, .unknown),
         (nil, nil, .unknown)
     ] as [(String?, String?, Role)])
     func namesARole(_ role: String?, _ subrole: String?, _ expected: Role) {
