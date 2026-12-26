@@ -1,6 +1,7 @@
 # DIGIT-15: The windows, menus and applications of a Mac
 
 Status: accepted
+Release: 0.5.0
 
 ## Summary
 

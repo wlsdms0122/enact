@@ -2,6 +2,7 @@
 
 Status: accepted
 Supersedes: ENACT-12
+Release: 0.5.0
 
 ## Summary
 

@@ -1,6 +1,7 @@
 # DIGIT-17: Keys, text and accessibility actions in a window
 
 Status: accepted
+Release: 0.5.0
 
 ## Summary
 
