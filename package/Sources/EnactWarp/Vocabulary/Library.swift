@@ -359,7 +359,7 @@ enum Library {
                 arguments: [ { ref: on }, { ref: action } ]
         
           menu_items:
-            description: Every item of the menus of a running application on a Mac that opens no other menu, by the titles that lead to it from the menu bar.
+            description: Every item of the menus of a running application on a Mac that opens no other menu, by the titles that lead to it from the menu bar, and with what it is marked with, as a check mark, or none.
             access: public
             parameters:
               - bundle_id: String
@@ -826,7 +826,7 @@ enum Library {
                 arguments: [ { ref: at } ]
         
           windows:
-            description: The windows of an application on a Mac, or of every one, those shown first from the front to the back. An application that has none yet, as one still launching, gives an empty list.
+            description: The windows of an application on a Mac, or of every one, those shown first from the front to the back. key_window is the one its application sends its keys to, which are the person's only while the application is in front. An application that has none yet, as one still launching, gives an empty list.
             access: public
             parameters:
               - bundle_id: { type: "String?", hint: "every application where left out" }
@@ -1346,6 +1346,7 @@ enum Library {
         
         (struct Enact.MenuItem
           (field enabled Bool)
+          (field mark (optional String))
           (field path (array String)))
         
         (enum Enact.Modifier
@@ -1423,11 +1424,16 @@ enum Library {
         (struct Enact.Snapshot
           (field actions (array String))
           (field enabled Bool)
+          (field expanded (optional Bool))
           (field frame Enact.Frame)
+          (field help (optional String))
           (field id (optional String))
           (field index_path (array Int))
           (field label (optional String))
+          (field mark (optional String))
+          (field placeholder (optional String))
           (field role Enact.Role)
+          (field selected (optional Bool))
           (field track (optional Enact.Frame))
           (field value (optional String))
           (field window (optional Enact.Window)))
@@ -1444,8 +1450,10 @@ enum Library {
         (struct Enact.Window
           (field bundle_id (optional String))
           (field frame Enact.Frame)
+          (field key_window Bool)
           (field minimized Bool)
           (field number Int)
+          (field shown Bool)
           (field title (optional String)))
         """
     

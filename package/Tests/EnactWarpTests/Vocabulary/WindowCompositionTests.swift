@@ -34,6 +34,39 @@ struct WindowCompositionTests {
         #expect(sut.backend.read.allSatisfy { window in window == 7 })
     }
     
+    @Test("what a window says of its elements is there to choose one by, and one it says nothing of is not chosen", arguments: [
+        ("result: { of: { ref: one.selected }, is: true }", "chosen"),
+        ("result: { of: { ref: one.selected }, is: false }", "plain"),
+        ("result: { of: { ref: one.expanded }, is: false }", "closed"),
+        ("result: { of: { ref: one.placeholder }, is: Name }", "field"),
+        ("result: { of: { ref: one.help }, is: Saves it }", "button"),
+        ("result: { of: { ref: one.mark }, is: \"✓\" }", "item"),
+        ("body: [ { let: role, type: Enact.Role, value: { case: scrollBar } } ], result: { of: { ref: one.role }, is: { ref: role } }", "bar")
+    ])
+    func choosesByState(_ condition: String, _ expected: String) async throws {
+        // Given
+        let frame = Element.Frame(x: 0, y: 0, width: 40, height: 40)
+        let sut = MacDeviceStage(elements: [
+            Element(label: "silent", role: .text, frame: frame),
+            Element(label: "chosen", role: .container, frame: frame, selected: true),
+            Element(label: "plain", role: .container, frame: frame, selected: false),
+            Element(label: "closed", role: .toggle, frame: frame, expanded: false),
+            Element(label: "field", role: .field, frame: frame, placeholder: "Name"),
+            Element(label: "button", role: .button, frame: frame, help: "Saves it"),
+            Element(label: "item", role: .button, frame: frame, mark: "✓"),
+            Element(label: "bar", role: .scrollBar, frame: frame)
+        ])
+        let condition = "{ closure: { parameters: [ one: Enact.Snapshot ], \(condition) } }"
+        
+        // When
+        let result = try await sut.run(
+            verbCall("wait_for_in", "{ window: \(windowLiteral), where: \(condition), debounce: 0.1 }", returns: "Enact.Snapshot")
+        )
+        
+        // Then
+        #expect(try Snapshot(result).label == expected)
+    }
+    
     @Test("wait_for_in that never sees what it waits for is timed_out")
     func waitingEnds() async throws {
         // Given

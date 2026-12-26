@@ -60,7 +60,7 @@ func run(
 
 // The window a recording Mac has, as a scenario writes an `Enact.Window`.
 let windowLiteral = "{ struct: { number: 7, bundle_id: com.example.notes, title: Notes, "
-    + "frame: { struct: { x: 100, y: 50, width: 400, height: 800 } }, minimized: false } }"
+    + "frame: { struct: { x: 100, y: 50, width: 400, height: 800 } }, minimized: false, shown: true, key_window: false } }"
 
 // An `Enact.Snapshot` as a scenario writes one, of a frame given as x, y,
 // width and height.
@@ -83,7 +83,8 @@ func snapshotLiteral(
     let value = value.map { value in "\"\(value)\"" } ?? "null"
     let track = track.map(written) ?? "null"
     
-    return "{ struct: { id: null, label: \(label), value: \(value), role: { case: { \(role): {} } }, enabled: \(enabled), actions: \(actions), "
+    return "{ struct: { id: null, label: \(label), value: \(value), role: { case: { \(role): {} } }, enabled: \(enabled), "
+        + "selected: null, expanded: null, placeholder: null, help: null, mark: null, actions: \(actions), "
         + "frame: \(written(frame)), track: \(track), index_path: \(indexPath), window: \(window) } }"
 }
 

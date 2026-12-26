@@ -87,6 +87,7 @@
 
 (struct Enact.MenuItem
   (field enabled Bool)
+  (field mark (optional String))
   (field path (array String)))
 
 (enum Enact.Modifier
@@ -164,11 +165,16 @@
 (struct Enact.Snapshot
   (field actions (array String))
   (field enabled Bool)
+  (field expanded (optional Bool))
   (field frame Enact.Frame)
+  (field help (optional String))
   (field id (optional String))
   (field index_path (array Int))
   (field label (optional String))
+  (field mark (optional String))
+  (field placeholder (optional String))
   (field role Enact.Role)
+  (field selected (optional Bool))
   (field track (optional Enact.Frame))
   (field value (optional String))
   (field window (optional Enact.Window)))
@@ -185,6 +191,8 @@
 (struct Enact.Window
   (field bundle_id (optional String))
   (field frame Enact.Frame)
+  (field key_window Bool)
   (field minimized Bool)
   (field number Int)
+  (field shown Bool)
   (field title (optional String)))

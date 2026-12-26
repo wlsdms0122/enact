@@ -60,6 +60,11 @@ struct WindowActionTests {
             "DragPointerOperator(window: 7, path: Digit.GesturePath(start: Digit.Point(x: 100.0, y: 400.0), steps: [Digit.GestureStep.rest(duration: 0.6), "
                 + "Digit.GestureStep.move(to: Digit.Point(x: 200.0, y: 400.0), duration: 1.0)]), button: Digit.PointerButton.middle, modifiers: [])"
         ),
+        (
+            "pointer_gesture",
+            "{ window: \(windowLiteral), from: { struct: { x: 0.25, y: 0.5 } }, steps: [ { case: { rest: { duration: 0.6 } } } ] }",
+            "DragPointerOperator(window: 7, path: Digit.GesturePath(start: Digit.Point(x: 100.0, y: 400.0), steps: [Digit.GestureStep.rest(duration: 0.6)]), button: Digit.PointerButton.left, modifiers: [])"
+        ),
         ("scroll_by", "{ on: \(standing), x: 0, y: 120 }", "ScrollOperator(window: 7, point: Digit.Point(x: 140.0, y: 220.0), dx: 0, dy: 120, modifiers: [])"),
         (
             "scroll_by",
@@ -92,7 +97,7 @@ struct WindowActionTests {
             "{ bundle_id: com.example.notes, path: [ File, \"PDF…\" ] }",
             "ChooseMenuOperator(bundleID: \"com.example.notes\", path: [\"File\", \"PDF…\"])"
         )
-    ])
+    ] as [(String, String, String)])
     func eachVerbHandsTheMacItsOperation(_ verb: String, _ arguments: String, _ expected: String) async throws {
         // Given
         let sut = MacDeviceStage(elements: [Self.save])
@@ -293,6 +298,8 @@ struct WindowActionTests {
         #expect(windows.map(\.bundleID) == ["com.example.notes", nil])
         #expect(windows.map(\.title) == ["Notes", nil])
         #expect(windows.map(\.isMinimized) == [false, true])
+        #expect(windows.map(\.isShown) == [true, false])
+        #expect(windows.map(\.isKeyWindow) == [false, true])
         #expect(windows.first?.frame == RecordingMac.window.frame)
         #expect(sut.backend.performed.map(String.init(describing:)) == [expected])
     }
@@ -306,7 +313,7 @@ struct WindowActionTests {
         let result = try await sut.run(verbCall("menu_items", "{ bundle_id: com.example.notes }", returns: "\"Array<Enact.MenuItem>\""))
         
         // Then
-        guard case let .array(items) = result, case let .struct(last)? = items.last else {
+        guard case let .array(items) = result, case let .struct(first)? = items.first, case let .struct(last)? = items.last else {
             Issue.record("\(result) is not a list of items")
             
             return
@@ -315,6 +322,8 @@ struct WindowActionTests {
         #expect(items.count == 2)
         #expect(last["path"] == .array([.string("File"), .string("Export"), .string("PDF…")]))
         #expect(last["enabled"] == .bool(false))
+        #expect(first["mark"] == .null)
+        #expect(last["mark"] == .string("✓"))
     }
     
     @Test("screenshot_of keeps the picture of its window in the out dir", arguments: [("{ window: \(windowLiteral), name: notes }", "notes.png"), ("{ window: \(windowLiteral) }", "shot.png")])

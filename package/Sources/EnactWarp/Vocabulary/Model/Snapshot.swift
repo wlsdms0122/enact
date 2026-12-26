@@ -21,6 +21,11 @@ package struct Snapshot: Sendable, Equatable, Codable {
         case value
         case role
         case enabled
+        case selected
+        case expanded
+        case placeholder
+        case help
+        case mark
         case actions
         case frame
         case track
@@ -34,6 +39,11 @@ package struct Snapshot: Sendable, Equatable, Codable {
     package let value: String?
     package let role: Role
     package let enabled: Bool
+    package let selected: Bool?
+    package let expanded: Bool?
+    package let placeholder: String?
+    package let help: String?
+    package let mark: String?
     package let actions: [String]
     package let frame: Element.Frame
     package let track: Element.Frame?
@@ -47,6 +57,11 @@ package struct Snapshot: Sendable, Equatable, Codable {
         value: String?,
         role: Role,
         enabled: Bool,
+        selected: Bool? = nil,
+        expanded: Bool? = nil,
+        placeholder: String? = nil,
+        help: String? = nil,
+        mark: String? = nil,
         actions: [String],
         frame: Element.Frame,
         track: Element.Frame?,
@@ -58,6 +73,11 @@ package struct Snapshot: Sendable, Equatable, Codable {
         self.value = value
         self.role = role
         self.enabled = enabled
+        self.selected = selected
+        self.expanded = expanded
+        self.placeholder = placeholder
+        self.help = help
+        self.mark = mark
         self.actions = actions
         self.frame = frame
         self.track = track
@@ -72,6 +92,11 @@ package struct Snapshot: Sendable, Equatable, Codable {
             value: element.value.map(Self.trimmed),
             role: element.role,
             enabled: element.enabled,
+            selected: element.selected,
+            expanded: element.expanded,
+            placeholder: element.placeholder.map(Self.trimmed),
+            help: element.help.map(Self.trimmed),
+            mark: element.mark.map(Self.trimmed),
             actions: element.actions,
             frame: element.frame,
             track: element.role == .slider ? Self.rail(of: element).frame : nil,
@@ -96,6 +121,11 @@ package struct Snapshot: Sendable, Equatable, Codable {
             value: try held["value"]?.optionalText(),
             role: role,
             enabled: enabled,
+            selected: try held["selected"]?.optionalFlag(),
+            expanded: try held["expanded"]?.optionalFlag(),
+            placeholder: try held["placeholder"]?.optionalText(),
+            help: try held["help"]?.optionalText(),
+            mark: try held["mark"]?.optionalText(),
             actions: try actions.compactMap { action in try action.optionalText() },
             frame: try Element.Frame(held["frame"] ?? .null),
             track: held["track"] == .null ? nil : try Element.Frame(held["track"] ?? .null),

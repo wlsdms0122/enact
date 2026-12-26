@@ -42,7 +42,8 @@ struct MenuItemsAction: EnactAction {
         try .holding(
             [
                 (name: "path", value: .array(item.path.map(Warp.Value.string))),
-                (name: "enabled", value: .bool(item.isEnabled))
+                (name: "enabled", value: .bool(item.isEnabled)),
+                (name: "mark", value: .text(item.mark))
             ],
             named: EnactVocabulary.menuItemType
         )

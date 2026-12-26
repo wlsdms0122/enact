@@ -191,12 +191,13 @@ struct MacRunTests {
     private static let nothing = "{ closure: { parameters: [ one: Enact.Snapshot ], result: false } }"
     
     private static func window(_ number: Int) -> String {
-        "{ struct: { number: \(number), bundle_id: null, title: null, frame: { struct: { x: 0, y: 0, width: 400, height: 800 } }, minimized: false } }"
+        "{ struct: { number: \(number), bundle_id: null, title: null, frame: { struct: { x: 0, y: 0, width: 400, height: 800 } }, minimized: false, shown: true, key_window: false } }"
     }
     
     // A disabled one, which a click is refused for.
     private static func snapshot(in number: Int) -> String {
-        "{ struct: { id: null, label: Save, value: null, role: { case: button }, enabled: false, actions: [], "
+        "{ struct: { id: null, label: Save, value: null, role: { case: button }, enabled: false, "
+            + "selected: null, expanded: null, placeholder: null, help: null, mark: null, actions: [], "
             + "frame: { struct: { x: 0, y: 0, width: 80, height: 40 } }, track: null, index_path: [], window: \(window(number)) } }"
     }
     
