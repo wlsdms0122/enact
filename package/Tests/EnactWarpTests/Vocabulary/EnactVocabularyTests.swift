@@ -133,7 +133,7 @@ struct EnactVocabularyTests {
             "right_click", "scroll_by", "perform_action"
         ]
         let judging = ["sleep", "in_area", "nearest"]
-        let carrying = ["record", "record_log", "repeat", "wait_for", "scroll_to", "wait_for_in", "scroll_to_in"]
+        let carrying = ["record", "record_of", "record_log", "repeat", "wait_for", "scroll_to", "wait_for_in", "scroll_to_in"]
         let answering = ["within", "fully_visible", "screen_point", "displayed_text", "wheel_toward"]
 
         for (name, sut) in library.procedures {
@@ -262,6 +262,8 @@ struct EnactVocabularyTests {
         ("element_in", "{ window: \(windowLiteral), at: { struct: { x: 0, y: 0 } } }", .window),
         ("screenshot_of", "{ window: \(windowLiteral) }", .window),
         ("press_key_in", "{ window: \(windowLiteral), key: a }", .window),
+        ("record", "{ body: { closure: { returns: Int, result: 1 } } }", .screen),
+        ("record_of", "{ window: \(windowLiteral), body: { closure: { returns: Int, result: 1 } } }", .window),
         ("click", "{ on: \(snapshotLiteral()) }", .window),
         ("wait_for_in", "{ window: \(windowLiteral), where: \(anything) }", .window),
         ("scroll_to_in", "{ where: \(anything), on: \(snapshotLiteral()), direction: { case: up } }", .window)
@@ -275,7 +277,7 @@ struct EnactVocabularyTests {
         
         // When
         let asked = try EnactVocabulary.requests(reachedFrom: entry, in: sut).keys
-            .filter { request in [.describeUI, .describeScreen, .screenshot, .pressKey].contains(request.operation) }
+            .filter { request in [.describeUI, .describeScreen, .screenshot, .pressKey, .recordVideo].contains(request.operation) }
         
         // Then
         #expect(Set(asked.map(\.surface)) == [expected])

@@ -15,7 +15,7 @@ extension Operation {
             .pressKey, .insertText, .performAction:
             [.accessibility]
         
-        case .screenshot:
+        case .screenshot, .recordVideo, .streamVideo:
             [.accessibility, .screenRecording]
         
         default:

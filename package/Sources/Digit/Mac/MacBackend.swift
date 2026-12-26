@@ -15,7 +15,11 @@ final class MacBackend: DeviceBackend {
         let finder = WindowFinder(server: server, accessibility: accessibility, workspace: workspace)
         
         return DispatchTable(
-            MacObservation(finder: finder, capture: capture).implementations
+            MacObservation(
+                finder: finder,
+                capture: capture,
+                recorder: WindowVideoRecorder(server: server, capture: capture, encoder: encoder)
+            ).implementations
                 + MacMenu(server: server, accessibility: accessibility, workspace: workspace).implementations
                 + MacInput(finder: finder, input: WindowInput(poster: poster)).implementations
                 + MacApplication(workspace: workspace).implementations
@@ -26,6 +30,7 @@ final class MacBackend: DeviceBackend {
     private let server: any WindowServer
     private let accessibility: any AccessibilityProvider
     private let capture: any WindowCapture
+    private let encoder: any VideoEncoder
     private let poster: any EventPoster
     private let workspace: any Workspace
     private let permits: @Sendable (Permission) -> Bool
@@ -36,6 +41,7 @@ final class MacBackend: DeviceBackend {
         server: any WindowServer = MacWindowServer(),
         accessibility: any AccessibilityProvider = MacAccessibility(),
         capture: any WindowCapture = MacWindowCapture(),
+        encoder: any VideoEncoder = MacVideoEncoder(),
         poster: any EventPoster = MacEventPoster(),
         workspace: any Workspace = MacWorkspace(),
         permits: @escaping @Sendable (Permission) -> Bool = { permission in permission.isGranted }
@@ -44,6 +50,7 @@ final class MacBackend: DeviceBackend {
         self.server = server
         self.accessibility = accessibility
         self.capture = capture
+        self.encoder = encoder
         self.poster = poster
         self.workspace = workspace
         self.permits = permits

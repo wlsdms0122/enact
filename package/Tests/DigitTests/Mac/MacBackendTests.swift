@@ -15,7 +15,7 @@ struct MacBackendTests {
     private static let supported: Set<Digit.Operation> = [
         .listWindows, .describeUI, .describeScreen, .screenshot, .listMenu, .chooseMenu, .click, .dragPointer, .scroll,
         .pressKey, .insertText, .performAction, .launchApp, .activateApp, .terminateApp, .appState, .listApps, .openURL,
-        .setPasteboard, .readPasteboard
+        .setPasteboard, .readPasteboard, .recordVideo, .streamVideo
     ]
     
     // MARK: - Initializer

@@ -32,6 +32,8 @@ enact graph <scenario>                 # the scenarios it reaches, and what each
 enact device <op> --udid <udid>        # direct device ops (tap, describe-ui, …)
 enact device stream-video --udid <udid> | ffplay -f h264 -
                                        # the screen live
+enact device record-video --udid mac --window <number> --output <file>
+                                       # the video of one window of this Mac until Ctrl-C; never end it with SIGKILL
 enact device session --udid <udid>     # one device op per stdin line (tap --point 200,400), a JSON line back;
                                        # touch, key and button hold what they press from line to line
 enact device record-input --udid <udid>
@@ -75,9 +77,9 @@ enact draft --udid <udid> --output settings-walk.yaml --record-input
 
 | to know | read |
 |---|---|
-| what can be done to a device, and `enact device` | [DIGIT-4](spec/digit/DIGIT-4/SPEC.md) to [DIGIT-20](spec/digit/DIGIT-20/SPEC.md) |
+| what can be done to a device, and `enact device` | [DIGIT-4](spec/digit/DIGIT-4/SPEC.md) to [DIGIT-21](spec/digit/DIGIT-21/SPEC.md) |
 | how a scenario is written, found and calls another | [ENACT-2](spec/enact/ENACT-2/SPEC.md), [ENACT-3](spec/enact/ENACT-3/SPEC.md) |
-| the verbs | [ENACT-5](spec/enact/ENACT-5/SPEC.md) to [ENACT-8](spec/enact/ENACT-8/SPEC.md), [ENACT-13](spec/enact/ENACT-13/SPEC.md) to [ENACT-16](spec/enact/ENACT-16/SPEC.md) |
+| the verbs | [ENACT-5](spec/enact/ENACT-5/SPEC.md) to [ENACT-8](spec/enact/ENACT-8/SPEC.md), [ENACT-13](spec/enact/ENACT-13/SPEC.md) to [ENACT-16](spec/enact/ENACT-16/SPEC.md), [ENACT-19](spec/enact/ENACT-19/SPEC.md) |
 | how a run ends and what its report says | [ENACT-10](spec/enact/ENACT-10/SPEC.md), [ENACT-17](spec/enact/ENACT-17/SPEC.md) |
 | the commands on scenarios, and drafts | [ENACT-11](spec/enact/ENACT-11/SPEC.md), [ENACT-18](spec/enact/ENACT-18/SPEC.md) |
 
@@ -104,7 +106,12 @@ menu. Where it does not tell, the field is none, which is not `false`
 What the pointer draws, selects or carries is one press of a button: `drag_pointer` goes
 through two points or many, and `pointer_gesture` takes the moves and rests it is given.
 
-It needs Accessibility, and Screen Recording for a picture, permitted to the `enact`
+`record_of` keeps the video of a window while its body runs
+([ENACT-19](spec/enact/ENACT-19/SPEC.md)). It goes on while the window is covered,
+minimized or on another Space, and holds while the Mac is locked
+([DIGIT-21](spec/digit/DIGIT-21/SPEC.md#what-becomes-of-the-window)).
+
+It needs Accessibility, and Screen Recording for a picture or a video, permitted to the `enact`
 executable itself and not to the terminal that starts it
 ([DIGIT-14](spec/digit/DIGIT-14/SPEC.md#the-permissions-of-a-mac)). A run without one it
 can need is refused before it starts, as `permission_missing`.

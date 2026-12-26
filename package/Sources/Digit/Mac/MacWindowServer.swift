@@ -25,6 +25,8 @@ struct MacWindowServer: WindowServer {
         return shown + (try read(.optionAll, isShown: false)).filter { window in !numbers.contains(window.number) }
     }
     
+    func isThere(_ window: Int) throws -> Bool { try !MacPrivate().spaces(of: window).isEmpty }
+    
     // MARK: - Private
     private func read(_ option: CGWindowListOption, isShown: Bool) throws -> [ServerWindow] {
         guard let windows = CGWindowListCopyWindowInfo(option, kCGNullWindowID) as? [[String: Any]] else {

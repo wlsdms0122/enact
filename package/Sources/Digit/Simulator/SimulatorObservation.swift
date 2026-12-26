@@ -119,13 +119,20 @@ struct SimulatorObservation {
             scaleFactor: nil,
             keyFrameRate: nil
         )
+        let outlet = Outlet(to: operation.sink)
         let recording = try await whileBooted { _ in
             let stream = try await simulator.videoStream.create(
                 configuration: configuration,
-                to: SynchronousDataConsumer(consumer: operation.sink)
+                to: SynchronousDataConsumer { data in outlet.giveInTurn(data) }
             )
             
-            return Recording { try await stream.stopStreaming() }
+            // The stream stops once its encoder has given its last, which it cannot while it
+            // waits for room.
+            return Recording {
+                outlet.end()
+                try await stream.stopStreaming()
+                try await outlet.close()
+            }
         }
         
         return VideoStream(loss: { await recording.lost() }, end: { try await recording.stop() })

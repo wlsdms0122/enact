@@ -25,7 +25,7 @@ A recording runs until it is stopped, and closing the terminal it runs in is one
 | `record-log --udid <udid> --output <file> [--predicate <predicate>]` | what `log stream` prints on the device, only the lines the predicate holds of where it is given |
 | `stream-video --udid <udid> [--format h264\|fmp4] [--fps <fps>] [--output <file>]` | the screen as it changes, to standard output or a file |
 
-The last three run until [a signal stops them](../DIGIT-18/SPEC.md#signals-that-stop-a-command) and close what they write before they exit. One that the device ends, as one that shuts down does, fails the command, with what was written until then kept. `stream-video` ends as well once a write of it fails or, to standard output, once whoever reads it is gone, and either fails the command. However it ends, what the device streams is stopped before what is written is closed.
+The last three run until [a signal stops them](../DIGIT-18/SPEC.md#signals-that-stop-a-command) and close what they write before they exit. One that the device ends, as one that shuts down does, fails the command, with what was written until then kept. `stream-video` ends as well once a write of it fails or, to standard output, once whoever reads it is gone, and either fails the command. However it ends, what the device streams is stopped before what is written is closed. How long the end of a stream waits for whoever reads it is in [DIGIT-21](../DIGIT-21/SPEC.md#ending).
 
 A file that is there is written over. `stream-video` and `record-input` leave it as it was where the device does not start what they write. A path that is a folder, or a new file in no folder that can be written in, is `argument_refused`, and for `record-video` and `record-log` so is any file in a folder that cannot be written in. A video of which nothing was written, or whose file could not be finished, fails the command.
 
@@ -58,11 +58,11 @@ Of a gesture:
 
 A touch that moved is told by the direction in its name. Where it ended is not told.
 
-A recording that the device ends, as one that shuts down does, fails the command. So does one that a write fails in, and one to standard output that whoever reads it has left, which end then as a stream does. Only a simulator can be recorded.
+A recording that the device ends, as one that shuts down does, fails the command. So does one that a write fails in, and one to standard output that whoever reads it has left, which end then as a stream does. Only a simulator's input can be recorded.
 
 ## Interactions
 
-`screenshot` of a window of a Mac is [DIGIT-15](../DIGIT-15/SPEC.md#reading-a-window).
+`screenshot` of a window of a Mac is [DIGIT-15](../DIGIT-15/SPEC.md#reading-a-window), and `record-video` and `stream-video` of one are [DIGIT-21](../DIGIT-21/SPEC.md).
 
 ## Alternatives considered
 

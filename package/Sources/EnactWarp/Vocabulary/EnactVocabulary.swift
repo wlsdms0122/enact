@@ -141,6 +141,7 @@ package struct EnactVocabulary: Sendable {
         "choose_menu": ChooseMenuAction.self,
         "screenshot_of": ScreenshotOfAction.self,
         "record": RecordAction.self,
+        "record_of": RecordOfAction.self,
         "record_log": RecordLogAction.self
     ]
     
