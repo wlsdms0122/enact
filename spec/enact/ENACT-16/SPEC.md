@@ -1,6 +1,7 @@
 # ENACT-16: The verbs of a Mac
 
 Status: accepted
+Release: 0.5.0
 
 ## Summary
 

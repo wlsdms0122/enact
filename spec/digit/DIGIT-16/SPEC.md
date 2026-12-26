@@ -1,6 +1,7 @@
 # DIGIT-16: The pointer
 
 Status: accepted
+Release: 0.5.0
 
 ## Summary
 
