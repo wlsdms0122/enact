@@ -1,6 +1,7 @@
 # DIGIT-3: Reading the screen
 
 Status: accepted
+Superseded-By: DIGIT-20
 Release: 0.2.0
 
 ## Summary

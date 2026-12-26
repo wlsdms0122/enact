@@ -1,6 +1,6 @@
 # DIGIT-20: Reading the screen
 
-Status: draft
+Status: accepted
 Supersedes: DIGIT-3
 
 ## Summary
