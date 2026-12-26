@@ -1,6 +1,6 @@
 # ENACT-19: Recording a window
 
-Status: draft
+Status: accepted
 
 ## Summary
 

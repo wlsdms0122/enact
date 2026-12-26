@@ -1,6 +1,6 @@
 # DIGIT-21: The video of a window
 
-Status: draft
+Status: accepted
 
 ## Summary
 
