@@ -69,6 +69,19 @@ struct WindowCommandTests {
         #expect(sut.modifiers == [.command, .shift])
     }
     
+    @Test("a video is of a window where one is named, and of the screen where none is")
+    func readsAVideo() throws {
+        // When
+        let record = try RecordVideo.parse(Self.device + ["--output", "a.mp4"])
+        let stream = try StreamVideo.parse(Self.device + ["--output", "a.mp4", "--format", "fmp4", "--fps", "10"])
+        let screen = try RecordVideo.parse(["--udid", "booted", "--output", "a.mp4"])
+        
+        // Then
+        #expect(record.window == 7 && record.output == "a.mp4")
+        #expect(stream.window == 7 && stream.format == .fmp4 && stream.fps == 10)
+        #expect(screen.window == nil)
+    }
+    
     @Test("the titles of a menu are its words in order, and a window is no option of a screen's own commands")
     func readsTheRest() throws {
         // When

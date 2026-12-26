@@ -171,5 +171,30 @@ struct LiveRecordingTests {
         await #expect(throws: Never.self) { try await sut.keep {} }
     }
     
+    @Test("one whose reader has stopped reading and not gone ends once the device gives up on it", .timeLimit(.minutes(1)))
+    func endsThoughAWriteIsBlocked() async throws {
+        // Given
+        let pipe = Pipe()
+        let output = OutputFile(path: nil, standardOutput: pipe.fileHandleForWriting)
+        let (writes, writing) = AsyncStream<Void>.makeStream()
+        Thread.detachNewThread {
+            writing.finish()
+            // More than a pipe holds.
+            output.write(Data(count: 1 << 20))
+        }
+        for await _ in writes {}
+        let sut = LiveRecording(
+            lost: { nil },
+            stop: { throw DigitError.recordingFailed(reason: "whoever reads it did not take all of it") },
+            to: output
+        )
+        
+        // When / Then
+        await #expect(throws: DigitError.self) { try await sut.keep {} }
+        
+        // Lets the write go.
+        try pipe.fileHandleForReading.close()
+    }
+    
     // MARK: - Private
 }
