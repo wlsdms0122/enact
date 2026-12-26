@@ -75,7 +75,7 @@ enact draft --udid <udid> --output settings-walk.yaml --record-input
 
 | to know | read |
 |---|---|
-| what can be done to a device, and `enact device` | [DIGIT-3](spec/digit/DIGIT-3/SPEC.md) to [DIGIT-19](spec/digit/DIGIT-19/SPEC.md) |
+| what can be done to a device, and `enact device` | [DIGIT-20](spec/digit/DIGIT-20/SPEC.md) to [DIGIT-19](spec/digit/DIGIT-19/SPEC.md) |
 | how a scenario is written, found and calls another | [ENACT-2](spec/enact/ENACT-2/SPEC.md), [ENACT-3](spec/enact/ENACT-3/SPEC.md) |
 | the verbs | [ENACT-5](spec/enact/ENACT-5/SPEC.md) to [ENACT-8](spec/enact/ENACT-8/SPEC.md), [ENACT-13](spec/enact/ENACT-13/SPEC.md) to [ENACT-16](spec/enact/ENACT-16/SPEC.md) |
 | how a run ends and what its report says | [ENACT-10](spec/enact/ENACT-10/SPEC.md), [ENACT-17](spec/enact/ENACT-17/SPEC.md) |
@@ -95,6 +95,11 @@ they were ([ENACT-16](spec/enact/ENACT-16/SPEC.md)).
   value: { call: { procedure: wait_for_in, arguments: { window: { ref: "open[0]" }, where: { closure: { parameters: [ one: Enact.Snapshot ], result: { of: { ref: one.label }, is: Save } } } } } }
 - value: { call: { procedure: click, arguments: { on: { ref: save } } } }
 ```
+
+An element says its state where the Mac tells it: `selected`, `expanded`, the `placeholder`
+of a field, the `help` that shows under a resting pointer and the `mark` of an item of a
+menu. Where it does not tell, the field is none, which is not `false`
+([DIGIT-20](spec/digit/DIGIT-20/SPEC.md#an-element)).
 
 What the pointer draws, selects or carries is one press of a button: `drag_pointer` goes
 through two points or many, and `pointer_gesture` takes the moves and rests it is given.
