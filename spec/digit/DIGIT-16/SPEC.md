@@ -23,7 +23,7 @@ The gestures of [DIGIT-4](../DIGIT-4/SPEC.md) are a finger's. A finger has no se
 The three are a Mac's alone.
 
 - A button is `left`, `right` or `middle`. A count is 1, 2 or 3.
-- A modifier is [one of the four](../DIGIT-5/SPEC.md#naming-a-key), held from before the first press until after the last release.
+- A modifier is [one of the four](../DIGIT-5/SPEC.md#naming-a-key), held from before the first press, or the first turn of the wheel, until after the last release or turn.
 - `dx` and `dy` are whole points, each from -10,000 to 10,000 and not both 0. A positive `dy` asks for what is below what is shown, and a positive `dx` for what is to its right, whichever way the person has set scrolling to go.
 - Every point is in the window: from 0 up to its width and its height, which are off it.
 - A step is [a step of a gesture](../DIGIT-11/SPEC.md#rules), `<x,y,seconds>` or `<seconds>`, taken by the pointer in place of the finger. How many there are and what bounds them is as it is there. A drag of one step that moves is a straight line, and one in which the pointer never moves is a button held in one place.
