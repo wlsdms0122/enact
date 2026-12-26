@@ -7,16 +7,18 @@
 
 import Foundation
 
-struct RecordVideoOperator: Operator {
+struct RecordVideoOperator: WindowedOperator {
     typealias Result = Recording
     
     // MARK: - Property
     static let operation = Operation.recordVideo
     
+    let window: Int?
     let path: String
     
     // MARK: - Initializer
-    init(path: String) throws {
+    init(window: Int? = nil, path: String) throws {
+        self.window = window
         self.path = try RecordingFile(path).path
     }
     

@@ -14,17 +14,21 @@ struct MacObservation {
             .perform(listWindows),
             .perform(describeUI),
             .perform(describeScreen),
-            .perform(screenshot)
+            .perform(screenshot),
+            .perform(recordVideo),
+            .perform(streamVideo)
         ]
     }
     
     private let finder: WindowFinder
     private let capture: any WindowCapture
+    private let recorder: WindowVideoRecorder
     
     // MARK: - Initializer
-    init(finder: WindowFinder, capture: any WindowCapture) {
+    init(finder: WindowFinder, capture: any WindowCapture, recorder: WindowVideoRecorder) {
         self.finder = finder
         self.capture = capture
+        self.recorder = recorder
     }
     
     // MARK: - Public
@@ -50,5 +54,22 @@ struct MacObservation {
     
     private func screenshot(_ operation: ScreenshotOperator) async throws -> Data {
         try await capture.image(of: finder.window(named: operation).number, as: operation.format)
+    }
+    
+    private func recordVideo(_ operation: RecordVideoOperator) async throws -> Recording {
+        try await recorder.start(finder.window(named: operation).number) { encoder, size in
+            try encoder.file(at: operation.path, of: size)
+        }
+    }
+    
+    private func streamVideo(_ operation: StreamVideoOperator) async throws -> VideoStream {
+        let recording = try await recorder.start(
+            finder.window(named: operation).number,
+            framesPerSecond: operation.framesPerSecond
+        ) { encoder, size in
+            try encoder.stream(as: operation.format, of: size, to: operation.sink)
+        }
+        
+        return VideoStream(loss: { await recording.lost() }, end: { try await recording.stop() })
     }
 }

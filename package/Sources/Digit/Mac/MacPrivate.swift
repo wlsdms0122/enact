@@ -19,6 +19,8 @@ struct MacPrivate: Sendable {
     private typealias ReadFrontProcess = @convention(c) (UnsafeMutableRawPointer) -> Int32
     private typealias ReadProcess = @convention(c) (UnsafeRawPointer, UnsafeMutablePointer<pid_t>) -> Int32
     private typealias ReadWindowNumber = @convention(c) (AXUIElement, UnsafeMutablePointer<UInt32>) -> Int32
+    private typealias ReadConnection = @convention(c) () -> Int32
+    private typealias ReadSpaces = @convention(c) (Int32, Int32, CFArray) -> Unmanaged<CFArray>?
     private typealias SetDisclaim = @convention(c) (UnsafeMutablePointer<posix_spawnattr_t?>, Int32) -> Int32
     
     // MARK: - Property
@@ -29,6 +31,8 @@ struct MacPrivate: Sendable {
     private static let readFrontProcess = "_SLPSGetFrontProcess"
     private static let readProcess = "GetProcessPID"
     private static let readWindowNumber = "_AXUIElementGetWindow"
+    private static let readConnection = "CGSMainConnectionID"
+    private static let readSpaces = "CGSCopySpacesForWindows"
     private static let setDisclaim = "responsibility_spawnattrs_setdisclaim"
     
     private static let skyLight = "/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight"
@@ -127,6 +131,16 @@ struct MacPrivate: Sendable {
         var number: UInt32 = 0
         
         return readWindowNumber(element, &number) == 0 && number != 0 ? Int(number) : nil
+    }
+    
+    // The Spaces a window is on, current or not. A window that was closed is on none, and one
+    // that is minimized, hidden or only taken off the screen stays on its own.
+    func spaces(of window: Int) throws -> [Int] {
+        let readConnection = try function(Self.readConnection, as: ReadConnection.self)
+        let readSpaces = try function(Self.readSpaces, as: ReadSpaces.self)
+        let everySpace: Int32 = 7
+        
+        return readSpaces(readConnection(), everySpace, [window] as CFArray)?.takeRetainedValue() as? [Int] ?? []
     }
     
     // Has the process started with the attributes be responsible for itself.

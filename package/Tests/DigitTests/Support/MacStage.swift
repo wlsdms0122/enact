@@ -29,6 +29,11 @@ final class MacStage: @unchecked Sendable {
     // The processes that do not quit when they are asked to.
     var stubborn: Set<Int32> = []
     var missingFunction: String?
+    // What a film of a window is, and what its video is given to. Neither is macOS's.
+    var film = StubFilm()
+    var encoder = StubEncoder()
+    // The windows that were closed while macOS still lists them.
+    var closed: Set<Int> = []
     // What happens on the Mac once an event has been sent.
     var reaction: (WindowEvent) -> Void = { _ in }
     
@@ -56,6 +61,7 @@ final class MacStage: @unchecked Sendable {
                 server: self,
                 accessibility: self,
                 capture: self,
+                encoder: encoder,
                 poster: self,
                 workspace: self,
                 permits: { [self] permission in permitted.contains(permission) }
@@ -161,6 +167,8 @@ final class MacStage: @unchecked Sendable {
 
 extension MacStage: WindowServer {
     func windows() throws -> [ServerWindow] { server }
+    
+    func isThere(_ window: Int) throws -> Bool { !closed.contains(window) && server.contains { one in one.number == window } }
 }
 
 extension MacStage: AccessibilityProvider {
@@ -177,6 +185,12 @@ extension MacStage: AccessibilityProvider {
 
 extension MacStage: WindowCapture {
     func image(of window: Int, as format: ImageFormat) async throws -> Data { Data("\(window) \(format.rawValue)".utf8) }
+    
+    func film(_: Int, fitting fit: @Sendable (VideoSize) throws -> VideoSize) async throws -> any WindowFilm {
+        film.fit(try fit(film.size))
+        
+        return film
+    }
 }
 
 extension MacStage: EventPoster {
