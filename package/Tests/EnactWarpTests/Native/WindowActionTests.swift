@@ -345,5 +345,41 @@ struct WindowActionTests {
         #expect(sut.backend.performed.map(String.init(describing:)) == ["ScreenshotOperator(window: Optional(7), format: Digit.ImageFormat.png)"])
     }
     
+    @Test("record_of keeps the video of its window while its body runs, inside another as well, and returns the body's result")
+    func aWindowIsRecorded() async throws {
+        // Given
+        let sut = MacDeviceStage()
+        let inner = "{ call: { procedure: record_of, arguments: { window: \(windowLiteral), name: walk, body: { closure: { returns: Int, result: 3 } } } } }"
+        
+        // When
+        let result = try await sut.run(
+            verbCall("record_of", "{ window: \(windowLiteral), body: { closure: { returns: Int, result: \(inner) } } }", returns: "Int")
+        )
+        
+        // Then
+        let landed = sut.environment.recordings.landed.map { path in URL(fileURLWithPath: path).lastPathComponent }
+        
+        #expect(result == .int(3))
+        #expect(landed == ["walk.mp4", "video.mp4"])
+        #expect(sut.backend.performed.compactMap { operation in (operation as? RecordVideoOperator)?.window } == [7, 7])
+    }
+    
+    @Test("a window that closes loses its video, and the call fails once its body went well")
+    func aClosedWindowLosesItsVideo() async throws {
+        // Given
+        let sut = MacDeviceStage()
+        sut.backend.isWindowClosing = true
+        
+        // When
+        let refusal = await #expect(throws: StepFailure.self) {
+            try await sut.run(verbCall("record_of", "{ window: \(windowLiteral), body: { closure: { returns: Int, result: 3 } } }", returns: "Int"))
+        }
+        
+        // Then
+        #expect(refusal?.kind == .recordingFailed)
+        #expect(sut.environment.recordings.landed.isEmpty)
+        #expect(sut.environment.recordings.lost.map(\.reason).count == 1)
+    }
+    
     // MARK: - Private
 }

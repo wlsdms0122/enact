@@ -951,6 +951,20 @@ enum Library {
                 procedure: Enact.Native.record
                 arguments: [ { ref: name }, { ref: body } ]
         
+          record_of:
+            description: Records video of a window of a Mac alone while body runs into the out dir, and returns what body returned. It goes on while the window is covered, minimized or on another Space, and holds its last frame while the Mac is locked. A window that closes ends it, and the call is recording_failed once body is done.
+            access: public
+            parameters:
+              - window: { type: "Enact.Window", hint: "from windows" }
+              - name: { type: String?, hint: "a file name, video where left out" }
+              - body: { type: "() throws -> some Result", hint: "what is recorded" }
+            returns: some Result
+            failing: anything
+            result:
+              call:
+                procedure: Enact.Native.record_of
+                arguments: [ { ref: window }, { ref: name }, { ref: body } ]
+        
           record_log:
             description: Writes the device's log stream while body runs into the out dir, and returns what body returned.
             access: public
@@ -1728,6 +1742,13 @@ enum Library {
         (procedure Enact.Native.record_log
           (parameter name (type (optional String)))
           (parameter predicate (type (optional String)))
+          (parameter body (type (procedure (parameters) (failing (anything)) (returns (some Result)))))
+          (returns (some Result))
+          (failing (anything)))
+        
+        (procedure Enact.Native.record_of
+          (parameter window (type Enact.Window))
+          (parameter name (type (optional String)))
           (parameter body (type (procedure (parameters) (failing (anything)) (returns (some Result)))))
           (returns (some Result))
           (failing (anything)))

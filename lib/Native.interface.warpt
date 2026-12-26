@@ -271,6 +271,13 @@
   (returns (some Result))
   (failing (anything)))
 
+(procedure Enact.Native.record_of
+  (parameter window (type Enact.Window))
+  (parameter name (type (optional String)))
+  (parameter body (type (procedure (parameters) (failing (anything)) (returns (some Result)))))
+  (returns (some Result))
+  (failing (anything)))
+
 (procedure Enact.Native.repeat
   (parameter timeout (type Double))
   (parameter debounce (type (optional Double)))
