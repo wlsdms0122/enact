@@ -128,6 +128,11 @@ final class MacStage: @unchecked Sendable {
         value: String? = nil,
         frame: Element.Frame? = nil,
         isEnabled: Bool = true,
+        isSelected: Bool? = nil,
+        isExpanded: Bool? = nil,
+        placeholder: String? = nil,
+        help: String? = nil,
+        mark: String? = nil,
         actions: [String] = [],
         children: [AccessibilityNode] = []
     ) -> AccessibilityNode {
@@ -140,6 +145,11 @@ final class MacStage: @unchecked Sendable {
             value: value,
             frame: frame,
             isEnabled: isEnabled,
+            isSelected: isSelected,
+            isExpanded: isExpanded,
+            placeholder: placeholder,
+            help: help,
+            mark: mark,
             actions: actions,
             children: children,
             perform: { [self] action in lock.withLock { self.actions.append("\(identifier ?? title ?? role) \(action)") } }

@@ -54,6 +54,11 @@ struct DescribeUI: DeviceCommand {
         
         line += "  (\(whole(element.frame.center.x)),\(whole(element.frame.center.y)))"
         
+        if let placeholder = element.placeholder { line += "  placeholder=\(placeholder)" }
+        if let help = element.help { line += "  help=\(help)" }
+        if let mark = element.mark { line += "  [\(mark)]" }
+        if element.selected == true { line += "  [selected]" }
+        if let expanded = element.expanded { line += expanded ? "  [expanded]" : "  [collapsed]" }
         if !element.enabled { line += "  [disabled]" }
         if !element.actions.isEmpty { line += "  {\(element.actions.joined(separator: ","))}" }
         

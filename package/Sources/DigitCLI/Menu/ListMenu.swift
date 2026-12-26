@@ -14,7 +14,10 @@ struct ListMenu: DeviceCommand {
     static let configuration = CommandConfiguration(
         commandName: Operation.listMenu.rawValue,
         abstract: "List what an app of a Mac has in its menus.",
-        discussion: "Each line is the titles that lead to one item, as choose-menu takes them."
+        discussion: """
+            Each line is the titles that lead to one item, as choose-menu takes them, \
+            and in brackets what it is marked with and whether it is disabled.
+            """
     )
     
     @OptionGroup var target: DeviceOption
@@ -33,6 +36,8 @@ struct ListMenu: DeviceCommand {
     
     // MARK: - Private
     private func plain(_ item: MenuItem) -> String {
-        item.path.joined(separator: " > ") + (item.isEnabled ? "" : "  [disabled]")
+        item.path.joined(separator: " > ")
+            + (item.mark.map { mark in "  [\(mark)]" } ?? "")
+            + (item.isEnabled ? "" : "  [disabled]")
     }
 }

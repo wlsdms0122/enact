@@ -81,22 +81,33 @@ struct MacAccessibility: AccessibilityProvider {
         var values: CFArray?
         let answer = AXUIElementCopyMultipleAttributeValues(
             element,
-            Self.attributes as CFArray,
+            (Self.attributes + AccessibilityState.attributes) as CFArray,
             AXCopyMultipleAttributeOptions(rawValue: 0),
             &values
         )
         
         guard answer != .invalidUIElement else { return nil }
-        guard answer == .success, let read = values as? [AnyObject], read.count == Self.attributes.count else {
+        guard answer == .success, let read = values as? [AnyObject],
+            read.count == Self.attributes.count + AccessibilityState.attributes.count
+        else {
             throw refusal(answer)
         }
         
         let given = Dictionary(uniqueKeysWithValues: zip(Self.attributes, read.map(present)))
+        let answers = zip(AccessibilityState.attributes, read.dropFirst(Self.attributes.count).map(present))
+            .compactMap { name, answer in answer.map { answer in (name, answer) } }
+        let role = text(given[kAXRoleAttribute] ?? nil)
+        let state = AccessibilityState(
+            Dictionary(uniqueKeysWithValues: answers),
+            of: role,
+            own: { names(of: element) },
+            canSet: { attribute in canSet(attribute, of: element) }
+        )
         let children = given[kAXChildrenAttribute] as? [AXUIElement] ?? []
         let reference = Reference(element: element)
         
         return AccessibilityNode(
-            role: text(given[kAXRoleAttribute] ?? nil),
+            role: role,
             subrole: text(given[kAXSubroleAttribute] ?? nil),
             identifier: text(given[kAXIdentifierAttribute] ?? nil),
             title: text(given[kAXTitleAttribute] ?? nil),
@@ -104,10 +115,29 @@ struct MacAccessibility: AccessibilityProvider {
             value: text(given[kAXValueAttribute] ?? nil),
             frame: frame(position: given[kAXPositionAttribute] ?? nil, size: given[kAXSizeAttribute] ?? nil),
             isEnabled: (given[kAXEnabledAttribute] ?? nil) as? Bool ?? true,
+            isSelected: state.isSelected,
+            isExpanded: state.isExpanded,
+            placeholder: text(state.placeholder),
+            help: text(state.help),
+            mark: text(state.mark),
             actions: actions(of: element),
             children: try children.compactMap { child in try node(child, inside: outer + [element]) },
             perform: { action in try perform(action, on: reference.element) }
         )
+    }
+    
+    private func names(of element: AXUIElement) -> [String] {
+        var names: CFArray?
+        
+        guard AXUIElementCopyAttributeNames(element, &names) == .success else { return [] }
+        
+        return names as? [String] ?? []
+    }
+    
+    private func canSet(_ attribute: String, of element: AXUIElement) -> Bool {
+        var canSet = DarwinBoolean(false)
+        
+        return AXUIElementIsAttributeSettable(element, attribute as CFString, &canSet) == .success && canSet.boolValue
     }
     
     private func actions(of element: AXUIElement) -> [String] {

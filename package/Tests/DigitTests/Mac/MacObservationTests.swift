@@ -182,6 +182,34 @@ struct MacObservationTests {
         #expect(element.actions == ["press", "Clear it"])
     }
     
+    @Test("an element says what macOS says of its state, and nothing where macOS says none or an empty text")
+    func tellsStates() async throws {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1, elements: [
+            stage.node("AXRow", isSelected: false, isExpanded: true),
+            stage.node("AXTextField", placeholder: "Search", help: "Finds a note"),
+            stage.node("AXMenuItem", placeholder: "", help: "", mark: "✓"),
+            stage.node("AXMenuItem", mark: "")
+        ])
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        
+        // When
+        let elements = try await stage.device().run(DescribeUIOperator(window: 7))
+        
+        // Then
+        #expect(elements.map(\.selected) == [false, nil, nil, nil])
+        #expect(elements.map(\.expanded) == [true, nil, nil, nil])
+        #expect(elements.map(\.placeholder) == [nil, "Search", nil, nil])
+        #expect(elements.map(\.help) == [nil, "Finds a note", nil, nil])
+        #expect(elements.map(\.mark) == [nil, nil, "✓", nil])
+        #expect(
+            String(decoding: try encoder.encode(try #require(elements.last)), as: UTF8.self)
+                == #"{"actions":[],"children":[],"enabled":true,"frame":{"height":0,"width":0,"x":0,"y":0},"role":"button"}"#
+        )
+    }
+    
     @Test("the element that answers at a point is the last in reading order that holds it", arguments: [
         (Point(x: 15, y: 15), "inner"),
         (Point(x: 5, y: 5), "outer"),

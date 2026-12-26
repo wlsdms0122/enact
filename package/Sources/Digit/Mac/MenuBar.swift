@@ -57,10 +57,14 @@ struct MenuBar {
         let path = path + [title]
         
         guard let opened = opened(by: item) else {
-            return path.count > 1 ? [MenuItem(path: path, isEnabled: item.isEnabled)] : []
+            return path.count > 1 ? [MenuItem(path: path, isEnabled: item.isEnabled, mark: mark(of: item))] : []
         }
         
         return opened.flatMap { item in items(of: item, at: path) }
+    }
+    
+    private func mark(of item: AccessibilityNode) -> String? {
+        item.mark?.isEmpty == false ? item.mark : nil
     }
     
     // What the menu of an item holds, nil for one that opens none.

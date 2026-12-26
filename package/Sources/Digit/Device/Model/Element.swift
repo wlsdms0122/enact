@@ -40,6 +40,13 @@ public struct Element: Sendable, Codable {
     public let role: Role
     public let frame: Frame
     public let enabled: Bool
+    // Each of these is nil where the device does not say it, which is not a no.
+    public let selected: Bool?
+    public let expanded: Bool?
+    public let placeholder: String?
+    public let help: String?
+    // What an item of a menu is marked with, as a check mark.
+    public let mark: String?
     public let actions: [String]
     public let children: [Element]
     
@@ -51,6 +58,11 @@ public struct Element: Sendable, Codable {
         role: Role = .unknown,
         frame: Frame,
         enabled: Bool = true,
+        selected: Bool? = nil,
+        expanded: Bool? = nil,
+        placeholder: String? = nil,
+        help: String? = nil,
+        mark: String? = nil,
         actions: [String] = [],
         children: [Element] = []
     ) {
@@ -60,6 +72,11 @@ public struct Element: Sendable, Codable {
         self.role = role
         self.frame = frame
         self.enabled = enabled
+        self.selected = selected
+        self.expanded = expanded
+        self.placeholder = placeholder
+        self.help = help
+        self.mark = mark
         self.actions = actions
         self.children = children
     }

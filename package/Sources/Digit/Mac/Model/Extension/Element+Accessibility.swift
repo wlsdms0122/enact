@@ -21,6 +21,11 @@ extension Element {
                 Frame(x: frame.x - window.x, y: frame.y - window.y, width: frame.width, height: frame.height)
             } ?? .nowhere,
             enabled: node.isEnabled,
+            selected: node.isSelected,
+            expanded: node.isExpanded,
+            placeholder: given(node.placeholder),
+            help: given(node.help),
+            mark: given(node.mark),
             actions: AccessibilityAction.offered(as: node.actions).map(\.word),
             children: node.children.map { child in Element(child, in: window) }
         )

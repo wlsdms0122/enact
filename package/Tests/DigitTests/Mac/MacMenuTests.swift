@@ -21,10 +21,10 @@ struct MacMenuTests {
         
         // Then
         #expect(items == [
-            MenuItem(path: ["File", "New"], isEnabled: true),
-            MenuItem(path: ["File", "Export", "PDF…"], isEnabled: true),
-            MenuItem(path: ["File", "Save"], isEnabled: false),
-            MenuItem(path: ["File", "New"], isEnabled: true)
+            MenuItem(path: ["File", "New"], isEnabled: true, mark: "✓"),
+            MenuItem(path: ["File", "Export", "PDF…"], isEnabled: true, mark: nil),
+            MenuItem(path: ["File", "Save"], isEnabled: false, mark: nil),
+            MenuItem(path: ["File", "New"], isEnabled: true, mark: nil)
         ])
     }
     
@@ -91,12 +91,12 @@ struct MacMenuTests {
         stage.menuBars[1] = stage.node("AXMenuBar", children: [
             stage.node("AXMenuBarItem", title: "Apple", children: menu([stage.node("AXMenuItem", title: "About This Mac")])),
             stage.node("AXMenuBarItem", title: "File", children: menu([
-                stage.node("AXMenuItem", identifier: "first", title: "New"),
+                stage.node("AXMenuItem", identifier: "first", title: "New", mark: "✓"),
                 stage.node("AXMenuItem", title: "", isEnabled: false),
                 stage.node("AXMenuItem", title: "Export", children: menu([
                     stage.node("AXMenuItem", identifier: "pdf", title: "PDF…")
                 ])),
-                stage.node("AXMenuItem", title: "Save", isEnabled: false),
+                stage.node("AXMenuItem", title: "Save", isEnabled: false, mark: ""),
                 stage.node("AXMenuItem", identifier: "second", title: "New")
             ]))
         ])

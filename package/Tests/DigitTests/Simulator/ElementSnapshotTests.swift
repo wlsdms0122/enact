@@ -20,6 +20,7 @@ struct ElementSnapshotTests {
         @objc let identifier: String?
         @objc let label: String?
         @objc let value: Any?
+        @objc let placeholderValue: String?
         @objc let enabled: Bool
         @objc let children: [Node]
         
@@ -31,6 +32,7 @@ struct ElementSnapshotTests {
             label: String? = nil,
             identifier: String? = nil,
             value: Any? = nil,
+            placeholder: String? = nil,
             children: [Node] = []
         ) {
             self.elementType = NSNumber(value: type)
@@ -39,6 +41,7 @@ struct ElementSnapshotTests {
             self.identifier = identifier
             self.label = label
             self.value = value
+            self.placeholderValue = placeholder
             self.enabled = true
             self.children = children
         }
@@ -75,6 +78,21 @@ struct ElementSnapshotTests {
         // Then
         #expect(sut.frame == Element.Frame(x: 0, y: 0, width: 0, height: 0))
         #expect(throws: Never.self) { try JSONEncoder().encode(sut) }
+    }
+    
+    @Test("it tells that it is selected and what an empty field asks for")
+    func itTellsItsState() {
+        // Given
+        let field = Node(type: 49, placeholder: "Name")
+        // The bit of the trait `UIAccessibilityTraitSelected`.
+        let button = Node(type: 9, traits: 1 << 3)
+        
+        // When
+        let sut = (field: Element(snapshot: field), button: Element(snapshot: button))
+        
+        // Then
+        #expect(sut.field.placeholder == "Name" && sut.field.selected == nil)
+        #expect(sut.button.selected == true && sut.button.placeholder == nil)
     }
     
     @Test("a value the snapshot holds as a number is its text")

@@ -54,8 +54,8 @@ final class RecordingMac: DeviceBackend, @unchecked Sendable {
                 record(operation)
                 
                 return [
-                    MenuItem(path: ["File", "New"], isEnabled: true),
-                    MenuItem(path: ["File", "Export", "PDF…"], isEnabled: false)
+                    MenuItem(path: ["File", "New"], isEnabled: true, mark: nil),
+                    MenuItem(path: ["File", "Export", "PDF…"], isEnabled: false, mark: "✓")
                 ]
             },
             .perform { [self] (operation: ListWindowsOperator) in

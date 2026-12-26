@@ -100,7 +100,7 @@ struct AccessibilityReader {
                 query,
                 options: AccessibilityRequestOptions(
                     format: .nested,
-                    keys: AXKeys.defaultSet.union([.pid, .isRemote]),
+                    keys: AXKeys.defaultSet.union([.pid, .isRemote, .expanded, .placeholder, .help]),
                     remoteContentOptions: remoteContent
                 )
             )
