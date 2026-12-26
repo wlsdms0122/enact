@@ -72,6 +72,11 @@ struct WindowActionTests {
             "ScrollOperator(window: 7, point: Digit.Point(x: 200.0, y: 750.0), dx: 0, dy: 1, modifiers: [])"
         ),
         (
+            "scroll_by",
+            "{ on: \(standing), x: 0, y: 1, modifiers: [ { case: command } ] }",
+            "ScrollOperator(window: 7, point: Digit.Point(x: 140.0, y: 220.0), dx: 0, dy: 1, modifiers: [Digit.Modifier.command])"
+        ),
+        (
             "press_key_in",
             "{ window: \(windowLiteral), key: Page Up, modifiers: [ { case: command } ] }",
             "PressKeyOperator(window: Optional(7), press: Digit.KeyPress(code: 75, shifted: false), modifiers: [Digit.Modifier.command])"

@@ -314,11 +314,12 @@ enum Library {
               - at: { type: "Enact.Point?", hint: "fractions of its frame, the middle of the part shown where left out" }
               - x: { type: Int, hint: "points, above 0 for what is to the right" }
               - y: { type: Int, hint: "points, above 0 for what is below" }
+              - modifiers: { type: "Array<Enact.Modifier>", default: [] }
             failing: [device_refused, argument_refused, reference_unfit]
             result:
               call:
                 procedure: Enact.Native.scroll_by
-                arguments: [ { ref: on }, { ref: at }, { ref: x }, { ref: y } ]
+                arguments: [ { ref: on }, { ref: at }, { ref: x }, { ref: y }, { ref: modifiers } ]
         
           press_key_in:
             description: Presses a key, named or a character, in a window of a Mac, with modifiers held. It goes to whatever has the keyboard in the window, and what it types is by the input source the Mac is set to, so text is entered by insert_text.
@@ -1764,6 +1765,7 @@ enum Library {
           (parameter at (type (optional Enact.Point)))
           (parameter x (type Int))
           (parameter y (type Int))
+          (parameter modifiers (type (array Enact.Modifier)))
           (failing argument_refused device_refused reference_unfit))
         
         (procedure Enact.Native.set_appearance

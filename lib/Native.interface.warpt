@@ -312,6 +312,7 @@
   (parameter at (type (optional Enact.Point)))
   (parameter x (type Int))
   (parameter y (type Int))
+  (parameter modifiers (type (array Enact.Modifier)))
   (failing argument_refused device_refused reference_unfit))
 
 (procedure Enact.Native.set_appearance

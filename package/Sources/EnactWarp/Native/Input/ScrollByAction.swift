@@ -17,6 +17,7 @@ struct ScrollByAction: WindowAction {
         case at
         case x
         case y
+        case modifiers
         
         // MARK: - Property
         var declared: Parameter {
@@ -32,6 +33,9 @@ struct ScrollByAction: WindowAction {
             
             case .y:
                 Parameter(name: "y")
+            
+            case .modifiers:
+                Parameter(name: "modifiers")
             }
         }
         
@@ -54,6 +58,7 @@ struct ScrollByAction: WindowAction {
     ) async throws -> Warp.Value {
         let snapshot = try invocation.snapshot(.on)
         let fraction = invocation[.at] == .null ? nil : try invocation.fraction(.at)
+        let modifiers = try invocation.words(.modifiers, in: EnactVocabulary.modifier)
         let screen = try await environment.device.run(DescribeScreenOperator(window: window.number))
         
         guard let shown = screen.visible(snapshot.frame) else {
@@ -71,7 +76,8 @@ struct ScrollByAction: WindowAction {
                 window: window.number,
                 at: point,
                 dx: try invocation.integer(.x) ?? 0,
-                dy: try invocation.integer(.y) ?? 0
+                dy: try invocation.integer(.y) ?? 0,
+                modifiers: modifiers
             )
         )
         
