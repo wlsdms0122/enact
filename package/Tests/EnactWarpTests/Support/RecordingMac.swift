@@ -35,6 +35,8 @@ final class RecordingMac: DeviceBackend, @unchecked Sendable {
     
     let info = DeviceInfo(kind: .mac, udid: "udid-mac", name: "stub", osVersion: "macOS 27.2", state: .booted)
     let elements: [Element]
+    // Whether a video of its window is ended by the device.
+    var isWindowClosing = false
     
     var performed: [any Operator] { lock.withLock { written } }
     
@@ -67,6 +69,15 @@ final class RecordingMac: DeviceBackend, @unchecked Sendable {
                 record(operation)
                 
                 return Data("png".utf8)
+            },
+            .perform { [self] (operation: RecordVideoOperator) in
+                record(operation)
+                
+                let loss = RecordingLoss()
+                
+                if isWindowClosing { loss.lose(.recordingFailed(reason: "the window was closed")) }
+                
+                return Recording(loss: { await loss.reason() }) { loss.end() }
             },
             .perform { [self] (operation: DescribeScreenOperator) in
                 look(at: operation.window)

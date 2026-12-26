@@ -58,11 +58,7 @@ public struct Device: @unchecked Sendable {
             throw CapabilityError(operation: O.operation, target: backend.info)
         }
         
-        if let windowed = operation as? any WindowedOperator { try windowed.refuseUnfit(for: backend.info.kind) }
-        
-        let missing = missingPermissions(for: [O.operation])
-        
-        guard missing.isEmpty else { throw DigitError.permissionMissing(missing) }
+        try refuseUnfit(operation)
         
         // What the device's frameworks throw leaves Digit as a DigitError, so a
         // caller tells every failure of an operation by Digit's own errors.
@@ -87,8 +83,9 @@ public struct Device: @unchecked Sendable {
     // A path that cannot be written to is refused before anything starts.
     // One the device ended is lost too. The work goes on past that, or is cancelled
     // with it where it is only there to keep the recording.
-    // A device records one video at a time.
+    // A simulator records one video at a time, and a Mac any number of its windows.
     public func recordVideo<Work: Sendable>(
+        of window: Int? = nil,
         to path: String,
         stoppingWhenLost: Bool = false,
         while running: @escaping @Sendable () async throws -> Work
@@ -101,7 +98,17 @@ public struct Device: @unchecked Sendable {
         // cancelled task takes none.
         guard !Task.isCancelled else { throw DigitError.interrupted }
         
-        let operation = try RecordVideoOperator(path: path)
+        let operation = try RecordVideoOperator(window: window, path: path)
+        
+        try refuseUnfit(operation)
+        
+        guard window == nil else {
+            return try await record(
+                starting: { try await start(operation) },
+                stoppingWhenLost: stoppingWhenLost,
+                while: running
+            )
+        }
         
         do {
             return try await VideoLease(lock: lock).recording(on: backend.info.udid, to: path) { lease in
@@ -157,6 +164,16 @@ public struct Device: @unchecked Sendable {
     }
     
     // MARK: - Private
+    // Refuses an operation that names a window where the device has none or names none where
+    // it has, and one the person has not permitted.
+    private func refuseUnfit<O: Operator>(_ operation: O) throws {
+        if let windowed = operation as? any WindowedOperator { try windowed.refuseUnfit(for: backend.info.kind) }
+        
+        let missing = missingPermissions(for: [O.operation])
+        
+        guard missing.isEmpty else { throw DigitError.permissionMissing(missing) }
+    }
+    
     private func record<Work: Sendable>(
         starting start: () async throws -> Recording,
         stoppingWhenLost: Bool,
