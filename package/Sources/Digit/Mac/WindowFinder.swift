@@ -59,7 +59,9 @@ struct WindowFinder: Sendable {
                     bundleID: workspace.bundleID(of: window.process),
                     title: window.title?.isEmpty == false ? window.title : nil,
                     frame: window.frame,
-                    isMinimized: window.isMinimized
+                    isMinimized: window.isMinimized,
+                    isShown: window.isShown,
+                    isKeyWindow: window.isKey
                 )
             }
     }
@@ -120,6 +122,7 @@ struct WindowFinder: Sendable {
                 frame: window.frame ?? match.frame,
                 isMinimized: window.isMinimized,
                 isShown: match.isShown && !window.isMinimized,
+                isKey: window.isKey,
                 keyboard: keyboard,
                 elements: window.elements,
                 hasSheet: window.hasSheet

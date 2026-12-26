@@ -19,7 +19,7 @@ struct MacObservationTests {
         // Given
         let stage = MacStage()
         stage.processes = ["com.one": [RunningProcess(identifier: 1, launched: nil)]]
-        stage.add(window: 30, of: 1, title: "front")
+        stage.add(window: 30, of: 1, title: "front", isKey: true)
         stage.add(window: 10, of: 2, title: "")
         stage.add(window: 25, of: 1, isShown: false, isMinimized: true)
         stage.add(window: 5, of: 2, isShown: false)
@@ -37,6 +37,9 @@ struct MacObservationTests {
         #expect(windows.map(\.bundleID) == ["com.one", nil, nil, "com.one"])
         #expect(windows.map(\.title) == ["front", nil, nil, nil])
         #expect(windows.map(\.isMinimized) == [false, false, false, true])
+        #expect(windows.map(\.isShown) == [true, true, false, false])
+        // Its application is behind, so the person's keys do not go to it.
+        #expect(windows.map(\.isKeyWindow) == [true, false, false, false])
         #expect(own.map(\.number) == [30, 25])
         #expect(none.isEmpty)
     }
@@ -64,17 +67,37 @@ struct MacObservationTests {
         encoder.outputFormatting = .sortedKeys
         
         // When
-        let named = try encoder.encode(Window(number: 7, bundleID: "com.one", title: "One", frame: frame, isMinimized: true))
-        let bare = try encoder.encode(Window(number: 7, bundleID: nil, title: nil, frame: frame, isMinimized: false))
+        let named = try encoder.encode(
+            Window(
+                number: 7,
+                bundleID: "com.one",
+                title: "One",
+                frame: frame,
+                isMinimized: true,
+                isShown: false,
+                isKeyWindow: true
+            )
+        )
+        let bare = try encoder.encode(
+            Window(
+                number: 7,
+                bundleID: nil,
+                title: nil,
+                frame: frame,
+                isMinimized: false,
+                isShown: true,
+                isKeyWindow: false
+            )
+        )
         
         // Then
         #expect(
             String(decoding: named, as: UTF8.self)
-                == #"{"bundleID":"com.one","frame":{"height":4,"width":3,"x":1,"y":2},"minimized":true,"title":"One","window":7}"#
+                == #"{"bundleID":"com.one","frame":{"height":4,"width":3,"x":1,"y":2},"keyWindow":true,"minimized":true,"shown":false,"title":"One","window":7}"#
         )
         #expect(
             String(decoding: bare, as: UTF8.self)
-                == #"{"frame":{"height":4,"width":3,"x":1,"y":2},"minimized":false,"window":7}"#
+                == #"{"frame":{"height":4,"width":3,"x":1,"y":2},"keyWindow":false,"minimized":false,"shown":true,"window":7}"#
         )
     }
     

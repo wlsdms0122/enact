@@ -70,6 +70,7 @@ struct WindowInputTests {
             frame: Element.Frame(x: 0, y: 0, width: 400, height: 300),
             isMinimized: false,
             isShown: true,
+            isKey: false,
             keyboard: keyboard,
             elements: { [] },
             hasSheet: { false }

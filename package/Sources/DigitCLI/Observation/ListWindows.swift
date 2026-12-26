@@ -16,7 +16,9 @@ struct ListWindows: DeviceCommand {
         abstract: "List the windows of a Mac, with the number that names each.",
         discussion: """
             The windows a display shows come first, from the front to the back. \
-            The number is what --window takes.
+            The number is what --window takes. One marked key is where its app \
+            sends the keys it is given, which are the person's only while the \
+            app is in front.
             """
     )
     
@@ -43,7 +45,8 @@ struct ListWindows: DeviceCommand {
                     "\(window.number)",
                     window.bundleID ?? "-",
                     "\(window.frame.width)x\(window.frame.height)",
-                    window.isMinimized ? "minimized" : "-",
+                    window.isMinimized ? "minimized" : window.isShown ? "shown" : "not shown",
+                    window.isKeyWindow ? "key" : "-",
                     window.title ?? ""
                 ]
             }

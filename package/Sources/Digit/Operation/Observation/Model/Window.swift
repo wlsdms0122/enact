@@ -14,6 +14,8 @@ public struct Window: Sendable, Equatable, Encodable {
         case title
         case frame
         case isMinimized = "minimized"
+        case isShown = "shown"
+        case isKeyWindow = "keyWindow"
     }
     
     // MARK: - Property
@@ -23,6 +25,11 @@ public struct Window: Sendable, Equatable, Encodable {
     // From the top left of the Mac's main display.
     public let frame: Element.Frame
     public let isMinimized: Bool
+    // Whether it is on a display's current Space, what covers it aside.
+    public let isShown: Bool
+    // Whether its application sends the keys it is given to it, which are the person's only
+    // while the application is in front.
+    public let isKeyWindow: Bool
     
     // MARK: - Initializer
     // MARK: - Public

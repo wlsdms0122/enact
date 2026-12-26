@@ -25,6 +25,8 @@ struct FoundWindow: Sendable {
     let frame: Element.Frame
     let isMinimized: Bool
     let isShown: Bool
+    // Whether it is the key window of its application, in front or not.
+    let isKey: Bool
     let keyboard: Keyboard
     let elements: @Sendable () throws -> [AccessibilityNode]
     let hasSheet: @Sendable () throws -> Bool

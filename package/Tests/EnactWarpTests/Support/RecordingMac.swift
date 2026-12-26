@@ -18,7 +18,19 @@ final class RecordingMac: DeviceBackend, @unchecked Sendable {
         bundleID: "com.example.notes",
         title: "Notes",
         frame: Element.Frame(x: 100, y: 50, width: 400, height: 800),
-        isMinimized: false
+        isMinimized: false,
+        isShown: true,
+        isKeyWindow: false
+    )
+    
+    private static let minimized = Window(
+        number: 9,
+        bundleID: nil,
+        title: nil,
+        frame: window.frame,
+        isMinimized: true,
+        isShown: false,
+        isKeyWindow: true
     )
     
     let info = DeviceInfo(kind: .mac, udid: "udid-mac", name: "stub", osVersion: "macOS 27.2", state: .booted)
@@ -49,7 +61,7 @@ final class RecordingMac: DeviceBackend, @unchecked Sendable {
             .perform { [self] (operation: ListWindowsOperator) in
                 record(operation)
                 
-                return [Self.window, Window(number: 9, bundleID: nil, title: nil, frame: Self.window.frame, isMinimized: true)]
+                return [Self.window, Self.minimized]
             },
             .perform { [self] (operation: ScreenshotOperator) in
                 record(operation)
