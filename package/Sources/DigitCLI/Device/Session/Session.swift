@@ -29,7 +29,7 @@ struct Session: AsyncParsableCommand {
             does not read, a command that is not there, an argument the command \
             or the device refuses) and device_refused otherwise. A blank line \
             is skipped and answered by nothing. The session ends with standard \
-            input, or when it is interrupted (Ctrl-C, or SIGTERM), and lets go of \
+            input, or when it is interrupted (Ctrl-C, SIGTERM or SIGHUP), and lets go of \
             any finger, key or button its lines left down. A line the interrupt \
             stopped is answered by nothing.
             
@@ -43,6 +43,8 @@ struct Session: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
+        try await target.becomeResponsible()
+        
         let device = try target.device()
         let interpreter = SessionInterpreter(udid: target.udid)
         

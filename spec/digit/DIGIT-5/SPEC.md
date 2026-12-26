@@ -86,7 +86,7 @@ A key that switches languages by itself, as `caps-lock` does, is the exception: 
 
 ## Interactions
 
-A key and a button can be held down ([DIGIT-9](../DIGIT-9/SPEC.md)).
+A key and a button can be held down ([DIGIT-9](../DIGIT-9/SPEC.md)). A key pressed in a window of a Mac, and which keys a Mac has, is [DIGIT-17](../DIGIT-17/SPEC.md#pressing-a-key).
 
 ## Alternatives considered
 

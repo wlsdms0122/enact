@@ -33,6 +33,24 @@ struct SignalWaiterTests {
         #expect(disposition(of: SIGTERM) == before, "disarming has to restore what was there before")
     }
     
+    @Test("one disarmed inside another leaves the signal the other's, though it arrived")
+    func disarmingLeavesTheSignalToTheOther() async {
+        // Given
+        let other = SignalWaiter([SIGUSR1])
+        defer { other.disarm() }
+        
+        let sut = SignalWaiter([SIGUSR1])
+        
+        kill(getpid(), SIGUSR1)
+        await sut.wait()
+        
+        // When
+        sut.disarm()
+        
+        // Then
+        #expect(disposition(of: SIGUSR1) == unsafeBitCast(SIG_IGN, to: UInt.self))
+    }
+    
     // MARK: - Private
     private func disposition(of number: Int32) -> UInt {
         let current = signal(number, SIG_IGN)

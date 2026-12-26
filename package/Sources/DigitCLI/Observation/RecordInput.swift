@@ -17,7 +17,7 @@ struct RecordInput: AsyncParsableCommand {
         discussion: """
             Each input is a line of JSON on standard output, or in --output, as \
             the device tells it, and the command runs until interrupted (Ctrl-C, \
-            or SIGTERM from whoever started it), or fails once the device ends \
+            SIGTERM or SIGHUP from whoever started it), or fails once the device ends \
             the recording, as one shut down does, a write fails, or whoever \
             reads standard output is gone. A person's touch in the \
             simulator's window and one this tool sends are alike. A gesture \
@@ -40,7 +40,7 @@ struct RecordInput: AsyncParsableCommand {
     func run() async throws {
         let destination = OutputFile(path: output)
         let device = try target.device()
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         try destination.refuseUnwritable()

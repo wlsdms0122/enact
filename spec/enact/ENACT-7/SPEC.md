@@ -64,7 +64,7 @@ EOT
 
 ## Interactions
 
-A round of a `repeat` is recorded as one ([ENACT-10](../ENACT-10/SPEC.md#statements)). The drags are [ENACT-5](../ENACT-5/SPEC.md#verbs)'s.
+A round of a `repeat` is recorded as one ([ENACT-10](../ENACT-10/SPEC.md#statements)). The drags are [ENACT-5](../ENACT-5/SPEC.md#verbs)'s. `wait_for` and `scroll_to` in a window of a Mac are [ENACT-16](../ENACT-16/SPEC.md#waiting-and-scrolling-to-an-element)'s.
 
 ## Alternatives considered
 

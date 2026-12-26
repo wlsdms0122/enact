@@ -16,7 +16,7 @@ struct StreamVideo: AsyncParsableCommand {
         abstract: "Stream the screen until this command is stopped.",
         discussion: """
             Writes the video to standard output, or to --output, and runs until \
-            interrupted (Ctrl-C, or SIGTERM from whoever started it), or fails \
+            interrupted (Ctrl-C, SIGTERM or SIGHUP from whoever started it), or fails \
             once the device ends it, as one shut down does, a write fails, or \
             whoever reads standard output is gone. h264 is an \
             Annex B elementary stream, which players and ffmpeg read as it is \
@@ -47,7 +47,7 @@ struct StreamVideo: AsyncParsableCommand {
             destination.write(data)
         }
         let device = try target.device()
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         try destination.refuseUnwritable()

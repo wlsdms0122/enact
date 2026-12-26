@@ -7,8 +7,8 @@
 
 import Foundation
 
-// What a finger that is down does next: it moves in a straight line to a point, or rests
-// where it is, over a duration.
+// What a finger that is down does next, or a pointer whose button is: it moves in a
+// straight line to a point, or rests where it is, over a duration.
 public enum GestureStep: Sendable, Equatable {
     case move(to: Point, duration: TimeInterval)
     case rest(duration: TimeInterval)

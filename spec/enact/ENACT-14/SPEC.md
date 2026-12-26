@@ -39,7 +39,7 @@ The points of both are [of the screen](../ENACT-3/SPEC.md#points), and what is t
 
 A gesture a scenario makes often is a procedure of its own that calls `gesture`, and other scenarios [call it](../ENACT-2/SPEC.md#calling-another-scenario) as they call any.
 
-A draft writes a session's `gesture` as `gesture` ([ENACT-12](../ENACT-12/SPEC.md#naming-what-is-pressed)).
+A draft writes a session's `gesture` as `gesture` ([ENACT-18](../ENACT-18/SPEC.md#naming-what-is-pressed)).
 
 ## Alternatives considered
 

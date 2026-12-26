@@ -19,7 +19,12 @@ struct RoleTests {
         (["Scrollable", "Adjustable"], "Slider", Role.slider),
         (["TextEntry", "SecureTextField"], "TextField", Role.secureField),
         (["Scrollable"], "Group", Role.container),
-        ([], "WebView", Role.web)
+        ([], "WebView", Role.web),
+        ([], "Stepper", Role.stepper),
+        ([], "ScrollBar", Role.scrollBar),
+        ([], "Splitter", Role.separator),
+        ([], "ValueIndicator", Role.thumb),
+        ([], "SegmentedControl", Role.container)
     ])
     func rolesComeFromTraitsBeforeTypes(traits: [String], type: String, role: Role) {
         // When / Then

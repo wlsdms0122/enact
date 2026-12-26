@@ -71,6 +71,13 @@ struct DeviceCommandTests {
         #expect(read.text == "hello")
     }
     
+    @Test("an operation is told from a question about the device, for which no program is started again")
+    func tellsAnOperation() {
+        // When / Then
+        #expect(Click.isOperation && Screenshot.isOperation && LaunchApp.isOperation)
+        #expect(!Capabilities.isOperation)
+    }
+    
     @Test("a command that is stopped is cancelled, and lets go of what is down before it ends")
     func stoppedCommandReleases() async throws {
         // Given

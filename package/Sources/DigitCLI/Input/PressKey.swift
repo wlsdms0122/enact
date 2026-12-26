@@ -16,11 +16,12 @@ package struct PressKey: DeviceCommand {
         abstract: "Press a key, optionally with modifiers held.",
         discussion: """
             Keys are named (return, escape, tab, up …) or a single character: \
-            --modifier command --key a
+            --modifier command --key a. On a Mac the key goes to one window.
             """
     )
     
     @OptionGroup package var target: DeviceOption
+    @Option(help: "number of the window, on a Mac") package var window: Int?
     @Option(help: "key to press") package var key: String
     @Option(name: .customLong("modifier"), help: "shift, control, option or command (repeatable)")
     package var modifiers: [Modifier] = []
@@ -37,6 +38,6 @@ package struct PressKey: DeviceCommand {
     
     // MARK: - Private
     private func `operator`() throws -> PressKeyOperator {
-        try PressKeyOperator(named: key, modifiers: modifiers)
+        try PressKeyOperator(window: window, named: key, modifiers: modifiers)
     }
 }

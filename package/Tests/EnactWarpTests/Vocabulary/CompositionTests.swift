@@ -27,7 +27,7 @@ struct CompositionTests {
         // Then
         #expect(sut.backend.performed.map(String.init(describing:)) == [
             "SetPasteboardOperator(text: \"안녕하세요\")",
-            "PressKeyOperator(press: Digit.KeyPress(code: 25, shifted: false), modifiers: [Digit.Modifier.command])"
+            "PressKeyOperator(window: nil, press: Digit.KeyPress(code: 25, shifted: false), modifiers: [Digit.Modifier.command])"
         ])
     }
     
@@ -41,8 +41,8 @@ struct CompositionTests {
         
         // Then
         #expect(sut.backend.performed.map(String.init(describing:)) == [
-            "PressKeyOperator(press: Digit.KeyPress(code: 4, shifted: false), modifiers: [Digit.Modifier.command])",
-            "PressKeyOperator(press: Digit.KeyPress(code: 42, shifted: false), modifiers: [])"
+            "PressKeyOperator(window: nil, press: Digit.KeyPress(code: 4, shifted: false), modifiers: [Digit.Modifier.command])",
+            "PressKeyOperator(window: nil, press: Digit.KeyPress(code: 42, shifted: false), modifiers: [])"
         ])
     }
     
@@ -261,7 +261,7 @@ struct CompositionTests {
     func screenPointTurnsFramePointsIntoScreenPoints() async throws {
         // Given
         let sut = try DeviceStage()
-        let screen = "{ struct: { width: 400, height: 800, elements: [] } }"
+        let screen = "{ struct: { width: 400, height: 800, elements: [], window: null } }"
         let at = "{ struct: { x: 0.5, y: 2 } }"
         
         // When

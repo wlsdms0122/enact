@@ -20,6 +20,7 @@ public struct Report: Sendable, Encodable {
         case deviceUnavailable = "device_unavailable"
         case deviceBusy = "device_busy"
         case unsupportedDevice = "unsupported_device"
+        case permissionMissing = "permission_missing"
         case stopUnknown = "stop_unknown"
         case inputsRejected = "inputs_rejected"
     }

@@ -9,7 +9,7 @@ import Digit
 import Foundation
 import Warp
 
-// One read of the screen, the `Enact.Screen` a look returns: its size and
+// One read of the screen, or of a window of a Mac, the `Enact.Screen` a look returns: its size and
 // every element on it in reading order, each before the elements inside it,
 // with where it sits in the tree. Written down, it is the screen a failure
 // left and the screen a judgment is evaluated against.
@@ -18,32 +18,34 @@ package struct Look: Sendable, Equatable, Codable {
     package let width: Double
     package let height: Double
     package let elements: [Snapshot]
+    package let window: WindowSnapshot?
     
     package var value: Warp.Value {
         get throws {
-            try .holding(
-                [
-                    (name: "width", value: .double(width)),
-                    (name: "height", value: .double(height)),
-                    (name: "elements", value: .array(try elements.map(Warp.Value.init)))
-                ],
-                named: EnactVocabulary.screenType
-            )
+            let fields: [(name: Warp.Name, value: Warp.Value)] = [
+                (name: "width", value: .double(width)),
+                (name: "height", value: .double(height)),
+                (name: "elements", value: .array(try elements.map(Warp.Value.init))),
+                (name: "window", value: try window?.value ?? .null)
+            ]
+            
+            return try .holding(fields, named: EnactVocabulary.screenType)
         }
     }
     
     // MARK: - Initializer
-    package init(screen: Screen, tree: [Element]) {
+    package init(screen: Screen, tree: [Element], window: WindowSnapshot? = nil) {
         self.width = screen.width
         self.height = screen.height
-        self.elements = Self.flattened(tree, under: [])
+        self.elements = Self.flattened(tree, under: [], in: window)
+        self.window = window
     }
     
     // MARK: - Public
     // MARK: - Private
-    private static func flattened(_ elements: [Element], under path: [Int]) -> [Snapshot] {
+    private static func flattened(_ elements: [Element], under path: [Int], in window: WindowSnapshot?) -> [Snapshot] {
         elements.enumerated().flatMap { index, element in
-            [Snapshot(element, at: path + [index])] + flattened(element.children, under: path + [index])
+            [Snapshot(element, at: path + [index], in: window)] + flattened(element.children, under: path + [index], in: window)
         }
     }
 }

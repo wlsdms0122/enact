@@ -33,13 +33,8 @@ struct ScreenshotAction: EnactAction {
     // MARK: - Public
     func act(_ invocation: Invocation<Self>, in environment: EnactEnvironment) async throws -> Warp.Value {
         let image = try await environment.device.run(ScreenshotOperator(format: .png))
-        let written = try await environment.outputDirectory.write(invocation.string(.name) ?? "shot", ext: "png") { destination in
-            try image.write(to: destination)
-            
-            return destination
-        }
         
-        return .string(written.path)
+        return .string(try await environment.outputDirectory.write(screenshot: image, named: invocation.string(.name)))
     }
     
     // MARK: - Private

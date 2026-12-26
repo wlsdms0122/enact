@@ -1,6 +1,7 @@
 # ENACT-9: A run
 
 Status: accepted
+Superseded-By: ENACT-17
 Release: 0.2.0
 
 ## Summary

@@ -22,17 +22,21 @@ struct DescribeUI: DeviceCommand {
             accessibility on where it is off, and leaves it on. \
             With --point, describes only the element under it. Both coordinates \
             arrive together so that half a point cannot be asked for.
+            
+            On a Mac it is the tree of one window, with none of its elements \
+            asked for at points.
             """
     )
     
     @OptionGroup var target: DeviceOption
+    @Option(help: "number of the window, on a Mac") var window: Int?
     @Option(parsing: .unconditional, help: "x,y of a single element to describe") var point: Point?
     @OptionGroup var output: OutputOption
     
     // MARK: - Initializer
     // MARK: - Public
     func perform(on device: Device) async throws -> [Element] {
-        try await device.run(DescribeUIOperator(at: point))
+        try await device.run(DescribeUIOperator(window: window, at: point))
     }
     
     func show(_ answer: [Element]) throws {
@@ -50,6 +54,11 @@ struct DescribeUI: DeviceCommand {
         
         line += "  (\(whole(element.frame.center.x)),\(whole(element.frame.center.y)))"
         
+        if let placeholder = element.placeholder { line += "  placeholder=\(placeholder)" }
+        if let help = element.help { line += "  help=\(help)" }
+        if let mark = element.mark { line += "  [\(mark)]" }
+        if element.selected == true { line += "  [selected]" }
+        if let expanded = element.expanded { line += expanded ? "  [expanded]" : "  [collapsed]" }
         if !element.enabled { line += "  [disabled]" }
         if !element.actions.isEmpty { line += "  {\(element.actions.joined(separator: ","))}" }
         

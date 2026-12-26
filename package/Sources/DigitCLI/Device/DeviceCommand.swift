@@ -25,18 +25,27 @@ package protocol DeviceCommand: AsyncParsableCommand, Sendable {
 }
 
 extension DeviceCommand {
+    // Whether it is an operation of the device, and not a question about the device.
+    static var isOperation: Bool {
+        configuration.commandName.flatMap(Operation.init(rawValue:)) != nil
+    }
+    
     package func run() async throws {
+        if Self.isOperation { try await target.becomeResponsible() }
+        
+        SignalWaiter.restoreDefaults()
+        
         let command = try reading(StandardInput())
         
         let device = try target.device()
-        let signals = SignalWaiter([SIGINT, SIGTERM])
+        let signals = SignalWaiter()
         defer { signals.disarm() }
         
         // A second signal ends the process where the operation does not end.
         let answer = try await command.answer(on: device) {
             await signals.wait()
             
-            if signals.hasArrived { signals.disarm() }
+            if signals.hasArrived { signals.disarm(endingAtNext: true) }
         }
         
         try command.show(answer)

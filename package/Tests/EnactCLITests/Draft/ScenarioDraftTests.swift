@@ -384,6 +384,38 @@ struct ScenarioDraftTests {
         #expect(lines.filter { line in line.hasPrefix("#") }.count == 1)
     }
     
+    @Test("nothing is waited for after a press that is written as a comment, named or not")
+    func aCommentedPressLeadsNowhere() {
+        // Given
+        let general = observed(label: "General", role: .button, y: 400, at: [0])
+        let seen = look([general])
+        let away = Point(x: 10, y: 10)
+        let past = Point(x: general.snapshot.frame.center.x, y: 5_000)
+        let presses: [(DraftOperation, ObservedScreen?, ObservedElement?)] = [
+            (.longPress(away, duration: 1), seen, nil),
+            (.moveSlider(general.snapshot.frame, to: 0.5), seen, nil),
+            (.tap(away), nil, nil),
+            (.gesture(past, [.move(to: Point(x: past.x, y: 6_000), duration: 1)]), seen, hit(general))
+        ]
+        
+        for (press, seen, hit) in presses {
+            var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+            
+            // When
+            sut.write(press, seen: seen, hit: hit)
+            
+            let written = body(of: sut)
+            let isOpen = sut.awaitsScreen
+            
+            sut.settle(on: look([observed(label: "Next", role: .heading, y: 100, at: [0])]))
+            
+            // Then
+            #expect(written.last?.hasPrefix("#") == true)
+            #expect(!isOpen)
+            #expect(body(of: sut) == written)
+        }
+    }
+    
     @Test("what a slider moved brought up is waited for")
     func whatASliderBroughtUpIsWaitedFor() {
         // Given

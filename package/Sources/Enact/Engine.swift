@@ -81,10 +81,7 @@ public struct Engine: Sendable {
         }
         
         do {
-            let devices = DeviceSet()
-            
-            try devices.loadFrameworks()
-            device = try devices.open(udid: try devices.resolve(udid: udid))
+            device = try DeviceSet().open(udid: udid)
         } catch {
             return await finished(refusing.refuse(.deviceUnavailable, "\(error)"), record: record, in: directory, by: runner)
         }

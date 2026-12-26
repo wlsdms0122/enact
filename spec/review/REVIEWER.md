@@ -4,7 +4,7 @@ You review part of the enact specification. This brief opens your pack, and the 
 
 ## What enact is, for judging
 
-enact carries out procedures on iOS devices with no language model in the loop, and gives a device's capabilities one at a time. It decides what a device can be asked to do, how a scenario asks it, how a run ends and what the record of it says. It leaves the language to Warp, and it leaves to its users what a procedure is for, what the screens of an application are, and whether a result is good. It is two series: DIGIT, a device's capabilities with no policy, which stands alone, and ENACT, scenarios over it. A good rule here gives a capability whole and in one form, refuses what it cannot carry out before it touches the device, and reports what happened without judging it.
+enact carries out procedures on iOS devices and the Mac it runs on with no language model in the loop, and gives a device's capabilities one at a time. It decides what a device can be asked to do, how a scenario asks it, how a run ends and what the record of it says. It leaves the language to Warp, and it leaves to its users what a procedure is for, what the screens of an application are, and whether a result is good. It is two series: DIGIT, a device's capabilities with no policy, which stands alone, and ENACT, scenarios over it. A good rule here gives a capability whole and in one form, refuses what it cannot carry out before it touches the device, and reports what happened without judging it.
 
 ## How the series works
 

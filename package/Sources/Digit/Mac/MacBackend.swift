@@ -1,0 +1,60 @@
+//
+//  MacBackend.swift
+//  Digit
+//
+//  Created by JSilver on 12/25/26.
+//
+
+import Foundation
+
+final class MacBackend: DeviceBackend {
+    // MARK: - Property
+    let info: DeviceInfo
+    
+    var dispatchTable: DispatchTable {
+        let finder = WindowFinder(server: server, accessibility: accessibility, workspace: workspace)
+        
+        return DispatchTable(
+            MacObservation(finder: finder, capture: capture).implementations
+                + MacMenu(server: server, accessibility: accessibility, workspace: workspace).implementations
+                + MacInput(finder: finder, input: WindowInput(poster: poster)).implementations
+                + MacApplication(workspace: workspace).implementations
+                + MacPasteboard().implementations
+        )
+    }
+    
+    private let server: any WindowServer
+    private let accessibility: any AccessibilityProvider
+    private let capture: any WindowCapture
+    private let poster: any EventPoster
+    private let workspace: any Workspace
+    private let permits: @Sendable (Permission) -> Bool
+    
+    // MARK: - Initializer
+    init(
+        info: DeviceInfo,
+        server: any WindowServer = MacWindowServer(),
+        accessibility: any AccessibilityProvider = MacAccessibility(),
+        capture: any WindowCapture = MacWindowCapture(),
+        poster: any EventPoster = MacEventPoster(),
+        workspace: any Workspace = MacWorkspace(),
+        permits: @escaping @Sendable (Permission) -> Bool = { permission in permission.isGranted }
+    ) {
+        self.info = info
+        self.server = server
+        self.accessibility = accessibility
+        self.capture = capture
+        self.poster = poster
+        self.workspace = workspace
+        self.permits = permits
+    }
+    
+    // MARK: - Public
+    func supports(_: Operation) async throws -> Bool { true }
+    
+    func missingPermissions(for operation: Operation) -> [Permission] {
+        operation.permissionsOnMac.filter { permission in !permits(permission) }
+    }
+    
+    // MARK: - Private
+}
