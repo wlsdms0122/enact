@@ -31,7 +31,7 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 | `choose_menu` | `bundle_id: String`, `path: Array<String>` | [`choose-menu`](../../digit/DIGIT-15/SPEC.md#menus) |
 | `screenshot_of` | `window: Enact.Window`, `name: String?`, returns `String` | [`screenshot`](../../digit/DIGIT-15/SPEC.md#reading-a-window) of the window, kept as [`screenshot`](../ENACT-8/SPEC.md#files) keeps one |
 
-`Enact.MenuItem` is a struct of `path`, an `Array<String>`, and `enabled`, a `Bool`.
+`Enact.MenuItem` is a struct of `path`, an `Array<String>`, `enabled`, a `Bool`, and `mark`, a `String?`, none for an item with no mark.
 
 ### Aiming
 

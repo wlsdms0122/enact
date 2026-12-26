@@ -47,7 +47,7 @@ Where the words are Digit's, the cases are those and no others, each in lower ca
 
 | type | the words of |
 |---|---|
-| `Enact.Role` | [an element's `role`](../../digit/DIGIT-3/SPEC.md#an-element) |
+| `Enact.Role` | [an element's `role`](../../digit/DIGIT-20/SPEC.md#an-element) |
 | `Enact.Button`, `Enact.Modifier` | [a button](../../digit/DIGIT-5/SPEC.md#pressing), [a modifier](../../digit/DIGIT-5/SPEC.md#naming-a-key) |
 | `Enact.PointerButton` | [a button of the pointer](../../digit/DIGIT-16/SPEC.md#operations) |
 | `Enact.AppState` | [`app-state`](../../digit/DIGIT-6/SPEC.md#applications) |

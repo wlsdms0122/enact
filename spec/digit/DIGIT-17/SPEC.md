@@ -10,7 +10,7 @@ A window of a Mac takes a key, takes text as it is written whatever keyboard the
 
 A Mac has no software keyboard for [`type-text`](../DIGIT-5/SPEC.md#typing-text) to tap, and a key types by the input source the person at the Mac has chosen: `a` is `ㅁ` where that is Korean. Text pressed key by key would come out by what somebody else set a moment ago, and to set it back would change it under their hands. Pasting replaces what they copied.
 
-An element says which accessibility actions it offers ([DIGIT-3](../DIGIT-3/SPEC.md#an-element)) and no operation does one. For a window that is minimized, which takes neither a pointer nor a key, that is the only way to press a button in it.
+An element says which accessibility actions it offers ([DIGIT-20](../DIGIT-20/SPEC.md#an-element)) and no operation does one. For a window that is minimized, which takes neither a pointer nor a key, that is the only way to press a button in it.
 
 ## Rules
 

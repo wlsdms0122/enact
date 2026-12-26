@@ -17,7 +17,7 @@ A Mac has no one screen to look at. What a scenario reads there is a window, and
 
 ### A look
 
-`look()` reads the screen once, as [DIGIT-3](../../digit/DIGIT-3/SPEC.md) reads it, and returns an `Enact.Screen`. `look_at(window: Enact.Window)` reads a window of a Mac so, as [DIGIT-15](../../digit/DIGIT-15/SPEC.md#reading-a-window) reads one. A look is an act on the device at one moment, and two looks are two acts.
+`look()` reads the screen once, as [DIGIT-20](../../digit/DIGIT-20/SPEC.md) reads it, and returns an `Enact.Screen`. `look_at(window: Enact.Window)` reads a window of a Mac so, as [DIGIT-15](../../digit/DIGIT-15/SPEC.md#reading-a-window) reads one. A look is an act on the device at one moment, and two looks are two acts.
 
 | type | field | type of the field | meaning |
 |---|---|---|---|
@@ -27,6 +27,8 @@ A Mac has no one screen to look at. What a scenario reads there is a window, and
 | `Enact.Snapshot` | `id`, `label`, `value` | `String?` | the element's, without the white space around it |
 | | `role` | `Enact.Role` | the element's |
 | | `enabled` | `Bool` | the element's |
+| | `selected`, `expanded` | `Bool?` | the element's, and none where the device does not say |
+| | `placeholder`, `help`, `mark` | `String?` | the element's, without the white space around it, and none where the device does not say |
 | | `actions` | `Array<String>` | the element's |
 | | `frame` | `Enact.Frame` | the element's, in points |
 | | `track` | `Enact.Frame?` | the rail of a slider, in points, and none for anything else |
@@ -36,7 +38,8 @@ A Mac has no one screen to look at. What a scenario reads there is a window, and
 | `Enact.Window` | `number` | `Int` | the window's number, the `window` of [`list-windows`](../../digit/DIGIT-15/SPEC.md#naming-a-window) |
 | | `bundle_id`, `title` | `String?` | its `bundleID` and its `title` there |
 | | `frame` | `Enact.Frame` | its `frame` there |
-| | `minimized` | `Bool` | its `minimized` there |
+| | `minimized`, `shown` | `Bool` | its `minimized` and its `shown` there |
+| | `key_window` | `Bool` | its `keyWindow` there, which does not say that a person types in it |
 
 What this series says of the screen is said of the window, where a snapshot, an `Enact.Screen` or a point is of a window.
 
@@ -57,7 +60,7 @@ Each is pure: it reads no device and the same values give the same answer. A que
 | `displayed_text(of)` | the text the element shows: a `field`'s or a `secureField`'s `value`; a `heading`'s or a `text`'s `label`, or its `value` where the label is empty; anything else's `label`; and the empty text where that is none |
 | `screen_point(on, at, screen)` | the point at fractions `at` of the frame of `on`, as fractions of the screen, for a verb that takes one, as `element_at`, `tap_point`, `gesture`, `drag_pointer` and `pointer_gesture` |
 
-An element whose frame has no width or no height, as one that accessibility gives no finite frame has ([DIGIT-3](../../digit/DIGIT-3/SPEC.md#an-element)), is shown nowhere. `in_area` and `fully_visible` leave it out, and `nearest` puts it after the others, in the order given.
+An element whose frame has no width or no height, as one that accessibility gives no finite frame has ([DIGIT-20](../../digit/DIGIT-20/SPEC.md#an-element)), is shown nowhere. `in_area` and `fully_visible` leave it out, and `nearest` puts it after the others, in the order given.
 
 Every other question is the language's, over the collection `elements` is.
 
@@ -80,6 +83,6 @@ A snapshot is what a press is aimed by, on a simulator by [ENACT-5](../ENACT-5/S
 
 **Note.** A closure's parameter written without its type reads as `Any`, which has no fields.
 
-**Note.** Warp leaves no field out of a struct that a text writes by hand. A scenario that writes an `Enact.Screen` or an `Enact.Snapshot` itself, and does not take it from a look, writes `window: null` in it, and one written before there was a `window` does not build without it.
+**Note.** Warp leaves no field out of a struct that a text writes by hand. A scenario that writes an `Enact.Screen` or an `Enact.Snapshot` itself, and does not take it from a look, writes every field of it, those that are none as `null`. A field added to one is so a scenario that no longer builds, as is a role added for a `switch` that names every one.
 
 **Note.** A look is the dearest thing a scenario does often. Questions cost nothing beside it, so a scenario asks many of one look.

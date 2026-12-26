@@ -25,6 +25,10 @@ A Mac is also used by a person while a program works on it. A program that moves
 | `title` | its title, left out where it has none |
 | `frame` | where it stands, its title bar included: `x`, `y`, `width` and `height` in points, from the top left of the Mac's main display |
 | `minimized` | whether it is minimized |
+| `shown` | whether it is [shown](#a-window-that-is-shown) |
+| `keyWindow` | whether it is the [key window](#what-a-window-is-told) of its application |
+
+An application has one key window or none, whether or not it is in front. The keys a person presses go to it only while its application is in front, which is the one [`app-state`](#applications-on-a-mac) says is `foreground`. So `keyWindow` alone does not say where a person types.
 
 The windows that are [shown](#a-window-that-is-shown) come first, from the front to the back, and the others after them, by their numbers from the least.
 
@@ -55,10 +59,11 @@ The top left of a window is the top left of its frame, and its size is the size 
 
 **Note.** Not measured: whether a popover or a drawer is in the picture.
 
-`describe-ui` answers the elements inside the window that macOS gives, the window itself not among them, and asks at no points for others. Each has the fields of [an element](../DIGIT-3/SPEC.md#an-element), by these rules:
+`describe-ui` answers the elements inside the window that macOS gives, the window itself not among them, and asks at no points for others. Each has the fields of [an element](../DIGIT-20/SPEC.md#an-element), by these rules:
 
 - `id` is its identifier. `label` is its description, or its title where the description is none or empty.
 - `enabled` is true where macOS does not say.
+- `selected`, `expanded`, `placeholder`, `help` and `mark` are the values of the attributes below, and none where the element does not give the attribute among [its own](#the-state-of-an-element).
 - `role` is by the table. A subrole is looked for before a role, and what is in no row is `unknown`.
 - `actions` are its [actions](../DIGIT-17/SPEC.md#accessibility-actions).
 
@@ -66,17 +71,21 @@ The top left of a window is the top left of its frame, and its size is the size 
 |---|---|
 | `bar` | `AXToolbar` |
 | `button` | `AXButton`, `AXMenuButton`, `AXMenuItem` |
-| `container` | `AXBrowser`, `AXCell`, `AXColumn`, `AXDrawer`, `AXGroup`, `AXLayoutArea`, `AXLayoutItem`, `AXList`, `AXMenu`, `AXOutline`, `AXPopover`, `AXRadioGroup`, `AXRow`, `AXScrollArea`, `AXSheet`, `AXSplitGroup`, `AXTabGroup`, `AXTable` |
+| `container` | `AXBrowser`, `AXCell`, `AXColumn`, `AXDrawer`, `AXGrid`, `AXGroup`, `AXLayoutArea`, `AXLayoutItem`, `AXList`, `AXMenu`, `AXOutline`, `AXPopover`, `AXRadioGroup`, `AXRow`, `AXScrollArea`, `AXSheet`, `AXSplitGroup`, `AXTabGroup`, `AXTable` |
 | `field` | `AXComboBox`, `AXTextArea`, `AXTextField` |
 | `heading` | `AXHeading` |
 | `image` | `AXImage` |
 | `link` | `AXLink` |
-| `picker` | `AXColorWell`, `AXPopUpButton` |
-| `progress` | `AXBusyIndicator`, `AXLevelIndicator`, `AXProgressIndicator` |
+| `picker` | `AXColorWell`, `AXDateTimeArea`, `AXPopUpButton` |
+| `progress` | `AXBusyIndicator`, `AXLevelIndicator`, `AXProgressIndicator`, `AXRelevanceIndicator` |
+| `scroll-bar` | `AXScrollBar` |
 | `secure-field` | the subrole `AXSecureTextField` |
+| `separator` | `AXSplitter` |
 | `slider` | `AXSlider` |
+| `stepper` | `AXIncrementor` |
 | `text` | `AXStaticText` |
-| `toggle` | `AXCheckBox`, `AXDisclosureTriangle`, `AXRadioButton` |
+| `thumb` | `AXValueIndicator` |
+| `toggle` | `AXCheckBox`, `AXDisclosureTriangle`, `AXRadioButton`, and the subrole `AXSwitch` |
 | `web` | `AXWebArea` |
 
 A sheet, a drawer, a popover and an open menu, the `AXSheet`, `AXDrawer`, `AXPopover` and `AXMenu` of macOS, are not windows here. Each is among the elements of the window where macOS gives it inside the window, and lies over the window: what is under it does not answer, and the frames of what it is inside, the window's among them, do not bound it.
@@ -92,6 +101,28 @@ The one that answers at the point is the last of them. `describe-ui` refuses no 
 **Note.** This is worked out from the tree, so it is the same for a window that is covered or minimized. Beside what is said to lie over a window, an element drawn over another without being inside it can answer in the other's place, or the other in its place.
 
 **Note.** macOS draws what lies over a window in a window of its own, which is why it can reach out of the window it is given in. On macOS 27.2.1 the menu of an element, opened in a window that was behind, was given inside that element and hung out of its frame. The frame of the menu itself was empty and thousands of points away, while those of its items were where they were drawn.
+
+### The state of an element
+
+| field | attribute macOS gives |
+|---|---|
+| `selected` | `AXSelected` |
+| `expanded` | `AXExpanded`, or `AXDisclosing` where the element has no `AXExpanded` |
+| `placeholder` | `AXPlaceholderValue` |
+| `help` | `AXHelp` |
+| `mark` | `AXMenuItemMarkChar` |
+
+An answer counts only for an attribute that the element lists among those it has.
+
+A row, an `AXRow`, that says it is not disclosing is `false` in `expanded` where macOS says that its `AXDisclosing` can be set, and none where it cannot.
+
+**Note.** On macOS 27.2.1 an item of a menu, and a separator between two, answered 0 for each of these flags, and its list held none of them. Asked without the list, each item would be one that is not selected.
+
+**Note.** A row that opens nothing says it is not disclosing as a closed one does. In an outline of AppKit on macOS 27.2.1, asked from inside its own process, `AXDisclosing` could be set in the rows that opened something, open or closed, and in no other. Not measured: the same asked from another process, and of a list of SwiftUI.
+
+**Note.** On macOS 27.2.1 a tab and a radio button of AppKit and of SwiftUI had no `AXSelected`, and said which of them was chosen by their `value`, `1` or `0`. A tab of a web page said both. A row of a list said `selected` in AppKit and SwiftUI, and every element of a web page did, one that nobody can select being `false`.
+
+**Note.** `help` is the only way to what shows while the pointer rests over an element, since no operation rests it there.
 
 ### A window that is shown
 
@@ -152,7 +183,7 @@ An item of a menu is named by the titles that lead to it, from the menu in the m
 
 | command | what it does |
 |---|---|
-| `list-menu --udid <udid> --bundle-id <id> [--json]` | prints each item of the application's menus that opens no other menu, in the order the menus give them. A separator is left out, and so is an item with no title, with what it opens. In JSON, an object of `path`, the array of its titles, and `enabled` |
+| `list-menu --udid <udid> --bundle-id <id> [--json]` | prints each item of the application's menus that opens no other menu, in the order the menus give them. A separator is left out, and so is an item with no title, with what it opens. In JSON, an object of `path`, the array of its titles, `enabled`, and `mark`, the one [the element](#the-state-of-an-element) has, left out where it is none |
 | `choose-menu --udid <udid> --bundle-id <id> <title>...` | chooses the item the titles lead to |
 
 Titles are compared exactly, and where one menu has a title twice it is the first. An empty bundle id, and `choose-menu` with no title, are `argument_refused`. `choose-menu` is `device_refused`, choosing nothing, where the application is not running, where no item is at the titles, where the item opens another menu, or where it is not enabled. It is `device_refused` as well where the application answers that it did not choose the item or does not answer. `list-menu` is `device_refused` where the application is not running.
@@ -187,6 +218,8 @@ What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DI
 - **A picture of a window while the Mac is locked.** macOS gave one, of the window as it was then. Whoever locks a Mac takes what is on it to be out of sight.
 - **A picture of a window that accessibility does not give.** One might be had by the number alone, as of a window on another Space. Then a window could be pictured where it cannot be read, and what a caller saw in the picture it could neither find nor touch.
 - **Menus as elements of a window.** They are in none, and an application with no window has them too.
+- **`expanded` as `false` for every row that says it is not disclosing.** A caller that looks for what it can open would be given every row there is.
+- **`expanded` from the elements inside.** A closed section and an empty one hold the same.
 
 ## Notes
 

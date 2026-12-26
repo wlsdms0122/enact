@@ -53,7 +53,7 @@ Of a gesture:
 - `names` are what the device recognized it as, such as `tap`, `long press` and `swipe up`;
 - `time` is when it began, in seconds since 1970, and `duration` how long it lasted, in seconds;
 - `point` is where it began, an object of `x` and `y`;
-- `element` is what accessibility answered there, the innermost element, and `application` the application's tree as it was then, each as [`describe-ui`](../DIGIT-3/SPEC.md#commands) writes an element.
+- `element` is what accessibility answered there, the innermost element, and `application` the application's tree as it was then, each as [`describe-ui`](../DIGIT-20/SPEC.md#commands) writes an element, without an `expanded`, a `help` or an action, which the device does not tell here.
 
 A touch that moved is told by the direction in its name. Where it ended is not told.
 

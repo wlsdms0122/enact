@@ -91,7 +91,7 @@ What a Mac [supports](#what-a-mac-supports), and so what `capabilities` prints, 
 
 ## Interactions
 
-What a read of the screen answers is [DIGIT-3](../DIGIT-3/SPEC.md).
+What a read of the screen answers is [DIGIT-20](../DIGIT-20/SPEC.md).
 
 ## Alternatives considered
 
