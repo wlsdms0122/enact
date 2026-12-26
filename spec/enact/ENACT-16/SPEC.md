@@ -65,8 +65,8 @@ A verb is refused before a run by the operation it asks for, where the device do
 
 | form | verbs |
 |---|---|
-| of a screen, which a Mac does not support | `look`, `element_at`, `screenshot`, `press_key`, and what is made of them, `wait_for`, `scroll_to`, `paste_text` and `clear_text` |
-| of a window, which a simulator does not support | `look_at`, `element_in`, `screenshot_of`, `press_key_in`, and what is made of them, `wait_for_in` and `scroll_to_in` |
+| of a screen, which a Mac does not support | `look`, `element_at`, `screenshot`, `record`, `press_key`, and what is made of them, `wait_for`, `scroll_to`, `paste_text` and `clear_text` |
+| of a window, which a simulator does not support | `look_at`, `element_in`, `screenshot_of`, [`record_of`](../ENACT-19/SPEC.md), `press_key_in`, and what is made of them, `wait_for_in` and `scroll_to_in` |
 
 The verbs of what a Mac and a simulator both do in one form, `launch_app`, `activate_app`, `terminate_app`, `app_state`, `open_url`, `set_pasteboard` and `read_pasteboard`, are for both.
 

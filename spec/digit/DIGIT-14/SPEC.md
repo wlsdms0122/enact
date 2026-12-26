@@ -50,6 +50,7 @@ A device in JSON is an object of these.
 | of | operations |
 |---|---|
 | windows and menus ([DIGIT-15](../DIGIT-15/SPEC.md)) | `list-windows`, `describe-ui`, `describe-screen`, `screenshot`, `list-menu`, `choose-menu` |
+| the video of a window ([DIGIT-21](../DIGIT-21/SPEC.md)) | `record-video`, `stream-video` |
 | the pointer ([DIGIT-16](../DIGIT-16/SPEC.md)) | `click`, `drag-pointer`, `scroll` |
 | keys, text and accessibility ([DIGIT-17](../DIGIT-17/SPEC.md)) | `press-key`, `insert-text`, `perform-action` |
 | [applications](../DIGIT-6/SPEC.md#applications) | `launch-app`, `activate-app`, `terminate-app`, `app-state`, `list-apps`, `open-url` |
@@ -78,7 +79,7 @@ Of the operations [above](#what-a-mac-supports) these need one, and the others n
 | permission | operations that need it |
 |---|---|
 | Accessibility | `list-windows`, `describe-ui`, `describe-screen`, `list-menu`, `choose-menu`, `click`, `drag-pointer`, `scroll`, `press-key`, `insert-text`, `perform-action` |
-| Accessibility and Screen Recording | `screenshot` |
+| Accessibility and Screen Recording | `screenshot`, `record-video`, `stream-video` |
 
 An operation is `device_refused`, and nothing is done, where `enact` does not have a permission it needs at the time it is asked for. Its detail names each permission that is missing. Digit does not have macOS ask the person for one.
 

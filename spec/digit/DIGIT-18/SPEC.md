@@ -68,7 +68,7 @@ Sessions, commands, recordings and streams run beside each other on one device. 
 
 ## Interactions
 
-Each command is given in the spec of what it does, [DIGIT-4](../DIGIT-4/SPEC.md) to [DIGIT-6](../DIGIT-6/SPEC.md), [DIGIT-9](../DIGIT-9/SPEC.md) to [DIGIT-12](../DIGIT-12/SPEC.md), [DIGIT-14](../DIGIT-14/SPEC.md) to [DIGIT-17](../DIGIT-17/SPEC.md), [DIGIT-19](../DIGIT-19/SPEC.md) and [DIGIT-20](../DIGIT-20/SPEC.md).
+Each command is given in the spec of what it does, [DIGIT-4](../DIGIT-4/SPEC.md) to [DIGIT-6](../DIGIT-6/SPEC.md), [DIGIT-9](../DIGIT-9/SPEC.md) to [DIGIT-12](../DIGIT-12/SPEC.md), [DIGIT-14](../DIGIT-14/SPEC.md) to [DIGIT-17](../DIGIT-17/SPEC.md), [DIGIT-19](../DIGIT-19/SPEC.md) to [DIGIT-21](../DIGIT-21/SPEC.md).
 
 ## Alternatives considered
 
