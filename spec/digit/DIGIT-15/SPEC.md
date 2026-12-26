@@ -118,7 +118,7 @@ A row, an `AXRow`, that says it is not disclosing is `false` in `expanded` where
 
 **Note.** On macOS 27.2.1 an item of a menu, and a separator between two, answered 0 for each of these flags, and its list held none of them. Asked without the list, each item would be one that is not selected.
 
-**Note.** A row that opens nothing says it is not disclosing as a closed one does. In an outline of AppKit on macOS 27.2.1, asked from inside its own process, `AXDisclosing` could be set in the rows that opened something, open or closed, and in no other. Not measured: the same asked from another process, and of a list of SwiftUI.
+**Note.** A row that opens nothing says it is not disclosing as a closed one does. In an outline of AppKit and in a list of SwiftUI on macOS 27.2.1, `AXDisclosing` could be set in a closed row that opened something, and not in a row that opened nothing.
 
 **Note.** On macOS 27.2.1 a tab and a radio button of AppKit and of SwiftUI had no `AXSelected`, and said which of them was chosen by their `value`, `1` or `0`. A tab of a web page said both. A row of a list said `selected` in AppKit and SwiftUI, and every element of a web page did, one that nobody can select being `false`.
 
@@ -157,7 +157,7 @@ Each of the five is `argument_refused`, and sends nothing, while another of the 
 
 Where another window of the application in front is its key window, the person's keys go to that one, and to tell the application otherwise would take them away. The five are then `device_refused`, and nothing is sent.
 
-Input is sent only while the person's keys go where they went when the operation started: to the window, to its application with no key window, or to another application. Once they go anywhere else, what is down is let go of, nothing more is sent, and the operation is `device_refused`. That the window became key by the first of the four is no such change, and that the Mac was locked is one. It is looked at before each thing that is sent, but for what only lets go of something that is down, and again and again while the input waits, as it does through a rest of a drag. Where any of the third was sent before a failure, the detail says that part of the input was.
+Input is sent only while the person's keys go where they went when the operation started: to the window, to its application with no key window, or to another application. Once they go anywhere else, what is down is let go of, nothing more is sent, and the operation is `device_refused`. That the window became key by the first of the four is no such change, and that the Mac was locked is one. It is looked at before each thing that is sent, but for what only lets go of something that is down, and while the input waits, as it does through a rest of a drag, no more than a tenth of a second after the look before it, beside what a look itself takes. Where any of the third was sent before a failure, the detail says that part of the input was.
 
 The fourth takes back what the first did, and is sent however the input ended, on a Mac that was locked meanwhile as well. It is not sent once the person's keys have come to the application from another, or to another of its windows: which window is key is then the person's doing.
 

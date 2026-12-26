@@ -11,7 +11,9 @@ A read of the screen gives its size and the tree of the elements on it, as acces
 
 What to do to a device next is chosen by what its screen shows, and a picture of it says that only to a person.
 
-Much of what a screen shows is the state its elements are in: which tab is chosen, whether a section is open, what an empty field asks for. A caller that is not told has to press and see what changes, or guess from a picture. A guess of Digit's own would be worse, since the caller could not tell it from what the device said.
+Much of what a screen shows is the state its elements are in: which tab is chosen, whether a section is open, what an empty field asks for. A caller that is not told has to press and see what changes, or guess from a picture. Which items of a menu are marked, and the text that shows while a pointer rests over an element, cannot be had without a pointer that rests there or a menu that is opened. A guess of Digit's own would be worse, since the caller could not tell it from what the device said.
+
+What an element is decides what to do to it. A scroll bar, the line that divides two parts, a stepper and the thumb of a slider are each used in another way, and as `unknown` they could not be told from one another.
 
 ## Rules
 
@@ -39,9 +41,11 @@ The status bar of the system is left out of the tree.
 
 ### The role of an element
 
+Which elements are of a role is given for [a simulator](#the-role-of-an-element-on-a-simulator) and for [a window of a Mac](../DIGIT-15/SPEC.md#reading-a-window). The two do not name the same elements alike everywhere: a pop-up button and a radio button are a `button` on a simulator, and a `picker` and a `toggle` in a window.
+
 | `role` | the element |
 |---|---|
-| `alert` | an alert |
+| `alert` | an alert, and on a simulator a sheet or a popover |
 | `bar` | a bar of controls, as a tab bar, a navigation bar or a toolbar |
 | `button` | a button, an item of a menu among them |
 | `container` | what groups others, as a list, a row, a scroll view or a group |
@@ -51,17 +55,65 @@ The status bar of the system is left out of the tree.
 | `key` | a key of a software keyboard |
 | `link` | a link |
 | `map` | a map |
-| `picker` | chooses one of several values, as a pop-up button, a wheel or a date picker |
+| `picker` | chooses one of several values, as a wheel or a date picker |
 | `progress` | shows how far something is, or that it goes on |
 | `scroll-bar` | shows which part of its content a scroll view shows, and moves it |
-| `separator` | the line between two parts, whether it can be moved or not |
+| `separator` | the line between two parts of a window or a view, whether it can be moved or not. The line between two items of a menu is a `button`, as they are |
 | `slider` | sets a value along a rail |
 | `stepper` | sets a value one step up or down at a time |
 | `text` | shows text |
 | `thumb` | the part of a slider or a scroll bar that stands for its value |
-| `toggle` | is on or off, or chosen among others or not |
+| `toggle` | is on or off |
 | `web` | the page of a web view |
 | `unknown` | any other |
+
+### The role of an element on a simulator
+
+The role is by the first row that holds one of the traits accessibility gives the element.
+
+| trait | `role` |
+|---|---|
+| `SecureTextField` | `secure-field` |
+| `TextEntry`, `SearchField`, `TextArea`, `IsEditing` | `field` |
+| `KeyboardKey`, `DeleteKey` | `key` |
+| `Link`, `Visited` | `link` |
+| `Toggle` | `toggle` |
+| `Adjustable` | `slider` |
+| `PickerElement` | `picker` |
+| `Button`, `PopupButton`, `RadioButton`, `TabButton`, `BackButton`, `MenuItem`, `LaunchIcon`, `FolderIcon` | `button` |
+| `Alert` | `alert` |
+| `TabBar`, `StatusBarElement` | `bar` |
+| `Map` | `map` |
+| `WebContent` | `web` |
+| `Image` | `image` |
+| `Header`, `Footer` | `heading` |
+| `StaticText` | `text` |
+
+Where no row holds, it is by the type accessibility gives, and a type in no row is `unknown`.
+
+| type | `role` |
+|---|---|
+| `StaticText`, `Text`, `GenericElement` | `text` |
+| `Heading` | `heading` |
+| `Image` | `image` |
+| `Slider` | `slider` |
+| `TextField` | `field` |
+| `SecureTextField` | `secure-field` |
+| `Button` | `button` |
+| `Link` | `link` |
+| `Switch`, `Toggle` | `toggle` |
+| `ProgressIndicator`, `ActivityIndicator` | `progress` |
+| `Alert`, `Sheet`, `Dialog`, `Popover` | `alert` |
+| `NavigationBar`, `TabBar`, `Toolbar`, `StatusBar` | `bar` |
+| `ScrollBar` | `scroll-bar` |
+| `Splitter` | `separator` |
+| `Stepper`, `Incrementor` | `stepper` |
+| `ValueIndicator` | `thumb` |
+| `Map` | `map` |
+| `WebView` | `web` |
+| `Key`, `Keyboard` | `key` |
+| `Picker`, `PickerWheel`, `DatePicker` | `picker` |
+| `Application`, `Group`, `Window`, `Other`, `ScrollView`, `ScrollArea`, `Table`, `CollectionView`, `Cell`, `TableRow`, `Outline`, `SplitGroup`, `LayoutArea`, `LayoutItem`, `TabGroup`, `Grid`, `SegmentedControl` | `container` |
 
 ### The state of an element on a simulator
 
