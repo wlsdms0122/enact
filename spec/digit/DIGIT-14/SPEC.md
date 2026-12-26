@@ -54,7 +54,7 @@ A device in JSON is an object of these.
 | [applications](../DIGIT-6/SPEC.md#applications) | `launch-app`, `activate-app`, `terminate-app`, `app-state`, `list-apps`, `open-url` |
 | [the pasteboard](../DIGIT-5/SPEC.md#the-pasteboard) | `set-pasteboard`, `read-pasteboard` |
 
-A Mac supports no other operation. A simulator supports none of `list-windows`, `list-menu`, `choose-menu`, `click`, `drag-pointer`, `scroll`, `insert-text` and `perform-action`. An operation a device does not support is `device_refused`.
+The spec that gives an operation says which devices support it. One whose spec names no device, and that is not in this table, is a simulator's alone, and one in the table is a simulator's as well unless its spec says that it is a Mac's alone. An operation a device does not support is `device_refused`.
 
 ### Holding a device
 
@@ -72,12 +72,12 @@ No operation of Digit holds the device or asks whether it is held. Who may act o
 
 macOS lets a program reach other applications only where the person at the Mac has permitted it. The permissions Digit's operations need are those of the `enact` executable. They are not those of the program that started it, as a terminal: that program needs none, and one it has is not `enact`'s.
 
+Of the operations [above](#what-a-mac-supports) these need one, and the others none. What another operation needs is given by the spec that gives it.
+
 | permission | operations that need it |
 |---|---|
 | Accessibility | `list-windows`, `describe-ui`, `describe-screen`, `list-menu`, `choose-menu`, `click`, `drag-pointer`, `scroll`, `press-key`, `insert-text`, `perform-action` |
 | Accessibility and Screen Recording | `screenshot` |
-
-The other operations of a Mac need none.
 
 An operation is `device_refused`, and nothing is done, where `enact` does not have a permission it needs at the time it is asked for. Its detail names each permission that is missing. Digit does not have macOS ask the person for one.
 

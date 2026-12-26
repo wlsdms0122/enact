@@ -31,7 +31,7 @@ What a key types is by the input source the Mac is set to, which no operation ch
 
 ### Inserting text
 
-`insert-text --udid <udid> --window <number> <text>` enters text into whatever has the keyboard in the window.
+`insert-text --udid <udid> --window <number> <text>` enters text into whatever has the keyboard in the window. It is a Mac's alone.
 
 - Each character is entered as it is written, in the order of the text. No key is named, so the input source has no part in it.
 - A line break, which is a line feed, a carriage return, or a carriage return and the line feed right after it, is a press of `return`, and a tab a press of `tab`.
@@ -40,7 +40,7 @@ What a key types is by the input source the Mac is set to, which no operation ch
 
 ### Accessibility actions
 
-`perform-action --udid <udid> --window <number> --point <x,y> <action>` has an element do an accessibility action. The element is the last, in reading order, of [the elements at the point](../DIGIT-15/SPEC.md#reading-a-window) that offer it.
+`perform-action --udid <udid> --window <number> --point <x,y> <action>` has an element do an accessibility action. It is a Mac's alone. The element is the last, in reading order, of [the elements at the point](../DIGIT-15/SPEC.md#reading-a-window) that offer it.
 
 An element's `actions` on a Mac are the ones macOS has for it, by these words and in this order, and then the application's own, each by the name the application gives it, with no two alike.
 

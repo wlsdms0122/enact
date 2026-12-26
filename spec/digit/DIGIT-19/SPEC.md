@@ -32,7 +32,7 @@ A file that is there is written over. `stream-video` and `record-input` leave it
 
 ### One video at a time
 
-A device records one video at a time, whichever program records it. A log is kept beside a video and beside other logs, and a stream beside all of them.
+A simulator records one video at a time, whichever program records it. A log is kept beside a video and beside other logs, and a stream beside all of them.
 
 Whoever records a video holds `<udid>.video.lock` in [the lock folder](../DIGIT-14/SPEC.md#holding-a-device) while it does, and keeps the file `<udid>.video.open` beside it until the video is known to be closed, which it is once its stream has stopped, whether or not its file could be finished. Where that file is left, the next video is refused, with where the file is, until it is removed.
 

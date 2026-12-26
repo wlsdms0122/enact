@@ -18,7 +18,9 @@ The gestures of [DIGIT-4](../DIGIT-4/SPEC.md) are a finger's. A finger has no se
 |---|---|---|
 | `click --udid <udid> --window <number> --point <x,y> [--button <button>] [--count <count>] [--modifier <modifier>]...` | presses a button and lets it go at the point, `count` times in a row, as one click, a double click or a triple click | `left`, 1 |
 | `drag-pointer --udid <udid> --window <number> --from <x,y> --step <step> [--step <step>]... [--button <button>] [--modifier <modifier>]...` | presses a button at `from`, takes each step in the order given with the button held, and lets it go right after the last, at the point the pointer is then at | `left` |
-| `scroll --udid <udid> --window <number> --point <x,y> --by <dx,dy>` | turns the wheel over the point | |
+| `scroll --udid <udid> --window <number> --point <x,y> --by <dx,dy> [--modifier <modifier>]...` | turns the wheel over the point | |
+
+The three are a Mac's alone.
 
 - A button is `left`, `right` or `middle`. A count is 1, 2 or 3.
 - A modifier is [one of the four](../DIGIT-5/SPEC.md#naming-a-key), held from before the first press until after the last release.
