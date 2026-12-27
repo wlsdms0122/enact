@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The input report of a keyboard: the keys that are down, as a bit for each usage of
-// the keyboard page.
+/// The input report of a keyboard: the keys that are down, as a bit for each usage of
+/// the keyboard page.
 struct KeyboardReport: Equatable {
     // MARK: - Property
     private static let id: UInt8 = 1

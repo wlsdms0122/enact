@@ -9,8 +9,8 @@ import EnactWarp
 import Foundation
 import Warp
 
-// The procedure a run of a scenario starts from, its public `main`: the
-// statements a stop is an address of, and the inputs it takes.
+/// The procedure a run of a scenario starts from, its public `main`: the
+/// statements a stop is an address of, and the inputs it takes.
 public struct ScenarioEntry: Sendable {
     // MARK: - Property
     let scenario: String
@@ -18,15 +18,15 @@ public struct ScenarioEntry: Sendable {
     let statements: StatementTree
     let parameters: [Parameter]
     
-    // The declared types that are text, which an input's text is read as.
+    /// The declared types that are text, which an input's text is read as.
     let texts: Set<Warp.Name>
     
-    // The declared enums, with their cases that carry nothing, which an
-    // input's text names one of.
+    /// The declared enums, with their cases that carry nothing, which an
+    /// input's text names one of.
     let cases: [Warp.Name: Set<String>]
     
     // MARK: - Initializer
-    // None where the scenario declares no public `main`.
+    /// None where the scenario declares no public `main`.
     init?(of root: ScenarioDocument, named scenario: String, among documents: [ScenarioDocument], vocabulary: EnactVocabulary) {
         guard let entry = root.entry, let procedure = root.module.procedures[entry] else { return nil }
         
@@ -55,8 +55,8 @@ public struct ScenarioEntry: Sendable {
     }
     
     // MARK: - Public
-    // The entry's arguments, each input's text read as the type its parameter
-    // declares.
+    /// The entry's arguments, each input's text read as the type its parameter
+    /// declares.
     func arguments(from inputs: [String: String]) throws -> [Warp.Name: Warp.Value] {
         if let unknown = inputs.keys.sorted().first(where: { given in !parameters.contains { parameter in parameter.name.spelling == given } }) {
             throw InputRefused(

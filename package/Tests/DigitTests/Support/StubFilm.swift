@@ -6,10 +6,10 @@
 //
 
 import CoreVideo
-import Foundation
 @testable import Digit
+import Foundation
 
-// A film of what a test puts in it.
+/// A film of what a test puts in it.
 final class StubFilm: WindowFilm, @unchecked Sendable {
     // MARK: - Property
     var size: VideoSize { lock.withLock { fitted } }

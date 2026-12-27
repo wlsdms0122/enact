@@ -11,13 +11,13 @@ import Warp
 import WarpSyntax
 import WarpYAML
 
-// Reads the scenario a run starts from and every scenario it reaches out of a
-// store. A scenario is found under the name its text declares, whatever its
-// file is called, and uses another as the module of that name, `uses: [Login]`,
-// to call it, `Login.main`, or to name its types. What it reaches is what it
-// uses, and what those use: no other text of the store is read against it, and
-// each of these is refused in its own text where it does not read. A name two
-// texts declare is refused where it is run or a text uses it.
+/// Reads the scenario a run starts from and every scenario it reaches out of a
+/// store. A scenario is found under the name its text declares, whatever its
+/// file is called, and uses another as the module of that name, `uses: [Login]`,
+/// to call it, `Login.main`, or to name its types. What it reaches is what it
+/// uses, and what those use: no other text of the store is read against it, and
+/// each of these is refused in its own text where it does not read. A name two
+/// texts declare is refused where it is run or a text uses it.
 struct ScenarioLoader: Sendable {
     // MARK: - Property
     let vocabulary: EnactVocabulary
@@ -30,7 +30,7 @@ struct ScenarioLoader: Sendable {
     }
     
     // MARK: - Public
-    // The scenario a run starts from, and those it reaches.
+    /// The scenario a run starts from, and those it reaches.
     func load(_ root: ScenarioRoot) throws -> (root: ScenarioDocument, used: [ScenarioDocument]) {
         let sources = try sources(beside: root)
         let source = try source(of: root, among: sources)
@@ -51,9 +51,9 @@ struct ScenarioLoader: Sendable {
         )
     }
     
-    // The scenario of these names a call reaches: the one the called
-    // procedure's name starts with, and nil for a short name, which no
-    // scenario is called by.
+    /// The scenario of these names a call reaches: the one the called
+    /// procedure's name starts with, and nil for a short name, which no
+    /// scenario is called by.
     func scenario(calledAs called: String, among names: Set<String>) -> String? {
         guard let dot = called.firstIndex(of: ".") else { return nil }
         
@@ -63,8 +63,8 @@ struct ScenarioLoader: Sendable {
     }
     
     // MARK: - Private
-    // Every text a name is looked for in: the store's, and one handed as the
-    // root. A file the store finds as well is the one handed.
+    /// Every text a name is looked for in: the store's, and one handed as the
+    /// root. A file the store finds as well is the one handed.
     private func sources(beside root: ScenarioRoot) throws -> [ScenarioSource] {
         let stored = try store.sources()
         
@@ -97,8 +97,8 @@ struct ScenarioLoader: Sendable {
         return found.first
     }
     
-    // The texts the root uses and those they use. A used name no text
-    // declares is left for the front end to refuse where it is written.
+    /// The texts the root uses and those they use. A used name no text
+    /// declares is left for the front end to refuse where it is written.
     private func used(by root: ScenarioSource, among sources: [ScenarioSource]) throws -> [ScenarioSource] {
         var reached = [root]
         var position = 0
@@ -120,8 +120,8 @@ struct ScenarioLoader: Sendable {
         return Array(reached.dropFirst())
     }
     
-    // Why each file that gives no text, and each text that is no YAML, does
-    // not read. What such a file declares is not known.
+    /// Why each file that gives no text, and each text that is no YAML, does
+    /// not read. What such a file declares is not known.
     private func unread(among sources: [ScenarioSource]) throws -> [ScenarioRefused] {
         let frontend = try vocabulary.frontend()
         
@@ -138,9 +138,9 @@ struct ScenarioLoader: Sendable {
         }
     }
     
-    // The front end these texts are read with, each a module the others may
-    // use under the name it declares. A text that declares no name, or one
-    // that is no identifier, is no module.
+    /// The front end these texts are read with, each a module the others may
+    /// use under the name it declares. A text that declares no name, or one
+    /// that is no identifier, is no module.
     private func frontend(over read: [ScenarioSource], among sources: [ScenarioSource]) throws -> YAMLFrontend {
         let modules = read.compactMap { source -> (module: String, source: ScenarioSource)? in
             guard let module = source.name, (try? WarpYAML.Name(module))?.isIdentifier == true else { return nil }
@@ -155,9 +155,9 @@ struct ScenarioLoader: Sendable {
         }
     }
     
-    // A scenario's text spent and loaded, refused at the line and column of
-    // its file where the front end or the load refuses it, and as a file where
-    // it gives no text.
+    /// A scenario's text spent and loaded, refused at the line and column of
+    /// its file where the front end or the load refuses it, and as a file where
+    /// it gives no text.
     private func document(
         of source: ScenarioSource,
         by frontend: YAMLFrontend,
@@ -183,8 +183,8 @@ struct ScenarioLoader: Sendable {
         }
     }
     
-    // What the front end refused of the texts read, with what the search knows
-    // of the names they write.
+    /// What the front end refused of the texts read, with what the search knows
+    /// of the names they write.
     private func refused(
         _ refused: TextRefused,
         in read: [ScenarioSource],

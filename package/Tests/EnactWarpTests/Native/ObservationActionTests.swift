@@ -5,10 +5,10 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import EnactWarp
 
 @Suite("screenshot saves what the screen shows in the out dir")
 struct ObservationActionTests {
@@ -77,5 +77,6 @@ struct ObservationActionTests {
         #expect(try #require(refusal).kind == .argumentRefused)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

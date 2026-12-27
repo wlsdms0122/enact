@@ -7,19 +7,19 @@
 
 import Foundation
 
-// Hands what a stream gives to whoever takes it, in order and on a queue of its own, so the
-// one that gives waits for nobody.
-final class Outlet: @unchecked Sendable {
+/// Hands what a recording gives to whoever takes it, in order and on a queue of its own, so the
+/// one that gives waits for nobody.
+final class Outlet<Given: Sendable>: @unchecked Sendable {
     // MARK: - Property
-    // How much may wait to be taken, in times it was given.
-    private static let room = 30
-    // How long what still waits is given for once the stream has ended.
-    private static let patience = 2.0
+    /// How much may wait to be taken, in times it was given.
+    private static var room: Int { 30 }
+    /// How long what still waits is given for once the recording has ended.
+    private static var patience: Double { 2 }
     
     var hasRoom: Bool { condition.withLock { waiting < Self.room } }
     
-    private let sink: @Sendable (Data) -> Void
-    private let queue = DispatchQueue(label: "digit.video.outlet")
+    private let sink: @Sendable (Given) -> Void
+    private let queue = DispatchQueue(label: "digit.outlet")
     private let condition = NSCondition()
     
     private var waiting = 0
@@ -27,19 +27,19 @@ final class Outlet: @unchecked Sendable {
     private var isAbandoned = false
     
     // MARK: - Initializer
-    // `sink` may block.
-    init(to sink: @escaping @Sendable (Data) -> Void) {
+    /// `sink` may block.
+    init(to sink: @escaping @Sendable (Given) -> Void) {
         self.sink = sink
     }
     
     // MARK: - Public
-    func give(_ data: Data) {
+    func give(_ given: Given) {
         condition.withLock { waiting += 1 }
         
         queue.async { [self] in
             guard !condition.withLock({ isAbandoned }) else { return }
             
-            sink(data)
+            sink(given)
             
             condition.withLock {
                 waiting -= 1
@@ -48,17 +48,17 @@ final class Outlet: @unchecked Sendable {
         }
     }
     
-    // Blocks while there is no room, until `end`. It is for one that has no other way to be
-    // told to give less.
-    func giveInTurn(_ data: Data) {
+    /// Blocks while there is no room, until `end`. It is for one that has no other way to be
+    /// told to give less.
+    func giveInTurn(_ given: Given) {
         condition.withLock {
             while waiting >= Self.room, !isEnding { condition.wait() }
         }
         
-        give(data)
+        give(given)
     }
     
-    // Lets go of whoever waits for room.
+    /// Lets go of whoever waits for room.
     func end() {
         condition.withLock {
             isEnding = true
@@ -66,8 +66,8 @@ final class Outlet: @unchecked Sendable {
         }
     }
     
-    // Waits for what was given to be taken, for so long. Once this returns `sink` is not called
-    // again, and where this throws a call of it may still be blocked.
+    /// Waits for what was given to be taken, for so long. Once this returns `sink` is not called
+    /// again, and where this throws a call of it may still be blocked.
     func close() async throws {
         end()
         
@@ -77,7 +77,7 @@ final class Outlet: @unchecked Sendable {
         )
         
         guard isTaken else {
-            throw DigitError.recordingFailed(reason: "whoever reads the stream did not take all of it")
+            throw DigitError.recordingFailed(reason: "whoever reads the recording did not take all of it")
         }
     }
     

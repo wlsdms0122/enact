@@ -9,8 +9,8 @@ import Foundation
 
 public struct Screen: Sendable, Codable, Equatable {
     // MARK: - Property
-    // How near an edge a finger that is to move goes down to come from beyond it.
-    // It takes in the bar the system draws at the bottom edge.
+    /// How near an edge a finger that is to move goes down to come from beyond it.
+    /// It takes in the bar the system draws at the bottom edge.
     public static let edgeReach: Double = 20
     
     public let width: Double
@@ -26,8 +26,8 @@ public struct Screen: Sendable, Codable, Equatable {
     }
     
     // MARK: - Public
-    // Whether a point lands on the screen. One as far as its width or its height is
-    // past it.
+    /// Whether a point lands on the screen. One as far as its width or its height is
+    /// past it.
     public func contains(_ point: Point) -> Bool {
         point.x >= 0 && point.x < width && point.y >= 0 && point.y < height
     }
@@ -36,9 +36,9 @@ public struct Screen: Sendable, Codable, Equatable {
         guard contains(point) else { throw DigitError.offScreen(point, screen: self) }
     }
     
-    // The edge a finger that goes down at a point and is to move comes from, nil
-    // for one that goes down clear of them all. Of two edges it is the nearer, and
-    // the top or the bottom of two as near.
+    /// The edge a finger that goes down at a point and is to move comes from, nil
+    /// for one that goes down clear of them all. Of two edges it is the nearer, and
+    /// the top or the bottom of two as near.
     func edge(near point: Point) -> ScreenEdge? {
         let distances: [(edge: ScreenEdge, distance: Double)] = [
             (.top, point.y),

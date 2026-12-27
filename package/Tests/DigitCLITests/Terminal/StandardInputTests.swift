@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/16/26.
 //
 
+@testable import DigitCLI
 import Foundation
 import Testing
-@testable import DigitCLI
 
 @Suite("Standard input is read as UTF-8 and never repaired")
 struct StandardInputTests {
@@ -34,6 +34,7 @@ struct StandardInputTests {
     
     @Test("UTF-8 is read as it was sent", arguments: ["토스뱅크 송금", ""])
     func utf8IsReadAsSent(text: String) throws {
+        // Given
         // When / Then
         #expect(try sut.text(Data(text.utf8), as: "payload") == text)
     }
@@ -53,4 +54,7 @@ struct StandardInputTests {
         // Then
         #expect(lines == [Data([0x61]), Data(), Data([0xFF]), Data([0x62, 0x0D]), Data([0x63])])
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

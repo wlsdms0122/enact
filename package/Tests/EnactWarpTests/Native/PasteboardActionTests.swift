@@ -5,10 +5,10 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import EnactWarp
 
 @Suite("set_pasteboard puts text on the pasteboard, and read_pasteboard reads it")
 struct PasteboardActionTests {
@@ -40,5 +40,6 @@ struct PasteboardActionTests {
         #expect(sut.backend.performed.map(String.init(describing:)) == ["ReadPasteboardOperator()"])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

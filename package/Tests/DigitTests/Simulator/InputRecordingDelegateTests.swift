@@ -5,14 +5,14 @@
 //  Created by JSilver on 11/13/26.
 //
 
+@testable import Digit
 import Foundation
 import Synchronization
 import Testing
-@testable import Digit
 
 @Suite("What the recording session tells is input in the words Digit's input operations take")
 struct InputRecordingDelegateTests {
-    // The properties of the session's key events the reading takes.
+    /// The properties of the session's key events the reading takes.
     private final class Keys: NSObject {
         // MARK: - Property
         @objc let characters: String
@@ -27,7 +27,7 @@ struct InputRecordingDelegateTests {
         }
     }
     
-    // The properties of the session's events the reading takes.
+    /// The properties of the session's events the reading takes.
     private final class Event: NSObject {
         // MARK: - Property
         @objc let eventNames: [String]
@@ -187,4 +187,7 @@ struct InputRecordingDelegateTests {
         #expect(gesture.names == ["tap"])
         #expect(gesture.point == Point(x: 1, y: 2))
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -59,8 +59,8 @@ struct MoveSliderAction: EnactAction {
     }
     
     // MARK: - Private
-    // Where the thumb stands, read off the value the screen gives a slider: a
-    // fraction or a percentage. Some languages write a space before the `%`.
+    /// Where the thumb stands, read off the value the screen gives a slider: a
+    /// fraction or a percentage. Some languages write a space before the `%`.
     private func position(of snapshot: Snapshot) throws -> Double {
         let text = (snapshot.value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let position = text.hasSuffix("%")

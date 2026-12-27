@@ -8,7 +8,7 @@
 import ApplicationServices
 import Foundation
 
-// What only some elements have, nil for one that does not.
+/// What only some elements have, nil for one that does not.
 struct AccessibilityState {
     // MARK: - Property
     static let attributes = [
@@ -23,9 +23,9 @@ struct AccessibilityState {
     let mark: AnyObject?
     
     // MARK: - Initializer
-    // An element can answer 0 for what it does not have, so an answer counts only where the
-    // attribute is among its own. Which are is another request to its application, made only
-    // for an element that answered any.
+    /// An element can answer 0 for what it does not have, so an answer counts only where the
+    /// attribute is among its own. Which are is another request to its application, made only
+    /// for an element that answered any.
     init(_ answers: [String: AnyObject], of role: String?, own: () -> [String], canSet: (String) -> Bool) {
         let names = answers.isEmpty ? [] : own()
         let held = answers.filter { name, _ in names.contains(name) }

@@ -5,11 +5,11 @@
 //  Created by JSilver on 11/1/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("The library's compositions say with verbs what a scenario would")
 struct CompositionTests {
@@ -77,16 +77,16 @@ struct CompositionTests {
             [Element(label: "Save", role: .button, frame: Element.Frame(x: x, y: 300, width: 80, height: 40))]
         }
         let sut = try DeviceStage(elements: save(at: 60), after: [10, 20, 30, 40, 50].map(save))
-
+        
         // When
         let result = try await sut.run(
             verbCall("wait_for", "{ where: \(labeled("Save")), debounce: 0.3 }", returns: "Enact.Snapshot")
         )
-
+        
         // Then
         #expect(try Snapshot(result).frame.x == 60)
     }
-
+    
     @Test("wait_for that never sees what it waits for is timed_out")
     func waitForTimesOut() async throws {
         // Given
@@ -281,8 +281,9 @@ struct CompositionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
-    // The list a scroll goes in, holding the elements given.
+    /// The list a scroll goes in, holding the elements given.
     private func list(_ elements: [Element]) -> Element {
         Element(role: .container, frame: Element.Frame(x: 0, y: 100, width: 400, height: 600), children: elements)
     }

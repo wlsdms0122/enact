@@ -9,9 +9,9 @@ import Digit
 import Foundation
 import Warp
 
-// Drags inside a snapshot so its content moves in direction, across the part
-// of it the screen shows, and lets go at rest: a list moves as far as the
-// stroke and stops, where a swipe flings it on.
+/// Drags inside a snapshot so its content moves in direction, across the part
+/// of it the screen shows, and lets go at rest: a list moves as far as the
+/// stroke and stops, where a swipe flings it on.
 struct DragOnAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case on

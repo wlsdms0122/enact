@@ -5,16 +5,16 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("The verbs of a Mac act in the window they are given, or the one a snapshot was read in", .serialized)
 struct WindowActionTests {
     // MARK: - Property
-    // What answers where `snapshotLiteral()` stands.
+    /// What answers where `snapshotLiteral()` stands.
     private static let save = Element(
         label: "Save",
         role: .button,
@@ -381,5 +381,6 @@ struct WindowActionTests {
         #expect(sut.environment.recordings.lost.map(\.reason).count == 1)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

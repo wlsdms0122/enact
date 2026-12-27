@@ -8,7 +8,7 @@
 import Foundation
 import Warp
 
-// What every verb that clicks takes.
+/// What every verb that clicks takes.
 enum ClickParameters: Int, ParameterSet {
     case on
     case at

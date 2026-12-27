@@ -8,8 +8,8 @@
 import Foundation
 import Warp
 
-// The task a run executes in, held so that a stop noticed inside the run
-// can cancel it.
+/// The task a run executes in, held so that a stop noticed inside the run
+/// can cancel it.
 final class RunningTask: @unchecked Sendable {
     // MARK: - Property
     private let lock = NSLock()
@@ -43,8 +43,8 @@ final class RunningTask: @unchecked Sendable {
         }
     }
     
-    // Cancels the task run made. Called from inside its body, the body is
-    // cancelled when this returns.
+    /// Cancels the task run made. Called from inside its body, the body is
+    /// cancelled when this returns.
     func cancel() {
         lock.withLock { task }?.cancel()
     }

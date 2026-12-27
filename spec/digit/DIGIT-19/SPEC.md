@@ -58,7 +58,7 @@ Of a gesture:
 
 A touch that moved is told by the direction in its name. Where it ended is not told.
 
-A recording that the device ends, as one that shuts down does, fails the command. So does one that a write fails in, and one to standard output that whoever reads it has left, which end then as a stream does. Only a simulator's input can be recorded.
+A recording that the device ends, as one that shuts down does, fails the command. So does one that a write fails in, and one to standard output that whoever reads it has left, which end then as a stream does. However one ends, what whoever reads it has not taken yet is given for 2 seconds, and where some of it is still not taken then, the command fails. Only a simulator's input can be recorded.
 
 ## Interactions
 

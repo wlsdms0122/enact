@@ -8,7 +8,7 @@
 import FBSimulatorControl
 
 extension SimulatorHIDError {
-    // Whether the device takes no input of this kind, so nothing of it was sent.
+    /// Whether the device takes no input of this kind, so nothing of it was sent.
     var isUnsupported: Bool {
         switch self {
         case .legacyInputSuppressed, .notImplementedOnDTUHIDTransport, .touchUnsupportedOnAppleTV:
@@ -19,7 +19,7 @@ extension SimulatorHIDError {
         }
     }
     
-    // Whether the connection input went through is gone, and with it what was down.
+    /// Whether the connection input went through is gone, and with it what was down.
     var isDisconnected: Bool {
         switch self {
         case .dtuhidConnectionInvalidated, .clientDisposed:

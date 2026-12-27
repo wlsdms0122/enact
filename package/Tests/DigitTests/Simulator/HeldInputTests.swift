@@ -5,11 +5,11 @@
 //  Created by JSilver on 12/23/26.
 //
 
+@testable import Digit
 import FBSimulatorControl
 import Foundation
-import Testing
 import os
-@testable import Digit
+import Testing
 
 @Suite("What is down is kept, and let go of")
 struct HeldInputTests {
@@ -25,7 +25,7 @@ struct HeldInputTests {
         private let cancelling: Int?
         
         // MARK: - Initializer
-        // The sends, counted from 0, that fail, and the one its task is cancelled in.
+        /// The sends, counted from 0, that fail, and the one its task is cancelled in.
         init(failing: Set<Int> = [], with failure: any Error = Refused(), cancelling: Int? = nil) {
             self.failing = failing
             self.failure = failure
@@ -424,7 +424,7 @@ struct HeldInputTests {
         // Given
         let wire = Wire()
         let gate = Gate(holding: 2)
-        let sut = HeldInput(prepare: { await gate.pass() }) { event, drain in try await wire.send(event, drain) }
+        let sut = HeldInput(prepare: { await gate.pass() }, send: { event, drain in try await wire.send(event, drain) })
         let touching = Task { try await sut.touch(TouchOperator(.down, at: start)) }
         let pressing = Task { try await sut.press(.key(4), .down) }
         
@@ -451,9 +451,10 @@ struct HeldInputTests {
         // Given
         let wire = Wire()
         let isRefusing = OSAllocatedUnfairLock(initialState: true)
-        let sut = HeldInput(prepare: { if isRefusing.withLock({ isRefusing in isRefusing }) { throw Refused() } }) { event, drain in
-            try await wire.send(event, drain)
-        }
+        let sut = HeldInput(
+            prepare: { if isRefusing.withLock({ isRefusing in isRefusing }) { throw Refused() } },
+            send: { event, drain in try await wire.send(event, drain) }
+        )
         
         await #expect(throws: Refused.self) { try await sut.touch(TouchOperator(.down, at: start)) }
         await #expect(throws: Refused.self) { try await sut.gesture(.tapAt(x: 1, y: 2), by: .tap) }
@@ -468,5 +469,6 @@ struct HeldInputTests {
         try await sut.touch(TouchOperator(.down, at: start))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

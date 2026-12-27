@@ -7,9 +7,9 @@
 
 import Foundation
 
-// The texts of `lib/`, as they stand in the repository.
+/// The texts of `lib/`, as they stand in the repository.
 enum Library {
-    // `lib/Enact.yaml`
+    /// `lib/Enact.yaml`
     static let text = """
         # Enact's grammar: the verbs a scenario writes, each over the native verb a
         # run lends it, with its parameters named and its defaults.
@@ -1269,7 +1269,7 @@ enum Library {
             result: { ref: "found[0]" }
         """
     
-    // `lib/Enact.interface.warpt`
+    /// `lib/Enact.interface.warpt`
     static let types = """
         (interface "0.1")
         
@@ -1471,7 +1471,7 @@ enum Library {
           (field title (optional String)))
         """
     
-    // `lib/Native.interface.warpt`
+    /// `lib/Native.interface.warpt`
     static let natives = """
         (interface "0.1")
         

@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A Mac has the keys its specification gives it")
 struct MacKeyboardTests {
@@ -41,4 +41,7 @@ struct MacKeyboardTests {
             #expect(refusal?.refusesArgument == false)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

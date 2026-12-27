@@ -11,9 +11,9 @@ import WarpSyntax
 import WarpYAML
 
 extension Origin {
-    // Where in the text a place in the document stands, read through the keys
-    // the document writes it with. Nil for a place that is no spot in a
-    // document.
+    /// Where in the text a place in the document stands, read through the keys
+    /// the document writes it with. Nil for a place that is no spot in a
+    /// document.
     func position(of place: Place) -> Position? {
         guard case let .array(written)? = place.value, written.count == 2, case let .array(keys) = written[1] else {
             return nil

@@ -7,7 +7,7 @@
 
 import Foundation
 
-// The name of an application, which is some text.
+/// The name of an application, which is some text.
 struct BundleIdentifier {
     // MARK: - Property
     let text: String

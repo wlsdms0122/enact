@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A role of macOS is told as one of Digit's")
 struct RoleMacTests {
@@ -32,7 +32,11 @@ struct RoleMacTests {
         (nil, nil, .unknown)
     ] as [(String?, String?, Role)])
     func namesARole(_ role: String?, _ subrole: String?, _ expected: Role) {
+        // Given
         // When / Then
         #expect(Role(macRole: role, subrole: subrole) == expected)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

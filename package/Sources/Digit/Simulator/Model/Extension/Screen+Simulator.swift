@@ -9,7 +9,7 @@ import FBSimulatorControl
 import Foundation
 
 extension Screen {
-    // The screen a simulator shows, as it is turned.
+    /// The screen a simulator shows, as it is turned.
     init(of simulator: Simulator) async throws {
         let size = try await simulator.displays.configuration().activeGeometry().pointSize
         

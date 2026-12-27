@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("An operation of the screen names a window on a Mac and none on a simulator")
 struct WindowedOperatorTests {
@@ -42,4 +42,7 @@ struct WindowedOperatorTests {
             #expect((error as? DigitError)?.refusesArgument == true)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

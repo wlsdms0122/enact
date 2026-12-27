@@ -5,7 +5,7 @@
 //  Created by JSilver on 12/23/26.
 //
 
-// A keyboard attached to a device, until it is detached or the device drops it.
+/// A keyboard attached to a device, until it is detached or the device drops it.
 protocol AttachedKeyboard: Sendable {
     var isAttached: Bool { get }
     

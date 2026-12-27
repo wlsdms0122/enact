@@ -9,12 +9,12 @@ import Digit
 import Foundation
 
 extension Screen {
-    // A stroke shorter than this can read as a press.
+    /// A stroke shorter than this can read as a press.
     static let shortestStroke = 10.0
     
-    // A path that moves content, begun clear of an edge it runs away from, as one
-    // that begins at the edge is the system's. Nil where what is left of it, or the
-    // whole of one no edge is near, can read as a press.
+    /// A path that moves content, begun clear of an edge it runs away from, as one
+    /// that begins at the edge is the system's. Nil where what is left of it, or the
+    /// whole of one no edge is near, can read as a press.
     func clear(_ path: FingerPath) -> FingerPath? {
         let start = Point(
             x: clear(path.start.x, toward: path.end.x, across: width),

@@ -9,8 +9,8 @@ import Digit
 import Foundation
 
 extension Element.Frame {
-    // A point given as fractions of the frame, its middle where none is given,
-    // on whole points.
+    /// A point given as fractions of the frame, its middle where none is given,
+    /// on whole points.
     func point(at fraction: Point?) -> Point {
         let fraction = fraction ?? Point(x: 0.5, y: 0.5)
         

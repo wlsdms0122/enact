@@ -5,11 +5,11 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("Waiting and scrolling in a window of a Mac", .serialized)
 struct WindowCompositionTests {
@@ -96,7 +96,7 @@ struct WindowCompositionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
-    // The part shown is 400 by 600 from 0,100, and a stroke crosses three fifths of it.
+    /// The part shown is 400 by 600 from 0,100, and a stroke crosses three fifths of it.
     @Test("scroll_to_in scrolls so the content moves in its direction while it holds nothing it scrolls to", arguments: [
         ("up", 0, 360),
         ("down", 0, -360),
@@ -104,6 +104,9 @@ struct WindowCompositionTests {
         ("right", -240, 0)
     ])
     func scrollsInItsDirection(_ direction: String, _ x: Int, _ y: Int) async throws {
+        // Given
+        // When
+        // Then
         #expect(try await scrolled(list([save(y: 0, height: 0)]), direction: direction) == "dx: \(x), dy: \(y)")
     }
     
@@ -117,11 +120,17 @@ struct WindowCompositionTests {
         (Element.Frame(x: -41, y: 300, width: 81, height: 40), -201, 0)
     ])
     func scrollsTowardTheMiddle(_ frame: Element.Frame, _ x: Int, _ y: Int) async throws {
+        // Given
+        // When
+        // Then
         #expect(try await scrolled(list([Element(label: "Save", role: .button, frame: frame)]), direction: "down") == "dx: \(x), dy: \(y)")
     }
     
     @Test("scroll_to_in takes the part of the list the window shows, not the whole of it")
     func scrollsThePartShown() async throws {
+        // Given
+        // When
+        // Then
         #expect(try await scrolled(list([]), direction: "up", frame: (0, 500, 400, 600)) == "dx: 0, dy: 180")
     }
     
@@ -130,6 +139,9 @@ struct WindowCompositionTests {
         Element.Frame(x: 10, y: 50, width: 80, height: 600)
     ])
     func turnsNoWheelByNothing(_ frame: Element.Frame) async throws {
+        // Given
+        // When
+        // Then
         #expect(try await scrolled(list([Element(label: "Save", role: .button, frame: frame)]), direction: "up") == nil)
     }
     
@@ -154,6 +166,7 @@ struct WindowCompositionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func save(y: Double, height: Double = 40) -> Element {
         Element(label: "Save", role: .button, frame: Element.Frame(x: 10, y: y, width: 80, height: height))
@@ -173,7 +186,7 @@ struct WindowCompositionTests {
         return "{ where: \(Self.whereSave), on: \(on), direction: { case: \(direction) }, timeout: \(timeout), debounce: 0.1 }"
     }
     
-    // How far the first round scrolled over a list, nil where the rounds ran out with no scroll.
+    /// How far the first round scrolled over a list, nil where the rounds ran out with no scroll.
     private func scrolled(
         _ list: Element,
         direction: String,

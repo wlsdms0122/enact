@@ -6,9 +6,9 @@
 //
 
 import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
-@testable import EnactWarp
 
 @Suite("A drag through points is one gesture at one speed")
 struct DragPathActionTests {
@@ -79,6 +79,7 @@ struct DragPathActionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func points(_ given: [(Double, Double)]) -> String {
         "[" + given.map { x, y in "{ struct: { x: \(x), y: \(y) } }" }.joined(separator: ", ") + "]"

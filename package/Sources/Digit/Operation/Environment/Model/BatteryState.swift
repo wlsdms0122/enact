@@ -7,7 +7,7 @@
 
 import Foundation
 
-// How the status bar shows the battery charging.
+/// How the status bar shows the battery charging.
 public enum BatteryState: String, Sendable, CaseIterable {
     case discharging
     case charging

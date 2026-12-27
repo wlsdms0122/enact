@@ -55,8 +55,8 @@ public final class SignalWaiter: @unchecked Sendable {
     }
     
     // MARK: - Public
-    // Gives each signal its default action, which ends the process, in one started ignoring
-    // it as well.
+    /// Gives each signal its default action, which ends the process, in one started ignoring
+    /// it as well.
     public static func restoreDefaults() {
         for number in stopping { signal(number, SIG_DFL) }
     }
@@ -90,10 +90,10 @@ public final class SignalWaiter: @unchecked Sendable {
         }
     }
     
-    // Gives the signals back as they were, ignored where another waiter still holds them, or
-    // has the next end the process, one started ignoring them as well. A hangup that arrived
-    // stays ignored: a terminal that closes can send it more than once, and the next is no
-    // second asking to stop.
+    /// Gives the signals back as they were, ignored where another waiter still holds them, or
+    /// has the next end the process, one started ignoring them as well. A hangup that arrived
+    /// stays ignored: a terminal that closes can send it more than once, and the next is no
+    /// second asking to stop.
     public func disarm(endingAtNext isEnding: Bool = false) {
         lock.lock()
         

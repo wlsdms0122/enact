@@ -5,13 +5,24 @@
 //  Created by JSilver on 11/13/26.
 //
 
-import Foundation
-import FBSimulatorControl
-import Testing
 @testable import Digit
+import FBSimulatorControl
+import Foundation
+import Testing
 
 @Suite("A drag traces its stroke and comes to rest before it lets go")
 struct SimulatorHIDEventTests {
+    private struct Touch: Equatable {
+        // MARK: - Property
+        let down: Bool
+        let x: Double
+        let y: Double
+        
+        // MARK: - Initializer
+        // MARK: - Public
+        // MARK: - Private
+    }
+    
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
@@ -36,34 +47,6 @@ struct SimulatorHIDEventTests {
         #expect(Set(held.map(\.x)).count == 2)
         #expect(touches.last == Touch(down: false, x: 100, y: 100))
         #expect(abs(delays.reduce(0, +) - 0.4) < 0.000_001)
-    }
-    
-    // MARK: - Private
-    private struct Touch: Equatable {
-        // MARK: - Property
-        let down: Bool
-        let x: Double
-        let y: Double
-        
-        // MARK: - Initializer
-        // MARK: - Public
-        // MARK: - Private
-    }
-    
-    private func parts(of event: SimulatorHIDEvent) -> [SimulatorHIDEvent] {
-        event.subEvents?.flatMap(parts) ?? [event]
-    }
-    
-    private func touch(_ event: SimulatorHIDEvent) -> Touch? {
-        guard case let .touch(direction, x, y, _) = event else { return nil }
-        
-        return Touch(down: direction == .down, x: x, y: y)
-    }
-    
-    private func delay(_ event: SimulatorHIDEvent) -> TimeInterval? {
-        guard case let .delay(interval) = event else { return nil }
-        
-        return interval
     }
     
     @Test("two fingers go down, move and lift together, each at the same part of its way, and the first and the second stay so")
@@ -107,5 +90,23 @@ struct SimulatorHIDEventTests {
                 return edge == .bottom
             })
         }
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+    private func parts(of event: SimulatorHIDEvent) -> [SimulatorHIDEvent] {
+        event.subEvents?.flatMap(parts) ?? [event]
+    }
+    
+    private func touch(_ event: SimulatorHIDEvent) -> Touch? {
+        guard case let .touch(direction, x, y, _) = event else { return nil }
+        
+        return Touch(down: direction == .down, x: x, y: y)
+    }
+    
+    private func delay(_ event: SimulatorHIDEvent) -> TimeInterval? {
+        guard case let .delay(interval) = event else { return nil }
+        
+        return interval
     }
 }

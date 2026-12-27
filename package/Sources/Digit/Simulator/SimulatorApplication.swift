@@ -72,8 +72,8 @@ struct SimulatorApplication {
         return try await simulator.application.launch(configuration).processIdentifier
     }
     
-    // An app that is not running is already where terminating it leaves it, and
-    // so is one that ends between the look and the kill.
+    /// An app that is not running is already where terminating it leaves it, and
+    /// so is one that ends between the look and the kill.
     private func terminateApp(_ operation: TerminateAppOperator) async throws {
         guard try await isRunning(operation.bundleID) else { return }
         
@@ -86,7 +86,7 @@ struct SimulatorApplication {
         }
     }
     
-    // The screen shows the app whose process the frontmost element belongs to.
+    /// The screen shows the app whose process the frontmost element belongs to.
     private func appState(_ operation: AppStateOperator) async throws -> AppState {
         guard let process = try await simulator.application.running()[operation.bundleID] else {
             return .notRunning

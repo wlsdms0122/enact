@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/16/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("Device information speaks Digit's vocabulary")
 struct DeviceInfoTests {
@@ -25,4 +25,7 @@ struct DeviceInfoTests {
         // Then
         #expect((json as? [String: Any])?["state"] as? String == "booted")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

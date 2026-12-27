@@ -9,9 +9,9 @@ import EnactWarp
 import Foundation
 import Warp
 
-// A scenario built: the image of it and the scenarios it reaches, the
-// procedure a run starts from, and what each scenario calls and can ask a
-// device to do.
+/// A scenario built: the image of it and the scenarios it reaches, the
+/// procedure a run starts from, and what each scenario calls and can ask a
+/// device to do.
 public struct Scenario: Sendable {
     public struct Calls: Sendable, Equatable {
         // MARK: - Property
@@ -29,13 +29,13 @@ public struct Scenario: Sendable {
     public let scenarios: [String]
     public let graph: [Calls]
     
-    // None for a scenario with no public `main`, which builds for the
-    // scenarios that call it and is not run.
+    /// None for a scenario with no public `main`, which builds for the
+    /// scenarios that call it and is not run.
     public let entry: ScenarioEntry?
     
     let image: Image
     
-    // Every procedure the scenarios declare, by its qualified name.
+    /// Every procedure the scenarios declare, by its qualified name.
     let procedures: [Warp.Name: Procedure]
     
     // MARK: - Initializer
@@ -63,7 +63,7 @@ public struct Scenario: Sendable {
             let calls = Set(document.called.compactMap { called in loader.scenario(calledAs: called, among: modules) })
                 .filter { called in called != document.name }
             let verbs = try document.entry.map { entry in
-                Set(try EnactVocabulary.requests(reachedFrom: entry, in: image).values.joined())
+                Set(try NativeTable().requests(reachedFrom: entry, in: image).values.joined())
             } ?? []
             
             return Calls(scenario: document.name ?? root.name, calls: calls.sorted(), verbs: verbs.sorted())

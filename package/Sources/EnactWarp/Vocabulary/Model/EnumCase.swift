@@ -8,9 +8,9 @@
 import Foundation
 import Warp
 
-// A case of a declared enum, by the enum's name and its own. A value of it is
-// a struct under the case's spelling, the enum's name then the case's,
-// holding the fields the case carries.
+/// A case of a declared enum, by the enum's name and its own. A value of it is
+/// a struct under the case's spelling, the enum's name then the case's,
+/// holding the fields the case carries.
 package struct EnumCase: Sendable, Hashable {
     // MARK: - Property
     package let type: Warp.Name
@@ -22,8 +22,8 @@ package struct EnumCase: Sendable, Hashable {
         self.name = name
     }
     
-    // The case a value is, of one of the enums given, and nil for a value of
-    // none of them.
+    /// The case a value is, of one of the enums given, and nil for a value of
+    /// none of them.
     package init?(_ value: Warp.Value, among enums: Set<Warp.Name>) {
         guard case let .struct(held) = value, let dot = held.name.spelling.lastIndex(of: ".") else { return nil }
         

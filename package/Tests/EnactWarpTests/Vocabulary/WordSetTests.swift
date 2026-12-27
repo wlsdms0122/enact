@@ -5,11 +5,11 @@
 //  Created by JSilver on 11/4/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("A set of words is the enum a scenario writes")
 struct WordSetTests {
@@ -58,4 +58,7 @@ struct WordSetTests {
         #expect(sut.word(of: other) == nil)
         #expect(sut.word(of: .string("dark")) == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

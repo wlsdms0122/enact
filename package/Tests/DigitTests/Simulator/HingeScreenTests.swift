@@ -6,8 +6,8 @@
 //
 
 import CoreGraphics
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A hinge brings up one of a device's screens")
 struct HingeScreenTests {
@@ -25,6 +25,7 @@ struct HingeScreenTests {
         (.unfolded, CGSize(width: 951, height: 669), true)
     ])
     func eachHingeHasItsScreen(_ sut: Hinge, _ screen: CGSize, _ expected: Bool) {
+        // Given
         // When
         let shows = sut.shows(on: screen, of: [Self.outer, Self.inner])
         
@@ -32,5 +33,6 @@ struct HingeScreenTests {
         #expect(shows == expected)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

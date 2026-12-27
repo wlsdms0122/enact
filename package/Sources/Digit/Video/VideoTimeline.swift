@@ -7,17 +7,17 @@
 
 import Foundation
 
-// Where each picture stands in a video, worked out from the moments alone. The first frame
-// stands at 0, and each after it at a later tick.
+/// Where each picture stands in a video, worked out from the moments alone. The first frame
+/// stands at 0, and each after it at a later tick.
 struct VideoTimeline {
     // MARK: - Property
-    // Nil has a frame each time the picture is another.
+    /// Nil has a frame each time the picture is another.
     private let framesPerSecond: Int?
     
     private var began = 0.0
     private var last: Frame?
     private var tick = -1
-    // Whether the last picture is still to be in the video.
+    /// Whether the last picture is still to be in the video.
     private var isMissing = false
     
     // MARK: - Initializer
@@ -26,8 +26,8 @@ struct VideoTimeline {
     }
     
     // MARK: - Public
-    // The frames that are due once this one is taken. One that can be of a moment before the
-    // last taken is left out.
+    /// The frames that are due once this one is taken. One that can be of a moment before the
+    /// last taken is left out.
     mutating func take(_ frame: Frame) -> [VideoFrame] {
         guard let last else {
             began = frame.moment.upperBound
@@ -61,24 +61,24 @@ struct VideoTimeline {
         return placed
     }
     
-    // The frame that is due at the moment with no other picture: at a rate the one of that
-    // moment and none of those that were due before it, else the last where it is missing.
+    /// The frame that is due at the moment with no other picture: at a rate the one of that
+    /// moment and none of those that were due before it, else the last where it is missing.
     mutating func pass(to moment: Double) -> [VideoFrame] {
         guard let last, framesPerSecond != nil || isMissing else { return [] }
         
         return place(last.picture, at: slot(at: ticks(to: moment)))
     }
     
-    // Has the frame given last count as not given.
+    /// Has the frame given last count as not given.
     mutating func leaveOut() { isMissing = true }
     
-    // Where a video that ends at the moment ends. Its last frame is shown for a tick at least.
+    /// Where a video that ends at the moment ends. Its last frame is shown for a tick at least.
     func end(at moment: Double) -> Int {
         max(ticks(to: moment), tick + 1)
     }
     
     // MARK: - Private
-    // Where the last frame due by the tick stands, which without a rate is there.
+    /// Where the last frame due by the tick stands, which without a rate is there.
     private func slot(at tick: Int) -> Int {
         guard let framesPerSecond, tick >= 0 else { return tick }
         

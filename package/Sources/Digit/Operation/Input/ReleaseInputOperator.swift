@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Lets go of every finger, key and button that phases left down. Nothing down is
-// nothing to do.
+/// Lets go of every finger, key and button that phases left down. Nothing down is
+/// nothing to do.
 public struct ReleaseInputOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.releaseInput

@@ -7,9 +7,9 @@
 
 import Foundation
 
-// Where a statement is recorded: the names of the scenario statements it ran
-// under, outermost first, its own last. A statement written with no name is
-// named by its position, `[2]`, as Warp names it.
+/// Where a statement is recorded: the names of the scenario statements it ran
+/// under, outermost first, its own last. A statement written with no name is
+/// named by its position, `[2]`, as Warp names it.
 struct StatementAddress: Hashable, Sendable, CustomStringConvertible {
     // MARK: - Property
     let segments: [String]

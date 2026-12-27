@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The device's unified log as `log stream` prints it, written to a file until
-// it is stopped.
+/// The device's unified log as `log stream` prints it, written to a file until
+/// it is stopped.
 struct LogStream {
     // MARK: - Property
     // `log stream` prints its header once it streams, ends at once on a
@@ -25,7 +25,7 @@ struct LogStream {
     }
     
     // MARK: - Public
-    // A stream that fails while it runs is lost.
+    /// A stream that fails while it runs is lost.
     func start(to path: String, matching predicate: String?, losing loss: RecordingLoss) async throws -> Recording {
         guard FileManager.default.createFile(atPath: path, contents: nil) else {
             throw DigitError.recordingFailed(reason: "could not create \(path)")
@@ -121,8 +121,8 @@ struct LogStream {
         }
     }
     
-    // Waited apart from the caller's task, so a stop asked for after a cancel
-    // still waits for the end instead of spinning through cancelled sleeps.
+    /// Waited apart from the caller's task, so a stop asked for after a cancel
+    /// still waits for the end instead of spinning through cancelled sleeps.
     private static func exited(_ process: Process, within timeout: Duration) async -> Bool {
         nonisolated(unsafe) let process = process
         

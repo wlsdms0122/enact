@@ -12,7 +12,7 @@ struct ServerWindow: Sendable {
     let number: Int
     let process: Int32
     let frame: Element.Frame
-    // Whether it is on a display's current Space, what covers it aside.
+    /// Whether it is on a display's current Space, what covers it aside.
     let isShown: Bool
     
     // MARK: - Initializer

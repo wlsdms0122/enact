@@ -9,7 +9,7 @@ import Digit
 import Foundation
 import Warp
 
-// Drags through every point in turn at one speed, and lets go at rest.
+/// Drags through every point in turn at one speed, and lets go at rest.
 struct DragPathAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case points

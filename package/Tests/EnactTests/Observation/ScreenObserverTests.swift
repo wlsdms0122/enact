@@ -5,17 +5,17 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import Enact
 @testable import EnactWarp
+import Foundation
+import Testing
 
 @Suite("An observer reads the screen through the library's own look, element_at and displayed_text")
 struct ScreenObserverTests {
     // MARK: - Property
-    // A screen whose heading shows its text in its value, with a field and a
-    // button inside a list.
+    /// A screen whose heading shows its text in its value, with a field and a
+    /// button inside a list.
     private let elements = [
         Element(value: "General", role: .heading, frame: Element.Frame(x: 16, y: 100, width: 133, height: 40)),
         Element(
@@ -60,5 +60,6 @@ struct ScreenObserverTests {
         #expect(hit?.snapshot.indexPath == [])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

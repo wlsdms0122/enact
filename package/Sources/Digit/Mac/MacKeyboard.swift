@@ -8,13 +8,13 @@
 import Carbon.HIToolbox
 import Foundation
 
-// The keys of a Mac, by the number macOS has for each.
+/// The keys of a Mac, by the number macOS has for each.
 struct MacKeyboard {
     // MARK: - Property
     let returnKey = UInt16(kVK_Return)
     let tab = UInt16(kVK_Tab)
     
-    // By the names a key is pressed by.
+    /// By the names a key is pressed by.
     private static let codes: [String: Int] = [
         "a": kVK_ANSI_A, "b": kVK_ANSI_B, "c": kVK_ANSI_C, "d": kVK_ANSI_D, "e": kVK_ANSI_E, "f": kVK_ANSI_F,
         "g": kVK_ANSI_G, "h": kVK_ANSI_H, "i": kVK_ANSI_I, "j": kVK_ANSI_J, "k": kVK_ANSI_K, "l": kVK_ANSI_L,

@@ -26,9 +26,9 @@ package struct DeviceOption: ParsableArguments, Sendable {
         try await Self.becomeResponsible(for: udid)
     }
     
-    // Where the argument names the Mac, has macOS look at the permissions of this program
-    // and not at those of the one that started it. It can start the program again, so it
-    // comes before anything is read from standard input.
+    /// Where the argument names the Mac, has macOS look at the permissions of this program
+    /// and not at those of the one that started it. It can start the program again, so it
+    /// comes before anything is read from standard input.
     package static func becomeResponsible(for udid: String) async throws {
         guard DeviceSet().isMac(udid) else { return }
         

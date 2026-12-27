@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A video that ended without its file is lost, and closed")
 struct UnkeptVideoTests {
@@ -58,5 +58,6 @@ struct UnkeptVideoTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

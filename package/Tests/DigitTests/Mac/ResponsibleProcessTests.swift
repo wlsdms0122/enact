@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @MainActor
 @Suite("A program that acts on the Mac is started once more, responsible for itself")
@@ -62,4 +62,7 @@ struct ResponsibleProcessTests {
         // Then
         #expect(replacement.program == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

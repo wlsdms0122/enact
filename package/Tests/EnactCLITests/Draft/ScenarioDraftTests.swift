@@ -5,12 +5,12 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import Enact
 @testable import EnactCLI
 @testable import EnactWarp
+import Foundation
+import Testing
 
 @Suite("A draft names each press by what the screen showed under it, and waits for the screen it led on to")
 struct ScenarioDraftTests {
@@ -638,6 +638,7 @@ struct ScenarioDraftTests {
         #expect(body(of: sut) == ["# no look read the screen to give the swipe as fractions of: swipe left from 200.0,410.0"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func observed(
         label: String? = nil,
@@ -656,8 +657,8 @@ struct ScenarioDraftTests {
         return ObservedElement(snapshot, text: text)
     }
     
-    // What element_at reads of an element of a look: the same, standing in
-    // no look.
+    /// What element_at reads of an element of a look: the same, standing in
+    /// no look.
     private func hit(_ element: ObservedElement) -> ObservedElement {
         ObservedElement(
             Snapshot(
@@ -679,7 +680,7 @@ struct ScenarioDraftTests {
         ObservedScreen(screen, elements: elements)
     }
     
-    // The lines of the draft's main body and the comments in it.
+    /// The lines of the draft's main body and the comments in it.
     private func body(of draft: ScenarioDraft) -> [String] {
         draft.text
             .split(separator: "\n")

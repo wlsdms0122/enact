@@ -9,10 +9,10 @@ import ArgumentParser
 import Digit
 import Foundation
 
-// Where a command writes what comes while it runs: a file, or standard output where it is
-// given none. The file is made, or emptied, by the first write, or by the close where
-// there was none, so a recording that never began leaves what was there. Nothing is
-// written after a write that failed, and the close fails with what that one did.
+/// Where a command writes what comes while it runs: a file, or standard output where it is
+/// given none. The file is made, or emptied, by the first write, or by the close where
+/// there was none, so a recording that never began leaves what was there. Nothing is
+/// written after a write that failed, and the close fails with what that one did.
 final class OutputFile: @unchecked Sendable {
     // MARK: - Property
     private let path: String?
@@ -35,7 +35,7 @@ final class OutputFile: @unchecked Sendable {
     }
     
     // MARK: - Public
-    // Refuses a path nothing can be written to, and touches nothing there.
+    /// Refuses a path nothing can be written to, and touches nothing there.
     func refuseUnwritable() throws {
         guard let path else { return }
         
@@ -66,8 +66,8 @@ final class OutputFile: @unchecked Sendable {
         }
     }
     
-    // Waits until what is written reaches nobody: a write failed, or whoever reads it is
-    // gone. False where the task is cancelled first.
+    /// Waits until what is written reaches nobody: a write failed, or whoever reads it is
+    /// gone. False where the task is cancelled first.
     func lost() async -> Bool {
         let reader = path == nil ? OutputReader(of: standardOutput) : nil
         

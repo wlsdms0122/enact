@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// Swipes inside a snapshot so its content moves in direction, across the part
-// of it the screen shows: a list scrolls where it is, not the whole screen.
+/// Swipes inside a snapshot so its content moves in direction, across the part
+/// of it the screen shows: a list scrolls where it is, not the whole screen.
 struct SwipeOnAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case on

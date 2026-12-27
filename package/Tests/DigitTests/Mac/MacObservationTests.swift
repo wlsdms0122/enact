@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A window of a Mac is listed, read and pictured by its number")
 struct MacObservationTests {
@@ -369,4 +369,7 @@ struct MacObservationTests {
         #expect(refusals.allSatisfy { refusal in refusal?.description.contains("another Space") == !isShown })
         #expect(stage.sent.isEmpty)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

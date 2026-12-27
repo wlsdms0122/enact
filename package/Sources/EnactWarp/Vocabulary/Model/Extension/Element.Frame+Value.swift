@@ -10,7 +10,7 @@ import Foundation
 import Warp
 
 extension Element.Frame {
-    // The area an `Enact.Frame` is.
+    /// The area an `Enact.Frame` is.
     init(_ value: Warp.Value) throws {
         guard case let .struct(held) = value,
             case let .double(x) = held["x"],

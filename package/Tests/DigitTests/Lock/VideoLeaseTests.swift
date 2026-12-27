@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/16/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A video lease keeps an unclosed video from being followed by another")
 struct VideoLeaseTests {
@@ -53,8 +53,16 @@ struct VideoLeaseTests {
         
         var dispatchTable: DispatchTable {
             DispatchTable([
-                .perform({ (_: RecordVideoOperator) in self.starts += 1; return Recording {} }),
-                .perform({ (_: RecordLogOperator) in self.starts += 1; return Recording {} })
+                .perform({ (_: RecordVideoOperator) in
+                    self.starts += 1
+                    
+                    return Recording {}
+                }),
+                .perform({ (_: RecordLogOperator) in
+                    self.starts += 1
+                    
+                    return Recording {}
+                })
             ])
         }
         
@@ -134,6 +142,7 @@ struct VideoLeaseTests {
     @Test("a video closed cleanly leaves the channel free")
     func aCleanlyClosedVideoLeavesTheChannelFree() async throws {
         try await cleaned {
+            // Given
             // When
             try await sut.recording(on: "udid-a", to: "/tmp/one.mp4") { try $0.closed() }
             try await sut.recording(on: "udid-a", to: "/tmp/two.mp4") { try $0.closed() }
@@ -446,6 +455,7 @@ struct VideoLeaseTests {
         struct Later: Error {}
         
         try await cleaned {
+            // Given
             // When
             await #expect(throws: Later.self) {
                 try await sut.recording(on: "udid-a", to: "/tmp/one.mp4") {
@@ -460,6 +470,7 @@ struct VideoLeaseTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func cleaned(_ body: () async throws -> Void) async rethrows {
         defer { try? FileManager.default.removeItem(at: directory) }

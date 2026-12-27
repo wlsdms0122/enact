@@ -7,7 +7,7 @@
 
 import Foundation
 
-// An edge of the screen as it is turned now.
+/// An edge of the screen as it is turned now.
 enum ScreenEdge: Sendable, CaseIterable {
     case top
     case bottom

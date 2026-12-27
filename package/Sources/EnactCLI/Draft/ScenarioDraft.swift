@@ -10,14 +10,14 @@ import Enact
 import EnactWarp
 import Foundation
 
-// A scenario written from what was done to a device: a module whose main
-// does it again in order, each press named by what the screen showed under
-// it, and each screen a press led on to waited for.
+/// A scenario written from what was done to a device: a module whose main
+/// does it again in order, each press named by what the screen showed under
+/// it, and each screen a press led on to waited for.
 struct ScenarioDraft {
-    // Whether a press may have led on to a screen not yet waited for.
+    /// Whether a press may have led on to a screen not yet waited for.
     private enum Wait {
         case settled
-        // The look before the press, nil where it failed.
+        /// The look before the press, nil where it failed.
         case open(before: ObservedScreen?)
     }
     
@@ -27,13 +27,13 @@ struct ScenarioDraft {
     private var names: Set<String> = []
     private var wait: Wait = .settled
     
-    // Whether the look after a press is still to be waited for, so the next
-    // look is to be taken even for a line that presses nothing.
+    /// Whether the look after a press is still to be waited for, so the next
+    /// look is to be taken even for a line that presses nothing.
     var awaitsScreen: Bool {
         if case .open = wait { true } else { false }
     }
     
-    // The module as a file holds it.
+    /// The module as a file holds it.
     var text: String {
         let head = ["name: \(name)", "uses: [Enact]", "procedures:", "  main:", "    access: public", "    failing: anything"]
         let body = statements.contains { statement in statement.value != nil }
@@ -44,8 +44,8 @@ struct ScenarioDraft {
     }
     
     // MARK: - Initializer
-    // Named as the file it is written to, in upper camel case, and not as a
-    // module of the vocabulary, under whose name no scenario is found.
+    /// Named as the file it is written to, in upper camel case, and not as a
+    /// module of the vocabulary, under whose name no scenario is found.
     init(for file: URL) {
         let words = file.deletingPathExtension().lastPathComponent
             .split { character in !(character.isASCII && (character.isLetter || character.isNumber)) }
@@ -55,10 +55,10 @@ struct ScenarioDraft {
     }
     
     // MARK: - Public
-    // Writes what an operation did. A press is named by the look before it
-    // and by what element_at read at its point, and one that may lead on to
-    // another screen leaves a wait open until the next look settles it. One
-    // written as a comment is not made by the draft, so it leads on to none.
+    /// Writes what an operation did. A press is named by the look before it
+    /// and by what element_at read at its point, and one that may lead on to
+    /// another screen leaves a wait open until the next look settles it. One
+    /// written as a comment is not made by the draft, so it leads on to none.
     mutating func write(_ operation: DraftOperation, seen: ObservedScreen?, hit: ObservedElement?) {
         defer {
             if operation.leadsOn, statements.last?.value != nil { wait = .open(before: seen) }
@@ -70,7 +70,7 @@ struct ScenarioDraft {
         switch operation {
         case let .tap(point):
             if let pressed {
-                append(.call("tap", [DraftNode.Entry("on", .ref(waited(for: pressed)))]))
+                append(.call("tap", [DraftNode.Entry("on", .reference(waited(for: pressed)))]))
             } else {
                 pressPoint(point, hit: answered, on: seen)
             }
@@ -79,7 +79,7 @@ struct ScenarioDraft {
             if let pressed {
                 append(.call(
                     "long_press",
-                    [DraftNode.Entry("on", .ref(waited(for: pressed))), DraftNode.Entry("duration", .number(duration))]
+                    [DraftNode.Entry("on", .reference(waited(for: pressed))), DraftNode.Entry("duration", .number(duration))]
                 ))
             } else {
                 statements.append(DraftStatement(
@@ -153,7 +153,7 @@ struct ScenarioDraft {
             if let pressed {
                 append(.call(
                     "move_slider",
-                    [DraftNode.Entry("on", .ref(waited(for: pressed))), DraftNode.Entry("value", .number(to))]
+                    [DraftNode.Entry("on", .reference(waited(for: pressed))), DraftNode.Entry("value", .number(to))]
                 ))
             } else {
                 statements.append(DraftStatement(
@@ -169,8 +169,8 @@ struct ScenarioDraft {
         }
     }
     
-    // Settles an open wait by the look after the press, nil where it failed,
-    // before anything else is written. Nothing where no wait is open.
+    /// Settles an open wait by the look after the press, nil where it failed,
+    /// before anything else is written. Nothing where no wait is open.
     mutating func settle(on seen: ObservedScreen?) {
         guard case let .open(before) = wait else { return }
         
@@ -178,9 +178,9 @@ struct ScenarioDraft {
         waitForScreen(before: before, after: seen)
     }
     
-    // Closes an open wait with no screen to settle it by, as when the next input
-    // was given before the screen the press led on to was read. Nothing where no
-    // wait is open.
+    /// Closes an open wait with no screen to settle it by, as when the next input
+    /// was given before the screen the press led on to was read. Nothing where no
+    /// wait is open.
     mutating func leaveUnsettled() {
         guard case .open = wait else { return }
         
@@ -188,8 +188,8 @@ struct ScenarioDraft {
         statements.append(DraftStatement(comment: "the next input came before the screen after this was read; wait here for what it showed"))
     }
     
-    // Writes the wait for the screen a press led on to, by what it newly
-    // shows.
+    /// Writes the wait for the screen a press led on to, by what it newly
+    /// shows.
     mutating func waitForScreen(before: ObservedScreen?, after: ObservedScreen?) {
         guard let before,
             let after,
@@ -211,7 +211,7 @@ struct ScenarioDraft {
         statements.append(DraftStatement(value, named: name, comments: comments))
     }
     
-    // A wait for what a press lands on, and the name it is held by.
+    /// A wait for what a press lands on, and the name it is held by.
     private mutating func waited(for pressed: PressedElement) -> String {
         let name = unique(name(of: pressed.catch, role: pressed.element.snapshot.role))
         
@@ -220,8 +220,8 @@ struct ScenarioDraft {
         return name
     }
     
-    // A tap at a point no look names: checked by element_at's label where it
-    // answers with one, and left to be confirmed where it does not.
+    /// A tap at a point no look names: checked by element_at's label where it
+    /// answers with one, and left to be confirmed where it does not.
     private mutating func pressPoint(_ point: Point, hit: ObservedElement?, on seen: ObservedScreen?) {
         guard let screen = seen?.screen else {
             statements.append(DraftStatement(comment: "no look read the screen to give the tap as a fraction of: tap at \(spelled(point))"))
@@ -263,7 +263,7 @@ struct ScenarioDraft {
                     DraftNode.Entry("body", .closure(returns: "Enact.Snapshot?", result: hits)),
                     DraftNode.Entry(
                         "until",
-                        .closure(parameter: "hit", type: "Enact.Snapshot?", result: .is(.ref("hit?.\(checked.field)"), .quoted(checked.text)))
+                        .closure(parameter: "hit", type: "Enact.Snapshot?", result: .is(.reference("hit?.\(checked.field)"), .quoted(checked.text)))
                     )
                 ]
             ),
@@ -272,7 +272,7 @@ struct ScenarioDraft {
         append(tap)
     }
     
-    // Which element a catch that holds of more than one means.
+    /// Which element a catch that holds of more than one means.
     private func comments(on pressed: PressedElement) -> [String] {
         guard pressed.matched > 1 else { return [] }
         
@@ -285,8 +285,8 @@ struct ScenarioDraft {
         return ["this catches \(pressed.matched) elements; the one pressed is the \(ordinal(pressed.place + 1)) in reading order\(inside)"]
     }
     
-    // A name made of the first words of what an element is caught by and its
-    // role, in lower camel case.
+    /// A name made of the first words of what an element is caught by and its
+    /// role, in lower camel case.
     private func name(of caught: ElementCatch, role: Role) -> String {
         let text = switch caught {
         case let .label(text), let .shown(_, text):
@@ -342,8 +342,8 @@ struct ScenarioDraft {
         return "\(place)\(suffix)"
     }
     
-    // A stroke between two fractions of the screen, or a comment where they are
-    // written as one point, as those of a stroke that stays past an edge are.
+    /// A stroke between two fractions of the screen, or a comment where they are
+    /// written as one point, as those of a stroke that stays past an edge are.
     private mutating func draw(_ verb: String, from start: Point, to end: Point, duration: Double) {
         let (from, to) = (DraftNode.fraction(start), DraftNode.fraction(end))
         
@@ -359,8 +359,8 @@ struct ScenarioDraft {
         ))
     }
     
-    // The strokes of two fingers, or a comment where as written neither moves
-    // or both begin or end at one point, which the verb refuses.
+    /// The strokes of two fingers, or a comment where as written neither moves
+    /// or both begin or end at one point, which the verb refuses.
     private mutating func draw(_ first: FingerPath, _ second: FingerPath, on screen: Screen, duration: Double) {
         let (one, other) = (ends(of: first, on: screen), ends(of: second, on: screen))
         
@@ -386,8 +386,8 @@ struct ScenarioDraft {
         (from: .fraction(shown(path.start, on: screen)), to: .fraction(shown(path.end, on: screen)))
     }
     
-    // A gesture in steps, or a comment where it moves and as written would not, which is
-    // a press it never made.
+    /// A gesture in steps, or a comment where it moves and as written would not, which is
+    /// a press it never made.
     private mutating func draw(_ steps: [GestureStep], from start: Point, on screen: Screen) {
         let from = DraftNode.fraction(shown(start, on: screen))
         let ways = steps.compactMap { step in
@@ -423,9 +423,9 @@ struct ScenarioDraft {
         }
     }
     
-    // Where a stroke's end is as fractions of the screen, one past an edge at
-    // that edge. A finger that comes from past an edge is told to the device
-    // as one going down at it is, and a verb takes no point past it.
+    /// Where a stroke's end is as fractions of the screen, one past an edge at
+    /// that edge. A finger that comes from past an edge is told to the device
+    /// as one going down at it is, and a verb takes no point past it.
     private func shown(_ point: Point, on screen: Screen) -> Point {
         let fraction = screen.fraction(of: point)
         
@@ -436,8 +436,8 @@ struct ScenarioDraft {
         "\(point.x),\(point.y)"
     }
     
-    // An element as large as the screen, such as an app's root, is what
-    // any press lands on, so it names none.
+    /// An element as large as the screen, such as an app's root, is what
+    /// any press lands on, so it names none.
     private static func fills(_ element: ObservedElement, _ screen: Screen) -> Bool {
         let frame = element.snapshot.frame
         

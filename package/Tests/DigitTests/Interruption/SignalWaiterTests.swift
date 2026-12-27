@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/16/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A signal waiter takes signal handling over and gives it back")
 struct SignalWaiterTests {
@@ -51,6 +51,7 @@ struct SignalWaiterTests {
         #expect(disposition(of: SIGUSR1) == unsafeBitCast(SIG_IGN, to: UInt.self))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func disposition(of number: Int32) -> UInt {
         let current = signal(number, SIG_IGN)

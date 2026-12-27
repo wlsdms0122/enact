@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The services `simctl privacy` takes, each spelled as it takes them. It
-// takes `camera` too, which its help leaves out.
+/// The services `simctl privacy` takes, each spelled as it takes them. It
+/// takes `camera` too, which its help leaves out.
 public enum PrivacyService: String, Sendable, CaseIterable {
     case all
     case calendar

@@ -10,7 +10,7 @@ import IOKit
 import SystemConfiguration
 
 extension DeviceInfo {
-    // The Mac this runs on.
+    /// The Mac this runs on.
     static func mac() throws -> DeviceInfo {
         let platform = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPlatformExpertDevice"))
         defer { IOObjectRelease(platform) }

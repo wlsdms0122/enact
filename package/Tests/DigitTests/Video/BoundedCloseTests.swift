@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Synchronization
 import Testing
-@testable import Digit
 
 @Suite("A close that takes too long is given up, and nothing goes on once it returns")
 struct BoundedCloseTests {
@@ -35,10 +35,13 @@ struct BoundedCloseTests {
         
         // When
         let running = Task {
-            await sut.run(closing: { _ in }) {
-                Thread.sleep(forTimeInterval: 0.2)
-                given.store(true, ordering: .sequentiallyConsistent)
-            }
+            await sut.run(
+                closing: { _ in },
+                givingUp: {
+                    Thread.sleep(forTimeInterval: 0.2)
+                    given.store(true, ordering: .sequentiallyConsistent)
+                }
+            )
         }
         
         if isCancelled { running.cancel() }
@@ -73,5 +76,6 @@ struct BoundedCloseTests {
         #expect(isGiven)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

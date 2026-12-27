@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("The keyboard layout turns characters and names into key presses")
 struct KeyboardLayoutTests {
@@ -59,6 +59,7 @@ struct KeyboardLayoutTests {
     
     @Test("no named key is a modifier")
     func noNamedKeyIsAModifier() {
+        // Given
         // When / Then
         for (name, code) in KeyboardLayout.named {
             #expect(!(224...231).contains(code), "\(name) names a modifier")
@@ -80,4 +81,7 @@ struct KeyboardLayoutTests {
             #expect(sut.press(for: character) == sut.press(named: String(character)))
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

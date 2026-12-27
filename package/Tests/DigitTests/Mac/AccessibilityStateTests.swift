@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("An element of macOS has the states among its own attributes")
 struct AccessibilityStateTests {
@@ -39,7 +39,16 @@ struct AccessibilityStateTests {
         var hasAsked = false
         
         // When
-        let sut = AccessibilityState([:], of: "AXButton", own: { hasAsked = true; return [] }, canSet: { _ in true })
+        let sut = AccessibilityState(
+            [:],
+            of: "AXButton",
+            own: {
+                hasAsked = true
+                
+                return []
+            },
+            canSet: { _ in true }
+        )
         
         // Then
         #expect(!hasAsked)
@@ -56,6 +65,7 @@ struct AccessibilityStateTests {
         ("AXRow", ["AXSelected": true], true, nil)
     ] as [(String, [String: Bool], Bool, Bool?)])
     func tellsWhetherItIsExpanded(_ role: String, _ answers: [String: Bool], _ canSet: Bool, _ expected: Bool?) {
+        // Given
         // When
         let sut = AccessibilityState(
             answers.mapValues { answer in answer as NSNumber },
@@ -68,5 +78,6 @@ struct AccessibilityStateTests {
         #expect(sut.isExpanded == expected)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

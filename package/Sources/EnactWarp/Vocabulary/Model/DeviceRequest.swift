@@ -8,7 +8,7 @@
 import Digit
 import Foundation
 
-// What a verb asks a device for: an operation, and what it has it done to.
+/// What a verb asks a device for: an operation, and what it has it done to.
 package struct DeviceRequest: Sendable, Hashable {
     // MARK: - Property
     package let operation: Digit.Operation

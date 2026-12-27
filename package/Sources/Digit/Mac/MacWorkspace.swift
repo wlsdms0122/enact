@@ -66,7 +66,7 @@ struct MacWorkspace: Workspace {
     }
     
     // MARK: - Private
-    // A failure is the caller's to be told of, and not a window over the person's work.
+    /// A failure is the caller's to be told of, and not a window over the person's work.
     private func configuration(isActivating: Bool) -> NSWorkspace.OpenConfiguration {
         let configuration = NSWorkspace.OpenConfiguration()
         

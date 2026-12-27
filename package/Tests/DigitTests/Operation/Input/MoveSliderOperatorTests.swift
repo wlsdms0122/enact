@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("Moving a slider stays on its track")
 struct MoveSliderOperatorTests {
@@ -84,4 +84,7 @@ struct MoveSliderOperatorTests {
         // Then
         #expect(stroke.start.x < stroke.end.x)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

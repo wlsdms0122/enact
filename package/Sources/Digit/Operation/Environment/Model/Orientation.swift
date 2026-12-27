@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Which way the device is held, as the interface turns to follow it.
+/// Which way the device is held, as the interface turns to follow it.
 public enum Orientation: String, Sendable, CaseIterable {
     case portrait
     case portraitUpsideDown = "portrait-upside-down"

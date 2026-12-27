@@ -22,7 +22,7 @@ public struct PressKeyOperator: WindowedOperator {
         self.modifiers = modifiers
     }
     
-    // The key by its name or the character it types.
+    /// The key by its name or the character it types.
     public init(window: Int? = nil, named name: String, modifiers: [Modifier] = []) throws {
         self.init(window: window, press: try KeyboardLayout().knownPress(named: name), modifiers: modifiers)
     }

@@ -8,14 +8,14 @@
 import FBSimulatorControl
 import Foundation
 
-// Where one connection to a device presses keys. An application follows the language of an
-// attached keyboard alone, and an attached keyboard keeps the software keyboard away, so
-// one is attached only where the connection connected the hardware keyboard. The keys of
-// one that did not are sent as events of no keyboard.
-//
-// The device takes the hardware keyboard for disconnected once a keyboard is detached. So
-// the keyboard is attached with the first input after it is connected, and a connection
-// that connects it and ends leaves the device as it was told.
+/// Where one connection to a device presses keys. An application follows the language of an
+/// attached keyboard alone, and an attached keyboard keeps the software keyboard away, so
+/// one is attached only where the connection connected the hardware keyboard. The keys of
+/// one that did not are sent as events of no keyboard.
+///
+/// The device takes the hardware keyboard for disconnected once a keyboard is detached. So
+/// the keyboard is attached with the first input after it is connected, and a connection
+/// that connects it and ends leaves the device as it was told.
 actor KeyboardInput {
     typealias Attach = @Sendable () async throws -> (any AttachedKeyboard)?
     
@@ -38,16 +38,16 @@ actor KeyboardInput {
     private var lastChange: ContinuousClock.Instant?
     
     // MARK: - Initializer
-    // `attach` gives nil where the device takes no keyboard, and `deliver` sends an event of
-    // none.
+    /// `attach` gives nil where the device takes no keyboard, and `deliver` sends an event of
+    /// none.
     init(attach: @escaping Attach, deliver: @escaping HeldInput.Send) {
         self.attach = attach
         self.deliver = deliver
     }
     
     // MARK: - Public
-    // Comes once the keys that are down are let go of. The device is told first, so one that
-    // refuses leaves the keyboard as it was, and a keyboard connected again stays attached.
+    /// Comes once the keys that are down are let go of. The device is told first, so one that
+    /// refuses leaves the keyboard as it was, and a keyboard connected again stays attached.
     func set(_ keyboard: HardwareKeyboard, telling tell: @Sendable (HardwareKeyboard) throws -> Void) throws {
         try tell(keyboard)
         
@@ -63,7 +63,7 @@ actor KeyboardInput {
         }
     }
     
-    // Attaches the keyboard where it is connected and none is there.
+    /// Attaches the keyboard where it is connected and none is there.
     func prepare() async throws {
         guard isConnected, attached?.isAttached != true else { return }
         
@@ -75,7 +75,7 @@ actor KeyboardInput {
         try Task.checkCancellation()
     }
     
-    // A key goes up where it went down.
+    /// A key goes up where it went down.
     func send(_ event: SimulatorHIDEvent, _ drain: SimulatorHIDDrain) async throws {
         guard case let .keyboard(direction, key) = event else { return try await deliver(event, drain) }
         
@@ -101,8 +101,8 @@ actor KeyboardInput {
         if drain == .perEvent { try await Task.sleep(for: Self.drain) }
     }
     
-    // Waits until the application would take a change of language. It may drop one it is
-    // told before the keyboard is attached.
+    /// Waits until the application would take a change of language. It may drop one it is
+    /// told before the keyboard is attached.
     func settle() async throws {
         try await prepare()
         
@@ -112,8 +112,8 @@ actor KeyboardInput {
     }
     
     // MARK: - Private
-    // A keyboard disconnected while it was attached is detached again. A keyboard the device
-    // dropped let go of its keys, and the next one is given those still held.
+    /// A keyboard disconnected while it was attached is detached again. A keyboard the device
+    /// dropped let go of its keys, and the next one is given those still held.
     private func attachKeyboard() async throws {
         defer { attaching = nil }
         

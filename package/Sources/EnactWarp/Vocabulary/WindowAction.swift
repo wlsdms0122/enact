@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// A native verb that acts in one window of a Mac: the one it is given, or the one a snapshot
-// it is given was read in.
+/// A native verb that acts in one window of a Mac: the one it is given, or the one a snapshot
+/// it is given was read in.
 protocol WindowAction: EnactAction {
     func window(of invocation: Invocation<Self>) throws -> WindowSnapshot
     

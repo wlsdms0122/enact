@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Any whole movement of one finger. It goes down at a point, takes each step in order,
-// and lifts right after the last.
+/// Any whole movement of one finger. It goes down at a point, takes each step in order,
+/// and lifts right after the last.
 public struct GestureOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.gesture

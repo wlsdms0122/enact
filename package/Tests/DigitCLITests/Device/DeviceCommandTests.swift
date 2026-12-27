@@ -5,15 +5,15 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Foundation
-import Testing
-import os
 @testable import Digit
 @testable import DigitCLI
+import Foundation
+import os
+import Testing
 
 @Suite("A device command takes standard input in reading, never in performing")
 struct DeviceCommandTests {
-    // Holds a long press for as long as it is asked, and notes what reached it.
+    /// Holds a long press for as long as it is asked, and notes what reached it.
     private final class LongPressBackend: DeviceBackend, Sendable {
         // MARK: - Property
         let info = DeviceInfo(udid: "STUB", name: "stub", osVersion: "iOS 27.0", state: .booted)
@@ -73,6 +73,7 @@ struct DeviceCommandTests {
     
     @Test("an operation is told from a question about the device, for which no program is started again")
     func tellsAnOperation() {
+        // Given
         // When / Then
         #expect(Click.isOperation && Screenshot.isOperation && LaunchApp.isOperation)
         #expect(!Capabilities.isOperation)
@@ -99,4 +100,7 @@ struct DeviceCommandTests {
         }
         #expect(backend.reached == [.longPress, .releaseInput])
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -9,14 +9,25 @@ import FBControlCore
 import FBSimulatorControl
 import Foundation
 
-// Records the input a simulator is given through the test daemon inside it, the way
-// Xcode's UI test recorder does: a recording session of Xcode's XCTDaemonControl,
-// loaded from the Xcode Digit runs with when a recording starts. None of it is a
-// contract, so an Xcode that renames a class or a selector is answered here.
+/// Records the input a simulator is given through the test daemon inside it, the way
+/// Xcode's UI test recorder does: a recording session of Xcode's XCTDaemonControl,
+/// loaded from the Xcode Digit runs with when a recording starts. None of it is a
+/// contract, so an Xcode that renames a class or a selector is answered here.
 enum InputRecorder {
+    /// An Objective-C object handed between the daemon's queue and the caller, which only
+    /// the caller uses from then on.
+    private struct Unchecked<Value>: @unchecked Sendable {
+        // MARK: - Property
+        let value: Value
+        
+        // MARK: - Initializer
+        // MARK: - Public
+        // MARK: - Private
+    }
+    
     // MARK: - Property
     private static let frameworks = ["DTXConnectionServices", "XCTestCore", "XCTAutomationSupport", "XCTDaemonControl"]
-    // The variable the device's launchd holds the daemon's socket path in.
+    /// The variable the device's launchd holds the daemon's socket path in.
     private static let socketVariable = "TESTMANAGERD_SIM_SOCK"
     // What a snapshot reads of each element. An attribute whose value is a list, as
     // the children, is refused by the snapshot's decoder and takes the event with it;
@@ -29,8 +40,8 @@ enum InputRecorder {
     private static let loading = Result { try load() }
     
     // MARK: - Public
-    // Records the application of the process and, as the daemon follows the screen,
-    // whichever comes to the front after it.
+    /// Records the application of the process and, as the daemon follows the screen,
+    /// whichever comes to the front after it.
     static func start(
         on simulator: Simulator,
         process: Int32,
@@ -172,24 +183,4 @@ enum InputRecorder {
         
         return found
     }
-}
-
-// An Objective-C object handed between the daemon's queue and the caller, which only
-// the caller uses from then on.
-private struct Unchecked<Value>: @unchecked Sendable {
-    let value: Value
-}
-
-// The recording session's own methods, called through the Objective-C runtime.
-@objc private protocol RecordingSession {
-    var daemonProxy: NSObject { get }
-    
-    @objc(setDelegate:callbackQueue:logDelegate:)
-    func setDelegate(_ delegate: AnyObject?, callbackQueue: DispatchQueue, logDelegate: AnyObject?)
-    
-    @objc(startRecordingProcessID:configuration:completion:)
-    func startRecording(process: Int32, configuration: AnyObject?, completion: @escaping (Bool) -> Void)
-    
-    func stopRecording()
-    func invalidate()
 }

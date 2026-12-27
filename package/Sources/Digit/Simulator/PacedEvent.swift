@@ -8,11 +8,11 @@
 import FBSimulatorControl
 import Foundation
 
-// The parts of an event, each given at the time the delays before it add up to. A sleep
-// ends later than it was asked to, and a stroke has one for every point it goes, so each
-// is until a time, and what is late is caught up with. The time is counted from the first
-// delay, as what comes before it can take long to send. An event inside the event has a
-// time of its own, counted anew, so it lasts as long as it says however late it begins.
+/// The parts of an event, each given at the time the delays before it add up to. A sleep
+/// ends later than it was asked to, and a stroke has one for every point it goes, so each
+/// is until a time, and what is late is caught up with. The time is counted from the first
+/// delay, as what comes before it can take long to send. An event inside the event has a
+/// time of its own, counted anew, so it lasts as long as it says however late it begins.
 struct PacedEvent: AsyncSequence {
     struct AsyncIterator: AsyncIteratorProtocol {
         // MARK: - Property
@@ -70,7 +70,7 @@ struct PacedEvent: AsyncSequence {
     }
     
     // MARK: - Private
-    // The parts that share one time, in order.
+    /// The parts that share one time, in order.
     private static func spans(of event: SimulatorHIDEvent) -> [[SimulatorHIDEvent]] {
         guard case let .composite(events) = event else { return [[event]] }
         

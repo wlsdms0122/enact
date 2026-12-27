@@ -9,9 +9,9 @@ import Digit
 import Foundation
 import Warp
 
-// The snapshots ordered by how far the middle of each is from a point of the
-// screen, given as fractions of its width and height, the nearest first. One with no
-// area stands nowhere, and comes after the others.
+/// The snapshots ordered by how far the middle of each is from a point of the
+/// screen, given as fractions of its width and height, the nearest first. One with no
+/// area stands nowhere, and comes after the others.
 struct NearestQuery: Warp.Query {
     enum Parameters: Int, ParameterSet {
         case elements

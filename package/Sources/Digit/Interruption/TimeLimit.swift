@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Ends a wait once its time is up, for work that does not heed cancellation too. Such
-// work is cancelled and left behind, and what it still does comes after the failure.
+/// Ends a wait once its time is up, for work that does not heed cancellation too. Such
+/// work is cancelled and left behind, and what it still does comes after the failure.
 struct TimeLimit {
     // MARK: - Property
     private let duration: Duration

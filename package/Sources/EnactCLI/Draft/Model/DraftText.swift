@@ -7,14 +7,14 @@
 
 import Foundation
 
-// Text a draft is given, by a person, a device or a file, as a line of YAML
-// holds it: what would end the line, or is no character of a YAML text, is
-// escaped as a double-quoted scalar escapes it.
+/// Text a draft is given, by a person, a device or a file, as a line of YAML
+/// holds it: what would end the line, or is no character of a YAML text, is
+/// escaped as a double-quoted scalar escapes it.
 struct DraftText {
     // MARK: - Property
     let text: String
     
-    // As a double-quoted scalar.
+    /// As a double-quoted scalar.
     var quoted: String {
         let escaped = text.unicodeScalars.map { scalar in
             switch scalar {
@@ -32,7 +32,7 @@ struct DraftText {
         return "\"\(escaped.joined())\""
     }
     
-    // As a comment, to the end of its line.
+    /// As a comment, to the end of its line.
     var comment: String {
         "# \(text.unicodeScalars.map(Self.onALine).joined())"
     }
@@ -44,8 +44,8 @@ struct DraftText {
     
     // MARK: - Public
     // MARK: - Private
-    // Beside the control characters, a next line, a line separator and a
-    // paragraph separator end a line of YAML.
+    /// Beside the control characters, a next line, a line separator and a
+    /// paragraph separator end a line of YAML.
     private static func onALine(_ scalar: Unicode.Scalar) -> String {
         switch scalar.value {
         case 0x0A:

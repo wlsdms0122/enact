@@ -8,8 +8,8 @@
 import Digit
 import Foundation
 
-// Which way a swipe moves the content: up drags from low to high in what it
-// crosses, the screen or an element.
+/// Which way a swipe moves the content: up drags from low to high in what it
+/// crosses, the screen or an element.
 package enum Direction: String, Sendable, CaseIterable {
     case up
     case down
@@ -17,23 +17,23 @@ package enum Direction: String, Sendable, CaseIterable {
     case right
     
     // MARK: - Property
-    // How far a stroke reaches, as a fraction of what it crosses.
+    /// How far a stroke reaches, as a fraction of what it crosses.
     static let reach = far - near
     
     private static let (near, middle, far) = (0.2, 0.5, 0.8)
     
     // MARK: - Initializer
     // MARK: - Public
-    // The way a stroke goes inside a frame, between a fifth and four fifths of the
-    // way across it.
+    /// The way a stroke goes inside a frame, between a fifth and four fifths of the
+    /// way across it.
     func path(within frame: Element.Frame) -> FingerPath {
         let (start, end) = ends
         
         return FingerPath(start: frame.point(at: start), end: frame.point(at: end))
     }
     
-    // Where a stroke that begins at a point ends, both as fractions of what it
-    // crosses: as far on as a stroke reaches, and no further than the edge.
+    /// Where a stroke that begins at a point ends, both as fractions of what it
+    /// crosses: as far on as a stroke reaches, and no further than the edge.
     package func end(from start: Point) -> Point {
         switch self {
         case .up:
@@ -51,7 +51,7 @@ package enum Direction: String, Sendable, CaseIterable {
     }
     
     // MARK: - Private
-    // Where the stroke starts and ends, as fractions of what it crosses.
+    /// Where the stroke starts and ends, as fractions of what it crosses.
     private var ends: (start: Point, end: Point) {
         let (near, middle, far) = (Self.near, Self.middle, Self.far)
         

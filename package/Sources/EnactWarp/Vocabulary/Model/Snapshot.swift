@@ -9,11 +9,11 @@ import Digit
 import Foundation
 import Warp
 
-// An element as one look saw it, the `Enact.Snapshot` a scenario holds. A
-// slider carries its rail, the frame a thumb travels along. The index path is
-// where the element sits in the tree the look read: its place among its
-// parent's children, after its parent's own path. One read in a window of a Mac
-// carries the window.
+/// An element as one look saw it, the `Enact.Snapshot` a scenario holds. A
+/// slider carries its rail, the frame a thumb travels along. The index path is
+/// where the element sits in the tree the look read: its place among its
+/// parent's children, after its parent's own path. One read in a window of a Mac
+/// carries the window.
 package struct Snapshot: Sendable, Equatable, Codable {
     private enum CodingKeys: String, CodingKey {
         case id

@@ -5,13 +5,13 @@
 //  Created by JSilver on 10/31/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
-// A device that performs every operation by writing it down, or fails each
-// with the error it was given. It looks at a screen of 400 by 800 holding the
-// elements it was given, and its videos fail to close with the error given for that.
-// Given the screens before those elements, each read of the whole tree takes the next.
+/// A device that performs every operation by writing it down, or fails each
+/// with the error it was given. It looks at a screen of 400 by 800 holding the
+/// elements it was given, and its videos fail to close with the error given for that.
+/// Given the screens before those elements, each read of the whole tree takes the next.
 final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     // MARK: - Property
     let info = DeviceInfo(udid: "udid-enact", name: "stub", osVersion: "iOS 26.0", state: .booted)
@@ -19,12 +19,12 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     let elements: [Element]
     let failure: (any Error)?
     let closing: (any Error)?
-
+    
     var performed: [any Operator] { lock.withLock { written } }
-
-    // Every read of the screen, its size and its elements.
+    
+    /// Every read of the screen, its size and its elements.
     var reads: [any Operator] { lock.withLock { read } }
-
+    
     var dispatchTable: DispatchTable {
         DispatchTable([
             .perform { [self] (operation: TapOperator) in try record(operation) },
@@ -111,16 +111,16 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
             },
             .perform { [self] (operation: DescribeScreenOperator) in
                 lock.withLock { read.append(operation) }
-
+                
                 return screen
             },
             .perform { [self] (operation: DescribeUIOperator) in
                 lock.withLock { read.append(operation) }
-
+                
                 guard let point = operation.point else {
                     return lock.withLock { earlier.isEmpty ? elements : earlier.removeFirst() }
                 }
-
+                
                 return hit(at: point, in: elements).map { element in [element] } ?? []
             }
         ])
@@ -130,7 +130,7 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     private var written: [any Operator] = []
     private var read: [any Operator] = []
     private var earlier: [[Element]]
-
+    
     // MARK: - Initializer
     init(
         elements: [Element] = [],
@@ -149,8 +149,8 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     func supports(_: Digit.Operation) async throws -> Bool { true }
     
     // MARK: - Private
-    // The innermost element whose frame holds the point, read without what it
-    // holds, as a device answers a read at a point.
+    /// The innermost element whose frame holds the point, read without what it
+    /// holds, as a device answers a read at a point.
     private func hit(at point: Point, in elements: [Element]) -> Element? {
         for element in elements.reversed() {
             let frame = element.frame

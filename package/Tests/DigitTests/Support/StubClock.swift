@@ -7,7 +7,7 @@
 
 import Foundation
 
-// A clock that stands where a test puts it.
+/// A clock that stands where a test puts it.
 final class StubClock: @unchecked Sendable {
     // MARK: - Property
     var now: Double {

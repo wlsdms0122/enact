@@ -8,7 +8,7 @@
 import ArgumentParser
 import Foundation
 
-// How far a wheel turns, in whole points.
+/// How far a wheel turns, in whole points.
 struct ScrollDelta: ExpressibleByArgument {
     // MARK: - Property
     let dx: Int

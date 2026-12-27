@@ -7,7 +7,7 @@
 
 import Foundation
 
-// What the status bar shows of the cellular connection.
+/// What the status bar shows of the cellular connection.
 public enum CellularMode: String, Sendable, CaseIterable {
     case notSupported = "not-supported"
     case searching

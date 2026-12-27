@@ -5,16 +5,16 @@
 //  Created by JSilver on 11/13/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import EnactCLI
 @testable import EnactWarp
+import Foundation
+import Testing
 
 @Suite("A draft writes recorded input by the verb that does the same")
 struct RecordedInputTests {
     // MARK: - Property
-    // A row of keys across the bottom of the screen, the one under a tap not named.
+    /// A row of keys across the bottom of the screen, the one under a tap not named.
     private let keys = [
         Snapshot(Element(label: "q", role: .key, frame: Element.Frame(x: 0, y: 600, width: 40, height: 50)), at: [0]),
         Snapshot(Element(label: "p", role: .key, frame: Element.Frame(x: 360, y: 750, width: 40, height: 50)), at: [1]),
@@ -158,6 +158,7 @@ struct RecordedInputTests {
         #expect(sut.remaining().isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func gesture(
         _ name: String,

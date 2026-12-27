@@ -9,7 +9,7 @@ import Digit
 import Foundation
 import Warp
 
-// Drags through every point in turn at one speed, and lets go right as it gets to the last.
+/// Drags through every point in turn at one speed, and lets go right as it gets to the last.
 struct DragPointerAction: WindowAction {
     enum Parameters: Int, ParameterSet {
         case window

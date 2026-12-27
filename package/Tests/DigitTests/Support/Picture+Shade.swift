@@ -6,11 +6,11 @@
 //
 
 import CoreVideo
-import Foundation
 @testable import Digit
+import Foundation
 
 extension Picture {
-    // Every byte of its pixels.
+    /// Every byte of its pixels.
     var bytes: [UInt8] {
         CVPixelBufferLockBaseAddress(pixels, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(pixels, .readOnly) }
@@ -25,7 +25,7 @@ extension Picture {
     
     var shade: UInt8 { bytes[0] }
     
-    // Pixels that all hold one value in every channel.
+    /// Pixels that all hold one value in every channel.
     static func shaded(
         _ shade: UInt8,
         width: Int = 4,

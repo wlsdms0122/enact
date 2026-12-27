@@ -10,10 +10,10 @@ import FBSimulatorAX
 import FBSimulatorControl
 import Foundation
 
-// SpringBoard writes its accessibility frames in its display's upright space,
-// where an app writes its own in the screen's, the space a tap lands in. On a
-// turned display, as an opened foldable's is, SpringBoard's frames are turned
-// into the screen's.
+/// SpringBoard writes its accessibility frames in its display's upright space,
+/// where an app writes its own in the screen's, the space a tap lands in. On a
+/// turned display, as an opened foldable's is, SpringBoard's frames are turned
+/// into the screen's.
 struct SpringBoardFrames {
     // MARK: - Property
     private let process: Int64
@@ -28,7 +28,7 @@ struct SpringBoardFrames {
     }
     
     // MARK: - Public
-    // Where an element read at a frame stands on the screen.
+    /// Where an element read at a frame stands on the screen.
     func frame(_ frame: Element.Frame, of element: AccessibilityDocumentElement) -> Element.Frame {
         guard (element.pid ?? nil) == process else { return frame }
         

@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// Reads the element that answers at a point of a window, as `ElementAtAction` reads one of
-// the screen.
+/// Reads the element that answers at a point of a window, as `ElementAtAction` reads one of
+/// the screen.
 struct ElementInAction: WindowAction {
     enum Parameters: Int, ParameterSet {
         case window

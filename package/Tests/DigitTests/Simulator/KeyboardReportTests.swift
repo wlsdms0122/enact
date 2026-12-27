@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/23/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A keyboard's report has a bit for each key that is down")
 struct KeyboardReportTests {
@@ -41,5 +41,6 @@ struct KeyboardReportTests {
         #expect(data == expected)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

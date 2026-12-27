@@ -10,7 +10,7 @@ import Foundation
 
 public struct StandardInput: Sendable {
     // MARK: - Property
-    // Standard input a session reads as its lines, which nothing else may read.
+    /// Standard input a session reads as its lines, which nothing else may read.
     static let taken = StandardInput(handle: nil)
     
     private let handle: FileHandle?
@@ -44,8 +44,8 @@ public struct StandardInput: Sendable {
         return text
     }
     
-    // Each line without its newline and as bytes, so a line that is not UTF-8
-    // is refused alone and the lines after it are still read.
+    /// Each line without its newline and as bytes, so a line that is not UTF-8
+    /// is refused alone and the lines after it are still read.
     package func forEachLine(
         of handle: FileHandle = .standardInput,
         _ body: (Data) async -> Void

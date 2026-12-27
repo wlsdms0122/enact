@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A Mac does the operations its specification gives it, by the permissions they need")
 struct MacBackendTests {
@@ -182,4 +182,7 @@ struct MacBackendTests {
         // When / Then
         #expect(try await sut.releasingInput { 7 } == 7)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

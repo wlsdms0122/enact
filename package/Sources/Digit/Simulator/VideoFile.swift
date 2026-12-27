@@ -7,9 +7,9 @@
 
 import Foundation
 
-// The file a video is written to, seen before the recorder starts. The recorder opens it
-// at its first frame and tells nobody where it could not, so whether it wrote one is read
-// from the file.
+/// The file a video is written to, seen before the recorder starts. The recorder opens it
+/// at its first frame and tells nobody where it could not, so whether it wrote one is read
+/// from the file.
 struct VideoFile {
     private struct State: Equatable {
         let size: Int

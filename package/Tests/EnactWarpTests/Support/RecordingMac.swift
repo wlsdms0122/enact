@@ -5,12 +5,12 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
-// A Mac that performs every operation by writing it down. Its one window is 400 by 800 and
-// holds the elements it was given. Given what the window held before those, each read of the
-// whole tree takes the next.
+/// A Mac that performs every operation by writing it down. Its one window is 400 by 800 and
+/// holds the elements it was given. Given what the window held before those, each read of the
+/// whole tree takes the next.
 final class RecordingMac: DeviceBackend, @unchecked Sendable {
     // MARK: - Property
     static let window = Window(
@@ -35,12 +35,12 @@ final class RecordingMac: DeviceBackend, @unchecked Sendable {
     
     let info = DeviceInfo(kind: .mac, udid: "udid-mac", name: "stub", osVersion: "macOS 27.2", state: .booted)
     let elements: [Element]
-    // Whether a video of its window is ended by the device.
+    /// Whether a video of its window is ended by the device.
     var isWindowClosing = false
     
     var performed: [any Operator] { lock.withLock { written } }
     
-    // The windows each read was of.
+    /// The windows each read was of.
     var read: [Int?] { lock.withLock { looked } }
     
     var dispatchTable: DispatchTable {
@@ -77,7 +77,7 @@ final class RecordingMac: DeviceBackend, @unchecked Sendable {
                 
                 if isWindowClosing { loss.lose(.recordingFailed(reason: "the window was closed")) }
                 
-                return Recording(loss: { await loss.reason() }) { loss.end() }
+                return Recording(loss: { await loss.reason() }, end: { loss.end() })
             },
             .perform { [self] (operation: DescribeScreenOperator) in
                 look(at: operation.window)

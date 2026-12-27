@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A recording the device ends is lost", .timeLimit(.minutes(1)))
 struct RecordingLossTests {
@@ -29,7 +29,7 @@ struct RecordingLossTests {
         
         // MARK: - Private
         private func recording() -> Recording {
-            Recording(loss: { [loss] in await loss.reason() }) { [loss] in loss.end() }
+            Recording(loss: { [loss] in await loss.reason() }, end: { [loss] in loss.end() })
         }
     }
     
@@ -129,5 +129,6 @@ struct RecordingLossTests {
         #expect(recorded.lost == nil)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

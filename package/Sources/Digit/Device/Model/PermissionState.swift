@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Whether a device allows this program one thing.
+/// Whether a device allows this program one thing.
 public struct PermissionState: Equatable, Encodable, Sendable {
     enum CodingKeys: String, CodingKey {
         case permission

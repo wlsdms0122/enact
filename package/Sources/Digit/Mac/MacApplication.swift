@@ -56,8 +56,8 @@ struct MacApplication {
         )
     }
     
-    // Of several processes macOS can open another than the one launched last, which is then
-    // brought forward by itself.
+    /// Of several processes macOS can open another than the one launched last, which is then
+    /// brought forward by itself.
     private func activateApp(_ operation: ActivateAppOperator) async throws -> Int32 {
         let latest = workspace.latestProcess(of: operation.bundleID)
         let opened = try await workspace.launch(
@@ -98,7 +98,7 @@ struct MacApplication {
         return location
     }
     
-    // Every process of it, each asked at once. One that does not quit is left running.
+    /// Every process of it, each asked at once. One that does not quit is left running.
     private func quit(_ bundleID: String, for operation: Operation) async throws {
         let processes = workspace.processes(of: bundleID).map(\.identifier)
         let deadline = ContinuousClock.now + quitLimit

@@ -7,23 +7,23 @@
 
 import Foundation
 
-// The events of one operation on a window, in the order an application is sent them. What
-// is let go of at the end of every operation, the modifiers and the window being key, is
-// not among them.
+/// The events of one operation on a window, in the order an application is sent them. What
+/// is let go of at the end of every operation, the modifiers and the window being key, is
+/// not among them.
 struct InputSequence {
     // MARK: - Property
     private static let gap: Duration = .milliseconds(20)
     private static let wake: Duration = .milliseconds(30)
     
-    // Where a press that only wakes the window is spent. A window that can be resized takes
-    // hold of its edge from a little outside it, and a press there comes to what is pressed
-    // next as well.
+    /// Where a press that only wakes the window is spent. A window that can be resized takes
+    /// hold of its edge from a little outside it, and a press there comes to what is pressed
+    /// next as well.
     private static let outside = Point(x: -10_000, y: -10_000)
     
-    // The furthest one turn of the wheel goes, in points.
+    /// The furthest one turn of the wheel goes, in points.
     private static let turn = 80
     
-    // Whether the window has the person's keys already.
+    /// Whether the window has the person's keys already.
     private let isKey: Bool
     
     // MARK: - Initializer
@@ -123,7 +123,7 @@ struct InputSequence {
         isKey ? [] : [TimedEvent(wait: .zero, event: .keyWindow(true), isAsked: false)]
     }
     
-    // Told that it is key, the window takes the next press only to wake.
+    /// Told that it is key, the window takes the next press only to wake.
     private func woken() -> [TimedEvent] {
         guard !isKey else { return [] }
         
@@ -136,7 +136,7 @@ struct InputSequence {
         }
     }
     
-    // The modifiers going down one after another, each once.
+    /// The modifiers going down one after another, each once.
     private func held(_ modifiers: [Modifier]) -> [TimedEvent] {
         var held: Set<Modifier> = []
         

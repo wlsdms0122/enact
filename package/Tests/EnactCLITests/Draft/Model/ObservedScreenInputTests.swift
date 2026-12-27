@@ -5,12 +5,12 @@
 //  Created by JSilver on 11/13/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import Enact
 @testable import EnactCLI
 @testable import EnactWarp
+import Foundation
+import Testing
 
 @Suite("A recorded press is named by the element of the look it landed on, while the look still shows the screen pressed")
 struct ObservedScreenInputTests {
@@ -118,6 +118,7 @@ struct ObservedScreenInputTests {
         #expect(written.count == 1)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func look(_ elements: [Element]) -> ObservedScreen {
         ObservedScreen(

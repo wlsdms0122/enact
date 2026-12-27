@@ -5,17 +5,17 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Foundation
-import Testing
-import Warp
 @testable import Digit
 @testable import Enact
 @testable import EnactWarp
+import Foundation
+import Testing
+import Warp
 
 @Suite("Every address a run records is one a stop takes, and the stop ends the run there")
 struct StopAddressTests {
-    // Scenarios run from the one that declares `Main`, and every address the
-    // run records.
+    /// Scenarios run from the one that declares `Main`, and every address the
+    /// run records.
     struct Flow: Sendable, CustomTestStringConvertible {
         // MARK: - Property
         let testDescription: String
@@ -33,7 +33,7 @@ struct StopAddressTests {
         // MARK: - Private
     }
     
-    // A step event, and how many operations the device had performed by then.
+    /// A step event, and how many operations the device had performed by then.
     private struct Moment: Sendable {
         // MARK: - Property
         let event: String
@@ -505,7 +505,7 @@ struct StopAddressTests {
         )
     ]
     
-    // Scenarios keeping a closure where the tree does not follow it.
+    /// Scenarios keeping a closure where the tree does not follow it.
     private static let unfollowed = [
         Flow(
             "a closure a variable holds",
@@ -580,7 +580,8 @@ struct StopAddressTests {
             // it is reached.
             guard let end = whole.moments.first(where: { moment in
                 moment.event == "step_end" && moment.path == path && moment.status == "ok"
-            }) else { continue }
+            })
+            else { continue }
             
             let after = try await passage(of: scenario, stop: .after(path))
             
@@ -622,6 +623,7 @@ struct StopAddressTests {
         #expect(sut.performed == 0)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func built(_ flow: Flow) async throws -> Scenario {
         let directory = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
@@ -665,7 +667,7 @@ struct StopAddressTests {
         return Passage(report: report, moments: moments.all, performed: stage.backend.performed.count)
     }
     
-    // Every address in the steps, at any depth.
+    /// Every address in the steps, at any depth.
     private func paths(of steps: [StepReport]) -> [String] {
         steps.flatMap { step in
             [step.path]

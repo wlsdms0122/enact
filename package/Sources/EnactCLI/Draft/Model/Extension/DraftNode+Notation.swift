@@ -20,7 +20,7 @@ extension DraftNode {
         ])
     }
     
-    static func ref(_ path: String) -> DraftNode {
+    static func reference(_ path: String) -> DraftNode {
         .mapping([Entry("ref", .name(path))])
     }
     
@@ -52,8 +52,8 @@ extension DraftNode {
         .mapping([Entry("dictionary", .mapping(entries))])
     }
     
-    // A point given as fractions, to a thousandth, a fraction of a point on
-    // any screen.
+    /// A point given as fractions, to a thousandth, a fraction of a point on
+    /// any screen.
     static func fraction(_ point: Point) -> DraftNode {
         .struct([
             Entry("x", .number((point.x * 1000).rounded() / 1000)),
@@ -96,7 +96,7 @@ extension DraftNode {
     }
     
     // MARK: - Private
-    // A name or a type, plain where the notation reads it as it is written.
+    /// A name or a type, plain where the notation reads it as it is written.
     private static func name(_ spelling: String) -> DraftNode {
         spelling.wholeMatch(of: /[A-Za-z_][A-Za-z0-9_.]*/) == nil ? .quoted(spelling) : .plain(spelling)
     }

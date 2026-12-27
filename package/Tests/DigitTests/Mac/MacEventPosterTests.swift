@@ -6,11 +6,11 @@
 //
 
 import CoreGraphics
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
-// The events are made and sent nowhere.
+/// The events are made and sent nowhere.
 @Suite("An event of a window is made as macOS takes it")
 struct MacEventPosterTests {
     // MARK: - Property
@@ -61,6 +61,7 @@ struct MacEventPosterTests {
     
     @Test("a key says its number and what is held, and a modifier that what is held changed")
     func makesAKey() throws {
+        // Given
         // When
         let letter = try #require(try MacEventPoster().made(of: .key(38, isDown: true, modifiers: [.command]), in: Self.target))
         let arrow = try #require(try MacEventPoster().made(of: .key(126, isDown: false, modifiers: [.shift]), in: Self.target))
@@ -79,6 +80,7 @@ struct MacEventPosterTests {
     
     @Test("a character is carried as it is written", arguments: ["a", "가", "👩‍👩‍👧‍👦", "é"])
     func makesText(_ character: String) throws {
+        // Given
         // When
         let sut = try #require(try MacEventPoster().made(of: .text(character, isDown: true), in: Self.target))
         
@@ -90,4 +92,7 @@ struct MacEventPosterTests {
         #expect(String(utf16CodeUnits: units, count: count) == character)
         #expect(sut.flags == [])
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

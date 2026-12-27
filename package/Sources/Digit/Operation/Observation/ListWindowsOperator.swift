@@ -13,7 +13,7 @@ public struct ListWindowsOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.listWindows
     
-    // Nil for the windows of every application.
+    /// Nil for the windows of every application.
     public let bundleID: String?
     
     // MARK: - Initializer

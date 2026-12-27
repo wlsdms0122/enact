@@ -10,7 +10,7 @@ import Foundation
 public struct Device: @unchecked Sendable {
     // MARK: - Property
     public var info: DeviceInfo { backend.info }
-    // What the device allows this program now. Reading it asks the person for nothing.
+    /// What the device allows this program now. Reading it asks the person for nothing.
     public var permissions: [PermissionState] {
         Permission.allCases.map { permission in
             PermissionState(permission: permission, isGranted: backend.isGranted(permission))
@@ -35,8 +35,8 @@ public struct Device: @unchecked Sendable {
         return try await backend.supports(operation)
     }
     
-    // Whether it does an operation to the surface. The surface says nothing of an operation
-    // every device does to the same thing.
+    /// Whether it does an operation to the surface. The surface says nothing of an operation
+    /// every device does to the same thing.
     public func supports(_ operation: Operation, on surface: Surface) async throws -> Bool {
         guard try await supports(operation) else { return false }
         
@@ -51,17 +51,17 @@ public struct Device: @unchecked Sendable {
         return supported
     }
     
-    // The permissions any of the operations needs and this program does not have now. It
-    // asks the person for none.
+    /// The permissions any of the operations needs and this program does not have now. It
+    /// asks the person for none.
     public func missingPermissions(for operations: Set<Operation>) -> [Permission] {
         let missing = Set(operations.flatMap(backend.missingPermissions))
         
         return Permission.allCases.filter(missing.contains)
     }
     
-    // Has the person at the device asked for a permission, the first this program does not
-    // have where none is named, without waiting for the answer. It answers which was asked
-    // for, nil where there was nothing to ask.
+    /// Has the person at the device asked for a permission, the first this program does not
+    /// have where none is named, without waiting for the answer. It answers which was asked
+    /// for, nil where there was nothing to ask.
     public func requestPermission(_ named: Permission? = nil) -> Permission? {
         let wanted = named.map { permission in [permission] } ?? Permission.allCases
         
@@ -94,15 +94,15 @@ public struct Device: @unchecked Sendable {
         }
     }
     
-    // The two operations that are more than a dispatch record while the work
-    // runs, and hand back how the work went beside what came of the recording:
-    // one the recorder could not close is lost, whatever the work did. One
-    // that never started, so the work never ran, is thrown as
-    // `UnstartedRecording`; a run stopped while it was starting is `interrupted`.
-    // A path that cannot be written to is refused before anything starts.
-    // One the device ended is lost too. The work goes on past that, or is cancelled
-    // with it where it is only there to keep the recording.
-    // A simulator records one video at a time, and a Mac any number of its windows.
+    /// The two operations that are more than a dispatch record while the work
+    /// runs, and hand back how the work went beside what came of the recording:
+    /// one the recorder could not close is lost, whatever the work did. One
+    /// that never started, so the work never ran, is thrown as
+    /// `UnstartedRecording`; a run stopped while it was starting is `interrupted`.
+    /// A path that cannot be written to is refused before anything starts.
+    /// One the device ended is lost too. The work goes on past that, or is cancelled
+    /// with it where it is only there to keep the recording.
+    /// A simulator records one video at a time, and a Mac any number of its windows.
     public func recordVideo<Work: Sendable>(
         of window: Int? = nil,
         to path: String,
@@ -137,17 +137,20 @@ public struct Device: @unchecked Sendable {
                     starting: {
                         let recording = try await start(operation)
                         
-                        return Recording(loss: { await recording.lost() }) {
-                            do {
-                                try await recording.stop()
-                            } catch let unkept as UnkeptRecording {
-                                try lease.closed()
+                        return Recording(
+                            loss: { await recording.lost() },
+                            end: {
+                                do {
+                                    try await recording.stop()
+                                } catch let unkept as UnkeptRecording {
+                                    try lease.closed()
+                                    
+                                    throw unkept.reason
+                                }
                                 
-                                throw unkept.reason
+                                try lease.closed()
                             }
-                            
-                            try lease.closed()
-                        }
+                        )
                     },
                     stoppingWhenLost: stoppingWhenLost,
                     while: running
@@ -162,7 +165,7 @@ public struct Device: @unchecked Sendable {
         }
     }
     
-    // Logs stream beside one another and beside a video.
+    /// Logs stream beside one another and beside a video.
     public func recordLog<Work: Sendable>(
         to path: String,
         matching predicate: String?,
@@ -183,10 +186,12 @@ public struct Device: @unchecked Sendable {
     }
     
     // MARK: - Private
-    // Refuses an operation that names a window where the device has none or names none where
-    // it has, and one the person has not permitted.
+    /// Refuses an operation that names a window where the device has none or names none where
+    /// it has, and one the person has not permitted.
     private func refuseUnfit<O: Operator>(_ operation: O) throws {
-        if let windowed = operation as? any WindowedOperator { try windowed.refuseUnfit(for: backend.info.kind) }
+        if let windowed = operation as? any WindowedOperator {
+            try windowed.refuseUnfit(for: backend.info.kind.surface)
+        }
         
         let missing = missingPermissions(for: [O.operation])
         
@@ -247,13 +252,13 @@ public struct Device: @unchecked Sendable {
         return Recorded(outcome: outcome.mapError(Self.carried), lost: lost)
     }
     
-    // What the work failed with, as the caller is told it.
+    /// What the work failed with, as the caller is told it.
     private static func carried(_ error: any Error) -> any Error {
         error is CancellationError ? DigitError.interrupted : error
     }
     
-    // A framework error's own description where it writes one, and what it is
-    // otherwise.
+    /// A framework error's own description where it writes one, and what it is
+    /// otherwise.
     private static func message(of error: any Error) -> String {
         if let described = (error as? LocalizedError)?.errorDescription { return described }
         

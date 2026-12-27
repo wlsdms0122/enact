@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The keychain emptied of its items. A certificate added to the trusted
-// root store stays trusted until the device is erased.
+/// The keychain emptied of its items. A certificate added to the trusted
+/// root store stays trusted until the device is erased.
 public struct ResetKeychainOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.resetKeychain

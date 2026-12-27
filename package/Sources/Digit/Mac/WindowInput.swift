@@ -7,13 +7,13 @@
 
 import Foundation
 
-// The one way input goes to a window through one connection, one operation at a time.
-// Whatever a sequence put down is let go of when it ends, however it ends, the last down
-// first.
+/// The one way input goes to a window through one connection, one operation at a time.
+/// Whatever a sequence put down is let go of when it ends, however it ends, the last down
+/// first.
 actor WindowInput {
     typealias Wait = @Sendable (Duration) async throws -> Void
     
-    // Where the person's keys go now.
+    /// Where the person's keys go now.
     typealias Look = @Sendable () throws -> FoundWindow.Keyboard
     
     // MARK: - Property
@@ -40,7 +40,7 @@ actor WindowInput {
     }
     
     // MARK: - Public
-    // Goes on only while the person's keys go where they went when the window was found.
+    /// Goes on only while the person's keys go where they went when the window was found.
     func send(_ events: [TimedEvent], to window: FoundWindow, looking look: @escaping Look) async throws {
         guard !isTaken else {
             throw DigitError.outOfPhase(reason: "other input to a window is not done yet")
@@ -116,7 +116,7 @@ actor WindowInput {
     }
     
     // MARK: - Private
-    // Done in a cancelled task as well.
+    /// Done in a cancelled task as well.
     private func letGo(
         of down: [WindowEvent],
         to window: FoundWindow,
@@ -147,12 +147,12 @@ actor WindowInput {
         }.value
     }
     
-    // In an application that had no key window, the window is key by being told that it is.
+    /// In an application that had no key window, the window is key by being told that it is.
     private static func isSame(_ keyboard: FoundWindow.Keyboard, as start: FoundWindow.Keyboard) -> Bool {
         keyboard != .inSibling && (keyboard == start || (start == .nowhere && keyboard == .here))
     }
     
-    // Whether they have come to the application, so which of its windows is key is theirs.
+    /// Whether they have come to the application, so which of its windows is key is theirs.
     private static func isPersons(_ keyboard: FoundWindow.Keyboard, since start: FoundWindow.Keyboard) -> Bool {
         keyboard != .elsewhere && keyboard != .locked && !isSame(keyboard, as: start)
     }

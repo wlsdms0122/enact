@@ -8,8 +8,8 @@
 import Foundation
 
 extension ScreenSummary {
-    // The summary on one line, a few texts of each role, each on one line, and
-    // how many more.
+    /// The summary on one line, a few texts of each role, each on one line, and
+    /// how many more.
     var line: String {
         let parts = [("heading", headings), ("button", buttons), ("field", fields)].compactMap { role, texts -> String? in
             guard !texts.isEmpty else { return nil }

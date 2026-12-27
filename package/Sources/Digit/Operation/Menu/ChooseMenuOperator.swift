@@ -12,7 +12,7 @@ public struct ChooseMenuOperator: Operator {
     public static let operation = Operation.chooseMenu
     
     public let bundleID: String
-    // The titles that lead to the item, from the menu in the menu bar.
+    /// The titles that lead to the item, from the menu in the menu bar.
     public let path: [String]
     
     // MARK: - Initializer

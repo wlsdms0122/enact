@@ -107,7 +107,7 @@ public struct KeyboardLayout {
         return nil
     }
     
-    // The press a name says, refused with the names there are, `others` among them.
+    /// The press a name says, refused with the names there are, `others` among them.
     func knownPress(named name: String, orOneOf others: [String] = []) throws -> KeyPress {
         guard let press = press(named: name) else {
             throw DigitError.noSuchKey(
@@ -120,7 +120,7 @@ public struct KeyboardLayout {
         return press
     }
     
-    // The one key a name says, for a key held by itself.
+    /// The one key a name says, for a key held by itself.
     func key(named name: String) throws -> UInt32 {
         if let code = Self.holding[name.lowercased()] { return code }
         
@@ -133,7 +133,7 @@ public struct KeyboardLayout {
         return press.code
     }
     
-    // The name of a key, its first where it has two.
+    /// The name of a key, its first where it has two.
     func name(of code: UInt32) -> String {
         if let held = Self.holding.first(where: { _, held in held == code }) { return held.key }
         

@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("TimeLimit Tests")
 struct TimeLimitTests {
@@ -34,6 +34,7 @@ struct TimeLimitTests {
         // Given
         let sut = TimeLimit(.seconds(30), error: Expired())
         
+        // When
         // Then
         await #expect(throws: Refused.self) { try await sut.wait { throw Refused() } }
     }
@@ -44,6 +45,7 @@ struct TimeLimitTests {
         let sut = TimeLimit(.milliseconds(50), error: Expired())
         let gate = Gate()
         
+        // When
         // Then
         await #expect(throws: Expired.self) { try await sut.wait { await gate.pass() } }
         await gate.open()
@@ -65,5 +67,6 @@ struct TimeLimitTests {
         await gate.open()
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

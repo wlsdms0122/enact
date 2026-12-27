@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// The snapshots whose frame meets an area of the screen, given as fractions
-// of its width and height.
+/// The snapshots whose frame meets an area of the screen, given as fractions
+/// of its width and height.
 struct InAreaQuery: Warp.Query {
     enum Parameters: Int, ParameterSet {
         case elements

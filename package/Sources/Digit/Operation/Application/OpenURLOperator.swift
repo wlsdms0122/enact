@@ -18,7 +18,7 @@ public struct OpenURLOperator: Operator {
         try self.init(url.absoluteString)
     }
     
-    // A text with no scheme reads as a URL relative to another, which names nothing to open.
+    /// A text with no scheme reads as a URL relative to another, which names nothing to open.
     public init(_ text: String) throws {
         guard let url = URL(string: text), url.scheme?.isEmpty == false else { throw DigitError.notURL(text) }
         

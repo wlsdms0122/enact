@@ -7,7 +7,7 @@
 
 import Foundation
 
-// The videos and logs a run landed, in the order they closed, and the ones it lost.
+/// The videos and logs a run landed, in the order they closed, and the ones it lost.
 package final class RecordingLog: @unchecked Sendable {
     // MARK: - Property
     package var landed: [String] { lock.withLock { landedPaths } }

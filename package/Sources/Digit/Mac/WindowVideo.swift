@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The video of one window while it is made: what macOS gives of the window is put in its
-// place in the video and handed to the writer, a step at a time.
+/// The video of one window while it is made: what macOS gives of the window is put in its
+/// place in the video and handed to the writer, a step at a time.
 actor WindowVideo {
     // MARK: - Property
     private let window: Int
@@ -26,7 +26,7 @@ actor WindowVideo {
     private var taken: Frame?
     
     // MARK: - Initializer
-    // The Mac was found unlocked by `moment`.
+    /// The Mac was found unlocked by `moment`.
     init(
         of window: Int,
         from film: any WindowFilm,
@@ -50,8 +50,8 @@ actor WindowVideo {
         try await write(timeline.take(frame))
     }
     
-    // Writes what has come, and answers why the device ended the video once it has. What it
-    // throws is a failure to write.
+    /// Writes what has come, and answers why the device ended the video once it has. What it
+    /// throws is a failure to write.
     func step() async throws -> DigitError? {
         let reading = film.read()
         
@@ -72,8 +72,8 @@ actor WindowVideo {
         return nil
     }
     
-    // Stops the capture, writes what came until then, and closes what is written. A write that
-    // failed, now or before, keeps nothing from being closed. One that cannot be is given up.
+    /// Stops the capture, writes what came until then, and closes what is written. A write that
+    /// failed, now or before, keeps nothing from being closed. One that cannot be is given up.
     func finish() async throws {
         await film.end()
         asking?.cancel()
@@ -118,8 +118,8 @@ actor WindowVideo {
         }
     }
     
-    // The lock is looked at after the frames have come, so each lies between the look that
-    // first found the Mac unlocked and this one.
+    /// The lock is looked at after the frames have come, so each lies between the look that
+    /// first found the Mac unlocked and this one.
     private func writeArrived(_ given: Frame?) async throws {
         let arrived = [given, taken].compactMap { frame in frame }
             .sorted { one, other in one.moment.lowerBound < other.moment.lowerBound }

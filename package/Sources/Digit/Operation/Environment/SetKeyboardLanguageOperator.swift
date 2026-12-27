@@ -11,7 +11,7 @@ public struct SetKeyboardLanguageOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.setKeyboardLanguage
     
-    // A BCP 47 tag.
+    /// A BCP 47 tag.
     public let language: String
     
     // MARK: - Initializer

@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// A window of a Mac as it was when the windows were read, the `Enact.Window` a scenario
-// holds. A verb given one goes by its number.
+/// A window of a Mac as it was when the windows were read, the `Enact.Window` a scenario
+/// holds. A verb given one goes by its number.
 package struct WindowSnapshot: Sendable, Equatable, Codable {
     private enum CodingKeys: String, CodingKey {
         case number
