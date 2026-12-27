@@ -16,6 +16,7 @@ struct MacMenuTests {
     // MARK: - Test
     @Test("the items that open no menu are listed in order, without separators and the Apple menu")
     func listsItems() async throws {
+        // Given
         // When
         let items = try await stage().device().run(ListMenuOperator(bundleID: "com.one"))
         

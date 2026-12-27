@@ -42,6 +42,7 @@ struct RunTests {
         ["Login", "--path", "flows", "--input", "user=me"]
     ])
     func anInputTakesOneValue(_ arguments: [String]) throws {
+        // Given
         // When
         let sut = try Run.parse(arguments)
         
@@ -52,6 +53,7 @@ struct RunTests {
     
     @Test("an input is given as often as there are inputs")
     func anInputIsRepeated() throws {
+        // Given
         // When
         let sut = try Run.parse(["--input", "user=me", "--input", "pin=-1", "Login"])
         

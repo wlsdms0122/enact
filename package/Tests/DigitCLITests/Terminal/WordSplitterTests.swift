@@ -36,6 +36,7 @@ struct WordSplitterTests {
         ] as [(String, [String])]
     )
     func lineSplitsIntoWords(line: String, words: [String]) throws {
+        // Given
         // When
         let split = try sut.split(line)
         
@@ -48,6 +49,7 @@ struct WordSplitterTests {
         arguments: [#"type-text "open"#, "type-text 'open", #"type-text end\"#]
     )
     func unfinishedLineIsRefused(line: String) {
+        // Given
         // When / Then
         #expect(throws: (any Error).self) { try sut.split(line) }
     }

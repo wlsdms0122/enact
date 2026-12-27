@@ -36,6 +36,7 @@ struct ExitCodeTests {
         (DigitError.interrupted, 1)
     ] as [(DigitError, Int32)])
     func refusalExitsAsUsage(_ error: DigitError, _ expected: Int32) {
+        // Given
         // When
         let sut = PressKey.exitCode(for: ValidationError(refusing: error) ?? error)
         

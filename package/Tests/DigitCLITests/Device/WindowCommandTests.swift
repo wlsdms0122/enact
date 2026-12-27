@@ -20,6 +20,7 @@ struct WindowCommandTests {
     // MARK: - Test
     @Test("what is left out of a click is one press of the left button")
     func readsAClick() throws {
+        // Given
         // When
         let bare = try Click.parse(Self.device + ["--point", "-1,2"])
         let full = try Click.parse(
@@ -33,6 +34,7 @@ struct WindowCommandTests {
     
     @Test("a drag of the pointer takes the steps of a gesture, and its button is the left one where it is left out")
     func readsADrag() throws {
+        // Given
         // When
         let line = try DragPointer.parse(Self.device + ["--from", "1,2", "--step", "3,4,0.5"])
         let path = try DragPointer.parse(
@@ -52,6 +54,7 @@ struct WindowCommandTests {
         ("-5,10", true), ("0,-10", true), ("1.5,0", false), ("5", false), ("5,", false)
     ])
     func readsAScroll(_ by: String, _ isRead: Bool) {
+        // Given
         // When
         let sut = try? Scroll.parse(Self.device + ["--point", "1,2", "--by", by])
         
@@ -62,6 +65,7 @@ struct WindowCommandTests {
     
     @Test("a scroll takes its modifiers as a click does")
     func readsTheModifiersOfAScroll() throws {
+        // Given
         // When
         let sut = try Scroll.parse(Self.device + ["--point", "1,2", "--by", "0,5", "--modifier", "command", "--modifier", "shift"])
         
@@ -71,6 +75,7 @@ struct WindowCommandTests {
     
     @Test("a video is of a window where one is named, and of the screen where none is")
     func readsAVideo() throws {
+        // Given
         // When
         let record = try RecordVideo.parse(Self.device + ["--output", "a.mp4"])
         let stream = try StreamVideo.parse(Self.device + ["--output", "a.mp4", "--format", "fmp4", "--fps", "10"])
@@ -84,6 +89,7 @@ struct WindowCommandTests {
     
     @Test("the titles of a menu are its words in order, and a window is no option of a screen's own commands")
     func readsTheRest() throws {
+        // Given
         // When
         let menu = try ChooseMenu.parse(["--udid", "mac", "--bundle-id", "com.one", "File", "Export", "PDF…"])
         let screen = try DescribeScreen.parse(["--udid", "booted"])
@@ -101,6 +107,7 @@ struct WindowCommandTests {
         "choose-menu --bundle-id com.one File New", "perform-action --window 7 --point 1,2 press"
     ])
     func aSessionCarriesThem(_ line: String) throws {
+        // Given
         // When / Then
         #expect(try SessionInterpreter(udid: "mac").command(Data(line.utf8)) != nil)
     }

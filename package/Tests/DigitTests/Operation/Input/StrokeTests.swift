@@ -40,6 +40,7 @@ struct StrokeTests {
         (1e300, 0.3), (10_001, 0.3), (.infinity, 0.3), (.nan, 0.3), (10, .infinity), (10, 1e21)
     ] as [(Double, Double)])
     func aStrokeHasBounds(_ x: Double, _ duration: Double) {
+        // Given
         // When
         let refusal = #expect(throws: DigitError.self) {
             try Stroke(start: Point(x: 0, y: 0), end: Point(x: x, y: 0), duration: duration)

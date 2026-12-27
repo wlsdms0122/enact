@@ -73,6 +73,7 @@ struct DeviceCommandTests {
     
     @Test("an operation is told from a question about the device, for which no program is started again")
     func tellsAnOperation() {
+        // Given
         // When / Then
         #expect(Click.isOperation && Screenshot.isOperation && LaunchApp.isOperation)
         #expect(!Capabilities.isOperation)

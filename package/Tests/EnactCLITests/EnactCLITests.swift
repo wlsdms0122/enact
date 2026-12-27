@@ -18,6 +18,7 @@ struct EnactCLITests {
     // MARK: - Test
     @Test("run, eval, draft, check, graph and device are the commands there are")
     func theRootsCommands() {
+        // Given
         // When
         let sut = Set(EnactCLI.configuration.subcommands.compactMap { command in command.configuration.commandName })
         
@@ -38,6 +39,7 @@ struct EnactCLITests {
         (CancellationError(), 1)
     ] as [(any Error, Int32)])
     func onlyARefusedArgumentExitsAsUsage(_ error: any Error, _ expected: Int32) {
+        // Given
         // When
         let sut = EnactCLI.refusal(in: error) ?? error
         

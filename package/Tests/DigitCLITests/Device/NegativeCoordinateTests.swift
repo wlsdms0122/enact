@@ -32,12 +32,14 @@ struct NegativeCoordinateTests {
         "describe-ui --point -1,2"
     ])
     func aCoordinateBelowZeroIsRead(_ line: String) {
+        // Given
         // When / Then
         #expect(throws: Never.self) { _ = try sut.command(Data(line.utf8)) }
     }
     
     @Test("it is the coordinate written")
     func itIsTheCoordinateWritten() throws {
+        // Given
         // When
         let command = try sut.command(Data("set-location --latitude -33.8688 --longitude 151.2093".utf8))
         

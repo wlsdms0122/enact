@@ -134,6 +134,7 @@ struct VideoLeaseTests {
     @Test("a video closed cleanly leaves the channel free")
     func aCleanlyClosedVideoLeavesTheChannelFree() async throws {
         try await cleaned {
+            // Given
             // When
             try await sut.recording(on: "udid-a", to: "/tmp/one.mp4") { try $0.closed() }
             try await sut.recording(on: "udid-a", to: "/tmp/two.mp4") { try $0.closed() }
@@ -446,6 +447,7 @@ struct VideoLeaseTests {
         struct Later: Error {}
         
         try await cleaned {
+            // Given
             // When
             await #expect(throws: Later.self) {
                 try await sut.recording(on: "udid-a", to: "/tmp/one.mp4") {

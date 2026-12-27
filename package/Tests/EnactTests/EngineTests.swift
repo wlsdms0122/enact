@@ -63,6 +63,7 @@ struct EngineTests {
     func aScenarioIsBuiltWithWhatItCalls() async throws {
         defer { cleanUp() }
         
+        // Given
         // When
         let scenario = try await sut.check(.named("Checkout"), store: SearchPathStore(roots: [directory]))
         
@@ -270,6 +271,7 @@ struct EngineTests {
     func aFileNameIsNoName() async throws {
         defer { cleanUp() }
         
+        // Given
         // When
         let refusal = await #expect(throws: ScenarioLookupError.self) {
             _ = try await sut.check(.named("checkout"), store: SearchPathStore(roots: [directory]))
@@ -821,6 +823,7 @@ struct EngineTests {
     func aRefusedRunIsReported() async throws {
         defer { cleanUp() }
         
+        // Given
         // When
         let report = await sut.run(
             .named("Checkout"),

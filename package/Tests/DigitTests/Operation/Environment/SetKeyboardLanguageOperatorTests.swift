@@ -15,6 +15,7 @@ struct SetKeyboardLanguageOperatorTests {
     // MARK: - Test
     @Test("an empty language is refused as an argument")
     func emptyLanguageIsRefused() throws {
+        // Given
         // When
         let error = try #require(throws: DigitError.self) { try SetKeyboardLanguageOperator("") }
         

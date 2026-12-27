@@ -15,12 +15,14 @@ struct ScreenTests {
     // MARK: - Test
     @Test("a side of zero is refused", arguments: [(0.0, 800.0), (400.0, 0.0)])
     func anEmptySideIsRefused(width: Double, height: Double) {
+        // Given
         // When / Then
         #expect(throws: DigitError.self) { try Screen(width: width, height: height) }
     }
     
     @Test("a screen with both sides is accepted")
     func aScreenWithRoomIsAccepted() {
+        // Given
         // When / Then
         #expect(throws: Never.self) { try Screen(width: 400, height: 800) }
     }

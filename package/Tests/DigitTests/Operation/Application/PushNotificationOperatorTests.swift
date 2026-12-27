@@ -18,6 +18,7 @@ struct PushNotificationOperatorTests {
         arguments: ["not json", "[1,2]", #"{"title":"hi"}"#]
     )
     func aPayloadWithoutApsIsRefused(payload: String) {
+        // Given
         // When / Then
         #expect(throws: DigitError.self) {
             try PushNotificationOperator(bundleID: "com.example", payload: payload)
@@ -26,6 +27,7 @@ struct PushNotificationOperatorTests {
     
     @Test("a payload with aps is accepted")
     func aPayloadWithApsIsAccepted() {
+        // Given
         // When / Then
         #expect(throws: Never.self) {
             try PushNotificationOperator(bundleID: "com.example", payload: #"{"aps":{"alert":"hi"}}"#)

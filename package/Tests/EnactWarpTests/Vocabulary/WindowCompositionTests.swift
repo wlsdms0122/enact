@@ -104,6 +104,9 @@ struct WindowCompositionTests {
         ("right", -240, 0)
     ])
     func scrollsInItsDirection(_ direction: String, _ x: Int, _ y: Int) async throws {
+        // Given
+        // When
+        // Then
         #expect(try await scrolled(list([save(y: 0, height: 0)]), direction: direction) == "dx: \(x), dy: \(y)")
     }
     
@@ -117,11 +120,17 @@ struct WindowCompositionTests {
         (Element.Frame(x: -41, y: 300, width: 81, height: 40), -201, 0)
     ])
     func scrollsTowardTheMiddle(_ frame: Element.Frame, _ x: Int, _ y: Int) async throws {
+        // Given
+        // When
+        // Then
         #expect(try await scrolled(list([Element(label: "Save", role: .button, frame: frame)]), direction: "down") == "dx: \(x), dy: \(y)")
     }
     
     @Test("scroll_to_in takes the part of the list the window shows, not the whole of it")
     func scrollsThePartShown() async throws {
+        // Given
+        // When
+        // Then
         #expect(try await scrolled(list([]), direction: "up", frame: (0, 500, 400, 600)) == "dx: 0, dy: 180")
     }
     
@@ -130,6 +139,9 @@ struct WindowCompositionTests {
         Element.Frame(x: 10, y: 50, width: 80, height: 600)
     ])
     func turnsNoWheelByNothing(_ frame: Element.Frame) async throws {
+        // Given
+        // When
+        // Then
         #expect(try await scrolled(list([Element(label: "Save", role: .button, frame: frame)]), direction: "up") == nil)
     }
     

@@ -15,6 +15,7 @@ struct SetPrivacyOperatorTests {
     // MARK: - Test
     @Test("a change with no services is refused")
     func privacyChangeNeedsSomethingToChange() {
+        // Given
         // When / Then
         #expect(throws: DigitError.self) {
             try SetPrivacyOperator(decision: .grant, bundleID: "com.example", services: [])

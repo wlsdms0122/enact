@@ -19,6 +19,7 @@ struct RunningTaskTests {
     /// many times over, by more callers at once than there are threads.
     @Test("a body that cancels as its first act is cancelled when the cancel returns")
     func aCancelAtOnceIsNotLost() async throws {
+        // Given
         // When
         let lost = try await withThrowingTaskGroup(of: Int.self) { group in
             for _ in 0..<64 {
@@ -26,7 +27,6 @@ struct RunningTaskTests {
                     var lost = 0
                     
                     for _ in 0..<2000 {
-                        // Given
                         let sut = RunningTask()
                         let ran = await sut.run {
                             sut.cancel()

@@ -40,6 +40,7 @@ struct RecordingFileTests {
     func aFolderIsRefused(_ name: String) {
         defer { try? FileManager.default.removeItem(at: directory) }
         
+        // Given
         // When
         let refusal = #expect(throws: DigitError.self) { _ = try RecordingFile(directory.path + name) }
         

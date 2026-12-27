@@ -37,6 +37,7 @@ struct DigitErrorTests {
         (DigitError.noSoftwareKeyboard, false)
     ])
     func typingRefusalsNameWhoseFaultItIs(_ sut: DigitError, _ expected: Bool) {
+        // Given
         // When / Then
         #expect(sut.refusesArgument == expected)
     }

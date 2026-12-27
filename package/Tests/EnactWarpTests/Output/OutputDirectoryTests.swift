@@ -29,6 +29,7 @@ struct OutputDirectoryTests {
     func aFailedWriteLeavesNothing() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         
+        // Given
         // When
         await #expect(throws: WriteFailed.self) {
             _ = try await sut.write("shot", ext: "png") { _ in throw WriteFailed() }
@@ -48,6 +49,7 @@ struct OutputDirectoryTests {
     func aWriteThatKeptNothingLeavesNothing() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         
+        // Given
         // When
         let empty = try await sut.write("video", ext: "mp4", kept: { _ in false }, by: { destination in destination })
         let filled = try await sut.write(
@@ -70,6 +72,7 @@ struct OutputDirectoryTests {
     func aFileThatCannotBeWrittenIsDeviceRefused() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         
+        // Given
         // When
         let refusal = await #expect(throws: StepFailure.self) {
             _ = try await sut.write("shot", ext: "png") { destination in

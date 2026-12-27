@@ -116,6 +116,7 @@ struct CommandTests {
     func aHangupEndsASession(_ starter: [String], _ signals: [Int32], _ count: Int) async throws {
         defer { cleanUp() }
         
+        // Given
         // When
         let ended = try await sut.run(
             ["device", "session", "--udid", "mac"],
@@ -199,6 +200,7 @@ struct CommandTests {
     func aRunOnTheMacReadsStandardInput() throws {
         defer { cleanUp() }
         
+        // Given
         // When
         let ended = try sut.run(
             ["run", "-", "--udid", "mac", "--json"],

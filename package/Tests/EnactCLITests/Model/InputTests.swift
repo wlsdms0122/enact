@@ -21,6 +21,7 @@ struct InputTests {
         ("empty=", "empty", "")
     ])
     func theTextIsKept(_ argument: String, _ name: String, _ text: String) throws {
+        // Given
         // When
         let sut = try #require(Input(argument: argument))
         
@@ -31,6 +32,7 @@ struct InputTests {
     
     @Test("an argument with no name or no equals sign is no input", arguments: ["pin", "=1234", ""])
     func aNamelessArgumentIsNoInput(_ argument: String) {
+        // Given
         // When / Then
         #expect(Input(argument: argument) == nil)
     }

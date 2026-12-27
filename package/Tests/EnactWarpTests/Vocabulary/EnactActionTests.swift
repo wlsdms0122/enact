@@ -78,6 +78,7 @@ struct EnactActionTests {
     
     @Test("a device verb in a run with no device is refused, and not as a failure a scenario takes")
     func aRunWithoutADeviceRefusesDeviceVerbs() async throws {
+        // Given
         // When
         let refusal = await #expect(throws: (any Error).self) {
             _ = try await run(verbCall("type_text", "{ text: hello }"))

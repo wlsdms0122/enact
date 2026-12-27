@@ -56,6 +56,7 @@ struct AccessibilityStateTests {
         ("AXRow", ["AXSelected": true], true, nil)
     ] as [(String, [String: Bool], Bool, Bool?)])
     func tellsWhetherItIsExpanded(_ role: String, _ answers: [String: Bool], _ canSet: Bool, _ expected: Bool?) {
+        // Given
         // When
         let sut = AccessibilityState(
             answers.mapValues { answer in answer as NSNumber },

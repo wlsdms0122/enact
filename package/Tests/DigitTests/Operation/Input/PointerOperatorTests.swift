@@ -18,6 +18,7 @@ struct PointerOperatorTests {
     // MARK: - Test
     @Test("a count is 1 to 3", arguments: [(0, true), (1, false), (3, false), (4, true)])
     func boundsTheCount(_ count: Int, _ isRefused: Bool) {
+        // Given
         // When
         let refusal = refusal { _ = try ClickOperator(window: 1, at: Self.point, count: count) }
         
@@ -29,6 +30,7 @@ struct PointerOperatorTests {
         (0, 0, true), (0, 1, false), (-10_000, 10_000, false), (10_001, 0, true), (0, -10_001, true)
     ])
     func boundsTheScroll(_ dx: Int, _ dy: Int, _ isRefused: Bool) {
+        // Given
         // When
         let refusal = refusal { _ = try ScrollOperator(window: 1, at: Self.point, dx: dx, dy: dy) }
         
@@ -38,6 +40,7 @@ struct PointerOperatorTests {
     
     @Test("an empty text and an empty action are refused")
     func refusesNothing() {
+        // Given
         // When / Then
         #expect(refusal { _ = try InsertTextOperator(window: 1, "") }?.refusesArgument == true)
         #expect(refusal { _ = try PerformActionOperator(window: 1, at: Self.point, action: "") }?.refusesArgument == true)

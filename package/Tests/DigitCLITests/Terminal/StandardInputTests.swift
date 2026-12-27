@@ -34,6 +34,7 @@ struct StandardInputTests {
     
     @Test("UTF-8 is read as it was sent", arguments: ["토스뱅크 송금", ""])
     func utf8IsReadAsSent(text: String) throws {
+        // Given
         // When / Then
         #expect(try sut.text(Data(text.utf8), as: "payload") == text)
     }

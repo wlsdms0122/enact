@@ -26,6 +26,7 @@ struct GestureEventTests {
     // MARK: - Test
     @Test("a swipe lifts right after its last move, from the edge it begins at")
     func swipeLiftsMoving() {
+        // Given
         // When
         let sut = parts(of: SimulatorHIDEvent.gesture(SwipeOperator(stroke), on: screen))
         
@@ -41,6 +42,7 @@ struct GestureEventTests {
     
     @Test("a drag rests before it lifts, from the edge it begins at")
     func dragLiftsAtRest() {
+        // Given
         // When
         let sut = parts(of: SimulatorHIDEvent.gesture(DragOperator(stroke), on: screen))
         
@@ -163,6 +165,7 @@ struct GestureEventTests {
         Point(x: 5000, y: 400), Point(x: 400, y: 400), Point(x: 200, y: 800), Point(x: -1, y: 400), Point(x: .nan, y: 400)
     ])
     func pressOffTheScreenIsRefused(_ point: Point) {
+        // Given
         // When
         let refusals = [
             #expect(throws: DigitError.self) { try SimulatorHIDEvent.gesture(TapOperator(at: point), on: screen) },
@@ -196,6 +199,7 @@ struct GestureEventTests {
         (TouchOperator(.down, at: Point(x: 200, y: 400)), nil)
     ] as [(TouchOperator, ScreenEdge?)])
     func touchComesFromAnEdge(_ sut: TouchOperator, _ edge: ScreenEdge?) {
+        // Given
         // When / Then
         #expect(sut.edge(on: screen) == edge)
     }

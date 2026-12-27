@@ -95,6 +95,7 @@ struct LookTests {
         ("seen.elements[2]", [])
     ])
     func withinKeepsWhatIsInside(_ container: String, _ expected: [String]) async throws {
+        // Given
         // When
         let seen = try await asked("{ call: { procedure: within, arguments: { elements: { ref: seen.elements }, in: { ref: \"\(container)\" } } } }")
         
@@ -104,6 +105,7 @@ struct LookTests {
     
     @Test("within a snapshot standing in no look, as element_at reads one, keeps nothing")
     func withinNoLookKeepsNothing() async throws {
+        // Given
         // When
         let seen = try await asked(
             "{ call: { procedure: within, arguments: { elements: { ref: seen.elements }, in: \(snapshotLiteral(role: "container", indexPath: [])) } } }"
@@ -115,6 +117,7 @@ struct LookTests {
     
     @Test("in_area keeps what meets an area of the screen")
     func inAreaKeepsWhatMeetsTheArea() async throws {
+        // Given
         // When
         let seen = try await asked(
             "{ call: { procedure: in_area, arguments: { elements: { ref: seen.elements }, "
@@ -131,6 +134,7 @@ struct LookTests {
         (snapshotLiteral(role: "container", frame: (0, 900, 400, 100)), [])
     ])
     func fullyVisibleKeepsWhatIsShownWhole(_ container: String, _ expected: [String]) async throws {
+        // Given
         // When
         let seen = try await asked(
             "{ call: { procedure: fully_visible, arguments: { elements: { ref: seen.elements }, "
@@ -143,6 +147,7 @@ struct LookTests {
     
     @Test("nearest orders by how far the middle of each is from a point")
     func nearestOrdersByDistance() async throws {
+        // Given
         // When
         let seen = try await asked(
             "{ call: { procedure: nearest, arguments: { elements: { ref: seen.elements }, "
@@ -193,6 +198,7 @@ struct LookTests {
         "{ call: { procedure: nearest, arguments: { elements: { ref: seen.elements }, to: { struct: { x: 2, y: 0 } }, screen: { ref: seen } } } }"
     ])
     func outsideTheFractionsIsRefused(_ question: String) async throws {
+        // Given
         // When
         let refusal = await #expect(throws: StepFailure.self) {
             _ = try await asked(question)

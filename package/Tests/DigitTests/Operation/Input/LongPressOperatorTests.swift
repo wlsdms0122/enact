@@ -17,6 +17,7 @@ struct LongPressOperatorTests {
         0, -1, .infinity, 1e21, 31_536_001, .nan
     ] as [Double])
     func aPressNeedsTime(_ duration: Double) {
+        // Given
         // When
         let refusals = [
             #expect(throws: DigitError.self) { try LongPressOperator(at: Point(x: 0, y: 0), duration: duration) },
@@ -29,6 +30,7 @@ struct LongPressOperatorTests {
     
     @Test("a press may last a year")
     func aPressMayLastAYear() {
+        // Given
         // When / Then
         #expect(throws: Never.self) { try LongPressOperator(at: Point(x: 0, y: 0), duration: 31_536_000) }
     }

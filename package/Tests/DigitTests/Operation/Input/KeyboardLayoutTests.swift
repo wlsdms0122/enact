@@ -59,6 +59,7 @@ struct KeyboardLayoutTests {
     
     @Test("no named key is a modifier")
     func noNamedKeyIsAModifier() {
+        // Given
         // When / Then
         for (name, code) in KeyboardLayout.named {
             #expect(!(224...231).contains(code), "\(name) names a modifier")

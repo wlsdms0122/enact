@@ -61,6 +61,7 @@ struct MacEventPosterTests {
     
     @Test("a key says its number and what is held, and a modifier that what is held changed")
     func makesAKey() throws {
+        // Given
         // When
         let letter = try #require(try MacEventPoster().made(of: .key(38, isDown: true, modifiers: [.command]), in: Self.target))
         let arrow = try #require(try MacEventPoster().made(of: .key(126, isDown: false, modifiers: [.shift]), in: Self.target))
@@ -79,6 +80,7 @@ struct MacEventPosterTests {
     
     @Test("a character is carried as it is written", arguments: ["a", "가", "👩‍👩‍👧‍👦", "é"])
     func makesText(_ character: String) throws {
+        // Given
         // When
         let sut = try #require(try MacEventPoster().made(of: .text(character, isDown: true), in: Self.target))
         

@@ -25,6 +25,7 @@ struct HingeScreenTests {
         (.unfolded, CGSize(width: 951, height: 669), true)
     ])
     func eachHingeHasItsScreen(_ sut: Hinge, _ screen: CGSize, _ expected: Bool) {
+        // Given
         // When
         let shows = sut.shows(on: screen, of: [Self.outer, Self.inner])
         

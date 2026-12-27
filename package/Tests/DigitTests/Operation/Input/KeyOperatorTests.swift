@@ -19,6 +19,7 @@ struct KeyOperatorTests {
         ("shift", 225), ("command", 227), ("right-shift", 229), ("right-command", 231)
     ] as [(String, UInt32)])
     func nameIsAKey(_ name: String, _ code: UInt32) throws {
+        // Given
         // When
         let sut = try KeyOperator(.down, named: name)
         
@@ -41,6 +42,7 @@ struct KeyOperatorTests {
     
     @Test("a name that takes shift, and one no key has, are refused", arguments: ["A", "!", "ㅎ", "", "middle-shift"])
     func nameThatIsNoOneKeyIsRefused(_ name: String) {
+        // Given
         // When
         let refusal = #expect(throws: DigitError.self) { _ = try KeyOperator(.down, named: name) }
         
