@@ -60,5 +60,6 @@ struct RecordingFileTests {
         #expect(throws: DigitError.self) { _ = try RecordingFile(locked.appendingPathComponent("new.mp4").path) }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

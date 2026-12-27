@@ -167,5 +167,6 @@ struct DraftOperationTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -25,4 +25,7 @@ struct FrameTests {
         // When / Then
         #expect(Element.Frame(argument: argument) == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

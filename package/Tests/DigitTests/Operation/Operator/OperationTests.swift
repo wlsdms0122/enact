@@ -24,4 +24,7 @@ struct OperationTests {
         // When / Then
         #expect(Digit.Operation.describeUI.rawValue == "describe-ui")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -62,4 +62,7 @@ struct ResponsibleProcessTests {
         // Then
         #expect(replacement.program == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

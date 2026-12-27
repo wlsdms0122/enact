@@ -387,5 +387,6 @@ struct InputActionTests {
         #expect(try #require(refusal).detail.contains(expected))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -32,5 +32,6 @@ struct HingeScreenTests {
         #expect(shows == expected)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

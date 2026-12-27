@@ -31,4 +31,7 @@ struct PushNotificationOperatorTests {
             try PushNotificationOperator(bundleID: "com.example", payload: #"{"aps":{"alert":"hi"}}"#)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

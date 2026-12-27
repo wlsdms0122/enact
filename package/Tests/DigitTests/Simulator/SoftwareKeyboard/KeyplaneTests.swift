@@ -30,5 +30,6 @@ struct KeyplaneTests {
         #expect(sut.state.keys == [.character("b")])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

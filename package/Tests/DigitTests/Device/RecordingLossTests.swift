@@ -129,5 +129,6 @@ struct RecordingLossTests {
         #expect(recorded.lost == nil)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

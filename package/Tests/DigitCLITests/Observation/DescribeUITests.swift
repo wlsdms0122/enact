@@ -25,5 +25,6 @@ struct DescribeUITests {
         #expect(throws: Never.self) { try sut.show([element]) }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

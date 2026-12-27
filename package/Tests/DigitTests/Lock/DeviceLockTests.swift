@@ -151,6 +151,7 @@ struct DeviceLockTests {
         #expect(throws: DigitError.self) { _ = try sut.path(for: udid) }
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func cleaned(_ body: () throws -> Void) rethrows {
         defer { try? FileManager.default.removeItem(at: directory) }

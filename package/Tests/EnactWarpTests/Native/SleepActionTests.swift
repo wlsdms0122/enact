@@ -73,5 +73,6 @@ struct SleepActionTests {
         #expect(failure.kind == .argumentRefused)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

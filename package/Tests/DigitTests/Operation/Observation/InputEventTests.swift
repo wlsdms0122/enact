@@ -58,6 +58,7 @@ struct InputEventTests {
         ])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func line(of event: InputEvent) throws -> String {
         let encoder = JSONEncoder()

@@ -185,5 +185,6 @@ struct EnvironmentActionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -154,6 +154,7 @@ struct WindowCompositionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func save(y: Double, height: Double = 40) -> Element {
         Element(label: "Save", role: .button, frame: Element.Frame(x: 10, y: y, width: 80, height: height))

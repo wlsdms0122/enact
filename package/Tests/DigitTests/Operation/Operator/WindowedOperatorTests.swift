@@ -42,4 +42,7 @@ struct WindowedOperatorTests {
             #expect((error as? DigitError)?.refusesArgument == true)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

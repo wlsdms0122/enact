@@ -41,4 +41,7 @@ struct EnumCaseTests {
         #expect(EnumCase(other, among: sut) == nil)
         #expect(EnumCase(.string("App.Target.local"), among: sut) == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

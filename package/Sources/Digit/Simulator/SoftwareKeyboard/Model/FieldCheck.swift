@@ -13,9 +13,4 @@ enum FieldCheck {
     case undecided
     case checked
     case unchecked
-    
-    // MARK: - Property
-    // MARK: - Initializer
-    // MARK: - Public
-    // MARK: - Private
 }

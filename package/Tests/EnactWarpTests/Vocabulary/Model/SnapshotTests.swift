@@ -102,5 +102,6 @@ struct SnapshotTests {
         #expect(String(decoding: written, as: UTF8.self).contains("window") == (window != nil))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

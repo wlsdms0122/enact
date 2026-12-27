@@ -60,5 +60,6 @@ struct ScreenObserverTests {
         #expect(hit?.snapshot.indexPath == [])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

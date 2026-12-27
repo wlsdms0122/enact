@@ -189,6 +189,7 @@ struct MacRunTests {
         #expect(Array(kept.keys) == ["failed-failing.json"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static let nothing = "{ closure: { parameters: [ one: Enact.Snapshot ], result: false } }"
     

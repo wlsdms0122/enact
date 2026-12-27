@@ -86,6 +86,7 @@ struct RunTests {
         #expect(Run.succeeded(report) == succeeded)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func given(_ argument: String) throws -> Input {
         try #require(Input(argument: argument))

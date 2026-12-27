@@ -70,4 +70,7 @@ struct TypedTextTests {
         #expect(joined.text == "가ㄱ")
         #expect(!joined.isRetypable)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -36,4 +36,7 @@ struct StatusBarOverrideTests {
         #expect(sut.batteryState == 2)
         #expect(sut.operatorName == "Carrier")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

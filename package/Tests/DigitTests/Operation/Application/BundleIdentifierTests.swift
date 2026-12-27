@@ -39,5 +39,6 @@ struct BundleIdentifierTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

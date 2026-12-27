@@ -30,5 +30,6 @@ struct RaisingCallTests {
         #expect("\(try #require(failure))".contains("out of turn"))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

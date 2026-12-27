@@ -622,6 +622,7 @@ struct StopAddressTests {
         #expect(sut.performed == 0)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func built(_ flow: Flow) async throws -> Scenario {
         let directory = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)

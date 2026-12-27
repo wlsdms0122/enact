@@ -409,5 +409,6 @@ struct JournalTests {
         #expect(heard.events == ["ok", "ok"])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -59,6 +59,7 @@ struct SpringBoardFramesTests {
         #expect(frame == read)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func element(pid: Int64) -> AccessibilityDocumentElement {
         var element = AccessibilityDocumentElement(children: [])

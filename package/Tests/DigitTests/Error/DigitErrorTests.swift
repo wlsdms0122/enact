@@ -40,4 +40,7 @@ struct DigitErrorTests {
         // When / Then
         #expect(sut.refusesArgument == expected)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

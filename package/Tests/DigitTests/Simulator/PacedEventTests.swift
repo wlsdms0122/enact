@@ -101,4 +101,7 @@ struct PacedEventTests {
         // Then
         await #expect(throws: CancellationError.self) { try await task.value }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

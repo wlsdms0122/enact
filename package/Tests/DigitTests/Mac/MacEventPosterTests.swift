@@ -90,4 +90,7 @@ struct MacEventPosterTests {
         #expect(String(utf16CodeUnits: units, count: count) == character)
         #expect(sut.flags == [])
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

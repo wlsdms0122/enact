@@ -29,4 +29,7 @@ struct PointTests {
         // When / Then
         #expect(Point(argument: argument) == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

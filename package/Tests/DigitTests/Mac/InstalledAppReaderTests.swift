@@ -38,6 +38,7 @@ struct InstalledAppReaderTests {
         #expect(apps.first?.bundlePath.hasSuffix("/One.app") == true)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func app(_ path: String, in folder: URL, _ properties: [String: String]) throws {
         let contents = folder.appendingPathComponent(path).appendingPathComponent("Contents")

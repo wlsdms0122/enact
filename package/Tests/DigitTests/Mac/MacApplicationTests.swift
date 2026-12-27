@@ -118,6 +118,7 @@ struct MacApplicationTests {
         #expect(try await stage.device().run(AppStateOperator(bundleID: "com.one")) == expected)
     }
     
+    // MARK: - Public
     // MARK: - Private
     /// An application of two processes, the first of them launched last.
     private func stage() -> MacStage {

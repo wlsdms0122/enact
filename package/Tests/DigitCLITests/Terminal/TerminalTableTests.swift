@@ -44,4 +44,7 @@ struct TerminalTableTests {
         // Then
         #expect(table == "토스  one\nab    two")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

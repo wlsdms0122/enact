@@ -84,4 +84,7 @@ struct MoveSliderOperatorTests {
         // Then
         #expect(stroke.start.x < stroke.end.x)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

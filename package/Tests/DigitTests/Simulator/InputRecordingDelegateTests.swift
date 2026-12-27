@@ -187,4 +187,7 @@ struct InputRecordingDelegateTests {
         #expect(gesture.names == ["tap"])
         #expect(gesture.point == Point(x: 1, y: 2))
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

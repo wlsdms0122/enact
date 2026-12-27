@@ -98,6 +98,7 @@ struct ElementSimulatorTests {
         #expect(sut.bare.placeholder == nil && sut.bare.help == nil && sut.bare.mark == nil)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func element(
         frame: AccessibilityFrame?,

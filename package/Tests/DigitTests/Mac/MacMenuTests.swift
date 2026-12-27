@@ -82,6 +82,7 @@ struct MacMenuTests {
         #expect(stage.performed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func stage() -> MacStage {
         let stage = MacStage()

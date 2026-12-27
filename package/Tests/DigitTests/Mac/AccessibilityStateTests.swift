@@ -68,5 +68,6 @@ struct AccessibilityStateTests {
         #expect(sut.isExpanded == expected)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

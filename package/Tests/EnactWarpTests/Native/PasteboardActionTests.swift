@@ -40,5 +40,6 @@ struct PasteboardActionTests {
         #expect(sut.backend.performed.map(String.init(describing:)) == ["ReadPasteboardOperator()"])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -381,5 +381,6 @@ struct KeyboardInputTests {
         #expect(desk.attached == [false])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

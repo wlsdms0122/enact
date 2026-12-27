@@ -64,5 +64,6 @@ struct PictureTests {
         #expect(throws: DigitError.self) { try sut.make(from: picture) }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

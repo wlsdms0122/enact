@@ -34,4 +34,7 @@ struct TwoFingerDragOperatorTests {
             try TwoFingerDragOperator(still, FingerPath(start: Point(x: 5, y: 1), end: Point(x: 1e300, y: 1)), duration: 0.5)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -434,5 +434,6 @@ struct DeviceTests {
         #expect(backend.reached == Set(Digit.Operation.allCases))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

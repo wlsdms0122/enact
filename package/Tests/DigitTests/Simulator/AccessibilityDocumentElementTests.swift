@@ -67,6 +67,7 @@ struct AccessibilityDocumentElementTests {
         #expect(!silent)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func element(
         type: String,

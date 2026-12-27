@@ -196,5 +196,6 @@ struct LiveRecordingTests {
         try pipe.fileHandleForReading.close()
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

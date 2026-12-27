@@ -51,4 +51,7 @@ struct WordSplitterTests {
         // When / Then
         #expect(throws: (any Error).self) { try sut.split(line) }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

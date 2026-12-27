@@ -142,4 +142,7 @@ struct KeyboardGraphTests {
         // Then
         #expect(sut.keyboards == ["English (US)", "한국어"])
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

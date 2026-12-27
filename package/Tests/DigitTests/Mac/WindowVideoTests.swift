@@ -198,6 +198,7 @@ struct WindowVideoTests {
         #expect(stage.encoder.log == ["1@0", "closed@180000"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func video(framesPerSecond: Int? = nil) -> WindowVideo {
         stage.add(window: 7, of: 1)

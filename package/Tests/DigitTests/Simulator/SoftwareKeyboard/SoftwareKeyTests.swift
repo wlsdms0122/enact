@@ -62,4 +62,7 @@ struct SoftwareKeyTests {
         // Then
         #expect(sut == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

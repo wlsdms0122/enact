@@ -44,4 +44,7 @@ struct RoleTests {
         #expect(Role(traits: ["Scrollable"], type: "ScrollArea") == .container)
         #expect(Role(traits: ["Scrollable"], type: "GenericElement") == .text)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

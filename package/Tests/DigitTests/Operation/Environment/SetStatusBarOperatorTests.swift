@@ -28,4 +28,7 @@ struct SetStatusBarOperatorTests {
             try SetStatusBarOperator(time: "9:41", wifiBars: 3, batteryLevel: 100)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

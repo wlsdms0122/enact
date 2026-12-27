@@ -51,6 +51,7 @@ struct SignalWaiterTests {
         #expect(disposition(of: SIGUSR1) == unsafeBitCast(SIG_IGN, to: UInt.self))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func disposition(of number: Int32) -> UInt {
         let current = signal(number, SIG_IGN)

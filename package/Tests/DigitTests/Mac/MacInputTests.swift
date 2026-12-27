@@ -595,4 +595,7 @@ struct MacInputTests {
         #expect(refusal?.refusesArgument == false)
         #expect(stage.sent.isEmpty)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

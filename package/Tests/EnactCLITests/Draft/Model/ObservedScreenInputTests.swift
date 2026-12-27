@@ -118,6 +118,7 @@ struct ObservedScreenInputTests {
         #expect(written.count == 1)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func look(_ elements: [Element]) -> ObservedScreen {
         ObservedScreen(

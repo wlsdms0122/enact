@@ -51,4 +51,7 @@ struct SessionReplyTests {
         // Then
         #expect(sut.kind == expected)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

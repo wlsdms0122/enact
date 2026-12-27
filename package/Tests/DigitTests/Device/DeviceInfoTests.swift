@@ -25,4 +25,7 @@ struct DeviceInfoTests {
         // Then
         #expect((json as? [String: Any])?["state"] as? String == "booted")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

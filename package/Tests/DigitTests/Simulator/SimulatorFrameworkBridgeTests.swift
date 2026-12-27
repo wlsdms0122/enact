@@ -27,4 +27,7 @@ struct SimulatorFrameworkBridgeTests {
         // Then
         #expect(FileManager.default.isExecutableFile(atPath: path))
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

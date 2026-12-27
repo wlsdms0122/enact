@@ -512,5 +512,6 @@ struct ScenarioRunnerTests {
         #expect(written.plain.contains("  lost      the report: cannot write 'report' in --out-dir: "), "\(written.plain)")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

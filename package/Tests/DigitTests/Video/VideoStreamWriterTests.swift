@@ -76,6 +76,7 @@ struct VideoStreamWriterTests {
         #expect(encoder.isClosed)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func writer(_ format: VideoFormat, to sink: StubSink) throws -> VideoStreamWriter {
         try VideoStreamWriter(format: format, size: VideoSize(width: 4, height: 2), encoder: encoder) { data in

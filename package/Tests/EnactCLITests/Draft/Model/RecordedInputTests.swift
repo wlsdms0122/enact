@@ -158,6 +158,7 @@ struct RecordedInputTests {
         #expect(sut.remaining().isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func gesture(
         _ name: String,

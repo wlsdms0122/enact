@@ -46,5 +46,6 @@ struct DeviceGroupTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

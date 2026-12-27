@@ -35,4 +35,7 @@ struct RoleMacTests {
         // When / Then
         #expect(Role(macRole: role, subrole: subrole) == expected)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

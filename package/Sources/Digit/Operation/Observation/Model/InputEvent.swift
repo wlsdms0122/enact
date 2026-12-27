@@ -81,6 +81,8 @@ public enum InputEvent: Sendable, Encodable {
     /// The interface turned to the orientation named.
     case orientation(String)
     
+    // MARK: - Property
+    // MARK: - Initializer
     // MARK: - Public
     /// A line of JSON names its kind beside what the kind holds, and a time as seconds
     /// since 1970.

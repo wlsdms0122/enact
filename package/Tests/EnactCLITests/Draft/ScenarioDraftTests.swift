@@ -638,6 +638,7 @@ struct ScenarioDraftTests {
         #expect(body(of: sut) == ["# no look read the screen to give the swipe as fractions of: swipe left from 200.0,410.0"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func observed(
         label: String? = nil,

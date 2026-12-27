@@ -182,4 +182,7 @@ struct MacBackendTests {
         // When / Then
         #expect(try await sut.releasingInput { 7 } == 7)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

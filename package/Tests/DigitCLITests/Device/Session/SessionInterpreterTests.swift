@@ -143,4 +143,7 @@ struct SessionInterpreterTests {
         }
         #expect(told.kind == expected)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

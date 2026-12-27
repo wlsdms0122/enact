@@ -319,6 +319,7 @@ struct ControlActionTests {
         #expect(try #require(refusal).kind == .argumentRefused)
     }
     
+    // MARK: - Public
     // MARK: - Private
     /// A round that looks and returns how far across the screen the mark is.
     private static let whereTheMarkIs = "{ closure: { returns: Double, failing: anything, "

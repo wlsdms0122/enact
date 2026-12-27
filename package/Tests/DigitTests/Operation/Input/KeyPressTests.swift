@@ -45,4 +45,7 @@ struct KeyPressTests {
             #expect(Modifier(rawValue: name) != nil)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

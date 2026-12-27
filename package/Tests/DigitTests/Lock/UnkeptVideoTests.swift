@@ -58,5 +58,6 @@ struct UnkeptVideoTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

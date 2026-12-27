@@ -41,5 +41,6 @@ struct KeyboardReportTests {
         #expect(data == expected)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

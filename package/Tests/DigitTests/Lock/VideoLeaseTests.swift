@@ -460,6 +460,7 @@ struct VideoLeaseTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func cleaned(_ body: () async throws -> Void) async rethrows {
         defer { try? FileManager.default.removeItem(at: directory) }

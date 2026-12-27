@@ -99,4 +99,7 @@ struct DeviceCommandTests {
         }
         #expect(backend.reached == [.longPress, .releaseInput])
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

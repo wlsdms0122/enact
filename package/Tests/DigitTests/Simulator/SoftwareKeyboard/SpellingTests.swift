@@ -92,4 +92,7 @@ struct SpellingTests {
             try Spelling("ㅋ", after: "가", inputMethod: dubeolsik)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

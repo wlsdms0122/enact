@@ -148,5 +148,6 @@ struct SessionReaderTests {
         try pipe.fileHandleForWriting.close()
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -44,6 +44,7 @@ struct PointerOperatorTests {
         #expect(refusal { _ = try ListWindowsOperator(bundleID: "") }?.refusesArgument == true)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func refusal(of make: () throws -> Void) -> DigitError? {
         do {

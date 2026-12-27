@@ -369,4 +369,7 @@ struct MacObservationTests {
         #expect(refusals.allSatisfy { refusal in refusal?.description.contains("another Space") == !isShown })
         #expect(stage.sent.isEmpty)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

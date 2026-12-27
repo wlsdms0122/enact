@@ -65,5 +65,6 @@ struct TimeLimitTests {
         await gate.open()
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

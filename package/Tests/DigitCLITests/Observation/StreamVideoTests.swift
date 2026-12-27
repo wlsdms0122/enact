@@ -33,5 +33,6 @@ struct StreamVideoTests {
         #expect(try String(contentsOf: file, encoding: .utf8) == "kept")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

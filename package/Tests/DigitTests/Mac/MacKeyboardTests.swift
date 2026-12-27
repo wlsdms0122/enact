@@ -41,4 +41,7 @@ struct MacKeyboardTests {
             #expect(refusal?.refusesArgument == false)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

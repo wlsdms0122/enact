@@ -89,5 +89,6 @@ struct ScreenshotTests {
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

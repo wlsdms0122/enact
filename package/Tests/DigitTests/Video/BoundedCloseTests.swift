@@ -73,5 +73,6 @@ struct BoundedCloseTests {
         #expect(isGiven)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -48,5 +48,6 @@ struct NegativeCoordinateTests {
         #expect(location.longitude == 151.2093)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

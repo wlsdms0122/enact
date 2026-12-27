@@ -67,5 +67,6 @@ struct DirectionTests {
         #expect(abs(reached.y - end.1) < 1e-9)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

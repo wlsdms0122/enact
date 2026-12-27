@@ -45,5 +45,6 @@ struct HingeAngleTests {
         #expect(String(decoding: json, as: UTF8.self) == "90")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

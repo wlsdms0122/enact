@@ -145,5 +145,6 @@ struct EnactActionTests {
         #expect(result == .string("device_refused"))
     }
 
+    // MARK: - Public
     // MARK: - Private
 }

@@ -21,4 +21,7 @@ struct SetKeyboardLanguageOperatorTests {
         // Then
         #expect(error.refusesArgument)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

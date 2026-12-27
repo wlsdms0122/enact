@@ -47,4 +47,7 @@ struct GestureOperatorTests {
         #expect(throws: DigitError.self) { try GestureOperator(from: start, steps: [long, long]) }
         #expect(throws: DigitError.self) { try GestureOperator(from: start, steps: [.rest(duration: 0)]) }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

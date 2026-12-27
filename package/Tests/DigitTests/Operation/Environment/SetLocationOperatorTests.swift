@@ -37,4 +37,7 @@ struct SetLocationOperatorTests {
             try SetLocationOperator(.waypoints(waypoints, speed: speed))
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

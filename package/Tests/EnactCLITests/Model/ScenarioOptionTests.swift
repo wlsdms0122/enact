@@ -64,5 +64,6 @@ struct ScenarioOptionTests {
         #expect(throws: (any Error).self) { try sut.entry() }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

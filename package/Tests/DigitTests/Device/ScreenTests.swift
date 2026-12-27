@@ -49,4 +49,7 @@ struct ScreenTests {
         // When / Then
         #expect(sut.edge(near: point) == edge)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

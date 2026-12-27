@@ -49,5 +49,6 @@ struct VideoFileTests {
         #expect(throws: Never.self) { try sut.refuseUnwritten() }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

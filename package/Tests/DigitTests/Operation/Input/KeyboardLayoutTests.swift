@@ -80,4 +80,7 @@ struct KeyboardLayoutTests {
             #expect(sut.press(for: character) == sut.press(named: String(character)))
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

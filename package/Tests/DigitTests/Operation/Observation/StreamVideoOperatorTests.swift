@@ -29,4 +29,7 @@ struct StreamVideoOperatorTests {
         // Then
         #expect(sut.framesPerSecond == framesPerSecond)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

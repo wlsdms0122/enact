@@ -32,4 +32,7 @@ struct LongPressOperatorTests {
         // When / Then
         #expect(throws: Never.self) { try LongPressOperator(at: Point(x: 0, y: 0), duration: 31_536_000) }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

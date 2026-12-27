@@ -242,5 +242,6 @@ struct MacRecordingTests {
         #expect(stage.encoder.log.last?.hasPrefix("closed@") == true)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

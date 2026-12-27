@@ -47,4 +47,7 @@ struct KeyOperatorTests {
         // Then
         #expect(refusal?.refusesArgument == true)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -144,6 +144,7 @@ struct VideoTimelineTests {
         #expect(Self.told(sut.take(Self.frame(2, at: 100.5))) == ["2@45000"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static func frame(_ shade: UInt8, at moment: Double) -> Frame {
         Frame(picture: .shaded(shade), moment: moment...moment)

@@ -24,4 +24,7 @@ struct CoordinateTests {
         // When / Then
         #expect(throws: Never.self) { try Coordinate(latitude: 37.5, longitude: 127.0) }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

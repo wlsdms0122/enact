@@ -154,5 +154,6 @@ struct OutputFileTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -20,4 +20,7 @@ struct SetPrivacyOperatorTests {
             try SetPrivacyOperator(decision: .grant, bundleID: "com.example", services: [])
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -877,6 +877,7 @@ struct EngineTests {
         #expect(try #require(refusal).description.contains(said), "\(String(describing: refusal))")
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static let signIn = """
         name: SignIn

@@ -37,5 +37,6 @@ struct VideoSizeTests {
         #expect(wide.largest { _ in false } == nil)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

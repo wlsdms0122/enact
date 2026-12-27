@@ -51,32 +51,6 @@ struct WindowInputTests {
     // MARK: - Property
     private static let start = Point(x: 0, y: 0)
     
-    private static func drag() throws -> [TimedEvent] {
-        try InputSequence(isKey: false).drag(
-            DragPointerOperator(
-                window: 7,
-                from: start,
-                steps: [.move(to: Point(x: 100, y: 0), duration: 0.2)],
-                modifiers: [.option]
-            )
-        )
-    }
-    
-    private static func window(_ keyboard: FoundWindow.Keyboard) -> FoundWindow {
-        FoundWindow(
-            number: 7,
-            process: 1,
-            title: nil,
-            frame: Element.Frame(x: 0, y: 0, width: 400, height: 300),
-            isMinimized: false,
-            isShown: true,
-            isKey: false,
-            keyboard: keyboard,
-            elements: { [] },
-            hasSheet: { false }
-        )
-    }
-    
     // MARK: - Initializer
     // MARK: - Test
     @Test("a drag that is stopped lets the button go at the last point it was sent, then the modifier and the window")
@@ -196,5 +170,33 @@ struct WindowInputTests {
         try await going.value
         try await sut.send(sequence.insert("b"), to: Self.window(.elsewhere)) { .elsewhere }
         #expect(stage.sent.filter { event in event == .keyWindow(false) }.count == 2)
+    }
+    
+    // MARK: - Public
+    // MARK: - Private
+    private static func drag() throws -> [TimedEvent] {
+        try InputSequence(isKey: false).drag(
+            DragPointerOperator(
+                window: 7,
+                from: start,
+                steps: [.move(to: Point(x: 100, y: 0), duration: 0.2)],
+                modifiers: [.option]
+            )
+        )
+    }
+    
+    private static func window(_ keyboard: FoundWindow.Keyboard) -> FoundWindow {
+        FoundWindow(
+            number: 7,
+            process: 1,
+            title: nil,
+            frame: Element.Frame(x: 0, y: 0, width: 400, height: 300),
+            isMinimized: false,
+            isShown: true,
+            isKey: false,
+            keyboard: keyboard,
+            elements: { [] },
+            hasSheet: { false }
+        )
     }
 }

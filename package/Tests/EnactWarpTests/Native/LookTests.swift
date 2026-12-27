@@ -233,6 +233,7 @@ struct LookTests {
         #expect(result == .null)
     }
     
+    // MARK: - Public
     // MARK: - Private
     /// Looks once and answers with what the question asked of it.
     private func asked(_ question: String, of shown: [Element]? = nil) async throws -> [Snapshot] {

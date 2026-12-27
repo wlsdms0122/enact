@@ -83,6 +83,7 @@ struct AppContainerReaderTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func readPath(_ output: String) throws -> String {
         try sut.path(

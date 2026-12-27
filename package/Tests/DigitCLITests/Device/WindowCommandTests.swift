@@ -104,4 +104,7 @@ struct WindowCommandTests {
         // When / Then
         #expect(try SessionInterpreter(udid: "mac").command(Data(line.utf8)) != nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

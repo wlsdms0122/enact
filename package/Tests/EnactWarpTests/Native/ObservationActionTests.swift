@@ -77,5 +77,6 @@ struct ObservationActionTests {
         #expect(try #require(refusal).kind == .argumentRefused)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

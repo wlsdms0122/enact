@@ -35,5 +35,6 @@ struct ExistingFileTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

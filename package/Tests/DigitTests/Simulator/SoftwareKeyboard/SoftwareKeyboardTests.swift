@@ -176,5 +176,6 @@ struct SoftwareKeyboardTests {
         #expect(phone.keyboard == "English (US)")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

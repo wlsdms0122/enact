@@ -76,5 +76,6 @@ struct OutputDirectoryTests {
         #expect(try #require(refusal).kind == .deviceRefused)
     }
 
+    // MARK: - Public
     // MARK: - Private
 }

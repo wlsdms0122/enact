@@ -84,6 +84,7 @@ struct SimctlTests {
         #expect("\(slot.thrown.map { "\($0)" } ?? "")".contains("refusing its input"))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func shell(_ script: String) -> Process {
         let process = Process()

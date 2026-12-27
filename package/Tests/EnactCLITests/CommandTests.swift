@@ -230,6 +230,7 @@ struct CommandTests {
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static let home = """
         name: Home

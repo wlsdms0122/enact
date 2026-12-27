@@ -35,5 +35,6 @@ struct InputTests {
         #expect(Input(argument: argument) == nil)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

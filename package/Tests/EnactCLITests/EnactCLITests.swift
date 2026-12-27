@@ -45,5 +45,6 @@ struct EnactCLITests {
         #expect(EnactCLI.exitCode(for: sut).rawValue == expected)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

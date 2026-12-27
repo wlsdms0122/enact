@@ -281,6 +281,7 @@ struct CompositionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     /// The list a scroll goes in, holding the elements given.
     private func list(_ elements: [Element]) -> Element {

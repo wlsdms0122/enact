@@ -71,6 +71,7 @@ struct RemoteContentTests {
         #expect(kept.holdsRemoteContent)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func element(
         remote: Bool? = nil,

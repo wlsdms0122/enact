@@ -381,5 +381,6 @@ struct WindowActionTests {
         #expect(sut.environment.recordings.lost.map(\.reason).count == 1)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

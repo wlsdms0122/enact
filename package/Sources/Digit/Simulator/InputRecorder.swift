@@ -177,7 +177,12 @@ enum InputRecorder {
 /// An Objective-C object handed between the daemon's queue and the caller, which only
 /// the caller uses from then on.
 private struct Unchecked<Value>: @unchecked Sendable {
+    // MARK: - Property
     let value: Value
+    
+    // MARK: - Initializer
+    // MARK: - Public
+    // MARK: - Private
 }
 
 /// The recording session's own methods, called through the Objective-C runtime.

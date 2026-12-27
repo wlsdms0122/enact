@@ -60,5 +60,6 @@ struct ExitCodeTests {
         #expect(refusals.allSatisfy { refusal in refusal?.refusesArgument == true })
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

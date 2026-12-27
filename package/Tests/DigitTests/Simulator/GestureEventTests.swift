@@ -200,6 +200,7 @@ struct GestureEventTests {
         #expect(sut.edge(on: screen) == edge)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func parts(of event: SimulatorHIDEvent) -> [SimulatorHIDEvent] {
         event.subEvents?.flatMap(parts) ?? [event]

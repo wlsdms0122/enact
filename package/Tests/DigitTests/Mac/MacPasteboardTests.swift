@@ -32,4 +32,7 @@ struct MacPasteboardTests {
         #expect(empty == "")
         #expect(try await sut.run(ReadPasteboardOperator()) == "a가\n")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

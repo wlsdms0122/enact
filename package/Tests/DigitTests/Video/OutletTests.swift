@@ -81,5 +81,6 @@ struct OutletTests {
         #expect(sink.taken.count == 31)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

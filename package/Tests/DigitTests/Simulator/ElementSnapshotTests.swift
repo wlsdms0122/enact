@@ -107,4 +107,7 @@ struct ElementSnapshotTests {
         #expect(sut.role == .toggle)
         #expect(sut.value == "1")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

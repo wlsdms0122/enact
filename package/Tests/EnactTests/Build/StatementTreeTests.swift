@@ -211,5 +211,6 @@ struct StatementTreeTests {
         #expect(sut.contains(StatementAddress(["first", "a", "s", "x"])))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

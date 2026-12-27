@@ -58,4 +58,7 @@ struct WordSetTests {
         #expect(sut.word(of: other) == nil)
         #expect(sut.word(of: .string("dark")) == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

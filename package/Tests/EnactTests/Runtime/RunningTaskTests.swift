@@ -48,5 +48,6 @@ struct RunningTaskTests {
         #expect(lost == 0)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

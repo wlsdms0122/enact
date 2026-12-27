@@ -53,4 +53,7 @@ struct StandardInputTests {
         // Then
         #expect(lines == [Data([0x61]), Data(), Data([0xFF]), Data([0x62, 0x0D]), Data([0x63])])
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

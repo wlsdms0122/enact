@@ -292,6 +292,7 @@ struct EnactVocabularyTests {
         #expect(try EnactVocabulary.requests(reachedFrom: entry, in: sut).isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func native(of verb: Warp.Name) -> String {
         verb.spelling.replacingOccurrences(of: "Enact.", with: "Enact.Native.")

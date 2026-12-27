@@ -48,4 +48,7 @@ struct StrokeTests {
         // Then
         #expect(refusal?.refusesArgument == true)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }
