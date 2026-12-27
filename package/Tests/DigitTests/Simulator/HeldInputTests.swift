@@ -424,7 +424,7 @@ struct HeldInputTests {
         // Given
         let wire = Wire()
         let gate = Gate(holding: 2)
-        let sut = HeldInput(prepare: { await gate.pass() }) { event, drain in try await wire.send(event, drain) }
+        let sut = HeldInput(prepare: { await gate.pass() }, send: { event, drain in try await wire.send(event, drain) })
         let touching = Task { try await sut.touch(TouchOperator(.down, at: start)) }
         let pressing = Task { try await sut.press(.key(4), .down) }
         
@@ -451,9 +451,10 @@ struct HeldInputTests {
         // Given
         let wire = Wire()
         let isRefusing = OSAllocatedUnfairLock(initialState: true)
-        let sut = HeldInput(prepare: { if isRefusing.withLock({ isRefusing in isRefusing }) { throw Refused() } }) { event, drain in
-            try await wire.send(event, drain)
-        }
+        let sut = HeldInput(
+            prepare: { if isRefusing.withLock({ isRefusing in isRefusing }) { throw Refused() } },
+            send: { event, drain in try await wire.send(event, drain) }
+        )
         
         await #expect(throws: Refused.self) { try await sut.touch(TouchOperator(.down, at: start)) }
         await #expect(throws: Refused.self) { try await sut.gesture(.tapAt(x: 1, y: 2), by: .tap) }

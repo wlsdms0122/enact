@@ -26,10 +26,10 @@ package struct OutputDirectory: Sendable {
         _ name: String,
         ext: String,
         kept: (Result) -> Bool = { _ in true },
-        _ body: (URL) async throws -> Result
+        by body: (URL) async throws -> Result
     ) async throws -> Result {
         do {
-            return try await written(to: try reserve(name, ext: ext), kept: kept, body)
+            return try await written(to: try reserve(name, ext: ext), kept: kept, by: body)
         } catch let refused as CocoaError {
             throw StepFailure(.deviceRefused, "cannot write '\(name)' in --out-dir: \(refused.localizedDescription)")
         }
@@ -39,7 +39,7 @@ package struct OutputDirectory: Sendable {
     private func written<Result>(
         to destination: URL,
         kept: (Result) -> Bool,
-        _ body: (URL) async throws -> Result
+        by body: (URL) async throws -> Result
     ) async throws -> Result {
         let result: Result
         

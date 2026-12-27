@@ -35,21 +35,22 @@ struct RecordingSpan {
             recorded = try await environment.outputDirectory.write(
                 name,
                 ext: ext,
-                kept: { recorded in recorded.lost == nil }
-            ) { destination in
-                let recorded = try await recording(destination.path)
-                
-                // A kept recording is listed whether or not its body failed, since
-                // a failed run is the one a recording is wanted for. A lost one is
-                // logged as lost, and leaves no empty file behind.
-                if let lost = recorded.lost {
-                    environment.recordings.lose(destination.path, because: "\(lost)")
-                } else {
-                    environment.recordings.land(destination.path)
+                kept: { recorded in recorded.lost == nil },
+                by: { destination in
+                    let recorded = try await recording(destination.path)
+                    
+                    // A kept recording is listed whether or not its body failed, since
+                    // a failed run is the one a recording is wanted for. A lost one is
+                    // logged as lost, and leaves no empty file behind.
+                    if let lost = recorded.lost {
+                        environment.recordings.lose(destination.path, because: "\(lost)")
+                    } else {
+                        environment.recordings.land(destination.path)
+                    }
+                    
+                    return recorded
                 }
-                
-                return recorded
-            }
+            )
         } catch let unstarted as UnstartedRecording {
             throw StepFailure(.recordingFailed, "\(unstarted.reason)")
         }

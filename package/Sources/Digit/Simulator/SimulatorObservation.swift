@@ -155,11 +155,14 @@ struct SimulatorObservation {
         do {
             let recording = try await start(loss)
             
-            return Recording(loss: { await loss.reason() }) {
-                defer { settle() }
-                
-                try await recording.stop()
-            }
+            return Recording(
+                loss: { await loss.reason() },
+                end: {
+                    defer { settle() }
+                    
+                    try await recording.stop()
+                }
+            )
         } catch {
             settle()
             

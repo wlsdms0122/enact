@@ -137,17 +137,20 @@ public struct Device: @unchecked Sendable {
                     starting: {
                         let recording = try await start(operation)
                         
-                        return Recording(loss: { await recording.lost() }) {
-                            do {
-                                try await recording.stop()
-                            } catch let unkept as UnkeptRecording {
-                                try lease.closed()
+                        return Recording(
+                            loss: { await recording.lost() },
+                            end: {
+                                do {
+                                    try await recording.stop()
+                                } catch let unkept as UnkeptRecording {
+                                    try lease.closed()
+                                    
+                                    throw unkept.reason
+                                }
                                 
-                                throw unkept.reason
+                                try lease.closed()
                             }
-                            
-                            try lease.closed()
-                        }
+                        )
                     },
                     stoppingWhenLost: stoppingWhenLost,
                     while: running

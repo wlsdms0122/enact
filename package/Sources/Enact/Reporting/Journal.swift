@@ -233,7 +233,7 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         before: Bool,
         witness: Witness?,
         discard: Discard? = nil,
-        _ stop: @escaping @Sendable () -> Void
+        stop: @escaping @Sendable () -> Void
     ) {
         lock.withLock {
             self.stopAt = address

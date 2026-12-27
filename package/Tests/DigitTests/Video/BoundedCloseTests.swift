@@ -35,10 +35,13 @@ struct BoundedCloseTests {
         
         // When
         let running = Task {
-            await sut.run(closing: { _ in }) {
-                Thread.sleep(forTimeInterval: 0.2)
-                given.store(true, ordering: .sequentiallyConsistent)
-            }
+            await sut.run(
+                closing: { _ in },
+                givingUp: {
+                    Thread.sleep(forTimeInterval: 0.2)
+                    given.store(true, ordering: .sequentiallyConsistent)
+                }
+            )
         }
         
         if isCancelled { running.cancel() }

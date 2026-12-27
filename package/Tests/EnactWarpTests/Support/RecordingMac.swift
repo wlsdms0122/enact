@@ -77,7 +77,7 @@ final class RecordingMac: DeviceBackend, @unchecked Sendable {
                 
                 if isWindowClosing { loss.lose(.recordingFailed(reason: "the window was closed")) }
                 
-                return Recording(loss: { await loss.reason() }) { loss.end() }
+                return Recording(loss: { await loss.reason() }, end: { loss.end() })
             },
             .perform { [self] (operation: DescribeScreenOperator) in
                 look(at: operation.window)

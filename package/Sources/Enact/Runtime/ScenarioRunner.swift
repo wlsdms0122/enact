@@ -191,10 +191,9 @@ struct ScenarioRunner: Sendable {
                 
                 return { address in await evidence(at: address, in: environment, since: given) }
             },
-            discard: keepsCaughtEvidence ? nil : Self.remove
-        ) {
-            running.cancel()
-        }
+            discard: keepsCaughtEvidence ? nil : Self.remove,
+            stop: { running.cancel() }
+        )
         journal.began()
         
         var ran: Result<Warp.Value, any Error> = .failure(CancellationError())

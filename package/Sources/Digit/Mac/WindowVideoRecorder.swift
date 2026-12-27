@@ -125,10 +125,13 @@ struct WindowVideoRecorder: Sendable {
             }
         }
         
-        return Recording(loss: { await loss.reason() }) {
-            stepping.cancel()
-            try await making.value
-        }
+        return Recording(
+            loss: { await loss.reason() },
+            end: {
+                stepping.cancel()
+                try await making.value
+            }
+        )
     }
     
     private static func reason(of error: any Error) -> DigitError {

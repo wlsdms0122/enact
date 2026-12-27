@@ -49,12 +49,17 @@ struct OutputDirectoryTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         
         // When
-        let empty = try await sut.write("video", ext: "mp4", kept: { _ in false }) { destination in destination }
-        let filled = try await sut.write("part", ext: "mp4", kept: { _ in false }) { destination in
-            try Data("part".utf8).write(to: destination)
-            
-            return destination
-        }
+        let empty = try await sut.write("video", ext: "mp4", kept: { _ in false }, by: { destination in destination })
+        let filled = try await sut.write(
+            "part",
+            ext: "mp4",
+            kept: { _ in false },
+            by: { destination in
+                try Data("part".utf8).write(to: destination)
+                
+                return destination
+            }
+        )
         
         // Then
         #expect(!FileManager.default.fileExists(atPath: empty.path))
