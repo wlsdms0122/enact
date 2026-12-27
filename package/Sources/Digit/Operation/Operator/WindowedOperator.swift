@@ -7,21 +7,22 @@
 
 import Foundation
 
-/// An operation on the screen of a simulator, and on the window it names of a Mac.
+/// An operation on the surface of a device: its screen, or the window it names where the
+/// device has windows.
 protocol WindowedOperator: Operator {
     var window: Int? { get }
 }
 
 extension WindowedOperator {
-    func refuseUnfit(for kind: DeviceKind) throws {
-        switch (kind, window) {
-        case (.mac, nil):
+    func refuseUnfit(for surface: Surface) throws {
+        switch (surface, window) {
+        case (.window, nil):
             throw DigitError.windowUnnamed
         
-        case let (.simulator, window?):
+        case let (.screen, window?):
             throw DigitError.windowOnSimulator(window)
         
-        case (.mac, _), (.simulator, nil):
+        case (.window, _), (.screen, nil):
             return
         }
     }
