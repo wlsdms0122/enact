@@ -116,12 +116,14 @@ struct Run: AsyncParsableCommand {
                 let bytes = Array(line.utf8)
                 
                 bytes.withUnsafeBufferPointer { buffer in
+                    guard let start = buffer.baseAddress else { return }
+                    
                     var sent = 0
                     
                     while sent < buffer.count {
                         let wrote = write(
                             STDERR_FILENO,
-                            buffer.baseAddress! + sent,
+                            start + sent,
                             buffer.count - sent
                         )
                         
