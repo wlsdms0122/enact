@@ -4,23 +4,5 @@ source_roots = ["package/Sources/*", "package/Tests/*"]
 [[exceptions]]
 rule = "force-unwrap"
 path = "package/Sources/Digit/Mac/MacAccessibility.swift"
-text = "return try node(menuBar as! AXUIElement, inside: [])"
-reason = "the compiler refuses `as?` to a Core Foundation type, and the type id is compared before it"
-
-[[exceptions]]
-rule = "force-unwrap"
-path = "package/Sources/Digit/Mac/MacAccessibility.swift"
-text = "return AXValueGetType(value as! AXValue) == .axError ? nil : value"
-reason = "the compiler refuses `as?` to a Core Foundation type, and the type id is compared before it"
-
-[[exceptions]]
-rule = "force-unwrap"
-path = "package/Sources/Digit/Mac/MacAccessibility.swift"
-text = "guard AXValueGetValue(position as! AXValue, .cgPoint, &frame.origin),"
-reason = "the compiler refuses `as?` to a Core Foundation type, and the type id is compared before it"
-
-[[exceptions]]
-rule = "force-unwrap"
-path = "package/Sources/Digit/Mac/MacAccessibility.swift"
-text = "AXValueGetValue(size as! AXValue, .cgSize, &frame.size)"
+regex = 'as! AX\w+'
 reason = "the compiler refuses `as?` to a Core Foundation type, and the type id is compared before it"
