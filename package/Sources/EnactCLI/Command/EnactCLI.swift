@@ -1,5 +1,5 @@
 //
-//  CLI.swift
+//  EnactCLI.swift
 //  EnactCLI
 //
 //  Created by JSilver on 8/16/26.
