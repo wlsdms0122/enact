@@ -8,8 +8,8 @@
 import CoreSimulator
 import FBSimulatorControl
 import Foundation
-import XPC
 import os
+import XPC
 
 // A keyboard made inside a simulator by its universal HID service, over an XPC connection
 // the keyboard lives as long as. CoreDevice presses keys the same way. None of it is a

@@ -5,12 +5,12 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Foundation
-import Testing
-import Warp
 @testable import Digit
 @testable import Enact
 @testable import EnactWarp
+import Foundation
+import Testing
+import Warp
 
 @Suite("A run on a Mac is of windows, by the permissions there are", .serialized)
 struct MacRunTests {

@@ -6,9 +6,9 @@
 //
 
 import ArgumentParser
-import Testing
 @testable import Digit
 @testable import DigitCLI
+import Testing
 
 @Suite("A command that was refused what it was given exits as one that does not read")
 struct ExitCodeTests {

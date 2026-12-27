@@ -6,11 +6,11 @@
 //
 
 import CoreGraphics
+@testable import Digit
 import FBSimulatorAX
 import FBSimulatorControl
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("An element of the accessibility tree is read whatever its frame and its value are")
 struct ElementSimulatorTests {

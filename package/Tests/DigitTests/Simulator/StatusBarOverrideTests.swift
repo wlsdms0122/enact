@@ -5,9 +5,9 @@
 //  Created by JSilver on 11/5/26.
 //
 
+@testable import Digit
 import FBSimulatorControl
 import Testing
-@testable import Digit
 
 @Suite("A status bar override holds each mode and state as CoreSimulator numbers it")
 struct StatusBarOverrideTests {

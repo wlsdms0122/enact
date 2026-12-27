@@ -5,11 +5,11 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("The verbs of a Mac act in the window they are given, or the one a snapshot was read in", .serialized)
 struct WindowActionTests {

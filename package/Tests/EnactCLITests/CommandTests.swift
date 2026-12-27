@@ -5,11 +5,11 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import EnactCLI
 @testable import EnactWarp
+import Foundation
+import Testing
 
 @Suite("A command says how it ended by its status, and what it found on standard output")
 struct CommandTests {

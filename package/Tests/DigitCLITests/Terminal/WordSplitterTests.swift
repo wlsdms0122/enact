@@ -5,8 +5,8 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Testing
 @testable import DigitCLI
+import Testing
 
 @Suite("A line splits into words as a shell splits it")
 struct WordSplitterTests {

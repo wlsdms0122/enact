@@ -5,11 +5,11 @@
 //  Created by JSilver on 11/13/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import EnactCLI
 @testable import EnactWarp
+import Foundation
+import Testing
 
 @Suite("A draft writes recorded input by the verb that does the same")
 struct RecordedInputTests {

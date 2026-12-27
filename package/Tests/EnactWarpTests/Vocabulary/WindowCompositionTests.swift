@@ -5,11 +5,11 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("Waiting and scrolling in a window of a Mac", .serialized)
 struct WindowCompositionTests {

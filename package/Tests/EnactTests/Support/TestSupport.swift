@@ -5,11 +5,11 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import Enact
+@testable import EnactWarp
 import Foundation
 import Warp
 import WarpSyntax
-@testable import Enact
-@testable import EnactWarp
 
 // The procedure a test scenario runs from.
 let entry: Warp.Name = "main"

@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Foundation
 import FBSimulatorControl
+import Foundation
 
 extension SimulatorHIDEvent {
     private static let sway: Double = 0.5

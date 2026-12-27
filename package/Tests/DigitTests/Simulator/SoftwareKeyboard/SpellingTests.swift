@@ -5,8 +5,8 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A character is spelled as the keys that type it")
 struct SpellingTests {

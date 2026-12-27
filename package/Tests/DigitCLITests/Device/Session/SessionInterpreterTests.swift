@@ -5,10 +5,10 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import DigitCLI
+import Foundation
+import Testing
 
 @Suite("A session reads each line as a command for the device it holds")
 struct SessionInterpreterTests {

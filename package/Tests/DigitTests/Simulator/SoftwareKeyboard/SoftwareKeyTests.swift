@@ -5,8 +5,8 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A software key is told by its identifier or its label")
 struct SoftwareKeyTests {

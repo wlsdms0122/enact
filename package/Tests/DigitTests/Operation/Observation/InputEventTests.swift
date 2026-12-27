@@ -5,9 +5,9 @@
 //  Created by JSilver on 11/13/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A recorded input is a line of JSON naming its kind beside what the kind holds")
 struct InputEventTests {

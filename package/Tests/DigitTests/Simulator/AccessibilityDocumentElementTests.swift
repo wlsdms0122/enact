@@ -5,9 +5,9 @@
 //  Created by JSilver on 11/2/26.
 //
 
+@testable import Digit
 import FBSimulatorAX
 import Testing
-@testable import Digit
 
 @Suite("An application element that answers nothing reads as silent")
 struct AccessibilityDocumentElementTests {

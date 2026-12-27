@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import FBSimulatorControl
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("Each gesture is the event its operation asks for")
 struct GestureEventTests {

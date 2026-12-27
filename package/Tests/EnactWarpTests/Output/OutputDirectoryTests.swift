@@ -5,9 +5,9 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import EnactWarp
 import Foundation
 import Testing
-@testable import EnactWarp
 
 @Suite("An out dir keeps every artifact under a name of its own")
 struct OutputDirectoryTests {

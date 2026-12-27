@@ -5,11 +5,11 @@
 //  Created by JSilver on 12/23/26.
 //
 
+@testable import Digit
 import FBSimulatorControl
 import Foundation
-import Testing
 import os
-@testable import Digit
+import Testing
 
 @Suite("What is down is kept, and let go of")
 struct HeldInputTests {

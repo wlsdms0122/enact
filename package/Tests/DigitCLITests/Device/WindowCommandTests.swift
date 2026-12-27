@@ -7,9 +7,9 @@
 
 import ArgumentParser
 import Digit
+@testable import DigitCLI
 import Foundation
 import Testing
-@testable import DigitCLI
 
 @Suite("The commands on a window read what the specification writes")
 struct WindowCommandTests {

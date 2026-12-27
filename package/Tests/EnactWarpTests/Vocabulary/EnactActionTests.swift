@@ -5,11 +5,11 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("A device verb says what the device refused as a step failure of its kind")
 struct EnactActionTests {

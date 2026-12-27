@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Testing
 @testable import DigitCLI
+import Testing
 
 @Suite("A terminal table lines up columns by display width")
 struct TerminalTableTests {

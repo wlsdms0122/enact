@@ -6,9 +6,9 @@
 //
 
 import CoreGraphics
+@testable import Digit
 import FBSimulatorAX
 import Testing
-@testable import Digit
 
 @Suite("A read at a point is of a point on the screen")
 struct AccessibilityElementQueryTests {

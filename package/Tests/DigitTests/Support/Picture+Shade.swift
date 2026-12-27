@@ -6,8 +6,8 @@
 //
 
 import CoreVideo
-import Foundation
 @testable import Digit
+import Foundation
 
 extension Picture {
     // Every byte of its pixels.

@@ -5,12 +5,12 @@
 //  Created by JSilver on 10/31/26.
 //
 
-import Foundation
-import Testing
-import Warp
 @testable import Digit
 @testable import Enact
 @testable import EnactWarp
+import Foundation
+import Testing
+import Warp
 
 @Suite("An engine reads a scenario and every one it calls, and builds them")
 struct EngineTests {

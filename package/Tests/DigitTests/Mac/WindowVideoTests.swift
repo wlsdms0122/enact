@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("What becomes of a window decides what its video holds")
 struct WindowVideoTests {

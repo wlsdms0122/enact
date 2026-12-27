@@ -5,10 +5,10 @@
 //  Created by JSilver on 10/31/26.
 //
 
-import Foundation
-import Testing
 @testable import Enact
 @testable import EnactCLI
+import Foundation
+import Testing
 
 @Suite("run reads each input once, and says whether it did what it was asked")
 struct RunTests {

@@ -6,9 +6,9 @@
 //
 
 import CoreGraphics
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 // The events are made and sent nowhere.
 @Suite("An event of a window is made as macOS takes it")

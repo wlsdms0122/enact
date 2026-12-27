@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/16/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A signal waiter takes signal handling over and gives it back")
 struct SignalWaiterTests {

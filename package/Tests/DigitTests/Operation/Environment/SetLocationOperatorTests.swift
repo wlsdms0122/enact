@@ -5,8 +5,8 @@
 //  Created by JSilver on 11/5/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A move along waypoints has somewhere to go and a pace to go at")
 struct SetLocationOperatorTests {

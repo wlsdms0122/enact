@@ -6,8 +6,8 @@
 //
 
 import CoreGraphics
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A hinge brings up one of a device's screens")
 struct HingeScreenTests {

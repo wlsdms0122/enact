@@ -5,11 +5,11 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("A look reads the screen once, and questions are asked of what it read")
 struct LookTests {

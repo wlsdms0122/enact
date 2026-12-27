@@ -5,9 +5,9 @@
 //  Created by JSilver on 11/11/26.
 //
 
+@testable import Digit
 import FBSimulatorAX
 import Testing
-@testable import Digit
 
 @Suite("What a press at a point found in another process is told apart from the walked tree")
 struct RemoteContentTests {

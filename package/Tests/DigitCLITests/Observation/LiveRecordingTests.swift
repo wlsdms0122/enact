@@ -5,11 +5,11 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
+@testable import DigitCLI
 import Foundation
 import Synchronization
 import Testing
-@testable import Digit
-@testable import DigitCLI
 
 @Suite(
     "A command keeps a recording until it is stopped, the device ends it, a write fails or nobody reads it",

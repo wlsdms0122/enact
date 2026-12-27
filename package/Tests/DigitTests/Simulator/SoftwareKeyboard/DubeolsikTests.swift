@@ -5,8 +5,8 @@
 //  Created by JSilver on 11/9/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("The two-set input method spells Hangul as the labels of the keys that compose it")
 struct DubeolsikTests {

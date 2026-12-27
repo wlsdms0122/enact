@@ -5,10 +5,10 @@
 //  Created by JSilver on 11/13/26.
 //
 
+@testable import Digit
 import Foundation
 import Synchronization
 import Testing
-@testable import Digit
 
 @Suite("What the recording session tells is input in the words Digit's input operations take")
 struct InputRecordingDelegateTests {

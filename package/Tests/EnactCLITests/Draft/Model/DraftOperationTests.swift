@@ -5,11 +5,11 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Foundation
-import Testing
 @testable import DigitCLI
 @testable import Enact
 @testable import EnactCLI
+import Foundation
+import Testing
 
 @Suite("A draft writes what a line does to the device, by the verb that does the same")
 struct DraftOperationTests {

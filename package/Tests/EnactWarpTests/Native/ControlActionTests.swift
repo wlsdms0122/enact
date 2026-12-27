@@ -5,11 +5,11 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("record, record_log and repeat run a body and return what it returned")
 struct ControlActionTests {

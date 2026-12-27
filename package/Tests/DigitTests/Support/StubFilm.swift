@@ -6,8 +6,8 @@
 //
 
 import CoreVideo
-import Foundation
 @testable import Digit
+import Foundation
 
 // A film of what a test puts in it.
 final class StubFilm: WindowFilm, @unchecked Sendable {

@@ -6,8 +6,8 @@
 //
 
 import CoreMedia
-import Foundation
 @testable import Digit
+import Foundation
 
 // Gives samples in the shape of H.264 that hold the shade of the picture and no video.
 final class StubFrameEncoder: FrameEncoder, @unchecked Sendable {

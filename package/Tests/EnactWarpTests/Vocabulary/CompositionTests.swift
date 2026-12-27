@@ -5,11 +5,11 @@
 //  Created by JSilver on 11/1/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("The library's compositions say with verbs what a scenario would")
 struct CompositionTests {

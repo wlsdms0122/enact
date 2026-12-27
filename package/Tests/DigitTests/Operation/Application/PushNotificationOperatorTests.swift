@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A push carries a payload the device will show")
 struct PushNotificationOperatorTests {

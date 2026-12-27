@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("An app container answer reads as a path or a set of groups")
 struct AppContainerReaderTests {

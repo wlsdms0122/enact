@@ -5,12 +5,12 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import Enact
 @testable import EnactCLI
 @testable import EnactWarp
+import Foundation
+import Testing
 
 @Suite("A draft names each press by what the screen showed under it, and waits for the screen it led on to")
 struct ScenarioDraftTests {

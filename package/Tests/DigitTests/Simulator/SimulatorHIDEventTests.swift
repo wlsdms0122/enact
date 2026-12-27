@@ -5,10 +5,10 @@
 //  Created by JSilver on 11/13/26.
 //
 
-import Foundation
-import FBSimulatorControl
-import Testing
 @testable import Digit
+import FBSimulatorControl
+import Foundation
+import Testing
 
 @Suite("A drag traces its stroke and comes to rest before it lets go")
 struct SimulatorHIDEventTests {

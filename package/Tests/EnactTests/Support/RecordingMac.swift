@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
 // A Mac that performs every operation by writing it down, by the permissions it was given.
 // Each of its windows, those numbered below 10, is 400 by 800 and holds one button, `Save`.

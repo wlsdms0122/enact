@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Enact
 import Foundation
 import Testing
 import Warp
-@testable import Enact
 
 @Suite("A running task is cancelled from inside its own body")
 struct RunningTaskTests {

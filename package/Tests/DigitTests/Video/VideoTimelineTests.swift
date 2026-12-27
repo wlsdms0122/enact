@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("Where each picture stands in a video is worked out from the moments alone")
 struct VideoTimelineTests {

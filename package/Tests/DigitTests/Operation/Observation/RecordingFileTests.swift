@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A recording is written to a file, in a folder that can be written in")
 struct RecordingFileTests {

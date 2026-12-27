@@ -5,11 +5,11 @@
 //  Created by JSilver on 10/31/26.
 //
 
-import Foundation
-import Warp
 @testable import Digit
 @testable import Enact
 @testable import EnactWarp
+import Foundation
+import Warp
 
 // A recording device behind a run, with a lock and an out dir of its own
 // that go away with it.

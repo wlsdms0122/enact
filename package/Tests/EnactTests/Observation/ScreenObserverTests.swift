@@ -5,11 +5,11 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import Enact
 @testable import EnactWarp
+import Foundation
+import Testing
 
 @Suite("An observer reads the screen through the library's own look, element_at and displayed_text")
 struct ScreenObserverTests {

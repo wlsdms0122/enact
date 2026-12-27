@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Synchronization
 import Testing
-@testable import Digit
 
 @Suite("A close that takes too long is given up, and nothing goes on once it returns")
 struct BoundedCloseTests {

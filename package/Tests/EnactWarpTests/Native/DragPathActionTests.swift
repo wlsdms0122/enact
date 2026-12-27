@@ -6,9 +6,9 @@
 //
 
 import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
-@testable import EnactWarp
 
 @Suite("A drag through points is one gesture at one speed")
 struct DragPathActionTests {

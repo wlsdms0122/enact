@@ -6,9 +6,9 @@
 //
 
 import CoreVideo
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A picture is told from another by its pixels, and an encoder is given opaque ones")
 struct PictureTests {

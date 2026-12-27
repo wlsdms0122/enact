@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/16/26.
 //
 
+@testable import DigitCLI
 import Foundation
 import Testing
-@testable import DigitCLI
 
 @Suite("Standard input is read as UTF-8 and never repaired")
 struct StandardInputTests {

@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A recording the device ends is lost", .timeLimit(.minutes(1)))
 struct RecordingLossTests {

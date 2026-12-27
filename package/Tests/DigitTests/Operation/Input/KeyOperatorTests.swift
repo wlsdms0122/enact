@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/23/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A key phase names one key")
 struct KeyOperatorTests {

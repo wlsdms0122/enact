@@ -7,9 +7,9 @@
 
 import ArgumentParser
 import Digit
+@testable import DigitCLI
 import Foundation
 import Testing
-@testable import DigitCLI
 
 @Suite("A session answers each line with one line of JSON")
 struct SessionReplyTests {

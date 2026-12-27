@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
 // A Mac that performs every operation by writing it down. Its one window is 400 by 800 and
 // holds the elements it was given. Given what the window held before those, each read of the

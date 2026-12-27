@@ -5,12 +5,12 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Foundation
-import Testing
-import Warp
 @testable import Digit
 @testable import Enact
 @testable import EnactWarp
+import Foundation
+import Testing
+import Warp
 
 @Suite("Every address a run records is one a stop takes, and the stop ends the run there")
 struct StopAddressTests {

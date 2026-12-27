@@ -5,8 +5,8 @@
 //  Created by JSilver on 10/31/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
 // A device that performs every operation by writing it down, or fails each
 // with the error it was given. It looks at a screen of 400 by 800 holding the

@@ -5,10 +5,10 @@
 //  Created by JSilver on 11/2/26.
 //
 
+@testable import Digit
 import FBControlCore
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("The guest bridge arrives with the binary")
 struct SimulatorFrameworkBridgeTests {

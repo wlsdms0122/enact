@@ -6,8 +6,8 @@
 //
 
 import Digit
-import Testing
 @testable import DigitCLI
+import Testing
 
 @Suite("A point argument is exactly two numbers")
 struct PointTests {

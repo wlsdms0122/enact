@@ -5,8 +5,8 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("The keyboard graph finds the way to a key over the layers seen")
 struct KeyboardGraphTests {

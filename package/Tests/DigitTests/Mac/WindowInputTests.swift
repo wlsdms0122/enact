@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import os
 import Testing
-@testable import Digit
 
 @Suite("What input puts down in a window is let go of however it ends")
 struct WindowInputTests {

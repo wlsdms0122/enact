@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import DigitCLI
+import Foundation
+import Testing
 
 @Suite("The plain form of the tree has a line for every element")
 struct DescribeUITests {

@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A stream gives out each frame as it is encoded, and leaves out whole ones")
 struct VideoStreamWriterTests {

@@ -5,9 +5,9 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import EnactCLI
 import Foundation
 import Testing
-@testable import EnactCLI
 
 @Suite("An input is a name and the text after its first equals sign")
 struct InputTests {

@@ -5,10 +5,10 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import EnactWarp
 
 @Suite("Environment verbs set what the device shows and allows")
 struct EnvironmentActionTests {

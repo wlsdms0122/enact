@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A window of a Mac is recorded and streamed until it is stopped or gone")
 struct MacRecordingTests {

@@ -6,8 +6,8 @@
 //
 
 import Digit
-import Testing
 @testable import DigitCLI
+import Testing
 
 @Suite("A frame argument is exactly four numbers")
 struct FrameTests {

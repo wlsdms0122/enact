@@ -5,9 +5,9 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import EnactCLI
 import Foundation
 import Testing
-@testable import EnactCLI
 
 @Suite("A scenario is named, pathed or read from stdin")
 struct ScenarioOptionTests {

@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("The hardware keyboard has a language")
 struct SetKeyboardLanguageOperatorTests {

@@ -5,11 +5,11 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Foundation
-import Testing
-import os
 @testable import Digit
 @testable import DigitCLI
+import Foundation
+import os
+import Testing
 
 @Suite("A device command takes standard input in reading, never in performing")
 struct DeviceCommandTests {

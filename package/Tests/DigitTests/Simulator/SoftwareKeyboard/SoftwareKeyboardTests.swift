@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Foundation
-import Testing
-import os
 @testable import Digit
+import Foundation
+import os
+import Testing
 
 @Suite("Typing on the software keyboard leaves it as it was found")
 struct SoftwareKeyboardTests {

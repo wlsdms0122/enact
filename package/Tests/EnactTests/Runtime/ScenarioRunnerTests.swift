@@ -5,12 +5,12 @@
 //  Created by JSilver on 10/31/26.
 //
 
-import Foundation
-import Testing
-import Warp
 @testable import Digit
 @testable import Enact
 @testable import EnactWarp
+import Foundation
+import Testing
+import Warp
 
 @Suite("A runner refuses what cannot run, runs the rest and reports it")
 struct ScenarioRunnerTests {

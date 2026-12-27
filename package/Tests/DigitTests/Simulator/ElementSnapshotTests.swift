@@ -5,9 +5,9 @@
 //  Created by JSilver on 11/13/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("An element of the test daemon's snapshot is read as describe-ui reads one")
 struct ElementSnapshotTests {

@@ -7,9 +7,9 @@
 
 import ArgumentParser
 import Digit
+@testable import EnactCLI
 import Foundation
 import Testing
-@testable import EnactCLI
 
 @Suite("The root holds the scenario commands and the device's")
 struct EnactCLITests {

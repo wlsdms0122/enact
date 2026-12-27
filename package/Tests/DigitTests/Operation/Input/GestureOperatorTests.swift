@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A gesture is what one finger does from where it goes down to where it lifts")
 struct GestureOperatorTests {

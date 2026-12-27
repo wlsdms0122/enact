@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
 // A Mac made of what a test gives it. It keeps what is sent to its windows, and nothing of
 // it reaches the Mac the test runs on.

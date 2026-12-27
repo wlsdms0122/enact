@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/23/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import DigitCLI
+import Foundation
+import Testing
 
 @Suite("A session lets go of what its lines left down, however it ends", .serialized)
 struct SessionReaderTests {

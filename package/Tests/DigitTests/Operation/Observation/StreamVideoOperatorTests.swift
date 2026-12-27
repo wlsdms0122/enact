@@ -5,8 +5,8 @@
 //  Created by JSilver on 11/10/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A stream sends frames as the screen changes or at a rate above zero")
 struct StreamVideoOperatorTests {

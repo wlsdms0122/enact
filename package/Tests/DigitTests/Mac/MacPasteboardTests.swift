@@ -6,9 +6,9 @@
 //
 
 import AppKit
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("The pasteboard of a Mac holds the text it is given")
 struct MacPasteboardTests {

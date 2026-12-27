@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A keyplane holds the keys the keyboard shows and where a tap lands on each")
 struct KeyplaneTests {
