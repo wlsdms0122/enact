@@ -19,6 +19,7 @@ final class MacStage: @unchecked Sendable {
     var applications: [Int32: AccessibilityApplication] = [:]
     var menuBars: [Int32: AccessibilityNode] = [:]
     var permitted: Set<Permission> = Set(Permission.allCases)
+    var requested: [Permission] = []
     // The process of the application in front, nil where macOS does not say.
     var front: Int32? = 0
     var processes: [String: [RunningProcess]] = [:]
@@ -64,7 +65,8 @@ final class MacStage: @unchecked Sendable {
                 encoder: encoder,
                 poster: self,
                 workspace: self,
-                permits: { [self] permission in permitted.contains(permission) }
+                permits: { [self] permission in permitted.contains(permission) },
+                asks: { [self] permission in requested.append(permission) }
             )
         )
     }

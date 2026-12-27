@@ -39,12 +39,12 @@ The windows that are [shown](#a-window-that-is-shown) come first, from the front
 
 **Note.** On macOS 27.2.1 two windows of one application with one frame were told apart: each number gave its own window's elements, and a click went to its own window.
 
-`describe-ui`, `describe-screen`, `screenshot`, `click`, `drag-pointer`, `scroll`, `press-key`, `insert-text` and `perform-action` take the window as `--window <number>`, and so does any other operation whose spec says that it does. On a Mac each of these is `argument_refused` without it. On a simulator one that [a simulator supports](../DIGIT-14/SPEC.md#what-a-mac-supports) as well is `argument_refused` with it. A number that is no window's is `device_refused`.
+`describe-ui`, `describe-screen`, `screenshot`, `click`, `drag-pointer`, `scroll`, `press-key`, `insert-text` and `perform-action` take the window as `--window <number>`, and so does any other operation whose spec says that it does. On a Mac each of these is `argument_refused` without it. On a simulator one that [a simulator supports](../DIGIT-22/SPEC.md#what-a-mac-supports) as well is `argument_refused` with it. A number that is no window's is `device_refused`.
 
 Where more than one thing refuses an operation on a window, it is refused for the first of these:
 
 1. an argument that does not fit whatever the window is;
-2. [a permission](../DIGIT-14/SPEC.md#the-permissions-of-a-mac) that is missing;
+2. [a permission](../DIGIT-22/SPEC.md#the-permissions-of-a-mac) that is missing;
 3. a key a Mac does not have;
 4. the Mac being locked;
 5. a window that is not there;
@@ -206,7 +206,7 @@ Where several processes of one application run, an operation that names it by it
 
 ## Interactions
 
-What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DIGIT-17/SPEC.md). Which operations a Mac has is in [DIGIT-14](../DIGIT-14/SPEC.md#what-a-mac-supports), and so are [the permissions](../DIGIT-14/SPEC.md#the-permissions-of-a-mac) they need.
+What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DIGIT-17/SPEC.md). Which operations a Mac has is in [DIGIT-22](../DIGIT-22/SPEC.md#what-a-mac-supports), and so are [the permissions](../DIGIT-22/SPEC.md#the-permissions-of-a-mac) they need.
 
 ## Alternatives considered
 

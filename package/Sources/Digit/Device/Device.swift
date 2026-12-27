@@ -10,6 +10,12 @@ import Foundation
 public struct Device: @unchecked Sendable {
     // MARK: - Property
     public var info: DeviceInfo { backend.info }
+    // What the device allows this program now. Reading it asks the person for nothing.
+    public var permissions: [PermissionState] {
+        Permission.allCases.map { permission in
+            PermissionState(permission: permission, isGranted: backend.isGranted(permission))
+        }
+    }
     
     private let backend: DeviceBackend
     private let dispatchTable: DispatchTable
@@ -51,6 +57,19 @@ public struct Device: @unchecked Sendable {
         let missing = Set(operations.flatMap(backend.missingPermissions))
         
         return Permission.allCases.filter(missing.contains)
+    }
+    
+    // Has the person at the device asked for a permission, the first this program does not
+    // have where none is named, without waiting for the answer. It answers which was asked
+    // for, nil where there was nothing to ask.
+    public func requestPermission(_ named: Permission? = nil) -> Permission? {
+        let wanted = named.map { permission in [permission] } ?? Permission.allCases
+        
+        guard let missing = wanted.first(where: { permission in !backend.isGranted(permission) }) else { return nil }
+        
+        backend.request(missing)
+        
+        return missing
     }
     
     public func run<O: Operator>(_ operation: O) async throws -> O.Result {

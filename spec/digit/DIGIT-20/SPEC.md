@@ -143,7 +143,7 @@ On a simulator, what another process draws inside the application, as the conten
 
 ## Interactions
 
-A read of the screen of a simulator turns application accessibility on ([DIGIT-14](../DIGIT-14/SPEC.md#application-accessibility)). How a window of a Mac is read is [DIGIT-15](../DIGIT-15/SPEC.md#reading-a-window).
+A read of the screen of a simulator turns application accessibility on ([DIGIT-22](../DIGIT-22/SPEC.md#application-accessibility)). How a window of a Mac is read is [DIGIT-15](../DIGIT-15/SPEC.md#reading-a-window).
 
 ## Alternatives considered
 

@@ -18,7 +18,7 @@ A command is also stopped from outside, and what it has down on the device then 
 
 ### A command
 
-A command that acts on a device takes `--udid <udid>` ([DIGIT-14](../DIGIT-14/SPEC.md#naming-a-device)). It prints what it answers in a plain form, or as JSON with `--json` where it has the option, and prints nothing where it answers nothing.
+A command that acts on a device takes `--udid <udid>` ([DIGIT-22](../DIGIT-22/SPEC.md#naming-a-device)). It prints what it answers in a plain form, or as JSON with `--json` where it has the option, and prints nothing where it answers nothing.
 
 Words are spelled as [DIGIT-13](../DIGIT-13/SPEC.md#its-own-words) spells them, a point as `<x>,<y>`, and a frame as `<x>,<y>,<width>,<height>`.
 
@@ -43,7 +43,7 @@ Any other command that was stopped may still have something to finish. What a se
 
 | command | a second signal |
 |---|---|
-| one that does one thing to a device | ends it at once |
+| one that does one thing to a device, as [the session](#the-session) carries them | ends it at once |
 | `session` | ends it at once, with the line in hand not waited for |
 | one that [records or streams](../DIGIT-19/SPEC.md) until it is stopped | does nothing, and what the command writes is closed |
 
@@ -55,7 +55,7 @@ Any other command that was stopped may still have something to finish. What a se
 
 A line is a command with its arguments, without `--udid`, split and quoted into words as a shell does. A blank line is passed over and answered with nothing.
 
-A session carries every command that does one thing to a device. It does not carry the ones that make, start or end a device, nor the ones that run until they are stopped, nor the ones that only name a device or list them. Its standard input is its lines, so a command that would read `-` from it is refused, and its text is written on the line.
+A session carries every command that does one thing to a device, `capabilities`, `permissions` and `request-permission` among them. It does not carry the ones that make, start or end a device, nor the ones that run until they are stopped, nor the ones that only name a device or list them. Its standard input is its lines, so a command that would read `-` from it is refused, and its text is written on the line.
 
 Lines are done one at a time, and answered in the order they came, each by one line of JSON:
 
@@ -68,7 +68,7 @@ Sessions, commands, recordings and streams run beside each other on one device. 
 
 ## Interactions
 
-Each command is given in the spec of what it does, [DIGIT-4](../DIGIT-4/SPEC.md) to [DIGIT-6](../DIGIT-6/SPEC.md), [DIGIT-9](../DIGIT-9/SPEC.md) to [DIGIT-12](../DIGIT-12/SPEC.md), [DIGIT-14](../DIGIT-14/SPEC.md) to [DIGIT-17](../DIGIT-17/SPEC.md), [DIGIT-19](../DIGIT-19/SPEC.md) to [DIGIT-21](../DIGIT-21/SPEC.md).
+Each command is given in the spec of what it does, [DIGIT-4](../DIGIT-4/SPEC.md) to [DIGIT-6](../DIGIT-6/SPEC.md), [DIGIT-9](../DIGIT-9/SPEC.md) to [DIGIT-12](../DIGIT-12/SPEC.md), [DIGIT-15](../DIGIT-15/SPEC.md) to [DIGIT-17](../DIGIT-17/SPEC.md), [DIGIT-19](../DIGIT-19/SPEC.md) to [DIGIT-22](../DIGIT-22/SPEC.md).
 
 ## Alternatives considered
 

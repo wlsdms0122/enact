@@ -111,10 +111,13 @@ through two points or many, and `pointer_gesture` takes the moves and rests it i
 minimized or on another Space, and holds while the Mac is locked
 ([DIGIT-21](spec/digit/DIGIT-21/SPEC.md#what-becomes-of-the-window)).
 
-It needs Accessibility, and Screen Recording for a picture or a video, permitted to the `enact`
-executable itself and not to the terminal that starts it
-([DIGIT-14](spec/digit/DIGIT-14/SPEC.md#the-permissions-of-a-mac)). A run without one it
-can need is refused before it starts, as `permission_missing`.
+A device allows enact `control`, to read the screen and give it input, and `capture`, for
+pictures and videos, or does not. A simulator always allows both. A Mac allows what the person at it has
+turned on for the `enact` executable itself, and not for the terminal that starts it
+([DIGIT-22](spec/digit/DIGIT-22/SPEC.md#the-permissions-of-a-mac)). A run without one it
+can need is refused before it starts, as `permission_missing`. `enact device permissions
+--udid mac` tells what is allowed, and `enact device request-permission --udid mac` has
+macOS ask the person for the first that is not.
 
 ## Building
 

@@ -13,10 +13,10 @@ extension Operation {
         switch self {
         case .listWindows, .describeUI, .describeScreen, .listMenu, .chooseMenu, .click, .dragPointer, .scroll,
             .pressKey, .insertText, .performAction:
-            [.accessibility]
+            [.control]
         
         case .screenshot, .recordVideo, .streamVideo:
-            [.accessibility, .screenRecording]
+            [.control, .capture]
         
         default:
             []
