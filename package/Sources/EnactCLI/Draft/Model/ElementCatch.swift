@@ -51,10 +51,10 @@ enum ElementCatch: Equatable {
         
         switch self {
         case let .label(label):
-            return .closure(parameter: one, type: "Enact.Snapshot", result: .is(.ref("\(one).label"), .quoted(label)))
+            return .closure(parameter: one, type: "Enact.Snapshot", result: .is(.reference("\(one).label"), .quoted(label)))
         
         case let .id(id):
-            return .closure(parameter: one, type: "Enact.Snapshot", result: .is(.ref("\(one).id"), .quoted(id)))
+            return .closure(parameter: one, type: "Enact.Snapshot", result: .is(.reference("\(one).id"), .quoted(id)))
         
         case let .shown(role, text):
             // A case literal is written where its enum is read, so the role is
@@ -64,8 +64,8 @@ enum ElementCatch: Equatable {
                 type: "Enact.Snapshot",
                 body: [.let("role", type: "Enact.Role", value: .enumCase(EnactVocabulary.role.caseName(of: role)))],
                 result: .allOf([
-                    .is(.ref("\(one).role"), .ref("role")),
-                    .is(.call("displayed_text", [DraftNode.Entry("of", .ref(one))]), .quoted(text))
+                    .is(.reference("\(one).role"), .reference("role")),
+                    .is(.call("displayed_text", [DraftNode.Entry("of", .reference(one))]), .quoted(text))
                 ])
             )
         }

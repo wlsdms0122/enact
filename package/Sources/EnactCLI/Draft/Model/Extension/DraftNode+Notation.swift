@@ -20,7 +20,7 @@ extension DraftNode {
         ])
     }
     
-    static func ref(_ path: String) -> DraftNode {
+    static func reference(_ path: String) -> DraftNode {
         .mapping([Entry("ref", .name(path))])
     }
     

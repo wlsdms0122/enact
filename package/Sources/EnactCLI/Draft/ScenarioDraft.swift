@@ -70,7 +70,7 @@ struct ScenarioDraft {
         switch operation {
         case let .tap(point):
             if let pressed {
-                append(.call("tap", [DraftNode.Entry("on", .ref(waited(for: pressed)))]))
+                append(.call("tap", [DraftNode.Entry("on", .reference(waited(for: pressed)))]))
             } else {
                 pressPoint(point, hit: answered, on: seen)
             }
@@ -79,7 +79,7 @@ struct ScenarioDraft {
             if let pressed {
                 append(.call(
                     "long_press",
-                    [DraftNode.Entry("on", .ref(waited(for: pressed))), DraftNode.Entry("duration", .number(duration))]
+                    [DraftNode.Entry("on", .reference(waited(for: pressed))), DraftNode.Entry("duration", .number(duration))]
                 ))
             } else {
                 statements.append(DraftStatement(
@@ -153,7 +153,7 @@ struct ScenarioDraft {
             if let pressed {
                 append(.call(
                     "move_slider",
-                    [DraftNode.Entry("on", .ref(waited(for: pressed))), DraftNode.Entry("value", .number(to))]
+                    [DraftNode.Entry("on", .reference(waited(for: pressed))), DraftNode.Entry("value", .number(to))]
                 ))
             } else {
                 statements.append(DraftStatement(
@@ -263,7 +263,7 @@ struct ScenarioDraft {
                     DraftNode.Entry("body", .closure(returns: "Enact.Snapshot?", result: hits)),
                     DraftNode.Entry(
                         "until",
-                        .closure(parameter: "hit", type: "Enact.Snapshot?", result: .is(.ref("hit?.\(checked.field)"), .quoted(checked.text)))
+                        .closure(parameter: "hit", type: "Enact.Snapshot?", result: .is(.reference("hit?.\(checked.field)"), .quoted(checked.text)))
                     )
                 ]
             ),
