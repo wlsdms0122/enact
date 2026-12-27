@@ -49,7 +49,7 @@ struct RecordLogAction: EnactAction {
         
         let predicate = try invocation.string(.predicate)
         
-        return try await RecordingSpan(name: invocation.string(.name) ?? "log", ext: "log").record(in: environment) { path in
+        return try await RecordingSpan(name: invocation.string(.name) ?? "log", pathExtension: "log").record(in: environment) { path in
             try await environment.device.recordLog(to: path, matching: predicate) {
                 try await invocation.call(body, piece: "body")
             }

@@ -16,12 +16,12 @@ import Warp
 struct RecordingSpan {
     // MARK: - Property
     private let name: String
-    private let ext: String
+    private let pathExtension: String
     
     // MARK: - Initializer
-    init(name: String, ext: String) {
+    init(name: String, pathExtension: String) {
         self.name = name
-        self.ext = ext
+        self.pathExtension = pathExtension
     }
     
     // MARK: - Public
@@ -34,7 +34,7 @@ struct RecordingSpan {
         do {
             recorded = try await environment.outputDirectory.write(
                 name,
-                ext: ext,
+                pathExtension: pathExtension,
                 kept: { recorded in recorded.lost == nil },
                 by: { destination in
                     let recorded = try await recording(destination.path)

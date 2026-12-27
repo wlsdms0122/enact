@@ -32,11 +32,11 @@ struct OutputDirectoryTests {
         // Given
         // When
         await #expect(throws: WriteFailed.self) {
-            _ = try await sut.write("shot", ext: "png") { _ in throw WriteFailed() }
+            _ = try await sut.write("shot", pathExtension: "png") { _ in throw WriteFailed() }
         }
         
         // Then
-        let written = try await sut.write("shot", ext: "png") { destination in
+        let written = try await sut.write("shot", pathExtension: "png") { destination in
             try Data("png".utf8).write(to: destination)
             
             return destination
@@ -51,10 +51,10 @@ struct OutputDirectoryTests {
         
         // Given
         // When
-        let empty = try await sut.write("video", ext: "mp4", kept: { _ in false }, by: { destination in destination })
+        let empty = try await sut.write("video", pathExtension: "mp4", kept: { _ in false }, by: { destination in destination })
         let filled = try await sut.write(
             "part",
-            ext: "mp4",
+            pathExtension: "mp4",
             kept: { _ in false },
             by: { destination in
                 try Data("part".utf8).write(to: destination)
@@ -75,7 +75,7 @@ struct OutputDirectoryTests {
         // Given
         // When
         let refusal = await #expect(throws: StepFailure.self) {
-            _ = try await sut.write("shot", ext: "png") { destination in
+            _ = try await sut.write("shot", pathExtension: "png") { destination in
                 try Data("png".utf8).write(to: destination.appendingPathComponent("under-a-file"))
             }
         }

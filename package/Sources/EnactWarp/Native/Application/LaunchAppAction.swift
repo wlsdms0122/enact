@@ -12,7 +12,7 @@ import Warp
 struct LaunchAppAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case bundleID
-        case args
+        case arguments
         case locale
         case language
         
@@ -22,7 +22,7 @@ struct LaunchAppAction: EnactAction {
             case .bundleID:
                 Parameter(name: "bundle_id")
             
-            case .args:
+            case .arguments:
                 Parameter(name: "args")
             
             case .locale:
@@ -47,7 +47,7 @@ struct LaunchAppAction: EnactAction {
         _ = try await environment.device.run(
             LaunchAppOperator(
                 bundleID: try invocation.text(.bundleID),
-                arguments: try invocation.texts(.args),
+                arguments: try invocation.texts(.arguments),
                 locale: invocation.string(.locale),
                 language: invocation.string(.language)
             )

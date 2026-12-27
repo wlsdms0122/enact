@@ -109,7 +109,7 @@ struct ScenarioRunner: Sendable {
         var written = report
         
         do {
-            try await outputDirectory.write("report", ext: "json") { destination in
+            try await outputDirectory.write("report", pathExtension: "json") { destination in
                 written.reportPath = destination.path
                 try Data(written.json().utf8).write(to: destination)
             }
@@ -257,7 +257,7 @@ struct ScenarioRunner: Sendable {
         var seen: Look?
         
         if let image = try? await environment.device.run(ScreenshotOperator(window: window?.number, format: .png)) {
-            screenshot = try? await environment.outputDirectory.write(stem, ext: "png") { destination in
+            screenshot = try? await environment.outputDirectory.write(stem, pathExtension: "png") { destination in
                 try image.write(to: destination)
                 
                 return destination.path
@@ -273,7 +273,7 @@ struct ScenarioRunner: Sendable {
             
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             seen = look
-            written = try? await environment.outputDirectory.write(stem, ext: "json") { destination in
+            written = try? await environment.outputDirectory.write(stem, pathExtension: "json") { destination in
                 try encoder.encode(look).write(to: destination)
                 
                 return destination.path

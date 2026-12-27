@@ -24,12 +24,12 @@ package struct OutputDirectory: Sendable {
     /// any refusal of the out dir is.
     package func write<Result>(
         _ name: String,
-        ext: String,
+        pathExtension: String,
         kept: (Result) -> Bool = { _ in true },
         by body: (URL) async throws -> Result
     ) async throws -> Result {
         do {
-            return try await written(to: try reserve(name, ext: ext), kept: kept, by: body)
+            return try await written(to: try reserve(name, pathExtension: pathExtension), kept: kept, by: body)
         } catch let refused as CocoaError {
             throw StepFailure(.deviceRefused, "cannot write '\(name)' in --out-dir: \(refused.localizedDescription)")
         }
@@ -56,7 +56,7 @@ package struct OutputDirectory: Sendable {
         return result
     }
     
-    private func reserve(_ name: String, ext: String) throws -> URL {
+    private func reserve(_ name: String, pathExtension: String) throws -> URL {
         let stem = name.trimmingCharacters(in: .whitespacesAndNewlines)
         
         guard !stem.isEmpty, stem != ".", stem != "..", !stem.contains("/"), !stem.contains("\u{0}") else {
@@ -71,7 +71,7 @@ package struct OutputDirectory: Sendable {
         var taken = 0
         
         while true {
-            let candidate = taken == 0 ? "\(stem).\(ext)" : "\(stem)-\(taken).\(ext)"
+            let candidate = taken == 0 ? "\(stem).\(pathExtension)" : "\(stem)-\(taken).\(pathExtension)"
             let destination = url.appendingPathComponent(candidate)
             let descriptor = open(destination.path, O_CREAT | O_EXCL | O_WRONLY, 0o644)
             
