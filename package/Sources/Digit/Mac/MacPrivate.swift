@@ -82,9 +82,7 @@ struct MacPrivate: Sendable {
             record.replaceSubrange(0x3C..<0x40, with: bytes)
         }
         
-        let answer = withUnsafeBytes(of: serialNumber) { serialNumber in
-            record.withUnsafeBytes { record in postRecord(serialNumber.baseAddress!, record.baseAddress!) }
-        }
+        let answer = withUnsafePointer(to: serialNumber) { serialNumber in postRecord(serialNumber, record) }
         
         guard answer == 0 else {
             throw DigitError.commandFailed(command: "input", message: "macOS did not pass on which window is key (\(answer))")
@@ -95,7 +93,7 @@ struct MacPrivate: Sendable {
     func bringForward(_ process: Int32) throws {
         let setFrontProcess = try function(Self.setFrontProcess, as: SetFrontProcess.self)
         let serialNumber = try serialNumber(of: process, for: Operation.activateApp.rawValue)
-        let answer = withUnsafeBytes(of: serialNumber) { bytes in setFrontProcess(bytes.baseAddress!, 0) }
+        let answer = withUnsafePointer(to: serialNumber) { serialNumber in setFrontProcess(serialNumber, 0) }
         
         guard answer == 0 else {
             throw DigitError.commandFailed(
@@ -113,11 +111,7 @@ struct MacPrivate: Sendable {
         var serialNumber: (UInt32, UInt32) = (0, 0)
         var process: pid_t = 0
         
-        let isRead = withUnsafeMutableBytes(of: &serialNumber) { bytes in
-            readFrontProcess(bytes.baseAddress!) == 0 && readProcess(bytes.baseAddress!, &process) == 0
-        }
-        
-        guard isRead else {
+        guard readFrontProcess(&serialNumber) == 0, readProcess(&serialNumber, &process) == 0 else {
             throw DigitError.unreadableOutput(of: "the application in front", reason: "macOS did not say which it is")
         }
         
@@ -158,7 +152,7 @@ struct MacPrivate: Sendable {
         let readSerialNumber = try function(Self.readSerialNumber, as: ReadSerialNumber.self)
         var serialNumber: (UInt32, UInt32) = (0, 0)
         
-        guard withUnsafeMutableBytes(of: &serialNumber, { bytes in readSerialNumber(process, bytes.baseAddress!) }) == 0 else {
+        guard readSerialNumber(process, &serialNumber) == 0 else {
             throw DigitError.commandFailed(command: command, message: "macOS has no process \(process)")
         }
         

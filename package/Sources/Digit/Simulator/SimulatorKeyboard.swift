@@ -69,10 +69,10 @@ final class SimulatorKeyboard: AttachedKeyboard {
     
     // MARK: - Public
     func send(_ report: KeyboardReport) async throws {
-        let bytes = report.data
+        let bytes = [UInt8](report.data)
         let arguments = xpc_dictionary_create_empty()
         
-        bytes.withUnsafeBytes { bytes in xpc_dictionary_set_data(arguments, "_0", bytes.baseAddress!, bytes.count) }
+        xpc_dictionary_set_data(arguments, "_0", bytes, bytes.count)
         xpc_dictionary_set_uint64(arguments, "_1", id.withLock { id in id })
         
         // A send has no answer. A barrier does nothing itself, and is answered once what was
