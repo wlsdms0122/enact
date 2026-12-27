@@ -9,10 +9,10 @@ import Foundation
 import WarpYAML
 import Yams
 
-// What a text writes where a refusal of it stands, and the modules named
-// there: `Login` of `Login.main` in a call, or of `Login.Account` in a type. A
-// refusal stands at a key, for what the key writes and what is written under
-// it, or at an element of a list.
+/// What a text writes where a refusal of it stands, and the modules named
+/// there: `Login` of `Login.main` in a call, or of `Login.Account` in a type. A
+/// refusal stands at a key, for what the key writes and what is written under
+/// it, or at an element of a list.
 struct ModuleMention {
     // MARK: - Property
     let written: [String]
@@ -20,7 +20,7 @@ struct ModuleMention {
     var modules: [String] { written.flatMap(Self.modules) }
     
     // MARK: - Initializer
-    // Nothing for a text that is no YAML, or that writes no name there.
+    /// Nothing for a text that is no YAML, or that writes no name there.
     init(in text: String, at position: Origin.Position) {
         let root = (try? Yams.compose(yaml: text)) ?? nil
         
@@ -53,8 +53,8 @@ struct ModuleMention {
         node.mark.map { mark in mark.line == position.line && mark.column == position.column } ?? false
     }
     
-    // The first part of each full name in a spelling, `Login` twice of
-    // `Dictionary<Login.Key, Login.Account>`.
+    /// The first part of each full name in a spelling, `Login` twice of
+    /// `Dictionary<Login.Key, Login.Account>`.
     private static func modules(in spelling: String) -> [String] {
         spelling.split { character in !(character.isLetter || character.isNumber || character == "_" || character == ".") }
             .compactMap { name in

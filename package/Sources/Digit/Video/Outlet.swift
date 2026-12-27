@@ -7,13 +7,13 @@
 
 import Foundation
 
-// Hands what a stream gives to whoever takes it, in order and on a queue of its own, so the
-// one that gives waits for nobody.
+/// Hands what a stream gives to whoever takes it, in order and on a queue of its own, so the
+/// one that gives waits for nobody.
 final class Outlet: @unchecked Sendable {
     // MARK: - Property
-    // How much may wait to be taken, in times it was given.
+    /// How much may wait to be taken, in times it was given.
     private static let room = 30
-    // How long what still waits is given for once the stream has ended.
+    /// How long what still waits is given for once the stream has ended.
     private static let patience = 2.0
     
     var hasRoom: Bool { condition.withLock { waiting < Self.room } }
@@ -27,7 +27,7 @@ final class Outlet: @unchecked Sendable {
     private var isAbandoned = false
     
     // MARK: - Initializer
-    // `sink` may block.
+    /// `sink` may block.
     init(to sink: @escaping @Sendable (Data) -> Void) {
         self.sink = sink
     }
@@ -48,8 +48,8 @@ final class Outlet: @unchecked Sendable {
         }
     }
     
-    // Blocks while there is no room, until `end`. It is for one that has no other way to be
-    // told to give less.
+    /// Blocks while there is no room, until `end`. It is for one that has no other way to be
+    /// told to give less.
     func giveInTurn(_ data: Data) {
         condition.withLock {
             while waiting >= Self.room, !isEnding { condition.wait() }
@@ -58,7 +58,7 @@ final class Outlet: @unchecked Sendable {
         give(data)
     }
     
-    // Lets go of whoever waits for room.
+    /// Lets go of whoever waits for room.
     func end() {
         condition.withLock {
             isEnding = true
@@ -66,8 +66,8 @@ final class Outlet: @unchecked Sendable {
         }
     }
     
-    // Waits for what was given to be taken, for so long. Once this returns `sink` is not called
-    // again, and where this throws a call of it may still be blocked.
+    /// Waits for what was given to be taken, for so long. Once this returns `sink` is not called
+    /// again, and where this throws a call of it may still be blocked.
     func close() async throws {
         end()
         

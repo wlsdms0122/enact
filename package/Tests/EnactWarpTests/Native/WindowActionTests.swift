@@ -14,7 +14,7 @@ import Warp
 @Suite("The verbs of a Mac act in the window they are given, or the one a snapshot was read in", .serialized)
 struct WindowActionTests {
     // MARK: - Property
-    // What answers where `snapshotLiteral()` stands.
+    /// What answers where `snapshotLiteral()` stands.
     private static let save = Element(
         label: "Save",
         role: .button,

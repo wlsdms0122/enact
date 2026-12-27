@@ -12,7 +12,7 @@ import Testing
 
 @Suite("A screenshot is written to a file")
 struct ScreenshotTests {
-    // Shows one picture, or fails to where it is given why.
+    /// Shows one picture, or fails to where it is given why.
     private final class ScreenBackend: DeviceBackend, @unchecked Sendable {
         // MARK: - Property
         let info = DeviceInfo(udid: "STUB", name: "stub", osVersion: "iOS 27.0", state: .booted)

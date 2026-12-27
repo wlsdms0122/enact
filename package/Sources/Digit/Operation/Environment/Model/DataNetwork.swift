@@ -7,7 +7,7 @@
 
 import Foundation
 
-// The data network the status bar names.
+/// The data network the status bar names.
 public enum DataNetwork: String, Sendable, CaseIterable {
     case hide
     case wifi

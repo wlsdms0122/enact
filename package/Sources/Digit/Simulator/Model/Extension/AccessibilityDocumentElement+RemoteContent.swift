@@ -9,8 +9,8 @@ import FBSimulatorAX
 import Foundation
 
 extension AccessibilityDocumentElement {
-    // Remote content is what a press at a point found in another process, not what
-    // the walk of the read application's tree found.
+    /// Remote content is what a press at a point found in another process, not what
+    /// the walk of the read application's tree found.
     var holdsRemoteContent: Bool {
         (isRemote ?? nil) == true || (children ?? []).contains(where: \.holdsRemoteContent)
     }

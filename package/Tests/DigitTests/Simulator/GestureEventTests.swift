@@ -14,7 +14,7 @@ import Testing
 struct GestureEventTests {
     // MARK: - Property
     private let screen: Screen
-    // It begins at the bottom edge.
+    /// It begins at the bottom edge.
     private let stroke: Stroke
     
     // MARK: - Initializer

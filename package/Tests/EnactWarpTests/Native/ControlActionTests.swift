@@ -320,7 +320,7 @@ struct ControlActionTests {
     }
     
     // MARK: - Private
-    // A round that looks and returns how far across the screen the mark is.
+    /// A round that looks and returns how far across the screen the mark is.
     private static let whereTheMarkIs = "{ closure: { returns: Double, failing: anything, "
         + "body: [ { let: seen, value: { call: { procedure: look } } } ], result: { ref: \"seen.elements[0].frame.x\" } } }"
 

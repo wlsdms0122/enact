@@ -7,7 +7,7 @@
 
 import Foundation
 
-// A picture and where a video shows it, in ticks from the start of the video.
+/// A picture and where a video shows it, in ticks from the start of the video.
 struct VideoFrame: Sendable {
     // MARK: - Property
     static let ticksPerSecond = 90_000

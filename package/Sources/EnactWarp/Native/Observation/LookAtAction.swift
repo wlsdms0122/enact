@@ -9,7 +9,7 @@ import Digit
 import Foundation
 import Warp
 
-// One read of a window, as `LookAction` is one of the screen.
+/// One read of a window, as `LookAction` is one of the screen.
 struct LookAtAction: WindowAction {
     enum Parameters: Int, ParameterSet {
         case window

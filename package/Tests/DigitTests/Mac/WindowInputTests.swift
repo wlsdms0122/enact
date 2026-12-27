@@ -12,7 +12,7 @@ import Testing
 
 @Suite("What input puts down in a window is let go of however it ends")
 struct WindowInputTests {
-    // Holds the wait of one number until it is let through.
+    /// Holds the wait of one number until it is let through.
     private actor Turnstile {
         // MARK: - Property
         private let stop: Int

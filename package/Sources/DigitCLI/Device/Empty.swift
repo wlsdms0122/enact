@@ -7,7 +7,7 @@
 
 import Foundation
 
-// The answer of a command that answers nothing, null in JSON.
+/// The answer of a command that answers nothing, null in JSON.
 package struct Empty: Encodable, Sendable {
     // MARK: - Property
     // MARK: - Initializer

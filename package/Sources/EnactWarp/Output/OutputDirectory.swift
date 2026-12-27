@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Where a run's artifacts land. A name is a single file name, and a name
-// already taken gets a counter, so two writes never land on one file.
+/// Where a run's artifacts land. A name is a single file name, and a name
+/// already taken gets a counter, so two writes never land on one file.
 package struct OutputDirectory: Sendable {
     // MARK: - Property
     let url: URL
@@ -19,9 +19,9 @@ package struct OutputDirectory: Sendable {
     }
     
     // MARK: - Public
-    // A write that fails, or whose result says it kept nothing, leaves no
-    // empty file behind. What the file system refuses is a step failure, as
-    // any refusal of the out dir is.
+    /// A write that fails, or whose result says it kept nothing, leaves no
+    /// empty file behind. What the file system refuses is a step failure, as
+    /// any refusal of the out dir is.
     package func write<Result>(
         _ name: String,
         ext: String,

@@ -15,7 +15,7 @@ struct MacInputTests {
     private static let outside = Point(x: -10_000, y: -10_000)
     private static let point = Point(x: 10, y: 20)
     
-    // What wakes a window that is not key, before a press.
+    /// What wakes a window that is not key, before a press.
     private static let waking: [WindowEvent] = [
         .keyWindow(true),
         .button(.left, .down, at: outside, count: 1, modifiers: []),

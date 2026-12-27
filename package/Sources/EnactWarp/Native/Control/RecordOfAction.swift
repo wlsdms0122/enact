@@ -9,7 +9,7 @@ import Digit
 import Foundation
 import Warp
 
-// Records video of a window of a Mac while its body runs, as a recording span.
+/// Records video of a window of a Mac while its body runs, as a recording span.
 struct RecordOfAction: WindowAction {
     enum Parameters: Int, ParameterSet {
         case window

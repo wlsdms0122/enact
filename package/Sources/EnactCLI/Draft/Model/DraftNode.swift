@@ -7,8 +7,8 @@
 
 import Foundation
 
-// A node of the YAML a draft writes, in flow style, as the notation writes
-// an expression on one line.
+/// A node of the YAML a draft writes, in flow style, as the notation writes
+/// an expression on one line.
 indirect enum DraftNode: Equatable {
     struct Entry: Equatable {
         // MARK: - Property
@@ -52,7 +52,7 @@ indirect enum DraftNode: Equatable {
     // MARK: - Initializer
     // MARK: - Public
     // MARK: - Private
-    // A key the notation reads as it is written stays plain.
+    /// A key the notation reads as it is written stays plain.
     private static func key(_ key: String) -> String {
         key.wholeMatch(of: /[A-Za-z_][A-Za-z0-9_]*/) == nil ? DraftText(key).quoted : key
     }

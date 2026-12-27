@@ -7,7 +7,7 @@
 
 import Foundation
 
-// One phase of a hardware button.
+/// One phase of a hardware button.
 public struct ButtonOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.button

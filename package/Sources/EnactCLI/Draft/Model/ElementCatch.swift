@@ -10,8 +10,8 @@ import Enact
 import EnactWarp
 import Foundation
 
-// What a draft catches an element by: its label, its identifier, or its role
-// and the text it shows.
+/// What a draft catches an element by: its label, its identifier, or its role
+/// and the text it shows.
 enum ElementCatch: Equatable {
     case label(String)
     case id(String)
@@ -19,8 +19,8 @@ enum ElementCatch: Equatable {
     
     // MARK: - Property
     // MARK: - Initializer
-    // The catches an element shows, label first, then identifier, then role and
-    // text. Empty for an element that shows nothing to catch it by.
+    /// The catches an element shows, label first, then identifier, then role and
+    /// text. Empty for an element that shows nothing to catch it by.
     static func catches(of element: ObservedElement) -> [ElementCatch] {
         var catches: [ElementCatch] = []
         
@@ -45,7 +45,7 @@ enum ElementCatch: Equatable {
         }
     }
     
-    // The `where` a `wait_for` is handed, over a snapshot of a look.
+    /// The `where` a `wait_for` is handed, over a snapshot of a look.
     var `where`: DraftNode {
         let one = "one"
         

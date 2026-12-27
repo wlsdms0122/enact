@@ -163,8 +163,8 @@ struct Run: AsyncParsableCommand {
         if !Self.succeeded(done) { throw ExitCode(1) }
     }
     
-    // Whether the command did what it was asked: the run completed, nothing
-    // failed, and no record it was to leave was lost.
+    /// Whether the command did what it was asked: the run completed, nothing
+    /// failed, and no record it was to leave was lost.
     static func succeeded(_ done: Report) -> Bool {
         done.outcome == .completed && done.failures.isEmpty && done.lostReport == nil
     }

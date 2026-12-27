@@ -8,8 +8,8 @@
 import Foundation
 
 extension TouchOperator {
-    // The edge the touch comes from, which its down alone says, and two fingers come
-    // from none.
+    /// The edge the touch comes from, which its down alone says, and two fingers come
+    /// from none.
     func edge(on screen: Screen) -> ScreenEdge? {
         guard phase == .down, secondPoint == nil else { return nil }
         

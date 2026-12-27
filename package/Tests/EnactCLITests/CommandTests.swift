@@ -16,7 +16,7 @@ struct CommandTests {
     // MARK: - Property
     private static let latin = Data([0x6E, 0x61, 0x6D, 0x65, 0x3A, 0x20, 0xE9])
     
-    // Starts a command as a script does one it leaves in the background.
+    /// Starts a command as a script does one it leaves in the background.
     private static let ignoringInterrupts = ["/bin/sh", "-c", #"trap "" INT; exec "$@""#, "sh"]
     
     private let directory: URL
@@ -79,7 +79,7 @@ struct CommandTests {
         #expect(ended?.reason == .uncaughtSignal)
     }
     
-    // Nobody reads the answers, so the line in hand does not end. No line is one of a command.
+    /// Nobody reads the answers, so the line in hand does not end. No line is one of a command.
     @Test("a second signal ends a session that the first does not, and a hangup sent again is no second", arguments: [
         ([], [SIGINT, SIGINT]),
         ([], [SIGTERM, SIGTERM]),
@@ -193,8 +193,8 @@ struct CommandTests {
         #expect(ended.error.isEmpty == (status != 64), "\(ended)")
     }
     
-    // It takes the lock and reads no window: a verb of the screen is refused before the
-    // permissions are looked at.
+    /// It takes the lock and reads no window: a verb of the screen is refused before the
+    /// permissions are looked at.
     @Test("a run on the Mac reads its scenario from standard input and is refused what a Mac does not do")
     func aRunOnTheMacReadsStandardInput() throws {
         defer { cleanUp() }

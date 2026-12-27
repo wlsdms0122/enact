@@ -8,15 +8,15 @@
 import FBSimulatorControl
 import Foundation
 
-// What is down on the device through one connection, and the one way input goes to
-// it. A thing is down from when its down is tried until its up is sent, so an up
-// that failed can be sent again. The device reads a touch down where one already is
-// as that one moved, so what is down is refused another down before anything is sent.
+/// What is down on the device through one connection, and the one way input goes to
+/// it. A thing is down from when its down is tried until its up is sent, so an up
+/// that failed can be sent again. The device reads a touch down where one already is
+/// as that one moved, so what is down is refused another down before anything is sent.
 actor HeldInput {
     private struct Contact {
         // MARK: - Property
         let edge: SimulatorHIDEdge
-        // What lifts it where it was last.
+        /// What lifts it where it was last.
         let up: SimulatorHIDEvent
         
         var hasSecondFinger: Bool {
@@ -28,9 +28,9 @@ actor HeldInput {
         // MARK: - Private
     }
     
-    // Who has the finger. An operation takes it before it first waits, so of two that
-    // come at once the second is refused, and what a gesture touches with is no touch a
-    // phase can move.
+    /// Who has the finger. An operation takes it before it first waits, so of two that
+    /// come at once the second is refused, and what a gesture touches with is no touch a
+    /// phase can move.
     private enum Finger {
         case free
         case taken
@@ -46,20 +46,20 @@ actor HeldInput {
     
     private var finger: Finger = .free
     private var pressed: [HardwareControl] = []
-    // What an operation has while it runs, whether or not it is down yet.
+    /// What an operation has while it runs, whether or not it is down yet.
     private var taken: Set<HardwareControl> = []
     
     // MARK: - Initializer
-    // `prepare` comes before anything is put down, and never before it is let go of.
+    /// `prepare` comes before anything is put down, and never before it is let go of.
     init(prepare: @escaping Prepare = {}, send: @escaping Send) {
         self.prepare = prepare
         self.send = send
     }
     
     // MARK: - Public
-    // A down and a move return once they are sent, so moves follow a finger as
-    // fast as they come. An up returns once the device has had time to take it. The
-    // edge is where a down comes from, and the touch keeps it until its up.
+    /// A down and a move return once they are sent, so moves follow a finger as
+    /// fast as they come. An up returns once the device has had time to take it. The
+    /// edge is where a down comes from, and the touch keeps it until its up.
     func touch(_ operation: TouchOperator, from edge: ScreenEdge? = nil) async throws {
         // The device reads the edge off every phase, not the down alone.
         let kept: SimulatorHIDEdge
@@ -99,8 +99,8 @@ actor HeldInput {
         }
     }
     
-    // A gesture sent whole. The event ends in the up of its last touch. The sender
-    // lifts what a gesture that failed left, and says where it could not.
+    /// A gesture sent whole. The event ends in the up of its last touch. The sender
+    /// lifts what a gesture that failed left, and says where it could not.
     func gesture(_ event: SimulatorHIDEvent, by operation: Operation) async throws {
         try takeFinger(else: "\(operation.rawValue) touches the screen, and a touch is still down")
         
@@ -145,8 +145,8 @@ actor HeldInput {
         }
     }
     
-    // The controls go down in order and up in reverse, however the press ends. The
-    // last is the one pressed, and the ones before it are held for it.
+    /// The controls go down in order and up in reverse, however the press ends. The
+    /// last is the one pressed, and the ones before it are held for it.
     func press(_ controls: [HardwareControl], for duration: Duration = .zero) async throws {
         try take(controls)
         defer { taken.subtract(controls) }
@@ -178,8 +178,8 @@ actor HeldInput {
         if let failure = await lift(pressed.filter(\.isKey)) { throw failure }
     }
     
-    // Typing taps the screen and presses keys as it finds them, so it starts with
-    // neither a touch nor a key down.
+    /// Typing taps the screen and presses keys as it finds them, so it starts with
+    /// neither a touch nor a key down.
     func refuseTyping() throws {
         guard case .free = finger else {
             throw DigitError.outOfPhase(reason: "type-text touches the screen, and a touch is still down")
@@ -217,7 +217,7 @@ actor HeldInput {
         finger = .taken
     }
         
-    // The touch a move or an up is of.
+    /// The touch a move or an up is of.
     private func contact(for operation: TouchOperator) throws -> Contact {
         guard case let .down(contact) = finger else {
             throw DigitError.outOfPhase(reason: "no touch is down, so none can \(operation.phase == .move ? "move" : "go up")")
@@ -252,8 +252,8 @@ actor HeldInput {
         }
     }
     
-    // The finger of a gesture is the gesture's to lift. It is taken while it lifts, so
-    // what comes meanwhile is neither moved nor forgotten with it.
+    /// The finger of a gesture is the gesture's to lift. It is taken while it lifts, so
+    /// what comes meanwhile is neither moved nor forgotten with it.
     private func liftTouch() async -> (any Error)? {
         guard case let .down(contact) = finger else { return nil }
         
@@ -266,7 +266,7 @@ actor HeldInput {
         return failure
     }
     
-    // The last down goes up first, and each whatever became of the others.
+    /// The last down goes up first, and each whatever became of the others.
     private func lift(_ controls: [HardwareControl]) async -> (any Error)? {
         var failure: (any Error)?
         
@@ -281,7 +281,7 @@ actor HeldInput {
         return failure
     }
     
-    // Sent in a cancelled task as well.
+    /// Sent in a cancelled task as well.
     private func lift(_ event: SimulatorHIDEvent) async -> (any Error)? {
         let send = send
         

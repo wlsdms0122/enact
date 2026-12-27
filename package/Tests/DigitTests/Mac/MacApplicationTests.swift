@@ -119,7 +119,7 @@ struct MacApplicationTests {
     }
     
     // MARK: - Private
-    // An application of two processes, the first of them launched last.
+    /// An application of two processes, the first of them launched last.
     private func stage() -> MacStage {
         let stage = MacStage()
         

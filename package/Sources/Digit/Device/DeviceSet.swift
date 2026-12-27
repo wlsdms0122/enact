@@ -11,9 +11,9 @@ import Foundation
 
 public struct DeviceSet {
     // MARK: - Property
-    // Names the simulator that is booted.
+    /// Names the simulator that is booted.
     public static let bootedAlias = "booted"
-    // Names the Mac this runs on.
+    /// Names the Mac this runs on.
     public static let macAlias = "mac"
     
     private static let loading = NSLock()
@@ -45,12 +45,12 @@ public struct DeviceSet {
         Self.isLoaded = true
     }
     
-    // Whether an argument names the Mac this runs on, which needs no simulator to be known.
+    /// Whether an argument names the Mac this runs on, which needs no simulator to be known.
     public func isMac(_ udid: String) -> Bool {
         udid == Self.macAlias || (try? mac().udid) == udid
     }
     
-    // The Mac after the simulators.
+    /// The Mac after the simulators.
     public func devices() throws -> [DeviceInfo] {
         try simulators().map(\.info) + [mac()]
     }
@@ -72,9 +72,9 @@ public struct DeviceSet {
         return Device(backend: backends[found])
     }
     
-    // A new device of a type, on a runtime, the newest the type runs where
-    // none is named, each named as `simctl list devicetypes` and
-    // `simctl list runtimes` name them.
+    /// A new device of a type, on a runtime, the newest the type runs where
+    /// none is named, each named as `simctl list devicetypes` and
+    /// `simctl list runtimes` name them.
     public func create(named name: String, deviceType: String, runtime: String?) throws -> DeviceInfo {
         let created = try Simctl().run(["create", name, deviceType] + (runtime.map { runtime in [runtime] } ?? []))
         
@@ -96,7 +96,7 @@ public struct DeviceSet {
     }
     
     // MARK: - Private
-    // The device simctl printed the udid of.
+    /// The device simctl printed the udid of.
     private func info(of printed: String) throws -> DeviceInfo {
         let udid = printed.trimmingCharacters(in: .whitespacesAndNewlines)
         

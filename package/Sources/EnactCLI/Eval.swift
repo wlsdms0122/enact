@@ -61,7 +61,7 @@ struct Eval: AsyncParsableCommand {
     }
     
     // MARK: - Private
-    // What a look's reading failed at, and where in the file.
+    /// What a look's reading failed at, and where in the file.
     private static func reason(_ error: DecodingError) -> String {
         let context: DecodingError.Context = switch error {
         case let .typeMismatch(_, context), let .valueNotFound(_, context), let .keyNotFound(_, context), let .dataCorrupted(context): context

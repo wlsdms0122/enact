@@ -7,14 +7,14 @@
 
 import Foundation
 
-// The keys the software keyboard shows at one moment, and where each is.
+/// The keys the software keyboard shows at one moment, and where each is.
 struct Keyplane: Equatable {
     // MARK: - Property
     let state: KeyboardState
     let points: [SoftwareKey: Point]
     
     // MARK: - Initializer
-    // A key with no area is one no tap lands on.
+    /// A key with no area is one no tap lands on.
     init(_ keys: [Element]) {
         let named = keys
             .filter { key in !key.frame.isEmpty }

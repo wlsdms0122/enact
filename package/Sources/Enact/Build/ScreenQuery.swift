@@ -9,9 +9,9 @@ import EnactWarp
 import Foundation
 import Warp
 
-// A public, const and isolated procedure of one `Enact.Screen`, which asks
-// nothing of a device and so answers of a screen written down as well as of
-// one a look reads.
+/// A public, const and isolated procedure of one `Enact.Screen`, which asks
+/// nothing of a device and so answers of a screen written down as well as of
+/// one a look reads.
 public struct ScreenQuery: Sendable {
     // MARK: - Property
     public let name: String
@@ -48,7 +48,7 @@ public struct ScreenQuery: Sendable {
     }
     
     // MARK: - Public
-    // What the query answers of the screen a look read.
+    /// What the query answers of the screen a look read.
     func answer(of look: Look) async throws -> ReportedValue {
         let value = try await Executor().run(image, entry: entry, arguments: [parameter: try look.value])
         let enums = Set(image.types.types.compactMap { declared, type -> Warp.Name? in

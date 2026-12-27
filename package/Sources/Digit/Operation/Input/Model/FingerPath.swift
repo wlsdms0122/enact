@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Where a finger goes down and where it lifts.
+/// Where a finger goes down and where it lifts.
 public struct FingerPath: Sendable, Equatable {
     // MARK: - Property
     public let start: Point

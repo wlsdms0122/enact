@@ -50,8 +50,8 @@ struct SimulatorLifecycle {
         try await simulator.erase()
     }
     
-    // A device boots to its home screen, which answers once SpringBoard's accessibility
-    // is ready to be read.
+    /// A device boots to its home screen, which answers once SpringBoard's accessibility
+    /// is ready to be read.
     private func waitForAccessibility(after operation: Operation) async throws {
         let reader = AccessibilityReader(simulator: simulator)
         let deadline = ContinuousClock.now + Self.accessibilityTimeout

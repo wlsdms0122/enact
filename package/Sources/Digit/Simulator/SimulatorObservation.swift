@@ -57,9 +57,9 @@ struct SimulatorObservation {
         return elements.map { element in Element(element, springBoardFrames: frames) }
     }
     
-    // The frontmost application with the content other processes draw inside it, as a
-    // web view's, each found where a press at a point lands and added after the
-    // application's own elements. SpringBoard's status bar is not the application's.
+    /// The frontmost application with the content other processes draw inside it, as a
+    /// web view's, each found where a press at a point lands and added after the
+    /// application's own elements. SpringBoard's status bar is not the application's.
     private func content(
         _ found: [AccessibilityDocumentElement],
         by reader: AccessibilityReader
@@ -138,8 +138,8 @@ struct SimulatorObservation {
         return VideoStream(loss: { await recording.lost() }, end: { try await recording.stop() })
     }
     
-    // What is started, lost once the device is no longer booted: nothing in the
-    // framework tells a video or a stream that its device has gone.
+    /// What is started, lost once the device is no longer booted: nothing in the
+    /// framework tells a video or a stream that its device has gone.
     private func whileBooted(_ start: (RecordingLoss) async throws -> Recording) async throws -> Recording {
         let loss = RecordingLoss()
         let watching = Task { [simulator] in
@@ -167,8 +167,8 @@ struct SimulatorObservation {
         }
     }
     
-    // The daemon records the process it is given and follows the screen from there, so
-    // the recording starts at whatever is in front, SpringBoard when no app is.
+    /// The daemon records the process it is given and follows the screen from there, so
+    /// the recording starts at whatever is in front, SpringBoard when no app is.
     private func recordInput(_ operation: RecordInputOperator) async throws -> InputRecording {
         let frontmost = try await AccessibilityReader(simulator: simulator).read(.frontmost)
         let found = frontmost.lazy.compactMap { element in element.pid ?? nil }.first

@@ -10,14 +10,14 @@ import Foundation
 
 extension Snapshot {
     // MARK: - Public
-    // Where a press on this snapshot lands, at fractions of its frame or its
-    // middle, on the screen or in the window it is made in. A press is refused
-    // where it would do nothing, or touch nothing it was aimed at: on a
-    // disabled element, on one with no area, off the screen, or where the
-    // element answering at that point is neither this one nor one inside it,
-    // as when the screen moved since the look or an element reaching past it
-    // is drawn over it. An element drawn within its frame, or one that
-    // accessibility does not answer for, is not told apart.
+    /// Where a press on this snapshot lands, at fractions of its frame or its
+    /// middle, on the screen or in the window it is made in. A press is refused
+    /// where it would do nothing, or touch nothing it was aimed at: on a
+    /// disabled element, on one with no area, off the screen, or where the
+    /// element answering at that point is neither this one nor one inside it,
+    /// as when the screen moved since the look or an element reaching past it
+    /// is drawn over it. An element drawn within its frame, or one that
+    /// accessibility does not answer for, is not told apart.
     func pressed(at fraction: Point?, on device: Device, in window: Int? = nil) async throws -> Point {
         let point = try place(at: fraction)
         let screen = try await device.run(DescribeScreenOperator(window: window))
@@ -35,8 +35,8 @@ extension Snapshot {
         return point
     }
     
-    // Where this snapshot does an action of its own, its middle. It is refused as a press
-    // is, but for a point off the window, where an item of an open menu can be.
+    /// Where this snapshot does an action of its own, its middle. It is refused as a press
+    /// is, but for a point off the window, where an item of an open menu can be.
     func acting(on device: Device, in window: Int) async throws -> Point {
         let point = try place(at: nil)
         
@@ -45,7 +45,7 @@ extension Snapshot {
         return point
     }
     
-    // The snapshot as a refusal names it: by its label, its id, or its role.
+    /// The snapshot as a refusal names it: by its label, its id, or its role.
     var named: String {
         if let label, !label.isEmpty { return "the snapshot '\(label)'" }
         if let id, !id.isEmpty { return "the snapshot #\(id)" }
@@ -81,6 +81,6 @@ extension Snapshot {
 }
 
 private extension Double {
-    // A coordinate in points, whole where it is whole.
+    /// A coordinate in points, whole where it is whole.
     var spelled: String { Int(exactly: self).map(String.init) ?? String(self) }
 }

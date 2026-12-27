@@ -21,11 +21,11 @@ struct ScenarioOption: ParsableArguments {
     
     // MARK: - Initializer
     // MARK: - Public
-    // The scenario a run starts from, and the store every scenario it uses is
-    // found in. The scenarios a run may use are those under --path alone,
-    // wherever the file run is. A file that is not there is a mistake of the
-    // command line, and one that is there and gives no text is a scenario that
-    // does not read.
+    /// The scenario a run starts from, and the store every scenario it uses is
+    /// found in. The scenarios a run may use are those under --path alone,
+    /// wherever the file run is. A file that is not there is a mistake of the
+    /// command line, and one that is there and gives no text is a scenario that
+    /// does not read.
     func entry() throws -> (root: ScenarioRoot, store: ScenarioStore) {
         let store = SearchPathStore(roots: paths.map { URL(fileURLWithPath: $0, isDirectory: true) })
         

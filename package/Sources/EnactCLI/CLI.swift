@@ -44,8 +44,8 @@ struct EnactCLI: AsyncParsableCommand {
         }
     }
     
-    // A refusal of what the command line gave, which ends the process as a line that does
-    // not read, whichever command it comes from. Nil for any other error.
+    /// A refusal of what the command line gave, which ends the process as a line that does
+    /// not read, whichever command it comes from. Nil for any other error.
     static func refusal(in error: any Error) -> ValidationError? {
         error as? ValidationError ?? ValidationError(refusing: error)
     }

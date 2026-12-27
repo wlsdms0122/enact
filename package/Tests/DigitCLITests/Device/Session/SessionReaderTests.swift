@@ -14,7 +14,7 @@ import Testing
 struct SessionReaderTests {
     private struct Unanswered: Error {}
     
-    // Counts the releases a device is asked for.
+    /// Counts the releases a device is asked for.
     private final class ReleaseBackend: DeviceBackend, @unchecked Sendable {
         // MARK: - Property
         let info = DeviceInfo(udid: "STUB", name: "stub", osVersion: "iOS 27.0", state: .booted)

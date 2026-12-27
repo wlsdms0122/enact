@@ -9,9 +9,9 @@ import ArgumentParser
 import Digit
 import Foundation
 
-// What a session does with each of its lines: reads the line as a command for
-// the device it holds, and does the command, answering what it answered or
-// why it was refused.
+/// What a session does with each of its lines: reads the line as a command for
+/// the device it holds, and does the command, answering what it answered or
+/// why it was refused.
 package struct SessionInterpreter: Sendable {
     // MARK: - Property
     private static let commands: [any DeviceCommand.Type] = DeviceGroup.configuration.subcommands
@@ -25,7 +25,7 @@ package struct SessionInterpreter: Sendable {
     }
     
     // MARK: - Public
-    // The command a line says, nil for a blank line.
+    /// The command a line says, nil for a blank line.
     package func command(_ line: Data) throws(SessionFailure) -> (any DeviceCommand)? {
         let words: [String]
         
@@ -49,7 +49,7 @@ package struct SessionInterpreter: Sendable {
         return try command(Array(words.dropFirst()), as: found)
     }
     
-    // Nil for a command the end of the session stopped, which neither was done nor failed.
+    /// Nil for a command the end of the session stopped, which neither was done nor failed.
     package func perform(_ command: any DeviceCommand, on device: Device) async -> SessionReply? {
         do {
             return .result(try await command.perform(on: device))

@@ -9,8 +9,8 @@ import FBSimulatorAX
 import Foundation
 
 extension AccessibilityDocumentElement {
-    // An application whose accessibility server is not running is still named by the
-    // simulator, but reports no frame and no children of its own.
+    /// An application whose accessibility server is not running is still named by the
+    /// simulator, but reports no frame and no children of its own.
     var isSilentApplication: Bool {
         let size = self.frame ?? nil
         

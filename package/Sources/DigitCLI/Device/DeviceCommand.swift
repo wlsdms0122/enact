@@ -9,15 +9,15 @@ import ArgumentParser
 import Digit
 import Foundation
 
-// A command that does one thing to the device it names, so a session that
-// already holds the device does it without opening the device again. Its
-// answer is what a session prints for it, and what it shows is what it prints
-// run on its own. What it takes from standard input it takes in reading, before
-// it performs, since a session's standard input is the session's own.
+/// A command that does one thing to the device it names, so a session that
+/// already holds the device does it without opening the device again. Its
+/// answer is what a session prints for it, and what it shows is what it prints
+/// run on its own. What it takes from standard input it takes in reading, before
+/// it performs, since a session's standard input is the session's own.
 package protocol DeviceCommand: AsyncParsableCommand, Sendable {
     associatedtype Answer: Encodable & Sendable
     
-    // Whether it comes to the permissions of this program, and not only to the device.
+    /// Whether it comes to the permissions of this program, and not only to the device.
     static var looksAtPermissions: Bool { get }
     
     var target: DeviceOption { get }
@@ -28,7 +28,7 @@ package protocol DeviceCommand: AsyncParsableCommand, Sendable {
 }
 
 extension DeviceCommand {
-    // Whether it is an operation of the device, and not a question about the device.
+    /// Whether it is an operation of the device, and not a question about the device.
     static var isOperation: Bool {
         configuration.commandName.flatMap(Operation.init(rawValue:)) != nil
     }
@@ -56,8 +56,8 @@ extension DeviceCommand {
         try command.show(answer)
     }
     
-    // What the command answers, cancelled once `stopped` returns. What it left down is
-    // let go of before either is told.
+    /// What the command answers, cancelled once `stopped` returns. What it left down is
+    /// let go of before either is told.
     func answer(on device: Device, until stopped: @escaping @Sendable () async -> Void) async throws -> Answer {
         let performing = Task {
             try await device.releasingInput { try await perform(on: device) }

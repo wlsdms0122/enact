@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// Records video of the device while its body runs, as a recording span. A device
-// records one video at a time, so a record inside a record is refused here.
+/// Records video of the device while its body runs, as a recording span. A device
+/// records one video at a time, so a record inside a record is refused here.
 struct RecordAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case name

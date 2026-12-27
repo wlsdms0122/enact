@@ -8,9 +8,9 @@
 @testable import Digit
 import Foundation
 
-// A device that performs every operation by writing it down, or fails each
-// with the error it was given. It looks at a screen of 400 by 800 holding the
-// elements it was given, and its videos fail to close with the error given for that.
+/// A device that performs every operation by writing it down, or fails each
+/// with the error it was given. It looks at a screen of 400 by 800 holding the
+/// elements it was given, and its videos fail to close with the error given for that.
 final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     // MARK: - Property
     let info = DeviceInfo(udid: "udid-enact", name: "stub", osVersion: "iOS 26.0", state: .booted)
@@ -21,8 +21,8 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     
     var performed: [any Operator] { lock.withLock { written } }
     
-    // How many times what was left down was let go of, which is no operation
-    // a scenario asks for.
+    /// How many times what was left down was let go of, which is no operation
+    /// a scenario asks for.
     var releases: Int { lock.withLock { released } }
     
     var dispatchTable: DispatchTable {

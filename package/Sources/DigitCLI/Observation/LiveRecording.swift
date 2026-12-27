@@ -8,9 +8,9 @@
 import Digit
 import Foundation
 
-// A recording a command keeps until it is stopped. One the device ended, and one whose
-// output is lost, fail the command. However it ends, the device is stopped first and the
-// output closed last, once nothing writes to it or asks after it.
+/// A recording a command keeps until it is stopped. One the device ended, and one whose
+/// output is lost, fail the command. However it ends, the device is stopped first and the
+/// output closed last, once nothing writes to it or asks after it.
 package struct LiveRecording: Sendable {
     // MARK: - Property
     private let lost: @Sendable () async -> DigitError?
@@ -33,7 +33,7 @@ package struct LiveRecording: Sendable {
     }
     
     // MARK: - Public
-    // Keeps it until `stopped` returns, which a cancelled task has it do.
+    /// Keeps it until `stopped` returns, which a cancelled task has it do.
     package func keep(until stopped: @escaping @Sendable () async -> Void) async throws {
         let stopping = Task {
             await stopped()

@@ -19,13 +19,13 @@ public struct InputRecording: Sendable {
     }
     
     // MARK: - Public
-    // Waits for the recording to end: why it was lost where the device ended it,
-    // nil once it is stopped.
+    /// Waits for the recording to end: why it was lost where the device ended it,
+    /// nil once it is stopped.
     public func lost() async -> DigitError? {
         await loss()
     }
     
-    // Ends the recording. Nothing is told once it returns.
+    /// Ends the recording. Nothing is told once it returns.
     public func stop() async throws {
         try await end()
     }

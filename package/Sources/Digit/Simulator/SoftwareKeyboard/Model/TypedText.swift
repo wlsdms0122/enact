@@ -7,15 +7,15 @@
 
 import Foundation
 
-// The text the software keyboard's keys tapped in a row come to, with the jamo of
-// the Korean two-set keyboard composed as the keyboard composes them: the ones typed
-// with no other key between are one run, composed anew as it grows and shrinks.
+/// The text the software keyboard's keys tapped in a row come to, with the jamo of
+/// the Korean two-set keyboard composed as the keyboard composes them: the ones typed
+/// with no other key between are one run, composed anew as it grows and shrinks.
 public struct TypedText: Sendable, Equatable {
     // MARK: - Property
     public var text: String { committed + Self.composed(run) }
     public var isEmpty: Bool { committed.isEmpty && run.isEmpty }
-    // Whether typing the text gives it again. A jamo that stands after a syllable it
-    // would join does not.
+    /// Whether typing the text gives it again. A jamo that stands after a syllable it
+    /// would join does not.
     public var isRetypable: Bool {
         zip(text, text.dropFirst()).allSatisfy { previous, character in !Dubeolsik().joins(character, after: previous) }
     }
@@ -38,7 +38,7 @@ public struct TypedText: Sendable, Equatable {
         committed.append(key)
     }
     
-    // A delete takes back a jamo of the run, and a whole character before it.
+    /// A delete takes back a jamo of the run, and a whole character before it.
     public mutating func delete() {
         if run.isEmpty {
             _ = committed.popLast()
@@ -47,15 +47,15 @@ public struct TypedText: Sendable, Equatable {
         }
     }
     
-    // Ends the run, as switching the keyboard does.
+    /// Ends the run, as switching the keyboard does.
     public mutating func commit() {
         committed += Self.composed(run)
         run = []
     }
     
     // MARK: - Private
-    // Each character takes the jamo that compose with it, but for a last consonant the
-    // vowel after it takes as its own.
+    /// Each character takes the jamo that compose with it, but for a last consonant the
+    /// vowel after it takes as its own.
     private static func composed(_ run: [Character]) -> String {
         let inputMethod = Dubeolsik()
         var text = ""

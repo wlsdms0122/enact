@@ -17,7 +17,7 @@ public struct MenuItem: Sendable, Equatable, Encodable {
     // MARK: - Property
     public let path: [String]
     public let isEnabled: Bool
-    // What it is marked with, as a check mark, nil for one with no mark.
+    /// What it is marked with, as a check mark, nil for one with no mark.
     public let mark: String?
     
     // MARK: - Initializer

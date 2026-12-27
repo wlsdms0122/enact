@@ -7,7 +7,7 @@
 
 import Foundation
 
-// How far a device that folds is open: 0 degrees closed, 180 opened flat.
+/// How far a device that folds is open: 0 degrees closed, 180 opened flat.
 public struct HingeAngle: Sendable, Equatable, Encodable {
     // MARK: - Property
     public let degrees: Double
@@ -22,7 +22,7 @@ public struct HingeAngle: Sendable, Equatable, Encodable {
     }
     
     // MARK: - Public
-    // The number of its degrees.
+    /// The number of its degrees.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.singleValueContainer()
         

@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Hands each input the device is given to the sink, in the order the device tells
-// them, until the recording is stopped.
+/// Hands each input the device is given to the sink, in the order the device tells
+/// them, until the recording is stopped.
 public struct RecordInputOperator: Operator {
     public typealias Result = InputRecording
     

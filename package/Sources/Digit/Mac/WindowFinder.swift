@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The windows of the Mac, each told by the window server and by accessibility as one. While
-// the Mac is locked accessibility gives none, and asking for them is refused.
+/// The windows of the Mac, each told by the window server and by accessibility as one. While
+/// the Mac is locked accessibility gives none, and asking for them is refused.
 struct WindowFinder: Sendable {
     // MARK: - Property
     private let server: any WindowServer
@@ -23,9 +23,9 @@ struct WindowFinder: Sendable {
     }
     
     // MARK: - Public
-    // The windows of the application, or of every one, the shown first from the front to
-    // the back and the others by their numbers. Of every one, an application that does not
-    // answer is left out.
+    /// The windows of the application, or of every one, the shown first from the front to
+    /// the back and the others by their numbers. Of every one, an application that does not
+    /// answer is left out.
     func windows(of bundleID: String?) throws -> [Window] {
         let drawn = try drawn()
         let processes = bundleID.map { bundleID in Set(workspace.processes(of: bundleID).map(\.identifier)) }
@@ -83,7 +83,7 @@ struct WindowFinder: Sendable {
         return found
     }
     
-    // Where the person's keys go now. The application is asked only while it is in front.
+    /// Where the person's keys go now. The application is asked only while it is in front.
     func keyboard(of target: WindowTarget) throws -> FoundWindow.Keyboard {
         guard !server.isLocked else { return .locked }
         guard try workspace.frontProcess() == target.process else { return .elsewhere }
@@ -130,9 +130,9 @@ struct WindowFinder: Sendable {
         }
     }
     
-    // The window of the window server that accessibility gives as this one: by the number
-    // where macOS tells it, and by where it stands where it does not. Nil for one that was
-    // opened after the window server was read.
+    /// The window of the window server that accessibility gives as this one: by the number
+    /// where macOS tells it, and by where it stands where it does not. Nil for one that was
+    /// opened after the window server was read.
     private func match(_ window: AccessibilityWindow, among own: [ServerWindow]) throws -> ServerWindow? {
         if let number = window.number {
             return own.first { candidate in candidate.number == number }

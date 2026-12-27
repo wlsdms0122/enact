@@ -15,8 +15,8 @@ struct RunningTaskTests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
-    // The body may start before the caller holds the task, so the race is run
-    // many times over, by more callers at once than there are threads.
+    /// The body may start before the caller holds the task, so the race is run
+    /// many times over, by more callers at once than there are threads.
     @Test("a body that cancels as its first act is cancelled when the cancel returns")
     func aCancelAtOnceIsNotLost() async throws {
         // When

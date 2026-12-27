@@ -10,9 +10,9 @@ import DigitCLI
 import EnactWarp
 import Foundation
 
-// What a line did to the device, as a draft writes it: a press, which the
-// draft names by what it pressed, a call of the library verb that does the
-// same, or a comment where no verb does.
+/// What a line did to the device, as a draft writes it: a press, which the
+/// draft names by what it pressed, a call of the library verb that does the
+/// same, or a comment where no verb does.
 enum DraftOperation {
     case tap(Point)
     case longPress(Point, duration: Double)
@@ -27,7 +27,7 @@ enum DraftOperation {
     case comment(String)
     
     // MARK: - Property
-    // The commands that read the device and do nothing to it.
+    /// The commands that read the device and do nothing to it.
     private static let reads: Set<String> = Set(
         [
             Operation.describeUI,
@@ -45,7 +45,7 @@ enum DraftOperation {
         ].map(\.rawValue) + ["capabilities"]
     )
     
-    // Where it presses the screen.
+    /// Where it presses the screen.
     var point: Point? {
         switch self {
         case let .tap(point), let .longPress(point, _):
@@ -71,8 +71,8 @@ enum DraftOperation {
         }
     }
     
-    // Whether what it does may bring up another screen, which the draft then
-    // waits for.
+    /// Whether what it does may bring up another screen, which the draft then
+    /// waits for.
     var leadsOn: Bool {
         switch self {
         case .tap, .longPress, .stroke, .twoFingerDrag, .gesture, .swipe, .moveSlider:
@@ -84,8 +84,8 @@ enum DraftOperation {
     }
     
     // MARK: - Initializer
-    // Nil for a command that only reads. The line is what the comment says
-    // for a command no verb does.
+    /// Nil for a command that only reads. The line is what the comment says
+    /// for a command no verb does.
     init?(_ command: any DeviceCommand, line: String) throws {
         guard let name = type(of: command).configuration.commandName, !Self.reads.contains(name) else { return nil }
         
@@ -274,9 +274,9 @@ enum DraftOperation {
         return given.isEmpty ? .call("clear_status_bar") : .call("set_status_bar", given)
     }
     
-    // The payload as a dictionary literal, nil for one no literal says: one that
-    // is no JSON object, which the push refuses when it is performed, and one
-    // with an integer past what a scenario's Int holds.
+    /// The payload as a dictionary literal, nil for one no literal says: one that
+    /// is no JSON object, which the push refuses when it is performed, and one
+    /// with an integer past what a scenario's Int holds.
     private static func payload(_ json: String) -> DraftNode? {
         guard let object = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return nil }
         

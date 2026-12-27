@@ -11,8 +11,8 @@ import Foundation
 
 struct SimulatorInput {
     // MARK: - Property
-    // An application takes a language half a second after the device is told it, and
-    // nothing tells that it has.
+    /// An application takes a language half a second after the device is told it, and
+    /// nothing tells that it has.
     private static let languageDelay: Duration = .milliseconds(800)
     
     var implementations: [Implementation] {
@@ -92,7 +92,7 @@ struct SimulatorInput {
         try await held.gesture(.gesture(operation, on: screen()), by: .gesture)
     }
     
-    // A move and an up follow a finger, so they wait for no read of the screen.
+    /// A move and an up follow a finger, so they wait for no read of the screen.
     private func touch(_ operation: TouchOperator) async throws {
         let edge = try await operation.phase == .down ? operation.edge(on: screen()) : nil
         
@@ -151,7 +151,7 @@ struct SimulatorInput {
         try await held.gesture(event, by: .moveSlider)
     }
     
-    // The keys that are down are down on the keyboard this changes.
+    /// The keys that are down are down on the keyboard this changes.
     private func setHardwareKeyboard(_ operation: SetHardwareKeyboardOperator) async throws {
         try await held.releaseKeys()
         

@@ -7,9 +7,9 @@
 
 import Foundation
 
-// Has a device that folds turn its hinge to an angle, and returns once the
-// device has taken that, while it still turns. Which screen shows at an angle
-// is the device's to say, so none is waited for.
+/// Has a device that folds turn its hinge to an angle, and returns once the
+/// device has taken that, while it still turns. Which screen shows at an angle
+/// is the device's to say, so none is waited for.
 public struct SetHingeAngleOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.setHingeAngle

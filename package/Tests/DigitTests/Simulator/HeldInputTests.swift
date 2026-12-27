@@ -25,7 +25,7 @@ struct HeldInputTests {
         private let cancelling: Int?
         
         // MARK: - Initializer
-        // The sends, counted from 0, that fail, and the one its task is cancelled in.
+        /// The sends, counted from 0, that fail, and the one its task is cancelled in.
         init(failing: Set<Int> = [], with failure: any Error = Refused(), cancelling: Int? = nil) {
             self.failing = failing
             self.failure = failure

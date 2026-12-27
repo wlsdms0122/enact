@@ -7,7 +7,7 @@
 
 import Foundation
 
-// A file or a bundle an operation reads, which is there.
+/// A file or a bundle an operation reads, which is there.
 struct ExistingFile {
     // MARK: - Property
     let path: String

@@ -11,7 +11,7 @@ import Foundation
 extension SimulatorHIDEvent {
     private static let sway: Double = 0.5
     
-    // The finger lifts right after its last move, so content that scrolls goes on.
+    /// The finger lifts right after its last move, so content that scrolls goes on.
     static func swipe(_ stroke: Stroke, delta: Double, edge: SimulatorHIDEdge = .none) -> SimulatorHIDEvent {
         let path = FingerPath(start: stroke.start, end: stroke.end)
         let touch = { (direction: SimulatorHIDDirection, point: Point) -> SimulatorHIDEvent in
@@ -37,8 +37,8 @@ extension SimulatorHIDEvent {
         }
     }
     
-    // Both fingers are at the same part of their ways at every moment, so the longer
-    // way sets the steps.
+    /// Both fingers are at the same part of their ways at every moment, so the longer
+    /// way sets the steps.
     static func twoFingerDrag(
         _ first: FingerPath,
         _ second: FingerPath,
@@ -61,9 +61,9 @@ extension SimulatorHIDEvent {
         }
     }
     
-    // Each step from where the one before left the finger, which lifts right after the
-    // last. A rest before any move is a finger that has nothing to come to rest from, and
-    // one before another is reported where it is, since nothing is let go of there.
+    /// Each step from where the one before left the finger, which lifts right after the
+    /// last. A rest before any move is a finger that has nothing to come to rest from, and
+    /// one before another is reported where it is, since nothing is let go of there.
     static func steps(
         _ operation: GestureOperator,
         delta: Double,
@@ -97,8 +97,8 @@ extension SimulatorHIDEvent {
         return .composite(events + [touch(.up, end)])
     }
     
-    // The path traced a delta apart, then held at its end before the finger lifts, so the
-    // content goes as far as the path and no further.
+    /// The path traced a delta apart, then held at its end before the finger lifts, so the
+    /// content goes as far as the path and no further.
     private static func dragged(
         _ path: FingerPath,
         duration: TimeInterval,
@@ -112,11 +112,11 @@ extension SimulatorHIDEvent {
         )
     }
     
-    // The finger held at the end of a path. A scroll view flings at the speed of the last
-    // move it read, and a touch reported where it already is reads as no move, so the held
-    // finger is reported a sway across the path and back, at the rate a screen samples
-    // touches, until it has come to rest. One before the finger lifts is an event of its
-    // own, so a move that took longer than it was to takes nothing from it.
+    /// The finger held at the end of a path. A scroll view flings at the speed of the last
+    /// move it read, and a touch reported where it already is reads as no move, so the held
+    /// finger is reported a sway across the path and back, at the rate a screen samples
+    /// touches, until it has come to rest. One before the finger lifts is an event of its
+    /// own, so a move that took longer than it was to takes nothing from it.
     private static func rest(
         after path: FingerPath,
         for duration: TimeInterval,
@@ -138,7 +138,7 @@ extension SimulatorHIDEvent {
         return duration > settling ? settled + [.delay(duration - settling)] : settled
     }
     
-    // The finger put down at the start of a path and moved to its end.
+    /// The finger put down at the start of a path and moved to its end.
     private static func traced(
         _ path: FingerPath,
         duration: TimeInterval,
@@ -148,7 +148,7 @@ extension SimulatorHIDEvent {
         [touch(.down, path.start)] + moves(path, duration: duration, delta: delta, touch)
     }
     
-    // A finger that is down moved along a path over the duration, a delta at a time.
+    /// A finger that is down moved along a path over the duration, a delta at a time.
     private static func moves(
         _ path: FingerPath,
         duration: TimeInterval,

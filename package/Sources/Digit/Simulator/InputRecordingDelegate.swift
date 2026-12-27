@@ -7,8 +7,8 @@
 
 import Foundation
 
-// What a recording session tells, as input events: its delegate methods are called
-// through the Objective-C runtime by name.
+/// What a recording session tells, as input events: its delegate methods are called
+/// through the Objective-C runtime by name.
 final class InputRecordingDelegate: NSObject, @unchecked Sendable {
     // MARK: - Property
     private static let buttonEvent = "XCUIEventType"
@@ -43,8 +43,8 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
     }
     
     // MARK: - Public
-    // Tells nothing from here on. Called on the session's callback queue, so an
-    // event being told is told whole before it.
+    /// Tells nothing from here on. Called on the session's callback queue, so an
+    /// event being told is told whole before it.
     func end() {
         sink = nil
         disconnected = nil
@@ -79,8 +79,8 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
         sink?(.gesture(gesture))
     }
     
-    // Keys come as XCTest tells them: the characters made, the ones made without
-    // the modifiers, and the modifier flags.
+    /// Keys come as XCTest tells them: the characters made, the ones made without
+    /// the modifiers, and the modifier flags.
     @objc(recordingSession:didRecordKeyEvents:)
     func recordingSession(_ session: AnyObject, didRecordKeyEvents keys: NSObject) {
         let characters = keys.value(forKey: "characters") as? String ?? ""
@@ -103,9 +103,9 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
         sink?(.orientation(known?.1.rawValue ?? orientation as String))
     }
     
-    // The rest of what a session calls its delegate with, which it calls without
-    // asking whether the delegate answers: where the text goes and where the focus
-    // is are no input.
+    /// The rest of what a session calls its delegate with, which it calls without
+    /// asking whether the delegate answers: where the text goes and where the focus
+    /// is are no input.
     @objc(recordingSession:didRecordFirstResponderChangedWithApplicationSnapshot:)
     func recordingSession(_ session: AnyObject, didRecordFirstResponderChangedWithApplicationSnapshot application: AnyObject?) {}
     
@@ -117,7 +117,7 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
         applicationSnapshot: AnyObject?
     ) {}
     
-    // The daemon is gone, with the device or on its own, and tells nothing more.
+    /// The daemon is gone, with the device or on its own, and tells nothing more.
     @objc(recordingSessionDidDisconnect:)
     func recordingSessionDidDisconnect(_ session: AnyObject) {
         let disconnected = disconnected
@@ -127,8 +127,8 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
     }
     
     // MARK: - Private
-    // A character that takes shift to make holds the shift itself, and so does any made
-    // with no modifier but shift; a key press-key names makes none to hold it.
+    /// A character that takes shift to make holds the shift itself, and so does any made
+    /// with no modifier but shift; a key press-key names makes none to hold it.
     private static func key(characters: String, unmodified: String, flags: UInt64) -> InputEvent.Key {
         let held = modifierFlags.filter { _, flag in flags & flag != 0 }.map { modifier, _ in modifier }
         let shiftOnly = held.allSatisfy { modifier in modifier == .shift }

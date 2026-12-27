@@ -7,13 +7,13 @@
 
 import Foundation
 
-// The layers of the software keyboards seen so far, and where tapping a control key on
-// each was seen to lead.
+/// The layers of the software keyboards seen so far, and where tapping a control key on
+/// each was seen to lead.
 struct KeyboardGraph {
     // MARK: - Property
     private static let controls: [SoftwareKey] = [.shift, .more, .nextKeyboard]
     
-    // The keyboards Next keyboard has named, in the order seen.
+    /// The keyboards Next keyboard has named, in the order seen.
     private(set) var keyboards: [String] = []
     
     private var states: Set<KeyboardState> = []
@@ -29,7 +29,7 @@ struct KeyboardGraph {
         }
     }
     
-    // A tap is recorded as where it led last, as what a tap does can follow the text typed.
+    /// A tap is recorded as where it led last, as what a tap does can follow the text typed.
     mutating func record(_ control: SoftwareKey, from state: KeyboardState, to next: KeyboardState) {
         edges[state, default: [:]][control] = next
         
@@ -44,16 +44,16 @@ struct KeyboardGraph {
         states.contains { state in state.keys.contains(where: matches) }
     }
     
-    // The keyboards seen to have `key`, each told by what its Next keyboard names.
+    /// The keyboards seen to have `key`, each told by what its Next keyboard names.
     func keyboards(having key: SoftwareKey) -> Set<String?> {
         Set(states.filter { state in state.keys.contains(key) }.map(\.nextKeyboard))
     }
     
-    // The control to tap next on the way from `start` to a layer `reached` holds of: along
-    // taps seen to lead there, or else toward the nearest layer where the control
-    // `preferred` names for it is not tapped yet, or else toward the nearest control not
-    // tapped yet. Nil when `start` is one, or when every control seen from it has been
-    // tapped and none led to one.
+    /// The control to tap next on the way from `start` to a layer `reached` holds of: along
+    /// taps seen to lead there, or else toward the nearest layer where the control
+    /// `preferred` names for it is not tapped yet, or else toward the nearest control not
+    /// tapped yet. Nil when `start` is one, or when every control seen from it has been
+    /// tapped and none led to one.
     func step(
         from start: KeyboardState,
         toward reached: (KeyboardState) -> Bool,
@@ -73,8 +73,8 @@ struct KeyboardGraph {
     }
     
     // MARK: - Private
-    // The route of the fewest Next keyboard taps, then of the fewest taps, as switching
-    // keyboards takes the time of several taps.
+    /// The route of the fewest Next keyboard taps, then of the fewest taps, as switching
+    /// keyboards takes the time of several taps.
     private func route(
         from start: KeyboardState,
         to reached: (KeyboardState) -> Bool

@@ -63,7 +63,7 @@ struct MacInput {
         try await send(to: window) { sequence in sequence.insert(operation.text) }
     }
     
-    // It is the element's own, so the window need not be shown nor be key.
+    /// It is the element's own, so the window need not be shown nor be key.
     private func performAction(_ operation: PerformActionOperator) async throws {
         let offering = try finder.window(operation.window).elements(at: operation.point).reversed().lazy
             .compactMap { element in
@@ -86,8 +86,8 @@ struct MacInput {
         }
     }
     
-    // The window, where it takes input of the pointer at the points. A sheet is a window of
-    // its own to macOS, so the pointer sent to the one it is on does not reach it.
+    /// The window, where it takes input of the pointer at the points. A sheet is a window of
+    /// its own to macOS, so the pointer sent to the one it is on does not reach it.
     private func pointed(_ number: Int, at points: [Point]) throws -> FoundWindow {
         let window = try shown(number)
         
@@ -103,7 +103,7 @@ struct MacInput {
         return window
     }
     
-    // The window, where it takes input that is sent to it.
+    /// The window, where it takes input that is sent to it.
     private func shown(_ number: Int) throws -> FoundWindow {
         let window = try finder.window(number)
         

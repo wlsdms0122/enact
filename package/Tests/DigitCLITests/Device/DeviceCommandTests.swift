@@ -13,7 +13,7 @@ import Testing
 
 @Suite("A device command takes standard input in reading, never in performing")
 struct DeviceCommandTests {
-    // Holds a long press for as long as it is asked, and notes what reached it.
+    /// Holds a long press for as long as it is asked, and notes what reached it.
     private final class LongPressBackend: DeviceBackend, Sendable {
         // MARK: - Property
         let info = DeviceInfo(udid: "STUB", name: "stub", osVersion: "iOS 27.0", state: .booted)

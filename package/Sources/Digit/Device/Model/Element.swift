@@ -17,8 +17,8 @@ public struct Element: Sendable, Codable {
         
         public var center: Point { Point(x: x + width / 2, y: y + height / 2) }
         
-        // Whether it has no width or no height, as that of an element the screen shows
-        // nowhere has. Where it stands is then no place on the screen.
+        /// Whether it has no width or no height, as that of an element the screen shows
+        /// nowhere has. Where it stands is then no place on the screen.
         package var isEmpty: Bool { width <= 0 || height <= 0 }
         
         // MARK: - Initializer

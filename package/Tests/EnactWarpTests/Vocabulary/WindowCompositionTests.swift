@@ -96,7 +96,7 @@ struct WindowCompositionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
-    // The part shown is 400 by 600 from 0,100, and a stroke crosses three fifths of it.
+    /// The part shown is 400 by 600 from 0,100, and a stroke crosses three fifths of it.
     @Test("scroll_to_in scrolls so the content moves in its direction while it holds nothing it scrolls to", arguments: [
         ("up", 0, 360),
         ("down", 0, -360),
@@ -173,7 +173,7 @@ struct WindowCompositionTests {
         return "{ where: \(Self.whereSave), on: \(on), direction: { case: \(direction) }, timeout: \(timeout), debounce: 0.1 }"
     }
     
-    // How far the first round scrolled over a list, nil where the rounds ran out with no scroll.
+    /// How far the first round scrolled over a list, nil where the rounds ran out with no scroll.
     private func scrolled(
         _ list: Element,
         direction: String,

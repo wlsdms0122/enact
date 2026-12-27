@@ -7,10 +7,10 @@
 
 import Foundation
 
-// A key of the software keyboard by what it does. Control keys are told by their
-// identifier, as their labels follow the layout's language; Next keyboard by its label,
-// which is the same in every layout. A character key has no identifier and its label is
-// the character, or for a few, the name iOS reads the character by.
+/// A key of the software keyboard by what it does. Control keys are told by their
+/// identifier, as their labels follow the layout's language; Next keyboard by its label,
+/// which is the same in every layout. A character key has no identifier and its label is
+/// the character, or for a few, the name iOS reads the character by.
 enum SoftwareKey: Hashable {
     case character(Character)
     case shift
@@ -27,7 +27,7 @@ enum SoftwareKey: Hashable {
     ]
     
     // MARK: - Initializer
-    // Nil for a key that is neither a character nor a control typing uses.
+    /// Nil for a key that is neither a character nor a control typing uses.
     init?(_ key: Element) {
         switch (key.id, key.label) {
         case ("shift", _):

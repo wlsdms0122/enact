@@ -7,7 +7,7 @@
 
 import Foundation
 
-// A line whose answer could not be written, as whoever reads the answers is gone.
+/// A line whose answer could not be written, as whoever reads the answers is gone.
 struct UnansweredLine: Error, CustomStringConvertible {
     // MARK: - Property
     let reason: String

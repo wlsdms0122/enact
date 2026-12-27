@@ -11,7 +11,7 @@ struct WindowTarget: Sendable, Equatable {
     // MARK: - Property
     let process: Int32
     let window: Int
-    // The top left of the window, from the top left of the main display.
+    /// The top left of the window, from the top left of the main display.
     let origin: Point
     
     // MARK: - Initializer

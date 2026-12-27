@@ -9,13 +9,13 @@ import Digit
 import EnactWarp
 import Foundation
 
-// Recorded input as a draft writes it, each input by the verb that does the same.
-// The software keyboard's keys tapped in a row are held as the text they type, and
-// written as one type_text when input of another kind comes or the input ends.
+/// Recorded input as a draft writes it, each input by the verb that does the same.
+/// The software keyboard's keys tapped in a row are held as the text they type, and
+/// written as one type_text when input of another kind comes or the input ends.
 struct RecordedInput {
-    // What a tap on the software keyboard does to the text being typed. The keys
-    // that change the keyboard type nothing of their own, as type_text presses them
-    // itself to reach a character.
+    /// What a tap on the software keyboard does to the text being typed. The keys
+    /// that change the keyboard type nothing of their own, as type_text presses them
+    /// itself to reach a character.
     enum KeyTap: Equatable {
         case character(Character)
         case erase
@@ -24,21 +24,21 @@ struct RecordedInput {
     }
     
     // MARK: - Property
-    // The keys that change which keys the keyboard shows, by their identifiers, which
-    // are the same in every language, and by the start of the labels of those that have
-    // none.
+    /// The keys that change which keys the keyboard shows, by their identifiers, which
+    /// are the same in every language, and by the start of the labels of those that have
+    /// none.
     private static let keyboardChanging = ["shift", "more", "numbers", "letters", "symbols", "emoji", "dictate"]
     
-    // What the device names a swipe by, before the way it went.
+    /// What the device names a swipe by, before the way it went.
     private static let swipe = "swipe "
     
     private var typed = TypedText()
     
     // MARK: - Initializer
     // MARK: - Public
-    // What to write of an input: nothing while it adds to the text being typed. A
-    // key that types no text, as a return or a delete with nothing typed, is a tap
-    // on the key like any other.
+    /// What to write of an input: nothing while it adds to the text being typed. A
+    /// key that types no text, as a return or a delete with nothing typed, is a tap
+    /// on the key like any other.
     mutating func written(_ event: InputEvent, keys: [Snapshot]) -> [DraftOperation] {
         switch Self.keyTap(event, keys: keys) {
         case let .character(character):
@@ -64,7 +64,7 @@ struct RecordedInput {
         }
     }
     
-    // The text typed and not yet written.
+    /// The text typed and not yet written.
     mutating func remaining() -> [DraftOperation] {
         guard !typed.isEmpty else { return [] }
         
@@ -78,10 +78,10 @@ struct RecordedInput {
     }
     
     // MARK: - Private
-    // Nil for an input that is no tap on the software keyboard. The key is what
-    // accessibility answered, else the look's key at the point, as the device can
-    // answer with a nameless element while the keyboard redraws its keys. A tap
-    // inside the keyboard that names no key types nothing and is taken to change it.
+    /// Nil for an input that is no tap on the software keyboard. The key is what
+    /// accessibility answered, else the look's key at the point, as the device can
+    /// answer with a nameless element while the keyboard redraws its keys. A tap
+    /// inside the keyboard that names no key types nothing and is taken to change it.
     private static func keyTap(_ event: InputEvent, keys: [Snapshot]) -> KeyTap? {
         guard case let .gesture(gesture) = event, gesture.names == ["tap"], let point = gesture.point else { return nil }
         

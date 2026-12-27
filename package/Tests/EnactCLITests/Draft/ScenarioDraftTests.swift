@@ -656,8 +656,8 @@ struct ScenarioDraftTests {
         return ObservedElement(snapshot, text: text)
     }
     
-    // What element_at reads of an element of a look: the same, standing in
-    // no look.
+    /// What element_at reads of an element of a look: the same, standing in
+    /// no look.
     private func hit(_ element: ObservedElement) -> ObservedElement {
         ObservedElement(
             Snapshot(
@@ -679,7 +679,7 @@ struct ScenarioDraftTests {
         ObservedScreen(screen, elements: elements)
     }
     
-    // The lines of the draft's main body and the comments in it.
+    /// The lines of the draft's main body and the comments in it.
     private func body(of draft: ScenarioDraft) -> [String] {
         draft.text
             .split(separator: "\n")

@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Where what is held down goes: from the point it goes down at, through each step in order.
+/// Where what is held down goes: from the point it goes down at, through each step in order.
 public struct GesturePath: Sendable, Equatable {
     // MARK: - Property
     public let start: Point

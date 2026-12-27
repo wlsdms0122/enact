@@ -9,8 +9,8 @@ import ApplicationServices
 import Foundation
 
 struct MacAccessibility: AccessibilityProvider {
-    // An accessibility object is a name of something in another process, and is asked of
-    // from any thread.
+    /// An accessibility object is a name of something in another process, and is asked of
+    /// from any thread.
     private struct Reference: @unchecked Sendable {
         let element: AXUIElement
     }
@@ -71,8 +71,8 @@ struct MacAccessibility: AccessibilityProvider {
         )
     }
     
-    // The element and everything inside it, nil for one that went away while it was read and
-    // for one that is given inside itself.
+    /// The element and everything inside it, nil for one that went away while it was read and
+    /// for one that is given inside itself.
     private func node(_ element: AXUIElement, inside outer: [AXUIElement]) throws -> AccessibilityNode? {
         try Task.checkCancellation()
         
@@ -164,7 +164,7 @@ struct MacAccessibility: AccessibilityProvider {
         }
     }
     
-    // Nil for what an element does not have.
+    /// Nil for what an element does not have.
     private func value(_ attribute: String, of element: AXUIElement) throws -> CFTypeRef? {
         var value: CFTypeRef?
         let answer = AXUIElementCopyAttributeValue(element, attribute as CFString, &value)
@@ -181,7 +181,7 @@ struct MacAccessibility: AccessibilityProvider {
         }
     }
     
-    // Several values read at once give an error in the place of one that is not there.
+    /// Several values read at once give an error in the place of one that is not there.
     private func present(_ value: AnyObject) -> AnyObject? {
         if CFGetTypeID(value) == CFNullGetTypeID() { return nil }
         
@@ -190,7 +190,7 @@ struct MacAccessibility: AccessibilityProvider {
         return AXValueGetType(value as! AXValue) == .axError ? nil : value
     }
     
-    // As the text an element shows: a number as it is written, a flag as 1 or 0.
+    /// As the text an element shows: a number as it is written, a flag as 1 or 0.
     private func text(_ value: AnyObject?) -> String? {
         switch value {
         case let text as String:

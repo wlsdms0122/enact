@@ -11,7 +11,7 @@ import Foundation
 
 final class MacWindowFilm: NSObject, WindowFilm, @unchecked Sendable {
     // MARK: - Property
-    // How long macOS is given to stop the capture.
+    /// How long macOS is given to stop the capture.
     private static let patience = 2.0
     
     let size: VideoSize

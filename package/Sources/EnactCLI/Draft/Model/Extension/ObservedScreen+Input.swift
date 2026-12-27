@@ -12,17 +12,17 @@ import Foundation
 
 extension ObservedScreen {
     // MARK: - Property
-    // The software keyboard's keys the look shows. One with no area says nothing of where
-    // the keyboard is.
+    /// The software keyboard's keys the look shows. One with no area says nothing of where
+    /// the keyboard is.
     var keys: [Snapshot] {
         elements.map(\.snapshot).filter { snapshot in snapshot.role == .key && !snapshot.frame.isEmpty }
     }
     
     // MARK: - Public
-    // The element of the look a recorded press landed on: what accessibility
-    // answered there, or the innermost element holding it, as a button holds its
-    // text, that the application showed where the look saw it when it was pressed.
-    // A look of a screen that moved on before the press names nothing.
+    /// The element of the look a recorded press landed on: what accessibility
+    /// answered there, or the innermost element holding it, as a button holds its
+    /// text, that the application showed where the look saw it when it was pressed.
+    /// A look of a screen that moved on before the press names nothing.
     func element(pressedBy event: InputEvent) -> ObservedElement? {
         guard case let .gesture(gesture) = event, let point = gesture.point, let answered = gesture.element else { return nil }
         
@@ -40,8 +40,8 @@ extension ObservedScreen {
     }
     
     // MARK: - Private
-    // Whether a recorded element is the one a look read, by the name a look gives
-    // it and its frame.
+    /// Whether a recorded element is the one a look read, by the name a look gives
+    /// it and its frame.
     private static func same(_ element: Element, _ snapshot: Snapshot) -> Bool {
         let read = Snapshot(element, at: [])
         
@@ -49,7 +49,7 @@ extension ObservedScreen {
             && holds(element.frame, snapshot.frame) && holds(snapshot.frame, element.frame)
     }
     
-    // Within half a point, as two reads of one frame differ in their last digits.
+    /// Within half a point, as two reads of one frame differ in their last digits.
     private static func holds(_ outer: Element.Frame, _ inner: Element.Frame) -> Bool {
         let slack = 0.5
         

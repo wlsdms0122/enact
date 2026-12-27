@@ -7,9 +7,9 @@
 
 import Foundation
 
-// What came of a work run under a recording, side by side: how the work went,
-// and why the recording was lost where the recorder could not close it.
-// Neither outranks the other; each is said as it was.
+/// What came of a work run under a recording, side by side: how the work went,
+/// and why the recording was lost where the recorder could not close it.
+/// Neither outranks the other; each is said as it was.
 public struct Recorded<Work: Sendable>: Sendable {
     // MARK: - Property
     public let outcome: Result<Work, any Error>

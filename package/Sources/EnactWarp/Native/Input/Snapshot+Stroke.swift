@@ -10,8 +10,8 @@ import Foundation
 
 extension Snapshot {
     // MARK: - Public
-    // The stroke that moves this snapshot's content in a direction, across the part
-    // of it the screen shows.
+    /// The stroke that moves this snapshot's content in a direction, across the part
+    /// of it the screen shows.
     func stroke(_ direction: Direction, duration: Double, on screen: Screen) throws -> Stroke {
         guard let shown = screen.visible(frame) else {
             throw StepFailure(.referenceUnfit, "\(named) is off the screen, so there is nothing of it to stroke across")

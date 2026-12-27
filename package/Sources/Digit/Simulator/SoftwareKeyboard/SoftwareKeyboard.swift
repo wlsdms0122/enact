@@ -7,9 +7,9 @@
 
 import Foundation
 
-// The keyboard on screen, typing a character by tapping the key labeled with it, on
-// whichever keyboards the device has. Its keys are found by their labels in the
-// accessibility tree, and the layer that has one by tapping the control keys.
+/// The keyboard on screen, typing a character by tapping the key labeled with it, on
+/// whichever keyboards the device has. Its keys are found by their labels in the
+/// accessibility tree, and the layer that has one by tapping the control keys.
 struct SoftwareKeyboard: Sendable {
     typealias Read = @Sendable () async throws -> TypingScreen
     typealias Tap = @Sendable (Point) async throws -> Void
@@ -40,7 +40,7 @@ struct SoftwareKeyboard: Sendable {
     private let inputMethod: any InputMethod = Dubeolsik()
     
     // MARK: - Initializer
-    // `press` presses a key of the hardware keyboard.
+    /// `press` presses a key of the hardware keyboard.
     init(read: @escaping Read, tap: @escaping Tap, press: @escaping Press) {
         self.readScreen = read
         self.tapScreen = tap
@@ -48,8 +48,8 @@ struct SoftwareKeyboard: Sendable {
     }
     
     // MARK: - Public
-    // The text goes to whatever the keys on the screen type into. The keyboard is left on
-    // the one it was found on, however the typing ends.
+    /// The text goes to whatever the keys on the screen type into. The keyboard is left on
+    /// the one it was found on, however the typing ends.
     func type(_ text: String) async throws {
         let spellings = try spellings(of: text)
         
@@ -76,7 +76,7 @@ struct SoftwareKeyboard: Sendable {
         }
     }
     
-    // Every key the text needs is found before the first is tapped.
+    /// Every key the text needs is found before the first is tapped.
     private func type(_ spellings: [Spelling], from screen: TypingScreen) async throws {
         var graph = KeyboardGraph()
         var screen = screen
@@ -148,8 +148,8 @@ struct SoftwareKeyboard: Sendable {
         }
     }
         
-    // Goes on in a cancelled task as well. The screen is read anew, as what failed may
-    // have changed it.
+    /// Goes on in a cancelled task as well. The screen is read anew, as what failed may
+    /// have changed it.
     private func goBack(to keyboard: String?) async throws {
         try await Task {
             var screen = try await read()
@@ -159,10 +159,10 @@ struct SoftwareKeyboard: Sendable {
         }.value
     }
     
-    // The control on a layer that a key is likeliest behind, tried first to find it:
-    // Next keyboard for a key seen on other keyboards only, or for a letter no case of
-    // which is among the letters seen; else the number key from a layer of letters to
-    // one without, and back, and shift between two layers of the same kind.
+    /// The control on a layer that a key is likeliest behind, tried first to find it:
+    /// Next keyboard for a key seen on other keyboards only, or for a letter no case of
+    /// which is among the letters seen; else the number key from a layer of letters to
+    /// one without, and back, and shift between two layers of the same kind.
     private func preferredControl(toFind key: SoftwareKey, in graph: KeyboardGraph) -> (KeyboardState) -> SoftwareKey? {
         let having = graph.keyboards(having: key)
         let isLetter = Self.isLetter(key)
@@ -190,8 +190,8 @@ struct SoftwareKeyboard: Sendable {
         return character.isLetter
     }
     
-    // Taps control keys until the keys are a layer with `key`, false when no tap left can
-    // get there.
+    /// Taps control keys until the keys are a layer with `key`, false when no tap left can
+    /// get there.
     private func walk(
         _ screen: inout TypingScreen,
         in graph: inout KeyboardGraph,
@@ -220,9 +220,9 @@ struct SoftwareKeyboard: Sendable {
         return true
     }
     
-    // Only Next keyboard changes the keyboard, so the way to one is along it alone, and
-    // a keyboard named twice means the round passed without reaching it. Where no keyboard
-    // that has it is on the screen, as once a return took the keys away, none is switched.
+    /// Only Next keyboard changes the keyboard, so the way to one is along it alone, and
+    /// a keyboard named twice means the round passed without reaching it. Where no keyboard
+    /// that has it is on the screen, as once a return took the keys away, none is switched.
     private func switchKeyboard(
         _ screen: inout TypingScreen,
         after controlTapped: inout ContinuousClock.Instant?,
@@ -242,9 +242,9 @@ struct SoftwareKeyboard: Sendable {
         }
     }
     
-    // The keys can show before they take taps, while they slide in, and a tap then can
-    // be lost. They are up once two reads in a row show them in the same place. Nil when
-    // they do not come up in time; keys that show by then are given until they settle.
+    /// The keys can show before they take taps, while they slide in, and a tap then can
+    /// be lost. They are up once two reads in a row show them in the same place. Nil when
+    /// they do not come up in time; keys that show by then are given until they settle.
     private func waitForKeys() async throws -> TypingScreen? {
         let start = ContinuousClock.now
         var previous: Keyplane?
@@ -265,17 +265,17 @@ struct SoftwareKeyboard: Sendable {
         }
     }
     
-    // A read can come before the app has taken the tap, so it is read again until a field
-    // changes, when that is waited for.
+    /// A read can come before the app has taken the tap, so it is read again until a field
+    /// changes, when that is waited for.
     private func tap(_ key: SoftwareKey, on screen: TypingScreen, waiting: Bool) async throws -> TypingScreen {
         try await tapScreen(point(of: key, on: screen))
         
         return try await read(after: screen, waiting: waiting)
     }
     
-    // A control key changes the keys, which tells the tap landed: Next keyboard the
-    // keyboard it names, the others the layer. `controlTapped` is when a control key was
-    // last tapped.
+    /// A control key changes the keys, which tells the tap landed: Next keyboard the
+    /// keyboard it names, the others the layer. `controlTapped` is when a control key was
+    /// last tapped.
     private func press(
         _ control: SoftwareKey,
         on screen: TypingScreen,
@@ -318,7 +318,7 @@ struct SoftwareKeyboard: Sendable {
         }
     }
     
-    // The first read on which a field differs from `screen`, or the last within the wait.
+    /// The first read on which a field differs from `screen`, or the last within the wait.
     private func read(after screen: TypingScreen, waiting: Bool) async throws -> TypingScreen {
         let deadline = ContinuousClock.now + Self.typedTimeout
         
@@ -333,8 +333,8 @@ struct SoftwareKeyboard: Sendable {
         }
     }
     
-    // While the keys are redrawn, the keyboard shows Next keyboard alone for a moment,
-    // so a read with keys but no character key is read again.
+    /// While the keys are redrawn, the keyboard shows Next keyboard alone for a moment,
+    /// so a read with keys but no character key is read again.
     private func read() async throws -> TypingScreen {
         let deadline = ContinuousClock.now + Self.redrawTimeout
         

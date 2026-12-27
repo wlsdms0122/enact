@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Folds or unfolds a device that folds, and returns once its screen has
-// followed.
+/// Folds or unfolds a device that folds, and returns once its screen has
+/// followed.
 public struct SetHingeOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.setHinge

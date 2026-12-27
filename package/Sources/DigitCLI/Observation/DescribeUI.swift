@@ -66,7 +66,7 @@ struct DescribeUI: DeviceCommand {
             .joined(separator: "\n")
     }
     
-    // A coordinate without its fraction, or as it is where no Int holds it.
+    /// A coordinate without its fraction, or as it is where no Int holds it.
     private func whole(_ coordinate: Double) -> String {
         Int(exactly: coordinate.rounded(.towardZero)).map(String.init) ?? String(coordinate)
     }

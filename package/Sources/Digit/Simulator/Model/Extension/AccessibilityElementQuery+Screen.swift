@@ -9,7 +9,7 @@ import CoreGraphics
 import FBSimulatorAX
 
 extension AccessibilityElementQuery {
-    // The element that answers at a point of the screen, refused off it.
+    /// The element that answers at a point of the screen, refused off it.
     static func element(at point: Point, on screen: Screen) throws -> AccessibilityElementQuery {
         try screen.refuseOutside(point)
         

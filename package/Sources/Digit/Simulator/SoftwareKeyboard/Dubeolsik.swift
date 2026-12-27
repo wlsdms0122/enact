@@ -7,9 +7,9 @@
 
 import Foundation
 
-// The Korean two-set input method of the iOS software keyboard: a key for each jamo, the
-// tense consonants and ㅒ ㅖ among them. A syllable is spelled as its jamo, a compound
-// vowel or final as the two keys the keyboard composes it from.
+/// The Korean two-set input method of the iOS software keyboard: a key for each jamo, the
+/// tense consonants and ㅒ ㅖ among them. A syllable is spelled as its jamo, a compound
+/// vowel or final as the two keys the keyboard composes it from.
 struct Dubeolsik: InputMethod {
     // MARK: - Property
     private static let keys: Set<Character> = Set(
@@ -47,8 +47,8 @@ struct Dubeolsik: InputMethod {
         )
     }
     
-    // Whether the keyboard composes a jamo typed alone into the character before it: a
-    // consonant into a syllable's final, a vowel into a syllable's or a jamo's.
+    /// Whether the keyboard composes a jamo typed alone into the character before it: a
+    /// consonant into a syllable's final, a vowel into a syllable's or a jamo's.
     func joins(_ jamo: Character, after previous: Character) -> Bool {
         guard Self.keys.contains(jamo) else { return false }
         
@@ -66,8 +66,8 @@ struct Dubeolsik: InputMethod {
             && (Self.leading.contains(String(previous)) || Self.vowels.contains(String(previous) + String(jamo)))
     }
     
-    // The character a run of jamo typed in a row composes, the jamo themselves in it: a
-    // syllable, a compound vowel, or a jamo alone. Nil for a run that is more than one.
+    /// The character a run of jamo typed in a row composes, the jamo themselves in it: a
+    /// syllable, a compound vowel, or a jamo alone. Nil for a run that is more than one.
     func composed(_ jamo: [Character]) -> Character? {
         if jamo.count == 1 { return jamo[0] }
         if let compound = Self.compoundVowels[String(jamo)] { return compound }
@@ -96,7 +96,7 @@ struct Dubeolsik: InputMethod {
     }
     
     // MARK: - Private
-    // A syllable may be written as its conjoining jamo, which is the same character.
+    /// A syllable may be written as its conjoining jamo, which is the same character.
     private func syllableIndex(of character: Character) -> Int? {
         let scalars = String(character).precomposedStringWithCanonicalMapping.unicodeScalars
         

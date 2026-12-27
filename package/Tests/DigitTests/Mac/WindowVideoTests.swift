@@ -223,7 +223,7 @@ struct WindowVideoTests {
         #expect(try await sut.step() == nil)
     }
     
-    // A picture comes when it does, so the steps go on until it has.
+    /// A picture comes when it does, so the steps go on until it has.
     private func stepUntil(_ shade: UInt8, of sut: WindowVideo) async throws {
         for _ in 0..<1000 where stage.encoder.log.last?.hasPrefix("\(shade)@") != true {
             #expect(try await sut.step() == nil)

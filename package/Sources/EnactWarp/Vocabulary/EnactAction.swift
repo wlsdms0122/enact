@@ -9,15 +9,15 @@ import Digit
 import Foundation
 import Warp
 
-// A native verb that drives the run's device. What the device says no to
-// comes out as the step failure of its kind; an interruption stays a
-// cancellation, which no catch in a scenario takes.
+/// A native verb that drives the run's device. What the device says no to
+/// comes out as the step failure of its kind; an interruption stays a
+/// cancellation, which no catch in a scenario takes.
 protocol EnactAction: Warp.Effect {
-    // What the verb asks the device for, so a run can be refused before it
-    // starts on a device that does none of it.
+    /// What the verb asks the device for, so a run can be refused before it
+    /// starts on a device that does none of it.
     static var operations: Set<Digit.Operation> { get }
     
-    // What it has them done to, of those a device does to its screen or to a window.
+    /// What it has them done to, of those a device does to its screen or to a window.
     static var surface: Surface { get }
     
     init()

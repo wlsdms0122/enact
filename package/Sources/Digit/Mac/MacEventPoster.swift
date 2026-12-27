@@ -11,7 +11,7 @@ import Foundation
 
 struct MacEventPoster: EventPoster {
     // MARK: - Property
-    // What macOS itself says of a key, beside the modifiers.
+    /// What macOS itself says of a key, beside the modifiers.
     private static let keyFlags: CGEventFlags = [.maskNumericPad, .maskSecondaryFn]
     
     private let macPrivate = MacPrivate()
@@ -30,8 +30,8 @@ struct MacEventPoster: EventPoster {
         try made(of: event, in: target)?.postToPid(target.process)
     }
     
-    // The event of macOS that says one of a window, which is sent nowhere. Nil for one that
-    // macOS has no event for.
+    /// The event of macOS that says one of a window, which is sent nowhere. Nil for one that
+    /// macOS has no event for.
     func made(of event: WindowEvent, in target: WindowTarget) throws -> CGEvent? {
         switch event {
         case .keyWindow:
@@ -108,9 +108,9 @@ struct MacEventPoster: EventPoster {
         return event
     }
     
-    // A new event has the flags the person's keys left as well, but for one of a source with
-    // a state of its own. That one is only read: what posting it does to the person's keys
-    // is not measured.
+    /// A new event has the flags the person's keys left as well, but for one of a source with
+    /// a state of its own. That one is only read: what posting it does to the person's keys
+    /// is not measured.
     private func ownFlags(of code: CGKeyCode) throws -> CGEventFlags {
         let source = CGEventSource(stateID: .privateState)
         let made = source.flatMap { source in CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: true) }

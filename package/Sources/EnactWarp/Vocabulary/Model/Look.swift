@@ -9,10 +9,10 @@ import Digit
 import Foundation
 import Warp
 
-// One read of the screen, or of a window of a Mac, the `Enact.Screen` a look returns: its size and
-// every element on it in reading order, each before the elements inside it,
-// with where it sits in the tree. Written down, it is the screen a failure
-// left and the screen a judgment is evaluated against.
+/// One read of the screen, or of a window of a Mac, the `Enact.Screen` a look returns: its size and
+/// every element on it in reading order, each before the elements inside it,
+/// with where it sits in the tree. Written down, it is the screen a failure
+/// left and the screen a judgment is evaluated against.
 package struct Look: Sendable, Equatable, Codable {
     // MARK: - Property
     package let width: Double

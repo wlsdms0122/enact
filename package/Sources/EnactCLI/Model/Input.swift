@@ -8,8 +8,8 @@
 import ArgumentParser
 import Foundation
 
-// An input as written on the command line, name=text. The scenario's entry
-// says what type the text is read as.
+/// An input as written on the command line, name=text. The scenario's entry
+/// says what type the text is read as.
 struct Input: ExpressibleByArgument, Equatable {
     // MARK: - Property
     let name: String

@@ -14,8 +14,8 @@ import Warp
 
 @Suite("Every address a run records is one a stop takes, and the stop ends the run there")
 struct StopAddressTests {
-    // Scenarios run from the one that declares `Main`, and every address the
-    // run records.
+    /// Scenarios run from the one that declares `Main`, and every address the
+    /// run records.
     struct Flow: Sendable, CustomTestStringConvertible {
         // MARK: - Property
         let testDescription: String
@@ -33,7 +33,7 @@ struct StopAddressTests {
         // MARK: - Private
     }
     
-    // A step event, and how many operations the device had performed by then.
+    /// A step event, and how many operations the device had performed by then.
     private struct Moment: Sendable {
         // MARK: - Property
         let event: String
@@ -505,7 +505,7 @@ struct StopAddressTests {
         )
     ]
     
-    // Scenarios keeping a closure where the tree does not follow it.
+    /// Scenarios keeping a closure where the tree does not follow it.
     private static let unfollowed = [
         Flow(
             "a closure a variable holds",
@@ -665,7 +665,7 @@ struct StopAddressTests {
         return Passage(report: report, moments: moments.all, performed: stage.backend.performed.count)
     }
     
-    // Every address in the steps, at any depth.
+    /// Every address in the steps, at any depth.
     private func paths(of steps: [StepReport]) -> [String] {
         steps.flatMap { step in
             [step.path]

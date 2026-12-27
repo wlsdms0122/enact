@@ -9,11 +9,11 @@ import Digit
 import Foundation
 import Warp
 
-// Drags inside a snapshot so an element in it moves toward the middle of the
-// part the screen shows, along each way the element is not already inside
-// that part and could be, and lets go at rest. One stroke goes no further than
-// a drag_on's, so an element far off comes closer a stroke at a time, and a
-// move too short to be read as a drag is not made.
+/// Drags inside a snapshot so an element in it moves toward the middle of the
+/// part the screen shows, along each way the element is not already inside
+/// that part and could be, and lets go at rest. One stroke goes no further than
+/// a drag_on's, so an element far off comes closer a stroke at a time, and a
+/// move too short to be read as a drag is not made.
 struct DragTowardAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case on
@@ -77,9 +77,9 @@ struct DragTowardAction: EnactAction {
     }
     
     // MARK: - Private
-    // How far the content moves along one way: none where the element already
-    // lies inside the part shown, or could not, being as long as it; else its
-    // middle to the part's, as far as a stroke reaches.
+    /// How far the content moves along one way: none where the element already
+    /// lies inside the part shown, or could not, being as long as it; else its
+    /// middle to the part's, as far as a stroke reaches.
     private func shift(_ start: Double, _ length: Double, into shownStart: Double, _ shownLength: Double) -> Double {
         guard length < shownLength, start < shownStart || start + length > shownStart + shownLength else { return 0 }
         

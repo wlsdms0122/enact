@@ -9,8 +9,8 @@ import Accelerate
 import CoreVideo
 import Foundation
 
-// Makes the pictures an encoder is given: of 32BGRA, of one size, and over black. The colours
-// of a picture of a window are already multiplied by how opaque they are.
+/// Makes the pictures an encoder is given: of 32BGRA, of one size, and over black. The colours
+/// of a picture of a window are already multiplied by how opaque they are.
 final class OpaquePicture: @unchecked Sendable {
     // MARK: - Property
     private let size: VideoSize

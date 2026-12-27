@@ -8,8 +8,8 @@
 import CoreMedia
 import Foundation
 
-// Makes videos of windows. Each is made by a task of its own until it is stopped or the
-// device ends it, and either way the capture ends first and the writer after it.
+/// Makes videos of windows. Each is made by a task of its own until it is stopped or the
+/// device ends it, and either way the capture ends first and the writer after it.
 struct WindowVideoRecorder: Sendable {
     // MARK: - Property
     private let server: any WindowServer
@@ -31,8 +31,8 @@ struct WindowVideoRecorder: Sendable {
     }
     
     // MARK: - Public
-    // Starts the video of a window that was just found. Its first frame is written once this
-    // returns, and nothing was where this throws.
+    /// Starts the video of a window that was just found. Its first frame is written once this
+    /// returns, and nothing was where this throws.
     func start(
         _ window: Int,
         framesPerSecond: Int? = nil,
@@ -90,7 +90,7 @@ struct WindowVideoRecorder: Sendable {
     }
     
     // MARK: - Private
-    // Twice as often as macOS gives a frame, or as one is due.
+    /// Twice as often as macOS gives a frame, or as one is due.
     private static func pause(at framesPerSecond: Int?) -> Duration {
         .milliseconds(max(1, min(8, 500 / (framesPerSecond ?? 60))))
     }

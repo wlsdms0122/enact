@@ -7,7 +7,7 @@
 
 import Foundation
 
-// What the status bar shows of the Wi-Fi connection.
+/// What the status bar shows of the Wi-Fi connection.
 public enum WifiMode: String, Sendable, CaseIterable {
     case searching
     case failed

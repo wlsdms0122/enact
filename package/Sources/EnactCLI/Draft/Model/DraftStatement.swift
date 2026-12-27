@@ -7,8 +7,8 @@
 
 import Foundation
 
-// A statement of a draft's main body, with the comments written above it,
-// or comments alone where nothing could be written for what was done.
+/// A statement of a draft's main body, with the comments written above it,
+/// or comments alone where nothing could be written for what was done.
 struct DraftStatement: Equatable {
     // MARK: - Property
     let comments: [String]
@@ -29,7 +29,7 @@ struct DraftStatement: Equatable {
     }
     
     // MARK: - Public
-    // The lines it is written as, at an indent.
+    /// The lines it is written as, at an indent.
     func lines(indent: String) -> [String] {
         let comments = comments.map { comment in indent + DraftText(comment).comment }
         

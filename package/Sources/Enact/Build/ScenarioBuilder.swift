@@ -9,9 +9,9 @@ import EnactWarp
 import Foundation
 import Warp
 
-// The vocabulary is compiled once and laid down for a compile against it to
-// read. Scenarios are compiled together against it, since one may call
-// another, and linked beside it.
+/// The vocabulary is compiled once and laid down for a compile against it to
+/// read. Scenarios are compiled together against it, since one may call
+/// another, and linked beside it.
 struct ScenarioBuilder: Sendable {
     // MARK: - Property
     let vocabulary: EnactVocabulary

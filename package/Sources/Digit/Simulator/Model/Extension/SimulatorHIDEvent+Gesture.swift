@@ -53,7 +53,7 @@ extension SimulatorHIDEvent {
         )
     }
     
-    // One that never moves is a press, which is on the screen and comes from no edge.
+    /// One that never moves is a press, which is on the screen and comes from no edge.
     static func gesture(_ operation: GestureOperator, on screen: Screen) throws -> SimulatorHIDEvent {
         if !operation.path.moves { try screen.refuseOutside(operation.path.start) }
         
@@ -64,8 +64,8 @@ extension SimulatorHIDEvent {
         )
     }
     
-    // Nil where the thumb is already where it is to go. The thumb is where it is,
-    // whatever edge it is near.
+    /// Nil where the thumb is already where it is to go. The thumb is where it is,
+    /// whatever edge it is near.
     static func gesture(_ operation: MoveSliderOperator) throws -> SimulatorHIDEvent? {
         try operation.travel().map { stroke in .drag(stroke, delta: dragDelta, hold: GestureStep.settlingDuration) }
     }

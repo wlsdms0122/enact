@@ -22,8 +22,8 @@ struct Recording: @unchecked Sendable {
     }
     
     // MARK: - Public
-    // Waits for the recording to end: why it was lost where the device ended it,
-    // nil once it is stopped.
+    /// Waits for the recording to end: why it was lost where the device ended it,
+    /// nil once it is stopped.
     func lost() async -> DigitError? {
         await loss()
     }

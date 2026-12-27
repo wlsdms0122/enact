@@ -8,7 +8,7 @@
 import Foundation
 
 extension GesturePath {
-    // The way of each step, one that goes nowhere for a rest.
+    /// The way of each step, one that goes nowhere for a rest.
     var legs: [FingerPath] {
         var point = start
         
@@ -21,6 +21,6 @@ extension GesturePath {
         }
     }
     
-    // Whether it leaves the point it starts at.
+    /// Whether it leaves the point it starts at.
     var moves: Bool { legs.contains { leg in leg.start != leg.end } }
 }

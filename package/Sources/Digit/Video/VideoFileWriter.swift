@@ -8,8 +8,8 @@
 @preconcurrency import AVFoundation
 import Foundation
 
-// Writes a video to an MP4 file. AVAssetWriter raises on a call made out of turn, and its
-// status can change between a look and the call after it, so the calls are caught.
+/// Writes a video to an MP4 file. AVAssetWriter raises on a call made out of turn, and its
+/// status can change between a look and the call after it, so the calls are caught.
 final class VideoFileWriter: VideoWriter, @unchecked Sendable {
     // MARK: - Property
     // How long macOS is given to take a frame, and to close the file.

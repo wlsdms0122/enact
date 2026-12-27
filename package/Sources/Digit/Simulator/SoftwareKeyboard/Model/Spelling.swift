@@ -7,8 +7,8 @@
 
 import Foundation
 
-// What types one character of a text: the software key labeled with it, the keys an
-// input method composes it from, or for a return or a tab, the hardware key.
+/// What types one character of a text: the software key labeled with it, the keys an
+/// input method composes it from, or for a return or a tab, the hardware key.
 enum Spelling {
     case keys([SoftwareKey], of: Character, composed: Bool)
     case press(UInt32)

@@ -7,16 +7,16 @@
 
 import Foundation
 
-// Whoever reads what is written to a handle, the other end of a pipe or a socket. A file
-// has none that could go.
+/// Whoever reads what is written to a handle, the other end of a pipe or a socket. A file
+/// has none that could go.
 struct OutputReader: Sendable {
     // MARK: - Property
     private static let pollInterval: Duration = .milliseconds(200)
     
     private let handle: FileHandle
     
-    // Asked of writing alone: a socket whose other end has only stopped sending is hung up
-    // for reading, and is still read.
+    /// Asked of writing alone: a socket whose other end has only stopped sending is hung up
+    /// for reading, and is still read.
     private var isGone: Bool {
         var watched = pollfd(fd: handle.fileDescriptor, events: Int16(POLLOUT), revents: 0)
         
@@ -29,7 +29,7 @@ struct OutputReader: Sendable {
     }
     
     // MARK: - Public
-    // Waits for it to go, and is false where the task is cancelled first.
+    /// Waits for it to go, and is false where the task is cancelled first.
     func goes() async -> Bool {
         while !Task.isCancelled {
             if isGone { return true }

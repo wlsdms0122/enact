@@ -303,7 +303,7 @@ struct EnactVocabularyTests {
         return fields[key]
     }
     
-    // The statements of a procedure's body, as its document writes them.
+    /// The statements of a procedure's body, as its document writes them.
     private func statements(of procedure: Warp.Name, in document: Warp.Value) -> [Warp.Value] {
         let declared = field(Warp.Name(stringLiteral: procedure.spelling), of: field("procedures", of: document))
         
@@ -312,7 +312,7 @@ struct EnactVocabularyTests {
         return statements
     }
     
-    // The call a statement's value makes, itself or as what it returns.
+    /// The call a statement's value makes, itself or as what it returns.
     private func call(in value: Warp.Value?) -> (selector: String, arguments: [Warp.Value])? {
         let call = field("call", of: value) ?? field("call", of: field("return", of: value))
         

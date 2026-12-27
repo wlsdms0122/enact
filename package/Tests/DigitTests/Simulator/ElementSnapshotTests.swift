@@ -11,7 +11,7 @@ import Testing
 
 @Suite("An element of the test daemon's snapshot is read as describe-ui reads one")
 struct ElementSnapshotTests {
-    // The properties of the daemon's snapshot the reading takes.
+    /// The properties of the daemon's snapshot the reading takes.
     private final class Node: NSObject {
         // MARK: - Property
         @objc let elementType: NSNumber

@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Where scenario texts are found.
+/// Where scenario texts are found.
 public protocol ScenarioStore: Sendable {
-    // Every text this store finds, each file once.
+    /// Every text this store finds, each file once.
     func sources() throws -> [ScenarioSource]
 }

@@ -7,8 +7,8 @@
 
 import Foundation
 
-// A certificate file added to the keychain, or to the trusted root store,
-// where a proxy's certificate goes for the device to trust what it signs.
+/// A certificate file added to the keychain, or to the trusted root store,
+/// where a proxy's certificate goes for the device to trust what it signs.
 public struct AddCertificateOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.addCertificate

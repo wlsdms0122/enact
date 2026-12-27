@@ -32,7 +32,7 @@ extension Invocation {
         }
     }
     
-    // Seconds to spend: a number that is not negative and not past a year.
+    /// Seconds to spend: a number that is not negative and not past a year.
     func seconds(_ key: P.Parameters) throws -> Double {
         let seconds = try double(key)
         
@@ -83,12 +83,12 @@ extension Invocation {
         try WindowSnapshot(self[key])
     }
     
-    // An `Enact.Point`, each coordinate a fraction from 0 to 1.
+    /// An `Enact.Point`, each coordinate a fraction from 0 to 1.
     func fraction(_ key: P.Parameters) throws -> Point {
         try fraction(self[key], of: key, named: key.declared.name.spelling)
     }
     
-    // Each an `Enact.Point`, and each coordinate a fraction from 0 to 1.
+    /// Each an `Enact.Point`, and each coordinate a fraction from 0 to 1.
     func points(_ key: P.Parameters) throws -> [Point] {
         guard case let .array(items) = self[key] else { throw unbuilt(key) }
         
@@ -97,7 +97,7 @@ extension Invocation {
         }
     }
     
-    // Each an `Enact.GestureStep`, what a finger does on a screen or the pointer in a window.
+    /// Each an `Enact.GestureStep`, what a finger does on a screen or the pointer in a window.
     func steps(_ key: P.Parameters, on screen: Screen) throws -> [GestureStep] {
         guard case let .array(items) = self[key] else { throw unbuilt(key) }
         
@@ -122,7 +122,7 @@ extension Invocation {
         }
     }
     
-    // An `Enact.Stroke`, the way a finger goes on a screen.
+    /// An `Enact.Stroke`, the way a finger goes on a screen.
     func path(_ key: P.Parameters, on screen: Screen) throws -> FingerPath {
         guard case let .struct(held) = self[key], let from = held["from"], let to = held["to"] else { throw unbuilt(key) }
         
@@ -132,7 +132,7 @@ extension Invocation {
         )
     }
     
-    // Each an `Enact.Coordinate`, held to the latitude and longitude there are.
+    /// Each an `Enact.Coordinate`, held to the latitude and longitude there are.
     func coordinates(_ key: P.Parameters) throws -> [Coordinate] {
         guard case let .array(items) = self[key] else { throw unbuilt(key) }
         
@@ -154,7 +154,7 @@ extension Invocation {
         return word
     }
     
-    // A word left out, where the declaration takes none, is nil.
+    /// A word left out, where the declaration takes none, is nil.
     func optionalWord<Word>(_ key: P.Parameters, in set: WordSet<Word>) throws -> Word? {
         guard self[key] != .null else { return nil }
         
@@ -171,9 +171,9 @@ extension Invocation {
         }
     }
     
-    // A dictionary of text keys as the JSON object it stands for. A value
-    // JSON writes nothing for, such as a struct or a number that is no
-    // number, is refused at the keys that lead to it.
+    /// A dictionary of text keys as the JSON object it stands for. A value
+    /// JSON writes nothing for, such as a struct or a number that is no
+    /// number, is refused at the keys that lead to it.
     func json(_ key: P.Parameters) throws -> String {
         guard case .dictionary = self[key] else { throw unbuilt(key) }
         
@@ -182,8 +182,8 @@ extension Invocation {
         return String(decoding: try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes]), as: UTF8.self)
     }
     
-    // A key named or a character typed. A name is written in any case, with
-    // spaces or underscores for hyphens.
+    /// A key named or a character typed. A name is written in any case, with
+    /// spaces or underscores for hyphens.
     func keyPress(_ key: P.Parameters) throws -> KeyPress {
         let written = try text(key)
         let layout = KeyboardLayout()

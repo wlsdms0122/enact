@@ -11,9 +11,9 @@ import Foundation
 import os
 import XPC
 
-// A keyboard made inside a simulator by its universal HID service, over an XPC connection
-// the keyboard lives as long as. CoreDevice presses keys the same way. None of it is a
-// contract, so a toolchain that changes the service or its messages is answered here.
+/// A keyboard made inside a simulator by its universal HID service, over an XPC connection
+/// the keyboard lives as long as. CoreDevice presses keys the same way. None of it is a
+/// contract, so a toolchain that changes the service or its messages is answered here.
 final class SimulatorKeyboard: AttachedKeyboard {
     // MARK: - Property
     private static let service = "com.apple.coredevice.feature.remote.universalhidservice"
@@ -31,7 +31,7 @@ final class SimulatorKeyboard: AttachedKeyboard {
     private let id = OSAllocatedUnfairLock<UInt64>(initialState: 0)
     
     // MARK: - Initializer
-    // Nil where the toolchain gives simulators no such service.
+    /// Nil where the toolchain gives simulators no such service.
     static func attached(to simulator: Simulator) async throws -> SimulatorKeyboard? {
         // Connecting to the daemon's input service waits for the daemon to be up.
         _ = try await simulator.hid.connect()
@@ -87,8 +87,8 @@ final class SimulatorKeyboard: AttachedKeyboard {
     }
     
     // MARK: - Private
-    // A connection out to the port of a service inside a simulator, by the calls libxpc
-    // keeps for simulators.
+    /// A connection out to the port of a service inside a simulator, by the calls libxpc
+    /// keeps for simulators.
     private static func connection(to port: mach_port_t) throws -> xpc_connection_t {
         typealias MakeEndpoint = @convention(c) (mach_port_t, UInt64, UInt64) -> Unmanaged<AnyObject>?
         typealias EnableHost = @convention(c) (xpc_connection_t) -> Void
@@ -116,7 +116,7 @@ final class SimulatorKeyboard: AttachedKeyboard {
         return connection
     }
     
-    // A keyboard is attached by the usage pair, generic desktop and keyboard.
+    /// A keyboard is attached by the usage pair, generic desktop and keyboard.
     private static func descriptor() -> xpc_object_t {
         let pair = xpc_dictionary_create_empty()
         

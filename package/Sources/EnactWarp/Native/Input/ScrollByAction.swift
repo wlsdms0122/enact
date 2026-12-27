@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// Turns the wheel over a snapshot, at the middle of the part of it the window shows where no
-// point is given.
+/// Turns the wheel over a snapshot, at the middle of the part of it the window shows where no
+/// point is given.
 struct ScrollByAction: WindowAction {
     enum Parameters: Int, ParameterSet {
         case on

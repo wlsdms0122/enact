@@ -12,7 +12,7 @@ import Testing
 
 @Suite("A session reads each line as a command for the device it holds")
 struct SessionInterpreterTests {
-    // Fails a tap, in a task cancelled by then where it is stopping.
+    /// Fails a tap, in a task cancelled by then where it is stopping.
     private final class FailingBackend: DeviceBackend, Sendable {
         // MARK: - Property
         let info = DeviceInfo(udid: "UDID", name: "stub", osVersion: "iOS 27.0", state: .booted)

@@ -8,8 +8,8 @@
 @testable import Digit
 import Foundation
 
-// A Mac made of what a test gives it. It keeps what is sent to its windows, and nothing of
-// it reaches the Mac the test runs on.
+/// A Mac made of what a test gives it. It keeps what is sent to its windows, and nothing of
+/// it reaches the Mac the test runs on.
 final class MacStage: @unchecked Sendable {
     // MARK: - Property
     static let info = DeviceInfo(kind: .mac, udid: "MAC", name: "stub", osVersion: "macOS 27.2", state: .booted)
@@ -71,8 +71,8 @@ final class MacStage: @unchecked Sendable {
         )
     }
     
-    // A window of an application, 400 by 300 at 100,50, told by the window server and by
-    // accessibility.
+    /// A window of an application, 400 by 300 at 100,50, told by the window server and by
+    /// accessibility.
     func add(
         window number: Int,
         of process: Int32,
@@ -102,7 +102,7 @@ final class MacStage: @unchecked Sendable {
         )
     }
     
-    // Has the application be in front with this as its key window.
+    /// Has the application be in front with this as its key window.
     func bringForward(_ process: Int32, keyWindow number: Int) {
         front = process
         makeKey(number, of: process)

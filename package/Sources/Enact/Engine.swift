@@ -10,9 +10,9 @@ import EnactWarp
 import Foundation
 import Warp
 
-// Builds scenarios over Enact's vocabulary and runs them on a device. It
-// reports what a run did and does not judge it: what counts as success
-// depends on what the scenario is used for.
+/// Builds scenarios over Enact's vocabulary and runs them on a device. It
+/// reports what a run did and does not judge it: what counts as success
+/// depends on what the scenario is used for.
 public struct Engine: Sendable {
     // MARK: - Property
     private let builder: ScenarioBuilder
@@ -23,14 +23,14 @@ public struct Engine: Sendable {
     }
     
     // MARK: - Public
-    // The scenario and every one it reaches in the store, read and built as a
-    // run reads and builds them first.
+    /// The scenario and every one it reaches in the store, read and built as a
+    /// run reads and builds them first.
     public func check(_ root: ScenarioRoot, store: ScenarioStore) async throws -> Scenario {
         try await Scenario(root: root, loader: ScenarioLoader(vocabulary: builder.vocabulary, store: store), builder: builder)
     }
     
-    // The query of a screen under its qualified name, `Module.procedure`,
-    // from the scenario of that module and every one it reaches.
+    /// The query of a screen under its qualified name, `Module.procedure`,
+    /// from the scenario of that module and every one it reaches.
     public func query(_ name: String, store: ScenarioStore) async throws -> ScreenQuery {
         guard let dot = name.firstIndex(of: ".") else {
             throw QueryRefused("\(name) names no module: a query is named as Module.procedure")
@@ -39,7 +39,7 @@ public struct Engine: Sendable {
         return try ScreenQuery(named: name, in: try await check(.named(String(name[..<dot])), store: store))
     }
     
-    // What a query answers of a look written down, as a failure leaves one.
+    /// What a query answers of a look written down, as a failure leaves one.
     public func answer(_ query: ScreenQuery, of look: Data) async throws -> String {
         try await query.answer(of: try JSONDecoder().decode(Look.self, from: look)).description
     }

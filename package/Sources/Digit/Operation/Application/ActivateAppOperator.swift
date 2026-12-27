@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Brings an application to the front, launching it where it is not running.
+/// Brings an application to the front, launching it where it is not running.
 public struct ActivateAppOperator: Operator {
     public typealias Result = Int32
     

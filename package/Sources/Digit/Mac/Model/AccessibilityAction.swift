@@ -23,15 +23,15 @@ struct AccessibilityAction: Equatable {
         (name: "AXShowDefaultUI", word: "show-default-ui")
     ]
     
-    // What macOS takes it by.
+    /// What macOS takes it by.
     let name: String
-    // What Digit gives it as.
+    /// What Digit gives it as.
     let word: String
     
     // MARK: - Initializer
     // MARK: - Public
-    // The ones macOS has in the order of its words, then the application's own, no two by
-    // one word.
+    /// The ones macOS has in the order of its words, then the application's own, no two by
+    /// one word.
     static func offered(as names: [String]) -> [AccessibilityAction] {
         let known = words.filter { action in names.contains(action.name) }
             .map { action in AccessibilityAction(name: action.name, word: action.word) }
@@ -43,8 +43,8 @@ struct AccessibilityAction: Equatable {
     }
     
     // MARK: - Private
-    // macOS describes an application's own action over several lines, the first of which
-    // says its name.
+    /// macOS describes an application's own action over several lines, the first of which
+    /// says its name.
     private static func word(ofOwn name: String) -> String {
         guard name.hasPrefix("Name:"), let line = name.split(separator: "\n").first else { return name }
         

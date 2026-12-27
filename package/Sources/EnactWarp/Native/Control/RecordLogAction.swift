@@ -9,9 +9,9 @@ import Digit
 import Foundation
 import Warp
 
-// Writes the device's log stream while its body runs, as a recording span.
-// Logs stream beside a video and beside one another, so a record_log inside a
-// record or a record_log runs.
+/// Writes the device's log stream while its body runs, as a recording span.
+/// Logs stream beside a video and beside one another, so a record_log inside a
+/// record or a record_log runs.
 struct RecordLogAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case name

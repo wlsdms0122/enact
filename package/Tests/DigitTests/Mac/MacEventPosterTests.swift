@@ -10,7 +10,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-// The events are made and sent nowhere.
+/// The events are made and sent nowhere.
 @Suite("An event of a window is made as macOS takes it")
 struct MacEventPosterTests {
     // MARK: - Property

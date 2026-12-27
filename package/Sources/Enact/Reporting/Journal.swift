@@ -9,18 +9,18 @@ import EnactWarp
 import Foundation
 import Warp
 
-// What a run did, statement by statement, as the scenario wrote it. A
-// statement is the scenario's when the body it stands in is: a procedure or a
-// closure the scenario declared, so a verb's own statements in the library
-// stay out. One statement holds the scenario statements that ran under it,
-// through the verbs and procedures it called, and a round of a repeat or a
-// loop holds its own. A failure is charged to the statement it happened in,
-// not to each one it passed through, and a catch gives the charge back while
-// the record stays.
-//
-// A statement enters the record when a statement runs under it, a verb's own
-// included, or when it ends. A return that only says a value comes to
-// neither: the statement that called its body returns the value.
+/// What a run did, statement by statement, as the scenario wrote it. A
+/// statement is the scenario's when the body it stands in is: a procedure or a
+/// closure the scenario declared, so a verb's own statements in the library
+/// stay out. One statement holds the scenario statements that ran under it,
+/// through the verbs and procedures it called, and a round of a repeat or a
+/// loop holds its own. A failure is charged to the statement it happened in,
+/// not to each one it passed through, and a catch gives the charge back while
+/// the record stays.
+///
+/// A statement enters the record when a statement runs under it, a verb's own
+/// included, or when it ends. A return that only says a value comes to
+/// neither: the statement that called its body returns the value.
 public final class Journal: ExecutionObserver, @unchecked Sendable {
     private struct Open {
         // MARK: - Property
@@ -98,8 +98,8 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
     private var root: [StepReport] = []
     
     // MARK: - Initializer
-    // The vocabulary is every procedure the scenario did not write, and the
-    // enums every type the image declares as one.
+    /// The vocabulary is every procedure the scenario did not write, and the
+    /// enums every type the image declares as one.
     init(scenario: String, device: String, vocabulary: Set<String>, enums: Set<Warp.Name>, sink: Sink? = nil) {
         self.scenario = scenario
         self.device = device
@@ -199,8 +199,8 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         }
     }
     
-    // A caught failure is no failure of the run, and where the run discards
-    // evidence, the evidence its statements took goes with the charge.
+    /// A caught failure is no failure of the run, and where the run discards
+    /// evidence, the evidence its statements took goes with the charge.
     public func failureCaught(name: String?, error: any Error) async {
         let dropped: [String] = lock.withLock {
             guard !open.isEmpty else { return [] }
@@ -264,8 +264,8 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         return .refusing(reason, detail, scenario: scenario, device: device)
     }
     
-    // Files what a return left open, once the run is over and no event comes
-    // to file it.
+    /// Files what a return left open, once the run is over and no event comes
+    /// to file it.
     func ended() {
         lock.withLock {
             while let top = open.popLast() { file(top, left: true) }
@@ -308,8 +308,8 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         return name
     }
     
-    // Takes the evidence off the steps and every step under them, and says
-    // which files it was.
+    /// Takes the evidence off the steps and every step under them, and says
+    /// which files it was.
     private static func dropEvidence(of steps: inout [StepReport]) -> [String] {
         var paths: [String] = []
         
@@ -338,9 +338,9 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         return paths
     }
     
-    // Whether a run at the inner trace is under the outer one. A statement run
-    // again at the same trace, as a closure called twice runs it, is not under
-    // itself.
+    /// Whether a run at the inner trace is under the outer one. A statement run
+    /// again at the same trace, as a closure called twice runs it, is not under
+    /// itself.
     private static func holds(_ outer: Trace, _ inner: Trace) -> Bool {
         let hops = outer.hops
         let innerHops = inner.hops
@@ -348,7 +348,7 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         return innerHops.count > hops.count && innerHops.starts(with: hops)
     }
     
-    // Changes the record, and stops the run where the change came to the stop.
+    /// Changes the record, and stops the run where the change came to the stop.
     private func recording(_ change: () -> Void) {
         let stop: (@Sendable () -> Void)? = lock.withLock {
             let wasStopped = stopped
@@ -361,9 +361,9 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         stop?()
     }
     
-    // Whether the statement stands in a body the scenario wrote: the entry's,
-    // which a run starts in with no hop, or a procedure's or closure's the
-    // vocabulary does not declare.
+    /// Whether the statement stands in a body the scenario wrote: the entry's,
+    /// which a run starts in with no hop, or a procedure's or closure's the
+    /// vocabulary does not declare.
     private func isScenarios(_ trace: Trace) -> Bool {
         guard case .statement = trace.hops.last else { return false }
         
@@ -380,9 +380,9 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         return true
     }
     
-    // A statement run under a scenario statement names it by the qualified
-    // name of the procedure that statement called. The arguments of a call run
-    // before what it calls, so the last procedure entered is the one.
+    /// A statement run under a scenario statement names it by the qualified
+    /// name of the procedure that statement called. The arguments of a call run
+    /// before what it calls, so the last procedure entered is the one.
     private func name(_ trace: Trace) {
         guard let index = open.lastIndex(where: { candidate in Self.holds(candidate.trace, trace) }),
             case let .procedure(called)? = trace.hops.dropFirst(open[index].trace.hops.count).first
@@ -392,7 +392,7 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         record(through: index)
     }
     
-    // Enters the open statements down to one in the record, outermost first.
+    /// Enters the open statements down to one in the record, outermost first.
     private func record(through index: Int) {
         for index in open.indices.prefix(through: index) where !open[index].isRecorded {
             open[index].isRecorded = true
@@ -400,8 +400,8 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         }
     }
     
-    // The round a statement ran in under its parent: a loop's round or the
-    // numbered piece a repeat called its body in.
+    /// The round a statement ran in under its parent: a loop's round or the
+    /// numbered piece a repeat called its body in.
     private func round(of trace: Trace, under parent: Trace?) -> Int? {
         trace.hops.dropFirst(parent?.hops.count ?? 0).dropLast().compactMap { hop -> Int? in
             switch hop {
@@ -417,7 +417,7 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         }.last
     }
     
-    // Files the statements a return or a break left, which never finish.
+    /// Files the statements a return or a break left, which never finish.
     private func settle(under trace: Trace) {
         while let top = open.last, !Self.holds(top.trace, trace) {
             file(open.removeLast(), left: true)
@@ -434,9 +434,9 @@ public final class Journal: ExecutionObserver, @unchecked Sendable {
         return true
     }
     
-    // Closes a statement that ended or was left. It is done either way unless
-    // it failed, so a stop at it is reached here, whether or not it is in the
-    // record.
+    /// Closes a statement that ended or was left. It is done either way unless
+    /// it failed, so a stop at it is reached here, whether or not it is in the
+    /// record.
     private func file(_ finished: Open, left: Bool = false) {
         var top = finished
         

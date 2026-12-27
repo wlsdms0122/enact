@@ -14,8 +14,8 @@ import Warp
 @Suite("A look reads the screen once, and questions are asked of what it read")
 struct LookTests {
     // MARK: - Property
-    // A sheet holding a caption and a button, and a slider below it, on a
-    // screen of 400 by 800.
+    /// A sheet holding a caption and a button, and a slider below it, on a
+    /// screen of 400 by 800.
     private let elements = [
         Element(
             label: "Sheet",
@@ -234,7 +234,7 @@ struct LookTests {
     }
     
     // MARK: - Private
-    // Looks once and answers with what the question asked of it.
+    /// Looks once and answers with what the question asked of it.
     private func asked(_ question: String, of shown: [Element]? = nil) async throws -> [Snapshot] {
         let sut = try DeviceStage(elements: shown ?? elements)
         let text = scenarioFile("""

@@ -10,7 +10,7 @@ import Foundation
 struct RunningProcess: Sendable {
     // MARK: - Property
     let identifier: Int32
-    // Nil for one macOS did not launch as an application.
+    /// Nil for one macOS did not launch as an application.
     let launched: Date?
     
     // MARK: - Initializer

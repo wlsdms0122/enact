@@ -7,9 +7,9 @@
 
 import Foundation
 
-// One phase of a touch of one finger, or of two where it has a second point.
-// What a down leaves on the screen stays there until its up, or until
-// `ReleaseInputOperator`.
+/// One phase of a touch of one finger, or of two where it has a second point.
+/// What a down leaves on the screen stays there until its up, or until
+/// `ReleaseInputOperator`.
 public struct TouchOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.touch

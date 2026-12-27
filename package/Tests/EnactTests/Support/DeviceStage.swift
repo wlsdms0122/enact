@@ -11,8 +11,8 @@
 import Foundation
 import Warp
 
-// A recording device behind a run, with a lock and an out dir of its own
-// that go away with it.
+/// A recording device behind a run, with a lock and an out dir of its own
+/// that go away with it.
 struct DeviceStage {
     // MARK: - Property
     let backend: RecordingBackend
@@ -34,7 +34,7 @@ struct DeviceStage {
     }
     
     // MARK: - Public
-    // Runs a scenario through the runner on this device and reports it.
+    /// Runs a scenario through the runner on this device and reports it.
     func report(
         _ text: String,
         arguments: [Warp.Name: Warp.Value] = [:],

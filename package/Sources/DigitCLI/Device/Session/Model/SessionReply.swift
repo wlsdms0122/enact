@@ -30,10 +30,10 @@ package enum SessionReply: Encodable, Sendable {
         }
     }
     
-    // Written straight to the descriptor as one line, since whoever reads a
-    // line is waiting for it and a buffered print would hold it back. A reader
-    // that is gone fails the write rather than ending the process, which may
-    // still have to let go of what the session holds.
+    /// Written straight to the descriptor as one line, since whoever reads a
+    /// line is waiting for it and a buffered print would hold it back. A reader
+    /// that is gone fails the write rather than ending the process, which may
+    /// still have to let go of what the session holds.
     package func write() throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]

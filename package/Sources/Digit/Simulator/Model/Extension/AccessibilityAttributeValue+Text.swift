@@ -9,8 +9,8 @@ import FBSimulatorAX
 import Foundation
 
 extension AccessibilityAttributeValue {
-    // What an element shows of itself as text: a number as it is written, a flag as 1 or 0,
-    // and none for a list or a number that is not finite.
+    /// What an element shows of itself as text: a number as it is written, a flag as 1 or 0,
+    /// and none for a list or a number that is not finite.
     var text: String? {
         switch self {
         case let .string(text):

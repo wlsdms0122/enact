@@ -142,9 +142,9 @@ struct Draft: AsyncParsableCommand {
         }
     }
     
-    // The input comes after it was given, so a press is named by the look taken
-    // after the input before it, which is also the screen that input led on to.
-    // The keys typed on the software keyboard in a row are written as one text.
+    /// The input comes after it was given, so a press is named by the look taken
+    /// after the input before it, which is also the screen that input led on to.
+    /// The keys typed on the software keyboard in a row are written as one text.
     private func draftInput(of device: Device, seenBy observer: ScreenObserver, to file: URL) async throws {
         var draft = ScenarioDraft(for: file)
         var input = RecordedInput()
@@ -202,22 +202,22 @@ struct Draft: AsyncParsableCommand {
         try await keeping.value
     }
     
-    // When an input was given: a gesture tells when it began, and anything else
-    // is taken by when it was told.
+    /// When an input was given: a gesture tells when it began, and anything else
+    /// is taken by when it was told.
     private static func given(_ event: InputEvent, told: Date) -> Date {
         if case let .gesture(gesture) = event { gesture.time } else { told }
     }
     
-    // A look, nil where it failed, and when it began.
+    /// A look, nil where it failed, and when it began.
     private static func look(by observer: ScreenObserver) async -> (seen: ObservedScreen?, began: Date) {
         let began = Date()
         
         return (seen: try? await observer.look(), began: began)
     }
     
-    // A look taken again until two in a row agree, so a screen still moving after
-    // the input, as a list scrolling on, is read where it comes to rest.
-    // It began when the first of the two did, as the screen was the same from then.
+    /// A look taken again until two in a row agree, so a screen still moving after
+    /// the input, as a list scrolling on, is read where it comes to rest.
+    /// It began when the first of the two did, as the screen was the same from then.
     private static func settledLook(by observer: ScreenObserver) async -> (seen: ObservedScreen?, began: Date) {
         var last = await look(by: observer)
         

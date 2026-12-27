@@ -9,7 +9,7 @@ import Foundation
 import Warp
 
 extension Warp.Value {
-    // A `String?`, null for none.
+    /// A `String?`, null for none.
     static func text(_ text: String?) -> Warp.Value {
         text.map(Warp.Value.string) ?? .null
     }

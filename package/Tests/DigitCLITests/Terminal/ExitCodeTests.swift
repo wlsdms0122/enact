@@ -12,7 +12,7 @@ import Testing
 
 @Suite("A command that was refused what it was given exits as one that does not read")
 struct ExitCodeTests {
-    // A device that does nothing, for what is refused before it.
+    /// A device that does nothing, for what is refused before it.
     private final class IdleBackend: DeviceBackend {
         // MARK: - Property
         let info = DeviceInfo(udid: "STUB", name: "stub", osVersion: "iOS 27.0", state: .booted)

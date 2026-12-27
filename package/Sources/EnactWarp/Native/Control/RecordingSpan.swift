@@ -9,10 +9,10 @@ import Digit
 import Foundation
 import Warp
 
-// A recording kept in the out dir while a body runs, and what the body
-// returned. A kept recording lands in the out dir and the recording log, a
-// lost one in the log as lost. One lost is recording_failed, unless the body
-// failed: that failure goes on as it was.
+/// A recording kept in the out dir while a body runs, and what the body
+/// returned. A kept recording lands in the out dir and the recording log, a
+/// lost one in the log as lost. One lost is recording_failed, unless the body
+/// failed: that failure goes on as it was.
 struct RecordingSpan {
     // MARK: - Property
     private let name: String

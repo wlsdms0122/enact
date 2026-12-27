@@ -9,13 +9,13 @@ import CoreMedia
 @testable import Digit
 import Foundation
 
-// Gives samples in the shape of H.264 that hold the shade of the picture and no video.
+/// Gives samples in the shape of H.264 that hold the shade of the picture and no video.
 final class StubFrameEncoder: FrameEncoder, @unchecked Sendable {
     // MARK: - Property
     var encoded: Int { lock.withLock { count } }
     var isClosed: Bool { lock.withLock { closed } }
     
-    // The shades that are left out, each once.
+    /// The shades that are left out, each once.
     var leavingOut: Set<UInt8> = []
     
     private let lock = NSLock()

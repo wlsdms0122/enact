@@ -25,7 +25,7 @@ package struct SessionFailure: Error, Encodable, Sendable, Equatable {
         self.detail = detail
     }
     
-    // A refusal of what the line said is the line's; any other is the device's.
+    /// A refusal of what the line said is the line's; any other is the device's.
     package init(performing error: any Error) {
         switch error {
         case is ValidationError:

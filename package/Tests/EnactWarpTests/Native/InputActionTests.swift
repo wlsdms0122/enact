@@ -14,7 +14,7 @@ import Warp
 @Suite("Input verbs press, type and stroke where their arguments say")
 struct InputActionTests {
     // MARK: - Property
-    // What answers where `snapshotLiteral()` stands.
+    /// What answers where `snapshotLiteral()` stands.
     private let save = Element(label: "Save", role: .button, frame: Element.Frame(x: 100, y: 200, width: 80, height: 40))
     
     // MARK: - Initializer

@@ -27,8 +27,8 @@ struct SimulatorPasteboard {
     
     // MARK: - Public
     // MARK: - Private
-    // A pasteboard can leave a write unapplied and say nothing, so the write
-    // holds only once the pasteboard reads back what was written.
+    /// A pasteboard can leave a write unapplied and say nothing, so the write
+    /// holds only once the pasteboard reads back what was written.
     private func setPasteboard(_ operation: SetPasteboardOperator) async throws {
         try simctl.run(["pbcopy", simulator.udid], input: operation.text)
         

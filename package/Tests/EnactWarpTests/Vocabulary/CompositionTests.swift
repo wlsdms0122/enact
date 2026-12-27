@@ -282,7 +282,7 @@ struct CompositionTests {
     }
     
     // MARK: - Private
-    // The list a scroll goes in, holding the elements given.
+    /// The list a scroll goes in, holding the elements given.
     private func list(_ elements: [Element]) -> Element {
         Element(role: .container, frame: Element.Frame(x: 0, y: 100, width: 400, height: 600), children: elements)
     }

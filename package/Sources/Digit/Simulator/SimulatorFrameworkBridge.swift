@@ -10,10 +10,10 @@ import FBControlCore
 import Foundation
 import MachO
 
-// idb's iOS guest, which it runs inside a simulator to ask what the host cannot see,
-// such as which accessibility display is the active one. Package.swift links the
-// executable into this image as a section, and `install()` writes it where idb looks,
-// once per process, before the first operation that runs it.
+/// idb's iOS guest, which it runs inside a simulator to ask what the host cannot see,
+/// such as which accessibility display is the active one. Package.swift links the
+/// executable into this image as a section, and `install()` writes it where idb looks,
+/// once per process, before the first operation that runs it.
 enum SimulatorFrameworkBridge {
     // MARK: - Property
     private static let name = "SimulatorFrameworkBridge-iOS"
@@ -52,8 +52,8 @@ enum SimulatorFrameworkBridge {
         return Data(bytesNoCopy: start, count: Int(size), deallocator: .none)
     }
 
-    // Named by content, so binaries carrying different guests never share a file and
-    // one already written is never stale.
+    /// Named by content, so binaries carrying different guests never share a file and
+    /// one already written is never stale.
     private static func directory(for executable: Data) throws -> URL {
         let digest = SHA256.hash(data: executable).prefix(8)
             .map { String(format: "%02x", $0) }
@@ -64,8 +64,8 @@ enum SimulatorFrameworkBridge {
             .appending(path: "digit/\(digest)")
     }
 
-    // Written aside and renamed into place, so a process racing this one never runs a
-    // half-written guest.
+    /// Written aside and renamed into place, so a process racing this one never runs a
+    /// half-written guest.
     private static func write(_ executable: Data, to path: String, in directory: URL) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 

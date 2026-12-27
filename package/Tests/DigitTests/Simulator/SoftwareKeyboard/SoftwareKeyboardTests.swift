@@ -12,7 +12,7 @@ import Testing
 
 @Suite("Typing on the software keyboard leaves it as it was found")
 struct SoftwareKeyboardTests {
-    // A field, and an English and a Korean keyboard that Next keyboard switches between.
+    /// A field, and an English and a Korean keyboard that Next keyboard switches between.
     private final class Phone: Sendable {
         struct State {
             var text = ""
@@ -34,8 +34,8 @@ struct SoftwareKeyboardTests {
         private let state = OSAllocatedUnfairLock(initialState: State())
         
         // MARK: - Initializer
-        // The field takes `limit` characters, and the task that taps `cancelling` is
-        // cancelled in it.
+        /// The field takes `limit` characters, and the task that taps `cancelling` is
+        /// cancelled in it.
         init(limit: Int = .max, cancelling: String? = nil) {
             self.limit = limit
             self.cancelling = cancelling
@@ -54,7 +54,7 @@ struct SoftwareKeyboardTests {
         }
         
         // MARK: - Private
-        // Each key is a point wide and stands at its place in the row.
+        /// Each key is a point wide and stands at its place in the row.
         private static func row(of keyboard: Int) -> [Element] {
             let next = keyboards[(keyboard + 1) % keyboards.count].name
             let labels = keyboards[keyboard].keys + ["Next keyboard"]
@@ -99,7 +99,7 @@ struct SoftwareKeyboardTests {
             }
         }
         
-        // A return in a search field runs the search, and the field and its keys go.
+        /// A return in a search field runs the search, and the field and its keys go.
         private func dismiss() {
             state.withLock { state in state.isShown = false }
         }

@@ -7,11 +7,11 @@
 
 import Foundation
 
-// What encodes the videos of a Mac.
+/// What encodes the videos of a Mac.
 protocol VideoEncoder: Sendable {
     func encodes(_ size: VideoSize) -> Bool
     
-    // A file that is there is written over.
+    /// A file that is there is written over.
     func file(at path: String, of size: VideoSize) throws -> any VideoWriter
     
     func stream(

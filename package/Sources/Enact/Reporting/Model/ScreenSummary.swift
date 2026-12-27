@@ -9,9 +9,9 @@ import Digit
 import EnactWarp
 import Foundation
 
-// What a screen showed at a glance: the text of its headings, buttons and
-// fields in reading order, each its label, or its value where the label is
-// empty.
+/// What a screen showed at a glance: the text of its headings, buttons and
+/// fields in reading order, each its label, or its value where the label is
+/// empty.
 public struct ScreenSummary: Sendable, Encodable, Equatable {
     // MARK: - Property
     public let headings: [String]
