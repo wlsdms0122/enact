@@ -32,9 +32,9 @@ struct MacBackendTests {
     }
     
     @Test("an operation without its permission is refused by the name of each, and nothing is sent", arguments: [
-        ([], ["Accessibility", "Screen Recording"]),
-        ([.accessibility], ["Screen Recording"]),
-        ([.screenRecording], ["Accessibility"])
+        ([], ["control", "capture"]),
+        ([.control], ["capture"]),
+        ([.capture], ["control"])
     ] as [(Set<Permission>, [String])])
     func namesWhatIsMissing(_ permitted: Set<Permission>, _ missing: [String]) async throws {
         // Given
@@ -50,7 +50,7 @@ struct MacBackendTests {
         let error = try #require(refusal)
         
         #expect(!error.refusesArgument)
-        for name in ["Accessibility", "Screen Recording"] {
+        for name in ["control", "capture"] {
             #expect(error.description.contains(name) == missing.contains(name))
         }
     }
@@ -64,8 +64,74 @@ struct MacBackendTests {
         
         // When / Then
         #expect(sut.missingPermissions(for: [.launchApp, .readPasteboard]) == [])
-        #expect(sut.missingPermissions(for: [.launchApp, .click]) == [.accessibility])
-        #expect(sut.missingPermissions(for: [.screenshot, .click]) == [.accessibility, .screenRecording])
+        #expect(sut.missingPermissions(for: [.launchApp, .click]) == [.control])
+        #expect(sut.missingPermissions(for: [.screenshot, .click]) == [.control, .capture])
+    }
+    
+    @Test("each permission is told as it is now")
+    func tellsWhatIsGranted() {
+        // Given
+        let stage = MacStage()
+        stage.permitted = [.control]
+        let sut = stage.device()
+        
+        // When / Then
+        #expect(sut.permissions == [
+            PermissionState(permission: .control, isGranted: true),
+            PermissionState(permission: .capture, isGranted: false)
+        ])
+    }
+    
+    @Test("the person is asked for one permission, the one named or the first that is missing", arguments: [
+        ([], nil, .control),
+        ([.control], nil, .capture),
+        ([.control, .capture], nil, nil),
+        ([], .capture, .capture),
+        ([.control], .control, nil)
+    ] as [(Set<Permission>, Permission?, Permission?)])
+    func asksForOne(_ permitted: Set<Permission>, _ named: Permission?, _ expected: Permission?) {
+        // Given
+        let stage = MacStage()
+        stage.permitted = permitted
+        let sut = stage.device()
+        
+        // When
+        let asked = sut.requestPermission(named)
+        
+        // Then
+        #expect(asked == expected)
+        #expect(stage.requested == [expected].compactMap { permission in permission })
+    }
+    
+    @Test("telling what is missing, and refusing for it, asks the person for nothing")
+    func asksOnlyWhenTold() async {
+        // Given
+        let stage = MacStage()
+        stage.add(window: 7, of: 1)
+        stage.permitted = []
+        let sut = stage.device()
+        
+        // When
+        _ = sut.permissions
+        _ = sut.missingPermissions(for: [.screenshot])
+        await #expect(throws: DigitError.self) { _ = try await sut.run(ScreenshotOperator(window: 7)) }
+        
+        // Then
+        #expect(stage.requested == [])
+    }
+    
+    @Test("a simulator allows everything, so there is nothing to ask for")
+    func allowsEverythingOnASimulator() {
+        // Given
+        let sut = Device(backend: TableBackend(kind: .simulator, implementations: []))
+        
+        // When
+        let asked = [sut.requestPermission()] + Permission.allCases.map { permission in sut.requestPermission(permission) }
+        
+        // Then
+        #expect(sut.permissions.map(\.permission) == Permission.allCases)
+        #expect(sut.permissions.allSatisfy { state in state.isGranted })
+        #expect(asked.allSatisfy { permission in permission == nil })
     }
     
     @Test("an operation of the screen without a window is the caller's to correct")

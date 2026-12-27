@@ -34,6 +34,7 @@ final class MacBackend: DeviceBackend {
     private let poster: any EventPoster
     private let workspace: any Workspace
     private let permits: @Sendable (Permission) -> Bool
+    private let asks: @Sendable (Permission) -> Void
     
     // MARK: - Initializer
     init(
@@ -44,7 +45,8 @@ final class MacBackend: DeviceBackend {
         encoder: any VideoEncoder = MacVideoEncoder(),
         poster: any EventPoster = MacEventPoster(),
         workspace: any Workspace = MacWorkspace(),
-        permits: @escaping @Sendable (Permission) -> Bool = { permission in permission.isGranted }
+        permits: @escaping @Sendable (Permission) -> Bool = { permission in permission.isGranted },
+        asks: @escaping @Sendable (Permission) -> Void = { permission in permission.request() }
     ) {
         self.info = info
         self.server = server
@@ -54,6 +56,7 @@ final class MacBackend: DeviceBackend {
         self.poster = poster
         self.workspace = workspace
         self.permits = permits
+        self.asks = asks
     }
     
     // MARK: - Public
@@ -62,6 +65,10 @@ final class MacBackend: DeviceBackend {
     func missingPermissions(for operation: Operation) -> [Permission] {
         operation.permissionsOnMac.filter { permission in !permits(permission) }
     }
+    
+    func isGranted(_ permission: Permission) -> Bool { permits(permission) }
+    
+    func request(_ permission: Permission) { asks(permission) }
     
     // MARK: - Private
 }

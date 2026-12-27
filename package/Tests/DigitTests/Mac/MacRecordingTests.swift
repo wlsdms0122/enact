@@ -53,7 +53,7 @@ struct MacRecordingTests {
             window = 9
             stage.server.append(ServerWindow(number: 9, process: 1, frame: .nowhere, isShown: false))
         case "locked": stage.isLocked = true
-        case "no permission": stage.permitted = [.accessibility]
+        case "no permission": stage.permitted = [.control]
         default: window = nil
         }
         
