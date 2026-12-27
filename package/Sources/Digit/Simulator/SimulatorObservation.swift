@@ -181,6 +181,17 @@ struct SimulatorObservation {
             throw DigitError.recordingFailed(reason: "no process is in front to record")
         }
         
-        return try await InputRecorder.start(on: simulator, process: Int32(process), sink: operation.sink)
+        // The sink may block, and the recording can end only on the queue its events come on.
+        let outlet = Outlet(to: operation.sink)
+        let recording = try await InputRecorder.start(on: simulator, process: Int32(process)) { event in
+            outlet.give(event)
+        }
+        
+        return InputRecording {
+            await recording.lost()
+        } end: {
+            try await recording.stop()
+            try await outlet.close()
+        }
     }
 }
