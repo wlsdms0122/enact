@@ -25,8 +25,8 @@ extension Snapshot {
         guard screen.contains(point) else {
             throw StepFailure(
                 .referenceUnfit,
-                "\(named) would be pressed at \(point.x.spelled), \(point.y.spelled), "
-                    + "off the \(window == nil ? "screen" : "window") of \(screen.width.spelled) by \(screen.height.spelled)"
+                "\(named) would be pressed at \(spelled(point.x)), \(spelled(point.y)), "
+                    + "off the \(window == nil ? "screen" : "window") of \(spelled(screen.width)) by \(spelled(screen.height))"
             )
         }
         
@@ -74,13 +74,13 @@ extension Snapshot {
             
             throw StepFailure(
                 .referenceUnfit,
-                "\(named) would be pressed at \(point.x.spelled), \(point.y.spelled), but \(found)"
+                "\(named) would be pressed at \(spelled(point.x)), \(spelled(point.y)), but \(found)"
             )
         }
     }
-}
-
-private extension Double {
+    
     /// A coordinate in points, whole where it is whole.
-    var spelled: String { Int(exactly: self).map(String.init) ?? String(self) }
+    private func spelled(_ coordinate: Double) -> String {
+        Int(exactly: coordinate).map(String.init) ?? String(coordinate)
+    }
 }
