@@ -14,6 +14,17 @@ import Foundation
 /// loaded from the Xcode Digit runs with when a recording starts. None of it is a
 /// contract, so an Xcode that renames a class or a selector is answered here.
 enum InputRecorder {
+    /// An Objective-C object handed between the daemon's queue and the caller, which only
+    /// the caller uses from then on.
+    private struct Unchecked<Value>: @unchecked Sendable {
+        // MARK: - Property
+        let value: Value
+        
+        // MARK: - Initializer
+        // MARK: - Public
+        // MARK: - Private
+    }
+    
     // MARK: - Property
     private static let frameworks = ["DTXConnectionServices", "XCTestCore", "XCTAutomationSupport", "XCTDaemonControl"]
     /// The variable the device's launchd holds the daemon's socket path in.
@@ -172,29 +183,4 @@ enum InputRecorder {
         
         return found
     }
-}
-
-/// An Objective-C object handed between the daemon's queue and the caller, which only
-/// the caller uses from then on.
-private struct Unchecked<Value>: @unchecked Sendable {
-    // MARK: - Property
-    let value: Value
-    
-    // MARK: - Initializer
-    // MARK: - Public
-    // MARK: - Private
-}
-
-/// The recording session's own methods, called through the Objective-C runtime.
-@objc private protocol RecordingSession {
-    var daemonProxy: NSObject { get }
-    
-    @objc(setDelegate:callbackQueue:logDelegate:)
-    func setDelegate(_ delegate: AnyObject?, callbackQueue: DispatchQueue, logDelegate: AnyObject?)
-    
-    @objc(startRecordingProcessID:configuration:completion:)
-    func startRecording(process: Int32, configuration: AnyObject?, completion: @escaping (Bool) -> Void)
-    
-    func stopRecording()
-    func invalidate()
 }

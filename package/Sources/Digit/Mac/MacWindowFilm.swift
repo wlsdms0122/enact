@@ -9,7 +9,7 @@ import CoreMedia
 import Foundation
 @preconcurrency import ScreenCaptureKit
 
-final class MacWindowFilm: NSObject, WindowFilm, @unchecked Sendable {
+final class MacWindowFilm: NSObject, WindowFilm, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
     // MARK: - Property
     /// How long macOS is given to stop the capture.
     private static let patience = 2.0
@@ -29,6 +29,40 @@ final class MacWindowFilm: NSObject, WindowFilm, @unchecked Sendable {
         self.size = size
         self.filter = filter
         self.configuration = configuration
+    }
+    
+    // MARK: - Lifecycle
+    func stream(_: SCStream, didOutputSampleBuffer sample: CMSampleBuffer, of _: SCStreamOutputType) {
+        let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false)
+            as? [[SCStreamFrameInfo: Any]]
+        let status = (attachments?.first?[.status] as? Int).flatMap(SCFrameStatus.init(rawValue:))
+        
+        // Nothing is new, and the window can be seen.
+        guard status != .idle else { return }
+        
+        let moment = CMSampleBufferGetPresentationTimeStamp(sample).seconds
+        
+        lock.withLock {
+            guard let pixels = CMSampleBufferGetImageBuffer(sample), moment.isFinite else {
+                reading.isSuspended = true
+                
+                return
+            }
+            
+            reading.isSuspended = false
+            reading.frame = Frame(picture: Picture(pixels: pixels), moment: moment...moment)
+        }
+    }
+    
+    func stream(_: SCStream, didStopWithError error: any Error) {
+        let reason =
+            switch (error as? SCStreamError)?.code {
+            case .userStopped: "the person at the Mac stopped it"
+            case .noCaptureSource: "the window is no longer there"
+            default: error.localizedDescription
+            }
+        
+        lock.withLock { reading.end = .recordingFailed(reason: "the device ended the recording: \(reason)") }
     }
     
     // MARK: - Public
@@ -86,41 +120,4 @@ final class MacWindowFilm: NSObject, WindowFilm, @unchecked Sendable {
     }
     
     // MARK: - Private
-}
-
-extension MacWindowFilm: SCStreamOutput {
-    func stream(_: SCStream, didOutputSampleBuffer sample: CMSampleBuffer, of _: SCStreamOutputType) {
-        let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false)
-            as? [[SCStreamFrameInfo: Any]]
-        let status = (attachments?.first?[.status] as? Int).flatMap(SCFrameStatus.init(rawValue:))
-        
-        // Nothing is new, and the window can be seen.
-        guard status != .idle else { return }
-        
-        let moment = CMSampleBufferGetPresentationTimeStamp(sample).seconds
-        
-        lock.withLock {
-            guard let pixels = CMSampleBufferGetImageBuffer(sample), moment.isFinite else {
-                reading.isSuspended = true
-                
-                return
-            }
-            
-            reading.isSuspended = false
-            reading.frame = Frame(picture: Picture(pixels: pixels), moment: moment...moment)
-        }
-    }
-}
-
-extension MacWindowFilm: SCStreamDelegate {
-    func stream(_: SCStream, didStopWithError error: any Error) {
-        let reason =
-            switch (error as? SCStreamError)?.code {
-            case .userStopped: "the person at the Mac stopped it"
-            case .noCaptureSource: "the window is no longer there"
-            default: error.localizedDescription
-            }
-        
-        lock.withLock { reading.end = .recordingFailed(reason: "the device ended the recording: \(reason)") }
-    }
 }
