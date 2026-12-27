@@ -53,8 +53,16 @@ struct VideoLeaseTests {
         
         var dispatchTable: DispatchTable {
             DispatchTable([
-                .perform({ (_: RecordVideoOperator) in self.starts += 1; return Recording {} }),
-                .perform({ (_: RecordLogOperator) in self.starts += 1; return Recording {} })
+                .perform({ (_: RecordVideoOperator) in
+                    self.starts += 1
+                    
+                    return Recording {}
+                }),
+                .perform({ (_: RecordLogOperator) in
+                    self.starts += 1
+                    
+                    return Recording {}
+                })
             ])
         }
         

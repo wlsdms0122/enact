@@ -39,7 +39,16 @@ struct AccessibilityStateTests {
         var hasAsked = false
         
         // When
-        let sut = AccessibilityState([:], of: "AXButton", own: { hasAsked = true; return [] }, canSet: { _ in true })
+        let sut = AccessibilityState(
+            [:],
+            of: "AXButton",
+            own: {
+                hasAsked = true
+                
+                return []
+            },
+            canSet: { _ in true }
+        )
         
         // Then
         #expect(!hasAsked)

@@ -73,32 +73,32 @@ struct DeviceTests {
                 .perform(note as (EraseOperator) -> Void),
                 .perform(note as (InstallAppOperator) -> Void),
                 .perform(note as (UninstallAppOperator) -> Void),
-                .perform({ (operation: LaunchAppOperator) in self.note(operation); return 1 }),
-                .perform({ (operation: ActivateAppOperator) in self.note(operation); return 1 }),
+                .perform({ (operation: LaunchAppOperator) in self.note(operation, answering: 1) }),
+                .perform({ (operation: ActivateAppOperator) in self.note(operation, answering: 1) }),
                 .perform(note as (TerminateAppOperator) -> Void),
-                .perform({ (operation: AppStateOperator) in self.note(operation); return .foreground }),
-                .perform({ (operation: ListAppsOperator) in self.note(operation); return [] }),
-                .perform({ (operation: AppContainerOperator) in self.note(operation); return "/tmp/app" }),
-                .perform({ (operation: AppGroupsOperator) in self.note(operation); return [:] }),
-                .perform({ (operation: ListWindowsOperator) in self.note(operation); return [] }),
-                .perform({ (operation: ListMenuOperator) in self.note(operation); return [] }),
+                .perform({ (operation: AppStateOperator) in self.note(operation, answering: .foreground) }),
+                .perform({ (operation: ListAppsOperator) in self.note(operation, answering: []) }),
+                .perform({ (operation: AppContainerOperator) in self.note(operation, answering: "/tmp/app") }),
+                .perform({ (operation: AppGroupsOperator) in self.note(operation, answering: [:]) }),
+                .perform({ (operation: ListWindowsOperator) in self.note(operation, answering: []) }),
+                .perform({ (operation: ListMenuOperator) in self.note(operation, answering: []) }),
                 .perform(note as (ChooseMenuOperator) -> Void),
                 .perform(note as (ClickOperator) -> Void),
                 .perform(note as (DragPointerOperator) -> Void),
                 .perform(note as (ScrollOperator) -> Void),
                 .perform(note as (InsertTextOperator) -> Void),
                 .perform(note as (PerformActionOperator) -> Void),
-                .perform({ (operation: DescribeUIOperator) in self.note(operation); return [] }),
+                .perform({ (operation: DescribeUIOperator) in self.note(operation, answering: []) }),
                 .perform({ (operation: DescribeScreenOperator) in
                     self.note(operation)
                     
                     return try Screen(width: 100, height: 200)
                 }),
-                .perform({ (operation: ScreenshotOperator) in self.note(operation); return Data() }),
-                .perform({ (operation: RecordVideoOperator) in self.note(operation); return Recording {} }),
-                .perform({ (operation: RecordLogOperator) in self.note(operation); return Recording {} }),
-                .perform({ (operation: StreamVideoOperator) in self.note(operation); return VideoStream {} }),
-                .perform({ (operation: RecordInputOperator) in self.note(operation); return InputRecording(loss: { nil }, end: {}) }),
+                .perform({ (operation: ScreenshotOperator) in self.note(operation, answering: Data()) }),
+                .perform({ (operation: RecordVideoOperator) in self.note(operation, answering: Recording {}) }),
+                .perform({ (operation: RecordLogOperator) in self.note(operation, answering: Recording {}) }),
+                .perform({ (operation: StreamVideoOperator) in self.note(operation, answering: VideoStream {}) }),
+                .perform({ (operation: RecordInputOperator) in self.note(operation, answering: InputRecording(loss: { nil }, end: {})) }),
                 .perform(note as (TapOperator) -> Void),
                 .perform(note as (LongPressOperator) -> Void),
                 .perform(note as (SwipeOperator) -> Void),
@@ -123,19 +123,19 @@ struct DeviceTests {
                 .perform(note as (SetStatusBarOperator) -> Void),
                 .perform(note as (SetOrientationOperator) -> Void),
                 .perform(note as (SetHingeOperator) -> Void),
-                .perform({ (operation: HingeAngleOperator) in self.note(operation); return try HingeAngle(degrees: 90) }),
+                .perform({ (operation: HingeAngleOperator) in try self.note(operation, answering: HingeAngle(degrees: 90)) }),
                 .perform(note as (SetHingeAngleOperator) -> Void),
                 .perform(note as (SetHardwareKeyboardOperator) -> Void),
                 .perform(note as (SetKeyboardLanguageOperator) -> Void),
                 .perform(note as (SetAppAccessibilityOperator) -> Void),
-                .perform({ (operation: AppAccessibilityOperator) in self.note(operation); return .enabled }),
+                .perform({ (operation: AppAccessibilityOperator) in self.note(operation, answering: .enabled) }),
                 .perform(note as (AddMediaOperator) -> Void),
                 .perform(note as (AddCertificateOperator) -> Void),
                 .perform(note as (ResetKeychainOperator) -> Void),
                 .perform(note as (OpenURLOperator) -> Void),
                 .perform(note as (PushNotificationOperator) -> Void),
                 .perform(note as (SetPasteboardOperator) -> Void),
-                .perform({ (operation: ReadPasteboardOperator) in self.note(operation); return "" })
+                .perform({ (operation: ReadPasteboardOperator) in self.note(operation, answering: "") })
             ])
         }
         
@@ -145,6 +145,12 @@ struct DeviceTests {
         
         // MARK: - Private
         private func note<O: Operator>(_: O) { reached.insert(O.operation) }
+        
+        private func note<O: Operator>(_ operation: O, answering answer: O.Result) -> O.Result {
+            note(operation)
+            
+            return answer
+        }
     }
     
     // MARK: - Property
