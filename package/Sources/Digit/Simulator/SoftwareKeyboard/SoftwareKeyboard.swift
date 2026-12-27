@@ -147,7 +147,7 @@ struct SoftwareKeyboard: Sendable {
             try await switchKeyboard(&screen, after: &controlTapped) { keyboard in keyboard != start }
         }
     }
-        
+    
     /// Goes on in a cancelled task as well. The screen is read anew, as what failed may
     /// have changed it.
     private func goBack(to keyboard: String?) async throws {
@@ -207,7 +207,8 @@ struct SoftwareKeyboard: Sendable {
                 from: screen.keyplane.state,
                 toward: reached,
                 preferring: preferredControl(toFind: key, in: graph)
-            ) else {
+            )
+            else {
                 return false
             }
             

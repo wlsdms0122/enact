@@ -19,12 +19,12 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     let elements: [Element]
     let failure: (any Error)?
     let closing: (any Error)?
-
+    
     var performed: [any Operator] { lock.withLock { written } }
-
+    
     /// Every read of the screen, its size and its elements.
     var reads: [any Operator] { lock.withLock { read } }
-
+    
     var dispatchTable: DispatchTable {
         DispatchTable([
             .perform { [self] (operation: TapOperator) in try record(operation) },
@@ -111,16 +111,16 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
             },
             .perform { [self] (operation: DescribeScreenOperator) in
                 lock.withLock { read.append(operation) }
-
+                
                 return screen
             },
             .perform { [self] (operation: DescribeUIOperator) in
                 lock.withLock { read.append(operation) }
-
+                
                 guard let point = operation.point else {
                     return lock.withLock { earlier.isEmpty ? elements : earlier.removeFirst() }
                 }
-
+                
                 return hit(at: point, in: elements).map { element in [element] } ?? []
             }
         ])
@@ -130,7 +130,7 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
     private var written: [any Operator] = []
     private var read: [any Operator] = []
     private var earlier: [[Element]]
-
+    
     // MARK: - Initializer
     init(
         elements: [Element] = [],

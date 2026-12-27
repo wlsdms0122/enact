@@ -32,7 +32,8 @@ public struct SearchPathStore: ScenarioStore {
     /// does not go into one.
     private static func sources(under root: URL) throws -> [ScenarioSource] {
         guard isFolder(root.path),
-              let found = FileManager.default.enumerator(atPath: root.path) else {
+            let found = FileManager.default.enumerator(atPath: root.path)
+        else {
             throw ScenarioLookupError.noDirectory(path: root.relativePath)
         }
         

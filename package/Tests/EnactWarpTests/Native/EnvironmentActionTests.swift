@@ -159,7 +159,7 @@ struct EnvironmentActionTests {
     func aRefusedArgument(_ arguments: String?) async throws {
         // Given
         let sut = try DeviceStage()
-
+        
         // When
         let refusal = await #expect(throws: StepFailure.self) {
             _ = try await sut.run(verbCall("set_status_bar", arguments))

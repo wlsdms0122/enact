@@ -34,7 +34,7 @@ package struct OutputDirectory: Sendable {
             throw StepFailure(.deviceRefused, "cannot write '\(name)' in --out-dir: \(refused.localizedDescription)")
         }
     }
-
+    
     // MARK: - Private
     private func written<Result>(
         to destination: URL,
@@ -42,20 +42,20 @@ package struct OutputDirectory: Sendable {
         _ body: (URL) async throws -> Result
     ) async throws -> Result {
         let result: Result
-
+        
         do {
             result = try await body(destination)
         } catch {
             forfeit(destination)
-
+            
             throw error
         }
-
+        
         if !kept(result) { forfeit(destination) }
-
+        
         return result
     }
-
+    
     private func reserve(_ name: String, ext: String) throws -> URL {
         let stem = name.trimmingCharacters(in: .whitespacesAndNewlines)
         

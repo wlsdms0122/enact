@@ -135,7 +135,7 @@ struct EnactVocabularyTests {
         let judging = ["sleep", "in_area", "nearest"]
         let carrying = ["record", "record_of", "record_log", "repeat", "wait_for", "scroll_to", "wait_for_in", "scroll_to_in"]
         let answering = ["within", "fully_visible", "screen_point", "displayed_text", "wheel_toward"]
-
+        
         for (name, sut) in library.procedures {
             // When
             let verb = String(name.spelling.dropFirst("Enact.".count))
@@ -150,20 +150,20 @@ struct EnactVocabularyTests {
             } else {
                 .these(["device_refused", "argument_refused"])
             }
-
+            
             // Then
             #expect(sut.signature.failing == expected, "\(name)")
-
+            
             if let called = natives.procedures[Warp.Name(stringLiteral: native(of: name))] {
                 #expect(called.signature.failing == expected, "\(native(of: name))")
             }
         }
-
+        
         #expect(Set(aimed + judging + carrying + answering).isSubset(
             of: library.procedures.keys.map { name in String(name.spelling.dropFirst("Enact.".count)) }
         ))
     }
-
+    
     @Test("a scenario that declares less than what it calls is refused by the build")
     func aScenarioDeclaringLessIsRefused() async throws {
         // Given
@@ -172,20 +172,20 @@ struct EnactVocabularyTests {
         body:
           - value: { call: { procedure: tap, arguments: { on: \(snapshotLiteral()) } } }
         """)
-
+        
         // When / Then
         let refusal = await #expect(throws: BuildRefused.self) {
             _ = try await image(of: text)
         }
-
+        
         #expect("\(try #require(refusal))".contains("reference_unfit"), "\(String(describing: refusal))")
     }
-
+    
     @Test("a native reading parameters its declaration does not have is refused")
     func aNativeReadingOtherParametersIsRefused() throws {
         // Given
         let signature = Signature(parameters: [Parameter(name: "on")])
-
+        
         // When / Then
         #expect(throws: ValidationError.self) {
             _ = try Module(procedures: [
@@ -193,7 +193,7 @@ struct EnactVocabularyTests {
             ])
         }
     }
-
+    
     @Test("the library builds with the natives and the standard vocabulary")
     func theLibraryBuilds() async throws {
         // Given

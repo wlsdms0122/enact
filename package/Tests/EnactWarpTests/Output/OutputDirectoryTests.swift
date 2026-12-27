@@ -64,18 +64,18 @@ struct OutputDirectoryTests {
     @Test("a file that cannot be written is device_refused, as an out dir that cannot be made is")
     func aFileThatCannotBeWrittenIsDeviceRefused() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
-
+        
         // When
         let refusal = await #expect(throws: StepFailure.self) {
             _ = try await sut.write("shot", ext: "png") { destination in
                 try Data("png".utf8).write(to: destination.appendingPathComponent("under-a-file"))
             }
         }
-
+        
         // Then
         #expect(try #require(refusal).kind == .deviceRefused)
     }
-
+    
     // MARK: - Public
     // MARK: - Private
 }

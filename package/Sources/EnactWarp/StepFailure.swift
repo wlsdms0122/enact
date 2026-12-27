@@ -51,13 +51,13 @@ public struct StepFailure: Sendable, Encodable, RecoverableFailure {
         
         case let refused as CastRefused:
             self.init(.referenceUnfit, refused.message)
-
+        
         case let refused as PathRefused:
             self.init(.referenceUnfit, refused.message)
-
+        
         case let refused as RunRefused:
             self.init(.argumentRefused, refused.message)
-
+        
         case let digit as DigitError:
             self.init(digit)
         

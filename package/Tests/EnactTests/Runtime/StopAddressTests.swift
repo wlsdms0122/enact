@@ -580,7 +580,8 @@ struct StopAddressTests {
             // it is reached.
             guard let end = whole.moments.first(where: { moment in
                 moment.event == "step_end" && moment.path == path && moment.status == "ok"
-            }) else { continue }
+            })
+            else { continue }
             
             let after = try await passage(of: scenario, stop: .after(path))
             

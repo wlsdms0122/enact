@@ -91,7 +91,7 @@ public struct ScenarioRefused: Error, Equatable, CustomStringConvertible {
         self.refusals = refused.refusals.map { refusal in
             let position = refusal.text ?? (sources.count == 1 ? 0 : sources.endIndex)
             let source = sources.indices.contains(position) ? sources[position] : nil
-
+            
             return Refusal(
                 file: source?.file,
                 refused: refusal,

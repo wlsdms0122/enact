@@ -86,20 +86,20 @@ struct DraftOperationTests {
     func aStatusBarIsSetOrCleared(_ line: String, _ written: String) throws {
         // Given
         let command = try #require(try SessionInterpreter(udid: "probe").command(Data(line.utf8)))
-
+        
         // When
         let sut = try DraftOperation(command, line: line)
-
+        
         // Then
         guard case let .call(call) = sut else {
             Issue.record("\(String(describing: sut)) is not a call")
-
+            
             return
         }
-
+        
         #expect(call.flow == written)
     }
-
+    
     @Test("an integer of a payload is written as it is, and a payload with one a scenario's Int does not hold is a comment", arguments: [
         ("9223372036854775807", "id: 9223372036854775807"),
         ("-9223372036854775808", "id: -9223372036854775808"),

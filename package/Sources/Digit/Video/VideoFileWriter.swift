@@ -56,7 +56,8 @@ final class VideoFileWriter: VideoWriter, @unchecked Sendable {
             writer.add(input)
             
             return writer.startWriting()
-        }) else {
+        })
+        else {
             throw failure("macOS did not start the file")
         }
         

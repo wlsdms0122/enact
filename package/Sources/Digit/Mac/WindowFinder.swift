@@ -49,7 +49,7 @@ struct WindowFinder: Sendable {
                 case (false, false):
                     one.number < other.number
                 
-                case (let isShown, _):
+                case let (isShown, _):
                     isShown
                 }
             }

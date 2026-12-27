@@ -270,7 +270,7 @@ enum DraftOperation {
         ]
         
         let given = options.compactMap { entry in entry }
-
+        
         return given.isEmpty ? .call("clear_status_bar") : .call("set_status_bar", given)
     }
     

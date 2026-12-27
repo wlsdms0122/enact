@@ -122,10 +122,10 @@ struct EnactActionTests {
     func aCatchTakesAnOutDirectoryThatCannotBeMade() async throws {
         // Given
         let sut = try DeviceStage()
-
+        
         try FileManager.default.createDirectory(at: sut.directory, withIntermediateDirectories: true)
         try Data().write(to: sut.directory.appendingPathComponent("out"))
-
+        
         // When
         let result = try await sut.run(scenarioFile("""
         returns: String
@@ -140,11 +140,11 @@ struct EnactActionTests {
                 catch: [ { set: kind, value: { ref: failure.type } } ]
         result: { ref: kind }
         """))
-
+        
         // Then
         #expect(result == .string("device_refused"))
     }
-
+    
     // MARK: - Public
     // MARK: - Private
 }

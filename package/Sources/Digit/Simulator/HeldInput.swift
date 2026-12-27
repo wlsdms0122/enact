@@ -66,12 +66,12 @@ actor HeldInput {
         
         if operation.phase == .down {
             try takeFinger(else: "a touch is already down")
-        
+            
             do {
                 try await prepare()
             } catch {
                 finger = .free
-        
+                
                 throw error
             }
             
@@ -213,10 +213,10 @@ actor HeldInput {
     
     private func takeFinger(else reason: String) throws {
         guard case .free = finger else { throw DigitError.outOfPhase(reason: reason) }
-            
+        
         finger = .taken
     }
-        
+    
     /// The touch a move or an up is of.
     private func contact(for operation: TouchOperator) throws -> Contact {
         guard case let .down(contact) = finger else {

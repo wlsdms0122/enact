@@ -200,12 +200,12 @@ struct JournalTests {
             value: 0
           - value: \(expression)
         """))
-
+        
         // Then
         #expect(report.outcome == .aborted)
         #expect(report.steps.last?.failure?.kind == kind)
     }
-
+    
     @Test("a reference to nothing and a calculation with no answer pass a try, and end the run under their kinds", arguments: [
         ("{ ref: \"list[9]\" }", "reference_unfit"),
         ("{ of: 1, divided_by: { ref: zero } }", "argument_refused")
@@ -213,7 +213,7 @@ struct JournalTests {
     func aMistakeOfTheScenarioPassesATry(_ expression: String, _ kind: String) async throws {
         // Given
         let sut = try DeviceStage()
-
+        
         // When
         let report = try await sut.report(scenarioFile("""
         failing: anything
@@ -232,18 +232,18 @@ struct JournalTests {
                   - value: \(expression)
                 catch: [ { let: noted, value: 1 } ]
         """))
-
+        
         // Then
         #expect(report.outcome == .aborted)
         #expect(report.detail?.hasPrefix(kind) == true, "\(report.detail ?? "")")
         #expect(report.steps.last?.rescued != true)
     }
-
+    
     @Test("a refused cast is cast_refused to the catch that takes it and to what a procedure declares, and reference_unfit in the report")
     func aCastIsNamedByTheLanguageInAScenario() async throws {
         // Given
         let sut = try DeviceStage()
-
+        
         // When
         let report = try await sut.report("""
         uses: [Enact]
@@ -270,15 +270,15 @@ struct JournalTests {
                 value: text
             result: { as: { of: { ref: held }, type: Int } }
         """)
-
+        
         // Then
         let number = report.steps.first { step in step.path == "tried" }?.steps?.first
-
+        
         #expect(report.outcome == .completed, "\(report.detail ?? "")")
         #expect(report.result == ReportedValue(.string("cast_refused"), enums: []))
         #expect(number?.steps?.last?.failure?.kind == .referenceUnfit, "\(report.steps)")
     }
-
+    
     @Test("the stream says what is happening while it happens")
     func theStreamSaysWhatHappens() async throws {
         // Given

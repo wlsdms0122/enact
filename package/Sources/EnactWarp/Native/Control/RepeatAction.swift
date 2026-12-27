@@ -88,14 +88,14 @@ struct RepeatAction: Warp.Effect {
             }
             
             try await Task.sleep(for: Self.cadence)
-
+            
             guard clock.now < deadline else {
                 throw StepFailure(
                     .timedOut,
                     heldOnce ? "it held, but never held still for \(debounce ?? 0)s" : "\(timeout)s spent, and it never held"
                 )
             }
-
+            
             round += 1
         }
     }

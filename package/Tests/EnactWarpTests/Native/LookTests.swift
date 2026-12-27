@@ -59,15 +59,15 @@ struct LookTests {
     func aLookReadsTheScreenOnce() async throws {
         // Given
         let sut = try DeviceStage(elements: elements)
-
+        
         // When
         _ = try await sut.run(verbCall("look", returns: "Enact.Screen"))
-
+        
         // Then
         #expect(sut.backend.reads.count { read in read is DescribeScreenOperator } == 1)
         #expect(sut.backend.reads.count { read in read is DescribeUIOperator } == 1)
     }
-
+    
     @Test("a question over the look is a filter, and its answer a snapshot a verb takes")
     func aQuestionIsAFilter() async throws {
         // Given

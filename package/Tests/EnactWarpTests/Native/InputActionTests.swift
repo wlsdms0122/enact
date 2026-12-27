@@ -189,17 +189,17 @@ struct InputActionTests {
     func aPinchIsByTheWidthShown() async throws {
         // Given
         let sut = try DeviceStage()
-
+        
         // When
         _ = try await sut.run(verbCall("pinch", "{ on: \(snapshotLiteral(frame: (200, 100, 400, 200))), scale: 2 }"))
-
+        
         // Then
         let pinch = try #require(sut.backend.performed.first as? TwoFingerDragOperator)
-
+        
         #expect(abs(pinch.second.end.x - pinch.first.end.x - 120) < 1e-9)
         #expect(abs((pinch.first.end.x + pinch.second.end.x) / 2 - 300) < 1e-9)
     }
-
+    
     @Test("a pinch by no scale is refused, and the device is not touched", arguments: [0.0, -1, 1])
     func aPinchByNoScaleIsRefused(_ scale: Double) async throws {
         // Given
@@ -266,31 +266,31 @@ struct InputActionTests {
         // Given
         let sut = try DeviceStage()
         let element = snapshotLiteral(frame: (x, y, width, height))
-
+        
         // When
         let result = try await sut.run(
             verbCall("drag_toward", "{ on: \(snapshotLiteral(frame: (0, 100, 400, 600))), element: \(element) }")
         )
-
+        
         // Then
         #expect(result == .null)
         #expect(sut.backend.performed.isEmpty)
     }
-
+    
     @Test("a press far past any screen is refused as one off the screen")
     func aPressFarOffTheScreenIsRefused() async throws {
         // Given
         let sut = try DeviceStage()
-
+        
         // When
         let refusal = await #expect(throws: StepFailure.self) {
             _ = try await sut.run(verbCall("tap", "{ on: \(snapshotLiteral(frame: (1e19, 200, 80, 40))) }"))
         }
-
+        
         // Then
         #expect(try #require(refusal).kind == .referenceUnfit)
     }
-
+    
     @Test("a press is refused where an element other than its snapshot, or none, answers, and the device is not touched", arguments: [
         ("tap", [Element(label: "Pay", role: .button, frame: Element.Frame(x: 100, y: 210, width: 80, height: 40))], "'Pay' answers there"),
         ("tap", [Element(label: "Sheet", role: .container, frame: Element.Frame(x: 90, y: 190, width: 100, height: 60))], "'Sheet' answers there"),

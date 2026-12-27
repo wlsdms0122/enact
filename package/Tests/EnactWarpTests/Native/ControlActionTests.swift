@@ -254,14 +254,14 @@ struct ControlActionTests {
             "{ timeout: 10, debounce: 0.3, body: \(Self.whereTheMarkIs), until: { closure: { parameters: [ x: Double ], result: true } } }",
             returns: "Double"
         )
-
+        
         // When
         let result = try await sut.run(text)
-
+        
         // Then
         #expect(result == .double(60))
     }
-
+    
     @Test("a round begun within timeout is taken, however long it runs")
     func aRoundBegunInTimeIsTaken() async throws {
         // Given
@@ -272,14 +272,14 @@ struct ControlActionTests {
                 + "until: { closure: { parameters: [ n: Int ], result: true } } }",
             returns: "Int"
         )
-
+        
         // When
         let result = try await run(text)
-
+        
         // Then
         #expect(result == .int(7))
     }
-
+    
     @Test("no round begins past timeout")
     func noRoundBeginsPastTimeout() async throws {
         // Given
@@ -290,17 +290,17 @@ struct ControlActionTests {
                 + "until: { closure: { parameters: [ x: Double ], result: { of: { ref: x }, is: 60.0 } } } }",
             returns: "Double"
         )
-
+        
         // When
         let refusal = await #expect(throws: StepFailure.self) {
             _ = try await sut.run(text)
         }
-
+        
         // Then
         #expect(try #require(refusal).kind == .timedOut)
         #expect(sut.backend.reads.count { read in read is DescribeUIOperator } == 1)
     }
-
+    
     @Test("a repeat needs seconds to spend", arguments: ["{ timeout: 0", "{ timeout: 1, debounce: 0"])
     func aRepeatNeedsSeconds(_ opening: String) async throws {
         // Given
@@ -324,7 +324,7 @@ struct ControlActionTests {
     /// A round that looks and returns how far across the screen the mark is.
     private static let whereTheMarkIs = "{ closure: { returns: Double, failing: anything, "
         + "body: [ { let: seen, value: { call: { procedure: look } } } ], result: { ref: \"seen.elements[0].frame.x\" } } }"
-
+    
     private static func mark(at x: Double) -> Element {
         Element(label: "Mark", role: .image, frame: Element.Frame(x: x, y: 100, width: 20, height: 20))
     }

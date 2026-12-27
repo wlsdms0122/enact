@@ -14,18 +14,18 @@ struct TypingScreen {
     let keyplane: Keyplane
     /// The values of the fields and secure fields, in the order the tree has them.
     let fieldValues: [String?]
-
+    
     // MARK: - Initializer
     /// The elements stand where a tap lands on them.
     init(_ tree: [Element]) {
         let elements = tree.flatMap(Self.flattened)
-
+        
         self.keyplane = Keyplane(elements.filter { element in element.role == .key })
         self.fieldValues = elements
             .filter { element in element.role == .field || element.role == .secureField }
             .map(\.value)
     }
-
+    
     // MARK: - Public
     // MARK: - Private
     private static func flattened(_ element: Element) -> [Element] {

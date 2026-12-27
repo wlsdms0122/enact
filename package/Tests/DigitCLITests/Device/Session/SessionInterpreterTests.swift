@@ -16,18 +16,18 @@ struct SessionInterpreterTests {
     private final class FailingBackend: DeviceBackend, Sendable {
         // MARK: - Property
         let info = DeviceInfo(udid: "UDID", name: "stub", osVersion: "iOS 27.0", state: .booted)
-
+        
         var dispatchTable: DispatchTable { DispatchTable([.perform(tap)]) }
-
+        
         private let failure: DigitError
         private let isStopping: Bool
-
+        
         // MARK: - Initializer
         init(failure: DigitError, isStopping: Bool) {
             self.failure = failure
             self.isStopping = isStopping
         }
-
+        
         // MARK: - Public
         func supports(_: Digit.Operation) async throws -> Bool { true }
         
