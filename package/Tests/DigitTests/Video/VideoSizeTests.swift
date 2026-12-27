@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A video has even sides, and is no larger than what macOS encodes")
 struct VideoSizeTests {
@@ -16,6 +16,7 @@ struct VideoSizeTests {
     // MARK: - Test
     @Test("an odd side is one less", arguments: [(641, 481, 640, 480), (640, 480, 640, 480), (1, 3, 2, 2)])
     func evens(_ width: Int, _ height: Int, _ evenWidth: Int, _ evenHeight: Int) {
+        // Given
         // When
         let sut = VideoSize(width: width, height: height)
         
@@ -37,5 +38,6 @@ struct VideoSizeTests {
         #expect(wide.largest { _ in false } == nil)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

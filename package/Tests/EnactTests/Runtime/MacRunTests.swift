@@ -5,17 +5,17 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Foundation
-import Testing
-import Warp
 @testable import Digit
 @testable import Enact
 @testable import EnactWarp
+import Foundation
+import Testing
+import Warp
 
 @Suite("A run on a Mac is of windows, by the permissions there are", .serialized)
 struct MacRunTests {
     // MARK: - Property
-    // Types into window 7 and then into a window that is not there.
+    /// Types into window 7 and then into a window that is not there.
     private static let typesNowhere = scenarioFile("""
     failing: anything
     body:
@@ -189,6 +189,7 @@ struct MacRunTests {
         #expect(Array(kept.keys) == ["failed-failing.json"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static let nothing = "{ closure: { parameters: [ one: Enact.Snapshot ], result: false } }"
     
@@ -196,7 +197,7 @@ struct MacRunTests {
         "{ struct: { number: \(number), bundle_id: null, title: null, frame: { struct: { x: 0, y: 0, width: 400, height: 800 } }, minimized: false, shown: true, key_window: false } }"
     }
     
-    // A disabled one, which a click is refused for.
+    /// A disabled one, which a click is refused for.
     private static func snapshot(in number: Int) -> String {
         "{ struct: { id: null, label: Save, value: null, role: { case: button }, enabled: false, "
             + "selected: null, expanded: null, placeholder: null, help: null, mark: null, actions: [], "
@@ -210,7 +211,7 @@ struct MacRunTests {
         return try await report(text, on: backend, in: directory, isHeld: isHeld)
     }
     
-    // The report, and what the run left in its out dir by the name of each file.
+    /// The report, and what the run left in its out dir by the name of each file.
     private func runKeeping(_ text: String, on backend: RecordingMac) async throws -> (report: Report, kept: [String: Data]) {
         let directory = Self.directory()
         defer { try? FileManager.default.removeItem(at: directory) }

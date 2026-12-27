@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Why a recording was lost while it ran. It is settled once: by the first reason told, or
-// as none when the recording is stopped before any is.
+/// Why a recording was lost while it ran. It is settled once: by the first reason told, or
+/// as none when the recording is stopped before any is.
 struct RecordingLoss: Sendable {
     // MARK: - Property
     private let telling: AsyncStream<DigitError>.Continuation
@@ -23,7 +23,7 @@ struct RecordingLoss: Sendable {
     }
     
     // MARK: - Public
-    // Waits until it is settled.
+    /// Waits until it is settled.
     func reason() async -> DigitError? {
         await told.value
     }

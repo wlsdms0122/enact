@@ -5,9 +5,9 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import EnactWarp
 import Foundation
 import Testing
-@testable import EnactWarp
 
 @Suite("An out dir keeps every artifact under a name of its own")
 struct OutputDirectoryTests {
@@ -29,13 +29,14 @@ struct OutputDirectoryTests {
     func aFailedWriteLeavesNothing() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         
+        // Given
         // When
         await #expect(throws: WriteFailed.self) {
-            _ = try await sut.write("shot", ext: "png") { _ in throw WriteFailed() }
+            _ = try await sut.write("shot", pathExtension: "png") { _ in throw WriteFailed() }
         }
         
         // Then
-        let written = try await sut.write("shot", ext: "png") { destination in
+        let written = try await sut.write("shot", pathExtension: "png") { destination in
             try Data("png".utf8).write(to: destination)
             
             return destination
@@ -48,13 +49,19 @@ struct OutputDirectoryTests {
     func aWriteThatKeptNothingLeavesNothing() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         
+        // Given
         // When
-        let empty = try await sut.write("video", ext: "mp4", kept: { _ in false }) { destination in destination }
-        let filled = try await sut.write("part", ext: "mp4", kept: { _ in false }) { destination in
-            try Data("part".utf8).write(to: destination)
-            
-            return destination
-        }
+        let empty = try await sut.write("video", pathExtension: "mp4", kept: { _ in false }, by: { destination in destination })
+        let filled = try await sut.write(
+            "part",
+            pathExtension: "mp4",
+            kept: { _ in false },
+            by: { destination in
+                try Data("part".utf8).write(to: destination)
+                
+                return destination
+            }
+        )
         
         // Then
         #expect(!FileManager.default.fileExists(atPath: empty.path))
@@ -64,17 +71,19 @@ struct OutputDirectoryTests {
     @Test("a file that cannot be written is device_refused, as an out dir that cannot be made is")
     func aFileThatCannotBeWrittenIsDeviceRefused() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
-
+        
+        // Given
         // When
         let refusal = await #expect(throws: StepFailure.self) {
-            _ = try await sut.write("shot", ext: "png") { destination in
+            _ = try await sut.write("shot", pathExtension: "png") { destination in
                 try Data("png".utf8).write(to: destination.appendingPathComponent("under-a-file"))
             }
         }
-
+        
         // Then
         #expect(try #require(refusal).kind == .deviceRefused)
     }
-
+    
+    // MARK: - Public
     // MARK: - Private
 }

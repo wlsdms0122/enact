@@ -5,9 +5,9 @@
 //  Created by JSilver on 11/13/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A recorded input is a line of JSON naming its kind beside what the kind holds")
 struct InputEventTests {
@@ -58,6 +58,7 @@ struct InputEventTests {
         ])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func line(of event: InputEvent) throws -> String {
         let encoder = JSONEncoder()

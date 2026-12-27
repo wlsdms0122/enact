@@ -5,10 +5,10 @@
 //  Created by JSilver on 11/1/26.
 //
 
+@testable import Enact
 import Foundation
 import Testing
 import Warp
-@testable import Enact
 
 @Suite("A statement tree has every address the journal can record")
 struct StatementTreeTests {
@@ -211,5 +211,6 @@ struct StatementTreeTests {
         #expect(sut.contains(StatementAddress(["first", "a", "s", "x"])))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

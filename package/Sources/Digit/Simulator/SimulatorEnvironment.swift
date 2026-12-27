@@ -125,7 +125,7 @@ struct SimulatorEnvironment {
         try await simulator.statusBar.set(override)
     }
     
-    // Turning the device is asked of the guest bridge.
+    /// Turning the device is asked of the guest bridge.
     private func setOrientation(_ operation: SetOrientationOperator) async throws {
         try SimulatorFrameworkBridge.install()
         
@@ -166,8 +166,8 @@ struct SimulatorEnvironment {
         try await answer(to: .setHingeAngle) { try await simulator.hinge.set(angle) }
     }
     
-    // Reaching the device's motion service has no end of its own where the service is
-    // stopped, and does not heed cancellation.
+    /// Reaching the device's motion service has no end of its own where the service is
+    /// stopped, and does not heed cancellation.
     private func answer(
         to operation: Operation,
         _ change: @escaping @Sendable () async throws -> Void
@@ -183,7 +183,7 @@ struct SimulatorEnvironment {
         try await limit.wait(for: change)
     }
     
-    // What the device can do, where it folds.
+    /// What the device can do, where it folds.
     private func foldableCapabilities(for operation: Operation) async throws -> SimulatorCapabilities {
         let capabilities = try await simulator.capabilities()
         
@@ -215,7 +215,7 @@ struct SimulatorEnvironment {
         }
     }
     
-    // A device between its screens, with none of them or both on, does not show it yet.
+    /// A device between its screens, with none of them or both on, does not show it yet.
     private func isShowing(
         _ hinge: Hinge,
         settlingBy deadline: ContinuousClock.Instant

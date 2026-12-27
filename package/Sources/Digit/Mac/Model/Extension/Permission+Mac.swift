@@ -9,8 +9,8 @@ import ApplicationServices
 import CoreGraphics
 
 extension Permission {
-    // Its name in the settings of the Mac, as macOS 27 has it and, in parentheses, as it
-    // was called before.
+    /// Its name in the settings of the Mac, as macOS 27 has it and, in parentheses, as it
+    /// was called before.
     var titleOnMac: String {
         switch self {
         case .control:
@@ -21,7 +21,7 @@ extension Permission {
         }
     }
     
-    // Whether this program has it now. Neither call has macOS ask the person.
+    /// Whether this program has it now. Neither call has macOS ask the person.
     var isGranted: Bool {
         switch self {
         case .control:
@@ -32,8 +32,8 @@ extension Permission {
         }
     }
     
-    // Has macOS ask the person for it, and does not wait for the answer. Of two asked for at
-    // once the person can be shown one alone.
+    /// Has macOS ask the person for it, and does not wait for the answer. Of two asked for at
+    /// once the person can be shown one alone.
     func request() {
         switch self {
         case .control:

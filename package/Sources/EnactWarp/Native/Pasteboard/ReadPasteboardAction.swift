@@ -9,7 +9,7 @@ import Digit
 import Foundation
 import Warp
 
-// Reads the text on the pasteboard, what the app copied.
+/// Reads the text on the pasteboard, what the app copied.
 struct ReadPasteboardAction: EnactAction {
     typealias Parameters = NoParameters
     

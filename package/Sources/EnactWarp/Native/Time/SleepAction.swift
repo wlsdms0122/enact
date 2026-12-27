@@ -10,13 +10,13 @@ import Warp
 
 struct SleepAction: Warp.Effect {
     enum Parameters: Int, ParameterSet {
-        case sec
+        case seconds
         case because
         
         // MARK: - Property
         var declared: Parameter {
             switch self {
-            case .sec:
+            case .seconds:
                 Parameter(name: "sec")
             
             case .because:
@@ -33,7 +33,7 @@ struct SleepAction: Warp.Effect {
     // MARK: - Initializer
     // MARK: - Public
     func run(_ invocation: Invocation<Self>) async throws -> Value {
-        let seconds = try invocation.seconds(.sec)
+        let seconds = try invocation.seconds(.seconds)
         
         guard let because = invocation.string(.because),
             !because.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

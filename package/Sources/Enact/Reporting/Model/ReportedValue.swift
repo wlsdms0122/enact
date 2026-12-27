@@ -9,16 +9,16 @@ import EnactWarp
 import Foundation
 import Warp
 
-// A value a run returned, as a report writes it: as JSON in the shape the value
-// has, a struct and a dictionary of text keys as an object, a value of an enum
-// as an object of its case alone holding what it carries (`{"up":{}}`), and on
-// one line as that JSON.
+/// A value a run returned, as a report writes it: as JSON in the shape the value
+/// has, a struct and a dictionary of text keys as an object, a value of an enum
+/// as an object of its case alone holding what it carries (`{"up":{}}`), and on
+/// one line as that JSON.
 public struct ReportedValue: Sendable, Encodable, Equatable, CustomStringConvertible {
     // MARK: - Property
     let value: Warp.Value
     
-    // The enums the run's image declares, whose values are structs under their
-    // cases' spellings.
+    /// The enums the run's image declares, whose values are structs under their
+    /// cases' spellings.
     let enums: Set<Warp.Name>
     
     public var description: String {
@@ -28,7 +28,7 @@ public struct ReportedValue: Sendable, Encodable, Equatable, CustomStringConvert
         return (try? encoder.encode(self)).map { data in String(decoding: data, as: UTF8.self) } ?? "\(value)"
     }
     
-    // The JSON cut to a line a terminal holds.
+    /// The JSON cut to a line a terminal holds.
     public var summary: String {
         let written = description
         
@@ -42,7 +42,7 @@ public struct ReportedValue: Sendable, Encodable, Equatable, CustomStringConvert
     }
     
     // MARK: - Public
-    // Two are the same where they write the same JSON.
+    /// Two are the same where they write the same JSON.
     public static func == (lhs: ReportedValue, rhs: ReportedValue) -> Bool {
         lhs.description == rhs.description
     }

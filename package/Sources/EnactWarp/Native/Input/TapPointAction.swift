@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// Taps a point of the screen, for what the screen shows but no look can
-// name: a map, a canvas, a web page that says nothing of itself.
+/// Taps a point of the screen, for what the screen shows but no look can
+/// name: a map, a canvas, a web page that says nothing of itself.
 struct TapPointAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case at

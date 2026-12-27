@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A simulator node's traits and type read as a role")
 struct RoleTests {
@@ -27,12 +27,14 @@ struct RoleTests {
         ([], "SegmentedControl", Role.container)
     ])
     func rolesComeFromTraitsBeforeTypes(traits: [String], type: String, role: Role) {
+        // Given
         // When / Then
         #expect(Role(traits: traits, type: type) == role)
     }
     
     @Test("an unnamed shape reads as unknown")
     func unnamedShapesReadAsUnknown() {
+        // Given
         // When / Then
         #expect(Role(traits: ["Scrollable"], type: "SomethingAppleAddsIn2027") == .unknown)
         #expect(Role(traits: [], type: nil) == .unknown)
@@ -40,8 +42,12 @@ struct RoleTests {
     
     @Test("shapes seen on real screens are named")
     func measuredShapesAreNamed() {
+        // Given
         // When / Then
         #expect(Role(traits: ["Scrollable"], type: "ScrollArea") == .container)
         #expect(Role(traits: ["Scrollable"], type: "GenericElement") == .text)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

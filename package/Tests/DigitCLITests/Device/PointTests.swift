@@ -6,8 +6,8 @@
 //
 
 import Digit
-import Testing
 @testable import DigitCLI
+import Testing
 
 @Suite("A point argument is exactly two numbers")
 struct PointTests {
@@ -16,6 +16,7 @@ struct PointTests {
     // MARK: - Test
     @Test("two numbers are a point")
     func twoNumbersAreAPoint() throws {
+        // Given
         // When
         let point = try #require(Point(argument: "100,200"))
         
@@ -26,7 +27,11 @@ struct PointTests {
     
     @Test("an empty field, and one that is no place, is refused", arguments: [",100,200", "100,,200", "100,200,", "nan,1", "1,inf"])
     func aFieldThatIsNoPlaceIsRefused(argument: String) {
+        // Given
         // When / Then
         #expect(Point(argument: argument) == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

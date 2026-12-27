@@ -9,8 +9,8 @@ import FBControlCore
 import FBVideoCore
 import Foundation
 
-// Encodes a video and gives it out as it is encoded, in the form a stream of a simulator has.
-// The calls come one after another, so what is kept here is touched by one at a time.
+/// Encodes a video and gives it out as it is encoded, in the form a stream of a simulator has.
+/// The calls come one after another, so what is kept here is touched by one at a time.
 final class VideoStreamWriter: VideoWriter, @unchecked Sendable {
     // MARK: - Property
     private let encoder: any FrameEncoder
@@ -35,8 +35,8 @@ final class VideoStreamWriter: VideoWriter, @unchecked Sendable {
     }
     
     // MARK: - Public
-    // One is left out before it is encoded where too many wait to be taken. Left out after,
-    // it would be missing to the frames that are encoded against it.
+    /// One is left out before it is encoded where too many wait to be taken. Left out after,
+    /// it would be missing to the frames that are encoded against it.
     func write(_ frame: VideoFrame) async throws -> Bool {
         guard outlet.hasRoom,
             let sample = try await encoder.encode(try opaque.make(from: frame.picture), at: frame.tick)

@@ -9,11 +9,11 @@ import Enact
 import EnactWarp
 import Foundation
 
-// The element of a look a press lands on, as element_at read it, with what
-// catches it and where it stands among the elements that catch catches. The
-// catch is the first that holds of this element alone, else the first under
-// which it is the first in reading order, as wait_for returns the first that
-// holds, else the first.
+/// The element of a look a press lands on, as element_at read it, with what
+/// catches it and where it stands among the elements that catch catches. The
+/// catch is the first that holds of this element alone, else the first under
+/// which it is the first in reading order, as wait_for returns the first that
+/// holds, else the first.
 struct PressedElement {
     // MARK: - Property
     let element: ObservedElement
@@ -26,8 +26,8 @@ struct PressedElement {
     let ancestor: ObservedElement?
     
     // MARK: - Initializer
-    // Nil where the look has no such element, or it shows nothing to catch it
-    // by.
+    /// Nil where the look has no such element, or it shows nothing to catch it
+    /// by.
     init?(_ hit: ObservedElement, in seen: ObservedScreen) {
         guard let index = seen.elements.firstIndex(where: { element in Self.same(element.snapshot, hit.snapshot) }),
             let first = ElementCatch.catches(of: seen.elements[index]).first
@@ -59,8 +59,8 @@ struct PressedElement {
     
     // MARK: - Public
     // MARK: - Private
-    // Two reads of one element: element_at's stands in no look, so its place
-    // in the tree is not compared.
+    /// Two reads of one element: element_at's stands in no look, so its place
+    /// in the tree is not compared.
     private static func same(_ one: Snapshot, _ other: Snapshot) -> Bool {
         one.id == other.id
             && one.label == other.label

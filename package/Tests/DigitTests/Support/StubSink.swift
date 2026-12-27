@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Takes what a stream gives, or blocks at the first of it until it is let go.
+/// Takes what a stream gives, or blocks at the first of it until it is let go.
 final class StubSink: @unchecked Sendable {
     // MARK: - Property
     var taken: [Data] { condition.withLock { datas } }

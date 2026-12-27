@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A recording is written to a file, in a folder that can be written in")
 struct RecordingFileTests {
@@ -40,6 +40,7 @@ struct RecordingFileTests {
     func aFolderIsRefused(_ name: String) {
         defer { try? FileManager.default.removeItem(at: directory) }
         
+        // Given
         // When
         let refusal = #expect(throws: DigitError.self) { _ = try RecordingFile(directory.path + name) }
         
@@ -60,5 +61,6 @@ struct RecordingFileTests {
         #expect(throws: DigitError.self) { _ = try RecordingFile(locked.appendingPathComponent("new.mp4").path) }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

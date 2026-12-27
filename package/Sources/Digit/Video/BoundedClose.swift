@@ -7,15 +7,15 @@
 
 import Foundation
 
-// Asks for a close and waits for it, and has it given up where it takes too long. It returns
-// only once the close is done or has been given up, however long either takes.
+/// Asks for a close and waits for it, and has it given up where it takes too long. It returns
+/// only once the close is done or has been given up, however long either takes.
 struct BoundedClose: Sendable {
     // MARK: - Property
     let seconds: Double
     
     // MARK: - Initializer
     // MARK: - Public
-    // Whether it was done in time. `giveUp` blocks until nothing of the close goes on.
+    /// Whether it was done in time. `giveUp` blocks until nothing of the close goes on.
     func run(
         closing close: (@escaping @Sendable () -> Void) -> Void,
         givingUp giveUp: @escaping @Sendable () -> Void

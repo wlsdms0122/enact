@@ -7,9 +7,9 @@
 
 import ArgumentParser
 import Digit
+@testable import DigitCLI
 import Foundation
 import Testing
-@testable import DigitCLI
 
 @Suite("The device group has a command for every operation")
 struct DeviceGroupTests {
@@ -46,5 +46,6 @@ struct DeviceGroupTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

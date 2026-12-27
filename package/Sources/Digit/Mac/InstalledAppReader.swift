@@ -7,7 +7,7 @@
 
 import Foundation
 
-// The applications in some folders, at any depth and none that is inside another.
+/// The applications in some folders, at any depth and none that is inside another.
 struct InstalledAppReader: Sendable {
     // MARK: - Property
     private let folders: [URL]
@@ -50,7 +50,7 @@ struct InstalledAppReader: Sendable {
         }
     }
     
-    // Nil for one with no bundle id, which no operation could name.
+    /// Nil for one with no bundle id, which no operation could name.
     private func app(at location: URL) -> InstalledApp? {
         guard let bundle = Bundle(url: location), let bundleID = bundle.bundleIdentifier else { return nil }
         

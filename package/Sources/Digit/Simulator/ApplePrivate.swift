@@ -10,10 +10,10 @@ import FBSimulatorControl
 import FBSimulatorServices
 import Foundation
 
-// The simulator runtime's unpublished names that Digit spells itself: preference keys,
-// Darwin notifications and device features. None of them is a contract, so a runtime
-// that renames one or changes what it does is answered here, branching on the runtime
-// version where it must.
+/// The simulator runtime's unpublished names that Digit spells itself: preference keys,
+/// Darwin notifications and device features. None of them is a contract, so a runtime
+/// that renames one or changes what it does is answered here, branching on the runtime
+/// version where it must.
 struct ApplePrivate {
     // MARK: - Property
     private static let accessibilityDomain = "com.apple.Accessibility"
@@ -34,8 +34,8 @@ struct ApplePrivate {
     }
     
     // MARK: - Public
-    // Read from the device's preferences file, which `defaults` writes through as it
-    // sets the value. A device that never had it set has it off.
+    /// Read from the device's preferences file, which `defaults` writes through as it
+    /// sets the value. A device that never had it set has it off.
     func isApplicationAccessibilityEnabled() throws -> Bool {
         let file = URL(fileURLWithPath: simulator.device.dataPath())
             .appending(path: "Library/Preferences/\(Self.accessibilityDomain).plist")
@@ -47,9 +47,9 @@ struct ApplePrivate {
         return ((preferences as? [String: Any])?[Self.applicationAccessibilityKey] as? Bool) ?? false
     }
     
-    // Running applications re-read the setting on the notification, so one launched with
-    // it off starts its server in place. Turning it off again leaves started servers
-    // running.
+    /// Running applications re-read the setting on the notification, so one launched with
+    /// it off starts its server in place. Turning it off again leaves started servers
+    /// running.
     func setApplicationAccessibility(enabled: Bool) async throws {
         try await simulator.preferences.apply(
             .preference(

@@ -8,9 +8,9 @@
 import EnactWarp
 import Foundation
 
-// The scenarios in the files under each root, in folders at any depth, each
-// found under the name its text declares. A folder is the author's
-// arrangement and names nothing.
+/// The scenarios in the files under each root, in folders at any depth, each
+/// found under the name its text declares. A folder is the author's
+/// arrangement and names nothing.
 public struct SearchPathStore: ScenarioStore {
     // MARK: - Property
     let roots: [URL]
@@ -28,11 +28,12 @@ public struct SearchPathStore: ScenarioStore {
     }
     
     // MARK: - Private
-    // A hidden file or folder is not the author's scenario, so the search
-    // does not go into one.
+    /// A hidden file or folder is not the author's scenario, so the search
+    /// does not go into one.
     private static func sources(under root: URL) throws -> [ScenarioSource] {
         guard isFolder(root.path),
-              let found = FileManager.default.enumerator(atPath: root.path) else {
+            let found = FileManager.default.enumerator(atPath: root.path)
+        else {
             throw ScenarioLookupError.noDirectory(path: root.relativePath)
         }
         

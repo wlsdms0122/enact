@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A Digit error says what was refused")
 struct DigitErrorTests {
@@ -37,7 +37,11 @@ struct DigitErrorTests {
         (DigitError.noSoftwareKeyboard, false)
     ])
     func typingRefusalsNameWhoseFaultItIs(_ sut: DigitError, _ expected: Bool) {
+        // Given
         // When / Then
         #expect(sut.refusesArgument == expected)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

@@ -7,13 +7,13 @@
 
 import Foundation
 
-// Input a device was given, as the device tells it, in the words Digit's own input
-// operations take: a person's touch or key, or one Digit sent, alike.
+/// Input a device was given, as the device tells it, in the words Digit's own input
+/// operations take: a person's touch or key, or one Digit sent, alike.
 public enum InputEvent: Sendable, Encodable {
-    // A touch the device recognized, by the names it gave it (tap, long press,
-    // swipe up, …), where it began, what answered there, and the application as it
-    // was then. A touch that moved is told by the direction in its name; where it
-    // ended is not given.
+    /// A touch the device recognized, by the names it gave it (tap, long press,
+    /// swipe up, …), where it began, what answered there, and the application as it
+    /// was then. A touch that moved is told by the direction in its name; where it
+    /// ended is not given.
     public struct Gesture: Sendable {
         // MARK: - Property
         public let names: [String]
@@ -37,12 +37,12 @@ public enum InputEvent: Sendable, Encodable {
         // MARK: - Private
     }
     
-    // A key pressed on a hardware keyboard, as press-key takes it: by its name where
-    // it has one (return, delete, up, …), else the character it made, with the
-    // modifiers held, shift left out where the character already holds it.
+    /// A key pressed on a hardware keyboard, as press-key takes it: by its name where
+    /// it has one (return, delete, up, …), else the character it made, with the
+    /// modifiers held, shift left out where the character already holds it.
     public struct Key: Sendable, Equatable {
         // MARK: - Property
-        // What a function key is told as, since the device does not say which it was.
+        /// What a function key is told as, since the device does not say which it was.
         public static let function = "function"
         
         public let key: String
@@ -76,14 +76,16 @@ public enum InputEvent: Sendable, Encodable {
     case gesture(Gesture)
     case button(Button)
     case key(Key)
-    // An application came to the front.
+    /// An application came to the front.
     case activation(bundleID: String)
-    // The interface turned to the orientation named.
+    /// The interface turned to the orientation named.
     case orientation(String)
     
+    // MARK: - Property
+    // MARK: - Initializer
     // MARK: - Public
-    // A line of JSON names its kind beside what the kind holds, and a time as seconds
-    // since 1970.
+    /// A line of JSON names its kind beside what the kind holds, and a time as seconds
+    /// since 1970.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         

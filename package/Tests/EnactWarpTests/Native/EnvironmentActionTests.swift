@@ -5,10 +5,10 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import EnactWarp
 
 @Suite("Environment verbs set what the device shows and allows")
 struct EnvironmentActionTests {
@@ -159,7 +159,7 @@ struct EnvironmentActionTests {
     func aRefusedArgument(_ arguments: String?) async throws {
         // Given
         let sut = try DeviceStage()
-
+        
         // When
         let refusal = await #expect(throws: StepFailure.self) {
             _ = try await sut.run(verbCall("set_status_bar", arguments))
@@ -185,5 +185,6 @@ struct EnvironmentActionTests {
         #expect(sut.backend.performed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

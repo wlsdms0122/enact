@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("An application is named by some text")
 struct BundleIdentifierTests {
@@ -39,5 +39,6 @@ struct BundleIdentifierTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -9,11 +9,11 @@ import FBSimulatorAX
 import FBSimulatorControl
 import Foundation
 
-// Reads a simulator's accessibility tree, first waking the frontmost application, which
-// starts its accessibility server only while application accessibility is on. A read
-// turns it on where it is off and leaves it on, so the servers of processes started
-// later, as a web view's content, run too. Where it is already on, an application that
-// answers as its bare element has not drawn yet, and the read returns it as it is.
+/// Reads a simulator's accessibility tree, first waking the frontmost application, which
+/// starts its accessibility server only while application accessibility is on. A read
+/// turns it on where it is off and leaves it on, so the servers of processes started
+/// later, as a web view's content, run too. Where it is already on, an application that
+/// answers as its bare element has not drawn yet, and the read returns it as it is.
 struct AccessibilityReader {
     // MARK: - Property
     // A single read on a freshly booted device can take several seconds.
@@ -30,8 +30,8 @@ struct AccessibilityReader {
     }
     
     // MARK: - Public
-    // Remote content is what another process draws inside the read application, which
-    // its tree leaves out and only a press at a point reaches.
+    /// Remote content is what another process draws inside the read application, which
+    /// its tree leaves out and only a press at a point reaches.
     func read(
         _ query: AccessibilityElementQuery,
         remoteContent: AccessibilityRemoteContentOptions? = nil
@@ -55,11 +55,11 @@ struct AccessibilityReader {
         }
     }
     
-    // A read at a point is safe at any time, where a frontmost read before SpringBoard's
-    // accessibility is ready can leave the device unable to name its frontmost
-    // application until it boots again. The center answers once whatever is drawn
-    // there does. A device with more than one screen names its integrated one some
-    // seconds after it boots.
+    /// A read at a point is safe at any time, where a frontmost read before SpringBoard's
+    /// accessibility is ready can leave the device unable to name its frontmost
+    /// application until it boots again. The center answers once whatever is drawn
+    /// there does. A device with more than one screen names its integrated one some
+    /// seconds after it boots.
     func answersAtScreenCenter() async throws -> Bool {
         try SimulatorFrameworkBridge.install()
         
@@ -77,8 +77,8 @@ struct AccessibilityReader {
     }
     
     // MARK: - Private
-    // The accessibility service can fall silent for a moment, so a read it
-    // does not answer is asked once more.
+    /// The accessibility service can fall silent for a moment, so a read it
+    /// does not answer is asked once more.
     private func describe(
         _ query: AccessibilityElementQuery,
         remoteContent: AccessibilityRemoteContentOptions? = nil
@@ -107,7 +107,7 @@ struct AccessibilityReader {
             .elements.elements
     }
     
-    // Turning the setting on again notifies an application that slept through it.
+    /// Turning the setting on again notifies an application that slept through it.
     private func wakeFrontmost() async throws {
         try await applePrivate.setApplicationAccessibility(enabled: true)
         
@@ -132,8 +132,8 @@ struct AccessibilityReader {
         return true
     }
     
-    // A sleeping application answers a frontmost read as its bare element, or before it
-    // has ever answered, not at all.
+    /// A sleeping application answers a frontmost read as its bare element, or before it
+    /// has ever answered, not at all.
     private func isFrontmostAsleep() async throws -> Bool {
         do {
             let elements = try await describe(.frontmost)

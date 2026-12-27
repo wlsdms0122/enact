@@ -7,8 +7,8 @@
 
 import Foundation
 
-// A recording the recorder could not open or start, so the work it was to run
-// beside never ran. The reason is the recorder's.
+/// A recording the recorder could not open or start, so the work it was to run
+/// beside never ran. The reason is the recorder's.
 public struct UnstartedRecording: Error, CustomStringConvertible {
     // MARK: - Property
     public let reason: DigitError

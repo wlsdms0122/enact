@@ -7,8 +7,8 @@
 
 import Foundation
 
-// One key of the keyboard and whether it takes shift. `KeyboardLayout` gives it by the
-// key's name or the character it types.
+/// One key of the keyboard and whether it takes shift. `KeyboardLayout` gives it by the
+/// key's name or the character it types.
 public struct KeyPress: Sendable, Equatable {
     // MARK: - Property
     let code: UInt32

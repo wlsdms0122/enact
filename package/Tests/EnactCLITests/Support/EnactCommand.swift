@@ -7,7 +7,7 @@
 
 import Foundation
 
-// The command as a shell runs it, the executable built beside the tests.
+/// The command as a shell runs it, the executable built beside the tests.
 struct EnactCommand {
     struct Ending {
         // MARK: - Property
@@ -29,8 +29,8 @@ struct EnactCommand {
     
     // MARK: - Initializer
     // MARK: - Public
-    // Carries it out to its end, in a folder, with this on standard input and these in
-    // its environment beside the ones of the tests.
+    /// Carries it out to its end, in a folder, with this on standard input and these in
+    /// its environment beside the ones of the tests.
     func run(
         _ arguments: [String],
         in folder: URL? = nil,
@@ -61,10 +61,10 @@ struct EnactCommand {
         )
     }
     
-    // Leaves it with a standard input that does not close and with nobody reading what it
-    // prints, once it has nothing more to print. Gives how many of the signals it took to
-    // end it and how it ended, nil where they did not. Each but the last is given a second,
-    // and the last is sent until it ends or the seconds are over.
+    /// Leaves it with a standard input that does not close and with nobody reading what it
+    /// prints, once it has nothing more to print. Gives how many of the signals it took to
+    /// end it and how it ended, nil where they did not. Each but the last is given a second,
+    /// and the last is sent until it ends or the seconds are over.
     func run(
         _ arguments: [String],
         startedBy starter: [String] = [],
@@ -117,7 +117,7 @@ struct EnactCommand {
     }
     
     // MARK: - Private
-    // Until something waits to be read in the pipe and no more of it comes.
+    /// Until something waits to be read in the pipe and no more of it comes.
     private func waitUntilSettled(_ pipe: Pipe, within seconds: Double) async throws {
         let deadline = Date().addingTimeInterval(seconds)
         var seen: off_t = 0

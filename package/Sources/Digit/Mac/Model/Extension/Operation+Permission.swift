@@ -8,7 +8,7 @@
 import Foundation
 
 extension Operation {
-    // What the person at a Mac has to have permitted for it.
+    /// What the person at a Mac has to have permitted for it.
     var permissionsOnMac: [Permission] {
         switch self {
         case .listWindows, .describeUI, .describeScreen, .listMenu, .chooseMenu, .click, .dragPointer, .scroll,

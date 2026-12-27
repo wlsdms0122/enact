@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// The snapshots that sit inside a container, each one the container holds at
-// any depth, as the tree of one look says.
+/// The snapshots that sit inside a container, each one the container holds at
+/// any depth, as the tree of one look says.
 struct WithinQuery: Warp.Query {
     enum Parameters: Int, ParameterSet {
         case elements

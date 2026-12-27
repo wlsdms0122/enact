@@ -7,7 +7,7 @@
 
 import Foundation
 
-// What an operation is done to, where a simulator does it to its screen and a Mac to a window.
+/// What an operation is done to, where a simulator does it to its screen and a Mac to a window.
 public enum Surface: Sendable {
     case screen
     case window

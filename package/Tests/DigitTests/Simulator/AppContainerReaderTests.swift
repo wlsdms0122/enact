@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("An app container answer reads as a path or a set of groups")
 struct AppContainerReaderTests {
@@ -17,6 +17,7 @@ struct AppContainerReaderTests {
     // MARK: - Test
     @Test("no path is a missing container", arguments: ["(null)", "", "  \n"])
     func missingContainerIsNotAPath(output: String) throws {
+        // Given
         // When
         let refusal = #expect(throws: DigitError.self) { _ = try readPath(output) }
         
@@ -33,6 +34,7 @@ struct AppContainerReaderTests {
         arguments: ["group.one\t/tmp/one\ngroup.two\t/tmp/two", "group.one\t/tmp/one"]
     )
     func aListingIsNotAPath(output: String) throws {
+        // Given
         // When
         let refusal = #expect(throws: DigitError.self) { _ = try readPath(output) }
         
@@ -46,6 +48,7 @@ struct AppContainerReaderTests {
     
     @Test("groups are read as name and path pairs")
     func appGroupsAreReadAsPairs() throws {
+        // Given
         // When / Then
         #expect(
             try readGroups("group.one\t/tmp/one\ngroup.two\t/tmp/two\n")
@@ -59,6 +62,7 @@ struct AppContainerReaderTests {
     
     @Test("an app in no groups is an empty answer", arguments: ["", "  \n", "\n\n"])
     func noGroupsIsEmpty(output: String) throws {
+        // Given
         // When / Then
         #expect(try readGroups(output).isEmpty)
     }
@@ -68,6 +72,7 @@ struct AppContainerReaderTests {
         arguments: ["group.one /tmp/one", "group.one\t/a\ngroup.one\t/b"]
     )
     func unreadableGroupListingIsRefused(output: String) throws {
+        // Given
         // When
         let refusal = #expect(throws: DigitError.self) { _ = try readGroups(output) }
         
@@ -83,6 +88,7 @@ struct AppContainerReaderTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func readPath(_ output: String) throws -> String {
         try sut.path(

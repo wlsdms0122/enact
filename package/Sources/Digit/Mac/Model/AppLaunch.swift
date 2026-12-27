@@ -12,7 +12,7 @@ struct AppLaunch: Sendable, Equatable {
     let arguments: [String]
     let environment: [String: String]
     let isActivating: Bool
-    // Whether a new process is started beside one that is running.
+    /// Whether a new process is started beside one that is running.
     let isNew: Bool
     
     // MARK: - Initializer

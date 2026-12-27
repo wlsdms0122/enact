@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import DigitCLI
+import Foundation
+import Testing
 
 @Suite("A coordinate below zero is written as any other")
 struct NegativeCoordinateTests {
@@ -32,12 +32,14 @@ struct NegativeCoordinateTests {
         "describe-ui --point -1,2"
     ])
     func aCoordinateBelowZeroIsRead(_ line: String) {
+        // Given
         // When / Then
         #expect(throws: Never.self) { _ = try sut.command(Data(line.utf8)) }
     }
     
     @Test("it is the coordinate written")
     func itIsTheCoordinateWritten() throws {
+        // Given
         // When
         let command = try sut.command(Data("set-location --latitude -33.8688 --longitude 151.2093".utf8))
         
@@ -48,5 +50,6 @@ struct NegativeCoordinateTests {
         #expect(location.longitude == 151.2093)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

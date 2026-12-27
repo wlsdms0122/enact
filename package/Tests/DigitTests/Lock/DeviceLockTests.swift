@@ -5,9 +5,9 @@
 //  Created by JSilver on 8/16/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A device lock holds one device for one holder")
 struct DeviceLockTests {
@@ -29,6 +29,7 @@ struct DeviceLockTests {
     @Test("a released lock can be taken again")
     func aReleasedLockCanBeTakenAgain() throws {
         try cleaned {
+            // Given
             // When / Then
             try sut.withExclusiveAccess(to: "udid-a") {}
             try sut.withExclusiveAccess(to: "udid-a") {}
@@ -38,6 +39,7 @@ struct DeviceLockTests {
     @Test("a held device is refused to a second holder")
     func aHeldDeviceIsRefused() throws {
         try cleaned {
+            // Given
             // When / Then
             _ = try sut.withExclusiveAccess(to: "udid-a") {
                 #expect(throws: DigitError.self) {
@@ -52,6 +54,7 @@ struct DeviceLockTests {
     @Test("devices are locked independently")
     func devicesAreLockedIndependently() throws {
         try cleaned {
+            // Given
             // When / Then
             try sut.withExclusiveAccess(to: "udid-a") {
                 try sut.withExclusiveAccess(to: "udid-b") {}
@@ -64,6 +67,7 @@ struct DeviceLockTests {
         struct Boom: Error {}
         
         try cleaned {
+            // Given
             // When
             #expect(throws: Boom.self) {
                 try sut.withExclusiveAccess(to: "udid-a") { throw Boom() }
@@ -77,6 +81,7 @@ struct DeviceLockTests {
     @Test("the lock file stays after release")
     func theLockFileIsNotRemovedOnRelease() throws {
         try cleaned {
+            // Given
             // When
             try sut.withExclusiveAccess(to: "udid-a") {}
             
@@ -90,6 +95,7 @@ struct DeviceLockTests {
     
     @Test("the lock file is the udid with a .lock suffix")
     func theLockPathFollowsTheConvention() throws {
+        // Given
         // When
         let path = try sut.path(for: "udid-a")
         
@@ -103,6 +109,7 @@ struct DeviceLockTests {
         ([:], NSHomeDirectory() + "/.config/digit/lock")
     ] as [([String: String], String)])
     func theFolderIsWhereEveryoneLooks(_ environment: [String: String], _ expected: String) {
+        // Given
         // When
         let sut = DeviceLock(environment: environment)
         
@@ -112,6 +119,7 @@ struct DeviceLockTests {
     
     @Test("the device and its video have separate lock files")
     func eachHeldThingHasItsOwnFile() throws {
+        // Given
         // When
         let device = try sut.path(for: "udid-a", holding: .device)
         let video = try sut.path(for: "udid-a", holding: .video)
@@ -124,6 +132,7 @@ struct DeviceLockTests {
     @Test("holding the video leaves the device free")
     func holdingTheVideoLeavesTheDeviceFree() throws {
         try cleaned {
+            // Given
             // When / Then
             try sut.withExclusiveAccess(to: "udid-a", holding: .video) {
                 try sut.withExclusiveAccess(to: "udid-a", holding: .device) {}
@@ -134,6 +143,7 @@ struct DeviceLockTests {
     @Test("a device already recording is refused a second recording")
     func aDeviceAlreadyRecordingIsRefused() throws {
         try cleaned {
+            // Given
             // When / Then
             _ = try sut.withExclusiveAccess(to: "udid-a", holding: .video) {
                 #expect(throws: DigitError.self) {
@@ -147,10 +157,12 @@ struct DeviceLockTests {
     
     @Test("a udid that would leave the lock directory is refused", arguments: ["", "../elsewhere", "a/b", ".", ".."])
     func aUdidThatIsNotOneIsRefused(udid: String) {
+        // Given
         // When / Then
         #expect(throws: DigitError.self) { _ = try sut.path(for: udid) }
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func cleaned(_ body: () throws -> Void) rethrows {
         defer { try? FileManager.default.removeItem(at: directory) }

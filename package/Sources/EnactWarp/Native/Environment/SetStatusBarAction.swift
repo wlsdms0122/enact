@@ -75,14 +75,14 @@ struct SetStatusBarAction: EnactAction {
             batteryState: try invocation.optionalWord(.batteryState, in: EnactVocabulary.batteryState),
             batteryLevel: try invocation.integer(.batteryLevel)
         )
-
+        
         // Digit clears the bar when it is given nothing.
         guard !statusBar.isEmpty else {
             throw StepFailure(.argumentRefused, "nothing is given to show: clear_status_bar gives the status bar back to the device")
         }
-
+        
         try await environment.device.run(statusBar)
-
+        
         return .null
     }
     

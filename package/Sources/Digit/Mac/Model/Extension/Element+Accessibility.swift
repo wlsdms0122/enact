@@ -8,7 +8,7 @@
 import Foundation
 
 extension Element {
-    // An element placed from the top left of the window it is in.
+    /// An element placed from the top left of the window it is in.
     init(_ node: AccessibilityNode, in window: Frame) {
         let given = { (text: String?) in text?.isEmpty == false ? text : nil }
         

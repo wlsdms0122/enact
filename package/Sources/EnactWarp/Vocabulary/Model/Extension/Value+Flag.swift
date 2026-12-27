@@ -9,7 +9,7 @@ import Foundation
 import Warp
 
 extension Warp.Value {
-    // A `Bool?`, null for none.
+    /// A `Bool?`, null for none.
     static func flag(_ flag: Bool?) -> Warp.Value {
         flag.map(Warp.Value.bool) ?? .null
     }

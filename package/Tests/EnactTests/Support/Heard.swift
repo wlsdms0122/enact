@@ -7,7 +7,7 @@
 
 import Foundation
 
-// What a sink was told, in order.
+/// What a sink was told, in order.
 final class Heard: @unchecked Sendable {
     // MARK: - Property
     var events: [String] { lock.withLock { told } }

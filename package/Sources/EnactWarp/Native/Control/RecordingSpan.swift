@@ -9,19 +9,19 @@ import Digit
 import Foundation
 import Warp
 
-// A recording kept in the out dir while a body runs, and what the body
-// returned. A kept recording lands in the out dir and the recording log, a
-// lost one in the log as lost. One lost is recording_failed, unless the body
-// failed: that failure goes on as it was.
+/// A recording kept in the out dir while a body runs, and what the body
+/// returned. A kept recording lands in the out dir and the recording log, a
+/// lost one in the log as lost. One lost is recording_failed, unless the body
+/// failed: that failure goes on as it was.
 struct RecordingSpan {
     // MARK: - Property
     private let name: String
-    private let ext: String
+    private let pathExtension: String
     
     // MARK: - Initializer
-    init(name: String, ext: String) {
+    init(name: String, pathExtension: String) {
         self.name = name
-        self.ext = ext
+        self.pathExtension = pathExtension
     }
     
     // MARK: - Public
@@ -34,22 +34,23 @@ struct RecordingSpan {
         do {
             recorded = try await environment.outputDirectory.write(
                 name,
-                ext: ext,
-                kept: { recorded in recorded.lost == nil }
-            ) { destination in
-                let recorded = try await recording(destination.path)
-                
-                // A kept recording is listed whether or not its body failed, since
-                // a failed run is the one a recording is wanted for. A lost one is
-                // logged as lost, and leaves no empty file behind.
-                if let lost = recorded.lost {
-                    environment.recordings.lose(destination.path, because: "\(lost)")
-                } else {
-                    environment.recordings.land(destination.path)
+                pathExtension: pathExtension,
+                kept: { recorded in recorded.lost == nil },
+                by: { destination in
+                    let recorded = try await recording(destination.path)
+                    
+                    // A kept recording is listed whether or not its body failed, since
+                    // a failed run is the one a recording is wanted for. A lost one is
+                    // logged as lost, and leaves no empty file behind.
+                    if let lost = recorded.lost {
+                        environment.recordings.lose(destination.path, because: "\(lost)")
+                    } else {
+                        environment.recordings.land(destination.path)
+                    }
+                    
+                    return recorded
                 }
-                
-                return recorded
-            }
+            )
         } catch let unstarted as UnstartedRecording {
             throw StepFailure(.recordingFailed, "\(unstarted.reason)")
         }

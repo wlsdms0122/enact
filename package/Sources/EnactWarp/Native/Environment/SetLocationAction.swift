@@ -11,16 +11,16 @@ import Warp
 
 struct SetLocationAction: EnactAction {
     enum Parameters: Int, ParameterSet {
-        case lat
-        case lon
+        case latitude
+        case longitude
         
         // MARK: - Property
         var declared: Parameter {
             switch self {
-            case .lat:
+            case .latitude:
                 Parameter(name: "lat")
             
-            case .lon:
+            case .longitude:
                 Parameter(name: "lon")
             }
         }
@@ -37,7 +37,7 @@ struct SetLocationAction: EnactAction {
     // MARK: - Public
     func act(_ invocation: Invocation<Self>, in environment: EnactEnvironment) async throws -> Warp.Value {
         try await environment.device.run(
-            SetLocationOperator(.fixed(try Coordinate(latitude: try invocation.double(.lat), longitude: try invocation.double(.lon))))
+            SetLocationOperator(.fixed(try Coordinate(latitude: try invocation.double(.latitude), longitude: try invocation.double(.longitude))))
         )
         
         return .null

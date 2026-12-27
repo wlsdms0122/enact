@@ -5,15 +5,15 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import EnactWarp
 import Foundation
 import Warp
 import WarpSyntax
-@testable import EnactWarp
 
-// The procedure a test scenario runs from.
+/// The procedure a test scenario runs from.
 let entry: Warp.Name = "main"
 
-// A scenario of one public procedure, `main`, whose body is the lines given.
+/// A scenario of one public procedure, `main`, whose body is the lines given.
 func scenarioFile(_ body: String) -> String {
     let procedure = body
         .split(separator: "\n", omittingEmptySubsequences: false)
@@ -30,8 +30,8 @@ func scenarioFile(_ body: String) -> String {
     """
 }
 
-// The shipped vocabulary, compiled once and laid down for a scenario to
-// compile against.
+/// The shipped vocabulary, compiled once and laid down for a scenario to
+/// compile against.
 let shippedBuild = Task {
     let modules = try EnactVocabulary.shipped.get().linkables
     let supplying = try Supplying(modules)
@@ -40,7 +40,7 @@ let shippedBuild = Task {
     return (compiled: compiled, laid: try Builder().lay(compiled, supplying: supplying), supplying: supplying)
 }
 
-// Reads and builds a scenario over the shipped vocabulary.
+/// Reads and builds a scenario over the shipped vocabulary.
 func image(of text: String) async throws -> Image {
     let frontend = try EnactVocabulary.shipped.get().frontend()
     let module = try Loader().load(try BinaryEncoding().value(from: try frontend.document(from: text).document))
@@ -50,7 +50,7 @@ func image(of text: String) async throws -> Image {
     return try Builder().link(vocabulary.compiled + compiled, supplying: vocabulary.supplying)
 }
 
-// Reads, builds and runs a scenario over the shipped vocabulary.
+/// Reads, builds and runs a scenario over the shipped vocabulary.
 func run(
     _ text: String,
     environment: (any Warp.Environment)? = nil
@@ -58,12 +58,12 @@ func run(
     try await Executor(environment: environment).run(try await image(of: text), entry: entry)
 }
 
-// The window a recording Mac has, as a scenario writes an `Enact.Window`.
+/// The window a recording Mac has, as a scenario writes an `Enact.Window`.
 let windowLiteral = "{ struct: { number: 7, bundle_id: com.example.notes, title: Notes, "
     + "frame: { struct: { x: 100, y: 50, width: 400, height: 800 } }, minimized: false, shown: true, key_window: false } }"
 
-// An `Enact.Snapshot` as a scenario writes one, of a frame given as x, y,
-// width and height.
+/// An `Enact.Snapshot` as a scenario writes one, of a frame given as x, y,
+/// width and height.
 func snapshotLiteral(
     role: String = "button",
     label: String? = "Save",
@@ -88,7 +88,7 @@ func snapshotLiteral(
         + "frame: \(written(frame)), track: \(track), index_path: \(indexPath), window: \(window) } }"
 }
 
-// A scenario that calls one verb and returns what it returns.
+/// A scenario that calls one verb and returns what it returns.
 func verbCall(_ procedure: String, _ arguments: String? = nil, returns: String? = nil) -> String {
     scenarioFile("""
     \(returns.map { type in "returns: \(type)" } ?? "")

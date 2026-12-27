@@ -8,11 +8,11 @@
 import ArgumentParser
 import Foundation
 
-// Splits a line into words as a POSIX shell does, with quoting and escapes and
-// nothing expanded: spaces and tabs separate words, single quotes keep everything
-// literally, double quotes keep everything but a backslash before `"`, `\`, `$` or
-// a backquote, and a backslash outside quotes keeps the next character. A carriage
-// return at the end is the line's, as one of a file from elsewhere ends.
+/// Splits a line into words as a POSIX shell does, with quoting and escapes and
+/// nothing expanded: spaces and tabs separate words, single quotes keep everything
+/// literally, double quotes keep everything but a backslash before `"`, `\`, `$` or
+/// a backquote, and a backslash outside quotes keeps the next character. A carriage
+/// return at the end is the line's, as one of a file from elsewhere ends.
 struct WordSplitter {
     // MARK: - Property
     // MARK: - Initializer

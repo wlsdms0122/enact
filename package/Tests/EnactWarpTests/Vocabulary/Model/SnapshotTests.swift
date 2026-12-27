@@ -5,11 +5,11 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("A snapshot is an element as one look saw it")
 struct SnapshotTests {
@@ -102,5 +102,6 @@ struct SnapshotTests {
         #expect(String(decoding: written, as: UTF8.self).contains("window") == (window != nil))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

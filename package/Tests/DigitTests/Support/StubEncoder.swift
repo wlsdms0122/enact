@@ -5,11 +5,11 @@
 //  Created by JSilver on 12/26/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
-// An encoder that encodes nothing. It keeps what its writers are given, and a stream gives
-// out the shade of each frame.
+/// An encoder that encodes nothing. It keeps what its writers are given, and a stream gives
+/// out the shade of each frame.
 final class StubEncoder: VideoEncoder, @unchecked Sendable {
     // MARK: - Property
     // What each frame shows and where it stands, then how the video ended.

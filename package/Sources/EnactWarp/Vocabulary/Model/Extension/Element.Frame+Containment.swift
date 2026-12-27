@@ -11,7 +11,7 @@ import Foundation
 extension Element.Frame {
     // A frame with no area is no place on the screen: it lies within none, and meets none.
     
-    // Whether another frame lies wholly within this one.
+    /// Whether another frame lies wholly within this one.
     func contains(_ inner: Element.Frame) -> Bool {
         !inner.isEmpty
             && inner.x >= x
@@ -20,7 +20,7 @@ extension Element.Frame {
             && inner.y + inner.height <= y + height
     }
     
-    // Whether another frame and this one share a part of the screen.
+    /// Whether another frame and this one share a part of the screen.
     func intersects(_ other: Element.Frame) -> Bool {
         !isEmpty
             && !other.isEmpty

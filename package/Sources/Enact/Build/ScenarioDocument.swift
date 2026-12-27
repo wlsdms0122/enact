@@ -10,9 +10,9 @@ import Warp
 import WarpSyntax
 import WarpYAML
 
-// A scenario as the front end wrote it: its document and where in the text
-// each of its places stands, the module the build takes, the name its text
-// declares, the file it was read from, and every procedure it calls by name.
+/// A scenario as the front end wrote it: its document and where in the text
+/// each of its places stands, the module the build takes, the name its text
+/// declares, the file it was read from, and every procedure it calls by name.
 struct ScenarioDocument: Sendable {
     // MARK: - Property
     let document: Warp.Value
@@ -22,9 +22,9 @@ struct ScenarioDocument: Sendable {
     let file: String
     let called: Set<String>
     
-    // The procedures the document declares, by the names a call writes, as it
-    // writes them: its own, and those it gives a type, where it declares the
-    // type or extends it.
+    /// The procedures the document declares, by the names a call writes, as it
+    /// writes them: its own, and those it gives a type, where it declares the
+    /// type or extends it.
     var procedures: [String: Warp.Value] {
         guard case let .dictionary(fields) = document else { return [:] }
         
@@ -41,8 +41,8 @@ struct ScenarioDocument: Sendable {
         return procedures
     }
     
-    // The procedure a run of this scenario starts from: its public one
-    // called main, the shortest spelling where a text declares more than one.
+    /// The procedure a run of this scenario starts from: its public one
+    /// called main, the shortest spelling where a text declares more than one.
     var entry: Warp.Name? {
         module.procedures.keys
             .filter { name in name.spelling.split(separator: ".").last == "main" && module.procedures[name]?.access == .public }
@@ -73,14 +73,14 @@ struct ScenarioDocument: Sendable {
         }
     }
     
-    // The type a head is about, `Array` of `Array<some T>`. An Optional's is
-    // written by its `?` alone.
+    /// The type a head is about, `Array` of `Array<some T>`. An Optional's is
+    /// written by its `?` alone.
     private static func type(of head: String) -> String {
         head.hasSuffix("?") ? "Optional" : String(head.prefix { character in character != "<" })
     }
     
-    // A call names its procedure under `procedure`, wherever in the document
-    // it stands.
+    /// A call names its procedure under `procedure`, wherever in the document
+    /// it stands.
     private static func strings(under keys: Set<String>, in value: Warp.Value) -> Set<String> {
         switch value {
         case let .dictionary(entries):

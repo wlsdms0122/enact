@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("Whether a video was written is read from its file")
 struct VideoFileTests {
@@ -49,5 +49,6 @@ struct VideoFileTests {
         #expect(throws: Never.self) { try sut.refuseUnwritten() }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

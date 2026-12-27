@@ -6,11 +6,11 @@
 //
 
 import CoreGraphics
+@testable import Digit
 import FBSimulatorAX
 import FBSimulatorControl
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("An element of the accessibility tree is read whatever its frame and its value are")
 struct ElementSimulatorTests {
@@ -98,6 +98,7 @@ struct ElementSimulatorTests {
         #expect(sut.bare.placeholder == nil && sut.bare.help == nil && sut.bare.mark == nil)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func element(
         frame: AccessibilityFrame?,

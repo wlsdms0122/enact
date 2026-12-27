@@ -9,7 +9,7 @@ import Digit
 import Foundation
 import Warp
 
-// Records video of a window of a Mac while its body runs, as a recording span.
+/// Records video of a window of a Mac while its body runs, as a recording span.
 struct RecordOfAction: WindowAction {
     enum Parameters: Int, ParameterSet {
         case window
@@ -51,7 +51,7 @@ struct RecordOfAction: WindowAction {
             throw RunRefused("'\(invocation.selector)' was handed \(invocation[.body]) for body, where a procedure is declared")
         }
         
-        return try await RecordingSpan(name: invocation.string(.name) ?? "video", ext: "mp4").record(in: environment) { path in
+        return try await RecordingSpan(name: invocation.string(.name) ?? "video", pathExtension: "mp4").record(in: environment) { path in
             try await environment.device.recordVideo(of: window.number, to: path) {
                 try await invocation.call(body, piece: "body")
             }

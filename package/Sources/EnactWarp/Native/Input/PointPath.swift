@@ -9,11 +9,11 @@ import Digit
 import Foundation
 import Warp
 
-// The way through points in turn, each in fractions of what they are points of.
+/// The way through points in turn, each in fractions of what they are points of.
 struct PointPath {
     // MARK: - Property
-    // An application reads a touch once for each frame it draws, so a corner passed
-    // between two frames is cut. Two frames of a screen drawn 60 times a second.
+    /// An application reads a touch once for each frame it draws, so a corner passed
+    /// between two frames is cut. Two frames of a screen drawn 60 times a second.
     private static let cornerRest: Double = 1.0 / 30
     
     private let fractions: [Point]
@@ -30,9 +30,9 @@ struct PointPath {
     // MARK: - Public
     func start(on screen: Screen) -> Point { screen.point(at: fractions[0]) }
     
-    // At one speed, with a rest at each point it passes. The rests are part of the duration
-    // and take at most half of it, so many points close together, which a curve is, are
-    // gone through in the time given.
+    /// At one speed, with a rest at each point it passes. The rests are part of the duration
+    /// and take at most half of it, so many points close together, which a curve is, are
+    /// gone through in the time given.
     func steps(on screen: Screen, over duration: Double) throws -> [GestureStep] {
         let points = fractions.map(screen.point)
         let legs = zip(points, points.dropFirst()).map { start, end in

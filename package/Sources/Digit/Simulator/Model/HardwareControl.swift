@@ -7,7 +7,7 @@
 
 import FBSimulatorControl
 
-// A thing on the device a hand presses: a key of the hardware keyboard or a button.
+/// A thing on the device a hand presses: a key of the hardware keyboard or a button.
 enum HardwareControl: Hashable {
     case key(UInt32)
     case button(Button)

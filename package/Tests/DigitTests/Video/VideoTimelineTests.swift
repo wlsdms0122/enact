@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("Where each picture stands in a video is worked out from the moments alone")
 struct VideoTimelineTests {
@@ -144,6 +144,7 @@ struct VideoTimelineTests {
         #expect(Self.told(sut.take(Self.frame(2, at: 100.5))) == ["2@45000"])
     }
     
+    // MARK: - Public
     // MARK: - Private
     private static func frame(_ shade: UInt8, at moment: Double) -> Frame {
         Frame(picture: .shaded(shade), moment: moment...moment)

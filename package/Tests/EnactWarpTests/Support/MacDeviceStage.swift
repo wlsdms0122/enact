@@ -5,12 +5,12 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Foundation
-import Warp
 @testable import Digit
 @testable import EnactWarp
+import Foundation
+import Warp
 
-// A recording Mac behind a run, with an out dir of its own that goes away with it.
+/// A recording Mac behind a run, with an out dir of its own that goes away with it.
 struct MacDeviceStage {
     // MARK: - Property
     let backend: RecordingMac
@@ -33,7 +33,7 @@ struct MacDeviceStage {
     }
     
     // MARK: - Public
-    // Runs a scenario on this Mac and cleans up after it.
+    /// Runs a scenario on this Mac and cleans up after it.
     func run(_ text: String) async throws -> Warp.Value {
         defer { try? FileManager.default.removeItem(at: directory) }
         

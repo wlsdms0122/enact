@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("An item of a menu is named by the titles that lead to it")
 struct MacMenuTests {
@@ -16,6 +16,7 @@ struct MacMenuTests {
     // MARK: - Test
     @Test("the items that open no menu are listed in order, without separators and the Apple menu")
     func listsItems() async throws {
+        // Given
         // When
         let items = try await stage().device().run(ListMenuOperator(bundleID: "com.one"))
         
@@ -82,6 +83,7 @@ struct MacMenuTests {
         #expect(stage.performed.isEmpty)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func stage() -> MacStage {
         let stage = MacStage()

@@ -9,9 +9,9 @@ import Digit
 import Foundation
 import Warp
 
-// Spreads or closes two fingers over a snapshot, along the horizontal line through
-// the middle of the part of it the screen shows, so the distance between them ends
-// scale times what it began as. The greater distance is as far as a stroke reaches.
+/// Spreads or closes two fingers over a snapshot, along the horizontal line through
+/// the middle of the part of it the screen shows, so the distance between them ends
+/// scale times what it began as. The greater distance is as far as a stroke reaches.
 struct PinchAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case on

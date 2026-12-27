@@ -10,7 +10,7 @@ import Foundation
 struct DispatchTable {
     // MARK: - Property
     let operations: Set<Operation>
-    // Those of them one device does to its screen and another to a window.
+    /// Those of them one device does to its screen and another to a window.
     let windowed: Set<Operation>
     
     private let byType: [ObjectIdentifier: Any]
@@ -25,8 +25,8 @@ struct DispatchTable {
     }
     
     // MARK: - Public
-    // Every operation a device starts passes here, and a cancelled task
-    // starts none but the one that lets go of what the others left down.
+    /// Every operation a device starts passes here, and a cancelled task
+    /// starts none but the one that lets go of what the others left down.
     func body<O: Operator>(for _: O.Type) -> ((O) async throws -> O.Result)? {
         guard let body = byType[ObjectIdentifier(O.self)] as? (O) async throws -> O.Result else { return nil }
         

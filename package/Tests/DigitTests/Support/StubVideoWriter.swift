@@ -5,8 +5,8 @@
 //  Created by JSilver on 12/26/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
 struct StubVideoWriter: VideoWriter {
     // MARK: - Property

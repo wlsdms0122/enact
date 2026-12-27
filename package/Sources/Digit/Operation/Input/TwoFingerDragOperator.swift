@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Two fingers that go down together, each move along a path of its own over one
-// duration, and lift together at rest. One of the two may stay where it is.
+/// Two fingers that go down together, each move along a path of its own over one
+/// duration, and lift together at rest. One of the two may stay where it is.
 public struct TwoFingerDragOperator: Operator {
     // MARK: - Property
     public static let operation = Operation.twoFingerDrag

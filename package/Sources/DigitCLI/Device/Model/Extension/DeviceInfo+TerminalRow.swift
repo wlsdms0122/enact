@@ -8,7 +8,7 @@
 import Digit
 
 extension DeviceInfo {
-    // A device as one row of the plain output, the same wherever it is listed.
+    /// A device as one row of the plain output, the same wherever it is listed.
     var terminalRow: [String] {
         [state.rawValue, udid, name, osVersion]
     }

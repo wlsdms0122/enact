@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/24/26.
 //
 
+@testable import Digit
 import FBSimulatorControl
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("The parts of an event are given on time")
 struct PacedEventTests {
@@ -101,4 +101,7 @@ struct PacedEventTests {
         // Then
         await #expect(throws: CancellationError.self) { try await task.value }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

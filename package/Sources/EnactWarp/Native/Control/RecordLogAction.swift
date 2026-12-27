@@ -9,9 +9,9 @@ import Digit
 import Foundation
 import Warp
 
-// Writes the device's log stream while its body runs, as a recording span.
-// Logs stream beside a video and beside one another, so a record_log inside a
-// record or a record_log runs.
+/// Writes the device's log stream while its body runs, as a recording span.
+/// Logs stream beside a video and beside one another, so a record_log inside a
+/// record or a record_log runs.
 struct RecordLogAction: EnactAction {
     enum Parameters: Int, ParameterSet {
         case name
@@ -49,7 +49,7 @@ struct RecordLogAction: EnactAction {
         
         let predicate = try invocation.string(.predicate)
         
-        return try await RecordingSpan(name: invocation.string(.name) ?? "log", ext: "log").record(in: environment) { path in
+        return try await RecordingSpan(name: invocation.string(.name) ?? "log", pathExtension: "log").record(in: environment) { path in
             try await environment.device.recordLog(to: path, matching: predicate) {
                 try await invocation.call(body, piece: "body")
             }

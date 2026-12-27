@@ -7,7 +7,7 @@
 
 import Foundation
 
-// How many windows the verbs of one run have been given, and the last of them.
+/// How many windows the verbs of one run have been given, and the last of them.
 package final class WindowLog: @unchecked Sendable {
     // MARK: - Property
     package var count: Int { lock.withLock { given } }
@@ -27,7 +27,7 @@ package final class WindowLog: @unchecked Sendable {
         }
     }
     
-    // The last window given, nil where none has been since the count was this.
+    /// The last window given, nil where none has been since the count was this.
     package func last(since count: Int) -> WindowSnapshot? {
         lock.withLock { given > count ? latest : nil }
     }

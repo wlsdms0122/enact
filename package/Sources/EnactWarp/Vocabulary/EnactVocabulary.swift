@@ -12,10 +12,10 @@ import WarpStandard
 import WarpSyntax
 import WarpYAML
 
-// What Enact lends a scenario: the library document the binary carries,
-// written in the YAML notation over the native verbs, the natives, and the
-// standard vocabulary, with the front end a scenario written over them is
-// read with.
+/// What Enact lends a scenario: the library document the binary carries,
+/// written in the YAML notation over the native verbs, the natives, and the
+/// standard vocabulary, with the front end a scenario written over them is
+/// read with.
 package struct EnactVocabulary: Sendable {
     // MARK: - Property
     // The structs a look returns and a verb takes.
@@ -174,9 +174,9 @@ package struct EnactVocabulary: Sendable {
     }
     
     // MARK: - Public
-    // The natives module: its types and what each native takes and gives as
-    // the interfaces declare them, each native carried out by its Swift, whose
-    // parameters name only where it reads each argument.
+    /// The natives module: its types and what each native takes and gives as
+    /// the interfaces declare them, each native carried out by its Swift, whose
+    /// parameters name only where it reads each argument.
     static func natives() throws -> Module {
         let types = try Loader().interface(try TextEncoding().value(from: Library.types))
         let declared = try Loader().interface(try TextEncoding().value(from: Library.natives))
@@ -205,8 +205,8 @@ package struct EnactVocabulary: Sendable {
         )
     }
     
-    // The Swift of each native that reaches outside the run, by the name the
-    // library calls it.
+    /// The Swift of each native that reaches outside the run, by the name the
+    /// library calls it.
     static func effects() throws -> [Warp.Name: any Effect] {
         let devices = try deviceActions.map { verb, action in (try native(verb), action.init() as any Effect) }
         let others = try controls.map { verb, effect in (try native(verb), effect) }
@@ -214,16 +214,16 @@ package struct EnactVocabulary: Sendable {
         return Dictionary(uniqueKeysWithValues: devices + others)
     }
     
-    // The Swift of each native that touches nothing outside the run, by the
-    // name the library calls it.
+    /// The Swift of each native that touches nothing outside the run, by the
+    /// name the library calls it.
     static func queries() throws -> [Warp.Name: any Query] {
         Dictionary(uniqueKeysWithValues: try lookQueries.map { verb, query in (try native(verb), query) })
     }
     
-    // The front end a scenario is read with: depending on the scenarios it may
-    // use, each the module of the name it declares, and on the module `Enact`,
-    // the library and the types beside it. The scenarios come first, so the
-    // text a refusal says it stands in is a position among them.
+    /// The front end a scenario is read with: depending on the scenarios it may
+    /// use, each the module of the name it declares, and on the module `Enact`,
+    /// the library and the types beside it. The scenarios come first, so the
+    /// text a refusal says it stands in is a position among them.
     package func frontend(dependingOn scenarios: [(module: String, text: String)] = []) throws -> YAMLFrontend {
         try YAMLFrontend().depending(
             on: scenarios.map { scenario in .text(scenario.text, module: try WarpYAML.Name(scenario.module)) }
@@ -231,8 +231,8 @@ package struct EnactVocabulary: Sendable {
         )
     }
     
-    // What a run starting at entry may ask the device for, each with the verbs that
-    // ask it.
+    /// What a run starting at entry may ask the device for, each with the verbs that
+    /// ask it.
     package static func requests(reachedFrom entry: Warp.Name, in image: Image) throws -> [DeviceRequest: Set<String>] {
         let reached = try image.reached(from: entry)
         
@@ -246,7 +246,7 @@ package struct EnactVocabulary: Sendable {
     }
     
     // MARK: - Private
-    // The name the library calls a verb's native by.
+    /// The name the library calls a verb's native by.
     private static func native(_ verb: String) throws -> Warp.Name {
         try Warp.Name("Enact.Native.\(verb)")
     }

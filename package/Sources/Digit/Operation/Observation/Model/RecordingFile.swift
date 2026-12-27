@@ -7,8 +7,8 @@
 
 import Foundation
 
-// A file a recording can be written to: no folder, and in a folder that can be
-// written in. One that is there already is written over.
+/// A file a recording can be written to: no folder, and in a folder that can be
+/// written in. One that is there already is written over.
 struct RecordingFile {
     // MARK: - Property
     let path: String

@@ -7,7 +7,7 @@
 
 import Foundation
 
-// An operation on the screen of a simulator, and on the window it names of a Mac.
+/// An operation on the screen of a simulator, and on the window it names of a Mac.
 protocol WindowedOperator: Operator {
     var window: Int? { get }
 }

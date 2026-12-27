@@ -13,7 +13,7 @@ public struct PerformActionOperator: Operator {
     
     public let window: Int
     public let point: Point
-    // One of the `actions` of an element.
+    /// One of the `actions` of an element.
     public let action: String
     
     // MARK: - Initializer

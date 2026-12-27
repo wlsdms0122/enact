@@ -6,10 +6,10 @@
 //
 
 import CoreGraphics
+@testable import Digit
 import FBSimulatorAX
 import FBSimulatorControl
 import Testing
-@testable import Digit
 
 @Suite("SpringBoard's frames on a turned display are turned into the screen's")
 struct SpringBoardFramesTests {
@@ -59,6 +59,7 @@ struct SpringBoardFramesTests {
         #expect(frame == read)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func element(pid: Int64) -> AccessibilityDocumentElement {
         var element = AccessibilityDocumentElement(children: [])

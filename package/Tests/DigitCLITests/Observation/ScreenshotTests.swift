@@ -5,14 +5,14 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import DigitCLI
+import Foundation
+import Testing
 
 @Suite("A screenshot is written to a file")
 struct ScreenshotTests {
-    // Shows one picture, or fails to where it is given why.
+    /// Shows one picture, or fails to where it is given why.
     private final class ScreenBackend: DeviceBackend, @unchecked Sendable {
         // MARK: - Property
         let info = DeviceInfo(udid: "STUB", name: "stub", osVersion: "iOS 27.0", state: .booted)
@@ -89,5 +89,6 @@ struct ScreenshotTests {
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

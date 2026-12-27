@@ -5,11 +5,11 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("Application verbs reach the app their bundle id names")
 struct ApplicationActionTests {
@@ -111,5 +111,6 @@ struct ApplicationActionTests {
         #expect(try #require(refusal).kind == .argumentRefused)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

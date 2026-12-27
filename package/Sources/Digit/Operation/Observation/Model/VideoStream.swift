@@ -22,8 +22,8 @@ public struct VideoStream: Sendable {
     }
     
     // MARK: - Public
-    // Waits for the stream to end: why it was lost where the device ended it, nil once
-    // it is stopped.
+    /// Waits for the stream to end: why it was lost where the device ended it, nil once
+    /// it is stopped.
     public func lost() async -> DigitError? {
         await loss()
     }

@@ -5,13 +5,13 @@
 //  Created by JSilver on 10/31/26.
 //
 
-import Foundation
-import Warp
 @testable import Digit
 @testable import EnactWarp
+import Foundation
+import Warp
 
-// A recording device behind a run, with a lock and an out dir of its own
-// that go away with it.
+/// A recording device behind a run, with a lock and an out dir of its own
+/// that go away with it.
 struct DeviceStage {
     // MARK: - Property
     let backend: RecordingBackend
@@ -38,7 +38,7 @@ struct DeviceStage {
     }
     
     // MARK: - Public
-    // Runs a scenario on this device and cleans up after it.
+    /// Runs a scenario on this device and cleans up after it.
     func run(_ text: String) async throws -> Warp.Value {
         defer { try? FileManager.default.removeItem(at: directory) }
         

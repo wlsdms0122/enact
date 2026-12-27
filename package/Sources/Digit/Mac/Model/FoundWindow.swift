@@ -8,13 +8,13 @@
 import Foundation
 
 struct FoundWindow: Sendable {
-    // Where the person's keys go.
+    /// Where the person's keys go.
     enum Keyboard: String {
         case here = "the window"
         case inSibling = "another window of its application, which is in front"
         case nowhere = "its application, which is in front and has no key window"
         case elsewhere = "another application"
-        // No window is found then.
+        /// No window is found then.
         case locked = "the login window, the Mac being locked"
     }
     
@@ -41,8 +41,8 @@ struct FoundWindow: Sendable {
         try Screen(width: frame.width, height: frame.height)
     }
     
-    // The elements at a point of the window, the one that answers there last. What is drawn
-    // over the window can answer at a point off it.
+    /// The elements at a point of the window, the one that answers there last. What is drawn
+    /// over the window can answer at a point off it.
     func elements(at point: Point) throws -> [AccessibilityNode] {
         HitTest(try elements(), in: frame).elements(at: Point(x: frame.x + point.x, y: frame.y + point.y))
     }

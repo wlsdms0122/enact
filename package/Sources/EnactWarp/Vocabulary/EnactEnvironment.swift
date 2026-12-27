@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// What a run lends its device verbs: the one device it drives, where its
-// artifacts land, the recordings it landed and the windows it was given.
+/// What a run lends its device verbs: the one device it drives, where its
+/// artifacts land, the recordings it landed and the windows it was given.
 package struct EnactEnvironment: Warp.Environment {
     // MARK: - Property
     package let device: Device

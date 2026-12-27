@@ -9,8 +9,8 @@ import Digit
 import Foundation
 import Warp
 
-// One read of the screen: its size, and every element on it in reading
-// order, each before the elements inside it.
+/// One read of the screen: its size, and every element on it in reading
+/// order, each before the elements inside it.
 struct LookAction: EnactAction {
     typealias Parameters = NoParameters
     

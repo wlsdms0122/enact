@@ -8,7 +8,7 @@
 import EnactWarp
 import Foundation
 
-// An element as a look saw it, with the text `displayed_text` reads of it.
+/// An element as a look saw it, with the text `displayed_text` reads of it.
 package struct ObservedElement: Sendable, Equatable {
     // MARK: - Property
     package let snapshot: Snapshot

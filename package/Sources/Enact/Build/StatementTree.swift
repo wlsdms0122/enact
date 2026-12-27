@@ -8,21 +8,21 @@
 import Foundation
 import Warp
 
-// The scenario statements a run can reach, at the addresses the journal
-// records them under. It is walked the way a run nests: under a statement
-// stand the bodies its value runs, a construct's, a called scenario
-// procedure's, and a closure's where it is called and not where it is
-// written. A closure is followed through the names a `let`, an unwrap or a
-// parameter gives it, and one handed to the library is called there. Where a
-// closure is kept any other way, in a variable, inside a value or as what a
-// call returned, where it is called is not known, and its statements have no
-// address here.
-//
-// Read off the scenarios' documents, whose statements and expressions the
-// document format spells.
+/// The scenario statements a run can reach, at the addresses the journal
+/// records them under. It is walked the way a run nests: under a statement
+/// stand the bodies its value runs, a construct's, a called scenario
+/// procedure's, and a closure's where it is called and not where it is
+/// written. A closure is followed through the names a `let`, an unwrap or a
+/// parameter gives it, and one handed to the library is called there. Where a
+/// closure is kept any other way, in a variable, inside a value or as what a
+/// call returned, where it is called is not known, and its statements have no
+/// address here.
+///
+/// Read off the scenarios' documents, whose statements and expressions the
+/// document format spells.
 struct StatementTree: Sendable {
-    // The closures the names in reach hold, and the scenario procedures the
-    // run came through.
+    /// The closures the names in reach hold, and the scenario procedures the
+    /// run came through.
     private struct Scope {
         // MARK: - Property
         var closures: [String: Closure] = [:]
@@ -33,8 +33,8 @@ struct StatementTree: Sendable {
         // MARK: - Private
     }
     
-    // A procedure as the document writes it, with the closures in reach where
-    // it was written.
+    /// A procedure as the document writes it, with the closures in reach where
+    /// it was written.
     private struct Closure {
         // MARK: - Property
         let procedure: Warp.Value
@@ -45,8 +45,8 @@ struct StatementTree: Sendable {
         // MARK: - Private
     }
     
-    // A body a run enters. A reentry is the body of a procedure called inside
-    // itself.
+    /// A body a run enters. A reentry is the body of a procedure called inside
+    /// itself.
     private struct Frame {
         // MARK: - Property
         let body: [Warp.Value]
@@ -78,9 +78,9 @@ struct StatementTree: Sendable {
     }
     
     // MARK: - Initializer
-    // The procedures are the scenarios' own, by their full names, as their
-    // documents write them, and the library every module a scenario is linked
-    // with.
+    /// The procedures are the scenarios' own, by their full names, as their
+    /// documents write them, and the library every module a scenario is linked
+    /// with.
     init(procedures: [String: Warp.Value], library: [Module], entry: Warp.Name) {
         self.procedures = procedures
         self.library = library.reduce(into: [:]) { declared, module in
@@ -90,8 +90,8 @@ struct StatementTree: Sendable {
     }
     
     // MARK: - Public
-    // Each segment is one statement further in, so following an address ends
-    // however the procedures call each other.
+    /// Each segment is one statement further in, so following an address ends
+    /// however the procedures call each other.
     func contains(_ address: StatementAddress) -> Bool {
         guard !address.segments.isEmpty else { return false }
         
@@ -108,8 +108,8 @@ struct StatementTree: Sendable {
         return true
     }
     
-    // The addresses of the statements a name calls, outside a procedure
-    // called inside itself.
+    /// The addresses of the statements a name calls, outside a procedure
+    /// called inside itself.
     func addresses(named label: String) -> [StatementAddress] {
         addresses
             .filter { address in address.segments.last == label }
@@ -126,8 +126,8 @@ struct StatementTree: Sendable {
         }
     }
     
-    // A body's statements, each as a trace calls it, with the bodies that run
-    // under it.
+    /// A body's statements, each as a trace calls it, with the bodies that run
+    /// under it.
     private func statements(of frame: Frame) -> [(label: String, frames: [Frame])] {
         var scope = frame.scope
         var found: [(label: String, frames: [Frame])] = []
@@ -161,9 +161,9 @@ struct StatementTree: Sendable {
         return nil
     }
     
-    // The bodies evaluating a value enters. A form is a dictionary of one key,
-    // and the name is the statement's, which a loop, a catch and an unwrap
-    // read inside themselves.
+    /// The bodies evaluating a value enters. A form is a dictionary of one key,
+    /// and the name is the statement's, which a loop, a catch and an unwrap
+    /// read inside themselves.
     private func frames(in value: Warp.Value, naming name: String? = nil, scope: Scope) -> [Frame] {
         switch value {
         case let .array(items):
@@ -251,10 +251,10 @@ struct StatementTree: Sendable {
         return frames(running: field("then", of: arm), scope: inside)
     }
     
-    // What a call enters beside its arguments: the closure it names, a
-    // scenario procedure's body, or the closures a library procedure is handed
-    // where it takes a procedure. A call through a contract reaches a
-    // procedure only the run knows.
+    /// What a call enters beside its arguments: the closure it names, a
+    /// scenario procedure's body, or the closures a library procedure is handed
+    /// where it takes a procedure. A call through a contract reaches a
+    /// procedure only the run knows.
     private func frames(calling call: Warp.Value, from scope: Scope) -> [Frame] {
         let callee = field("procedure", of: call)
         let arguments = elements(of: field("arguments", of: call))
@@ -291,8 +291,8 @@ struct StatementTree: Sendable {
         }
     }
     
-    // The body of what is called, each parameter holding the closure handed
-    // at its position.
+    /// The body of what is called, each parameter holding the closure handed
+    /// at its position.
     private func frame(calling called: Closure, handing arguments: [Warp.Value], from scope: Scope) -> Frame {
         var inside = Scope(closures: called.captured, entered: scope.entered)
         
@@ -305,9 +305,9 @@ struct StatementTree: Sendable {
         return Frame(body: elements(of: field("body", of: called.procedure)), scope: inside)
     }
     
-    // The closure a value is, written there, held by a name or unwrapped. An
-    // unwrap with a `then` is no value, as only its `then` has what it
-    // unwraps.
+    /// The closure a value is, written there, held by a name or unwrapped. An
+    /// unwrap with a `then` is no value, as only its `then` has what it
+    /// unwraps.
     private func closure(_ value: Warp.Value, in scope: Scope) -> Closure? {
         if case let .dictionary(form) = value, let procedure = form["closure"] {
             return Closure(procedure: procedure, captured: scope.closures)
@@ -333,7 +333,7 @@ struct StatementTree: Sendable {
         }
     }
     
-    // The document's parts, each nothing where it is not written.
+    /// The document's parts, each nothing where it is not written.
     private func field(_ key: Warp.Name, of value: Warp.Value) -> Warp.Value {
         guard case let .dictionary(fields) = value else { return .null }
         

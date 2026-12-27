@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Where a run ends, the first time it reaches a statement of the scenario
-// by its address: before the statement runs, or once it has.
+/// Where a run ends, the first time it reaches a statement of the scenario
+/// by its address: before the statement runs, or once it has.
 public enum StopPoint: Sendable, Equatable {
     case before(String)
     case after(String)

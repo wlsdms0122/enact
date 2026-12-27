@@ -7,7 +7,7 @@
 
 import Foundation
 
-// One thing an application is told, at a point from the top left of the window.
+/// One thing an application is told, at a point from the top left of the window.
 enum WindowEvent: Sendable, Equatable {
     enum ButtonPhase {
         case down
@@ -15,7 +15,7 @@ enum WindowEvent: Sendable, Equatable {
         case up
     }
     
-    // What an event puts down or lets go of. The buttons and the wheel are of one pointer.
+    /// What an event puts down or lets go of. The buttons and the wheel are of one pointer.
     enum Control: Hashable {
         case keyWindow
         case pointer
@@ -43,7 +43,7 @@ enum WindowEvent: Sendable, Equatable {
         }
     }
     
-    // Whether it only lets go of what one before it put down.
+    /// Whether it only lets go of what one before it put down.
     var isRelease: Bool {
         switch self {
         case .keyWindow(false), .button(_, .up, _, _, _), .modifier(_, false, _), .key(_, false, _), .text(_, false):
@@ -54,7 +54,7 @@ enum WindowEvent: Sendable, Equatable {
         }
     }
     
-    // What lets go of what this leaves down, nil for one that leaves nothing.
+    /// What lets go of what this leaves down, nil for one that leaves nothing.
     var release: WindowEvent? {
         switch self {
         case .keyWindow(true):

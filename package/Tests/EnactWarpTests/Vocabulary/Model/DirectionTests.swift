@@ -5,10 +5,10 @@
 //  Created by JSilver on 10/31/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import EnactWarp
+import Foundation
+import Testing
 
 @Suite("A swipe's direction is the way the content moves")
 struct DirectionTests {
@@ -67,5 +67,6 @@ struct DirectionTests {
         #expect(abs(reached.y - end.1) < 1e-9)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

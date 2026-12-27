@@ -8,9 +8,9 @@
 import Foundation
 import Warp
 
-// A set of words a verb takes, as the enum a scenario writes it: each word a
-// case carrying nothing, named as the word's spelling in lower camel case
-// (`no-match` is `noMatch`), since a case's name is an identifier.
+/// A set of words a verb takes, as the enum a scenario writes it: each word a
+/// case carrying nothing, named as the word's spelling in lower camel case
+/// (`no-match` is `noMatch`), since a case's name is an identifier.
 package struct WordSet<Word: RawRepresentable & CaseIterable & Sendable>: Sendable where Word.RawValue == String {
     // MARK: - Property
     package let name: Warp.Name
@@ -29,12 +29,12 @@ package struct WordSet<Word: RawRepresentable & CaseIterable & Sendable>: Sendab
         try enumCase(of: word).value()
     }
     
-    // The name of the case a word is, as a scenario writes it.
+    /// The name of the case a word is, as a scenario writes it.
     package func caseName(of word: Word) -> String {
         enumCase(of: word).name
     }
     
-    // The word a value of the enum is, nil for what is no case of it.
+    /// The word a value of the enum is, nil for what is no case of it.
     func word(of value: Warp.Value) -> Word? {
         guard case let .struct(held) = value, held.isEmpty, let read = EnumCase(value, among: [name]) else { return nil }
         
@@ -42,7 +42,7 @@ package struct WordSet<Word: RawRepresentable & CaseIterable & Sendable>: Sendab
     }
     
     // MARK: - Private
-    // The case a word is: its spelling in lower camel case.
+    /// The case a word is: its spelling in lower camel case.
     private func enumCase(of word: Word) -> EnumCase {
         let parts = word.rawValue.split(separator: "-").map(String.init)
         

@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Synchronization
 import Testing
-@testable import Digit
 
 @Suite("What a stream gives is taken apart from it, and its end waits for nobody for long")
 struct OutletTests {
@@ -81,5 +81,6 @@ struct OutletTests {
         #expect(sink.taken.count == 31)
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

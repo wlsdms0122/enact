@@ -8,8 +8,8 @@
 import Digit
 import Foundation
 
-// One look: the screen's size, and every element on it in reading order,
-// each before the elements inside it.
+/// One look: the screen's size, and every element on it in reading order,
+/// each before the elements inside it.
 package struct ObservedScreen: Sendable, Equatable {
     // MARK: - Property
     package let screen: Screen

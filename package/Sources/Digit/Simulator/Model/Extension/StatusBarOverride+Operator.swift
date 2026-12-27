@@ -10,7 +10,7 @@ import FBSimulatorControl
 // The override holds each mode and state as the number CoreSimulator gives
 // it (`SimDevice`'s status bar overrides).
 extension StatusBarOverride {
-    // What the operation sets, over what the override held.
+    /// What the operation sets, over what the override held.
     mutating func apply(_ operation: SetStatusBarOperator) {
         if let time = operation.time { timeString = time }
         if let network = operation.dataNetwork { dataNetworkType = Self.number(of: network) }

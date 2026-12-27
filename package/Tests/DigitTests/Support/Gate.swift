@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Holds the first that come to it until it is opened, so a test acts while they wait.
-// Whoever comes after them passes.
+/// Holds the first that come to it until it is opened, so a test acts while they wait.
+/// Whoever comes after them passes.
 actor Gate {
     // MARK: - Property
     private let holding: Int
@@ -38,7 +38,7 @@ actor Gate {
         waiting = []
     }
     
-    // Comes back once all it holds are there.
+    /// Comes back once all it holds are there.
     func waitForArrival() async {
         while arrivals < holding { await Task.yield() }
     }

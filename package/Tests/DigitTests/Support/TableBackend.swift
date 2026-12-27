@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
-// A device that does what it is given to do.
+/// A device that does what it is given to do.
 final class TableBackend: DeviceBackend {
     // MARK: - Property
     let info: DeviceInfo

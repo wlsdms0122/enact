@@ -5,12 +5,19 @@
 //  Created by JSilver on 12/25/26.
 //
 
-import Foundation
 @testable import Digit
+import Foundation
 
-// A Mac made of what a test gives it. It keeps what is sent to its windows, and nothing of
-// it reaches the Mac the test runs on.
-final class MacStage: @unchecked Sendable {
+/// A Mac made of what a test gives it. It keeps what is sent to its windows, and nothing of
+/// it reaches the Mac the test runs on.
+final class MacStage:
+    WindowServer,
+    AccessibilityProvider,
+    WindowCapture,
+    EventPoster,
+    Workspace,
+    @unchecked Sendable
+{
     // MARK: - Property
     static let info = DeviceInfo(kind: .mac, udid: "MAC", name: "stub", osVersion: "macOS 27.2", state: .booted)
     
@@ -71,8 +78,8 @@ final class MacStage: @unchecked Sendable {
         )
     }
     
-    // A window of an application, 400 by 300 at 100,50, told by the window server and by
-    // accessibility.
+    /// A window of an application, 400 by 300 at 100,50, told by the window server and by
+    /// accessibility.
     func add(
         window number: Int,
         of process: Int32,
@@ -102,7 +109,7 @@ final class MacStage: @unchecked Sendable {
         )
     }
     
-    // Has the application be in front with this as its key window.
+    /// Has the application be in front with this as its key window.
     func bringForward(_ process: Int32, keyWindow number: Int) {
         front = process
         makeKey(number, of: process)
@@ -164,16 +171,10 @@ final class MacStage: @unchecked Sendable {
         )
     }
     
-    // MARK: - Private
-}
-
-extension MacStage: WindowServer {
     func windows() throws -> [ServerWindow] { server }
     
     func isThere(_ window: Int) throws -> Bool { !closed.contains(window) && server.contains { one in one.number == window } }
-}
-
-extension MacStage: AccessibilityProvider {
+    
     func application(_ process: Int32) throws -> AccessibilityApplication {
         guard let application = applications[process] else {
             throw DigitError.unreadableOutput(of: "accessibility tree", reason: "no answer")
@@ -183,9 +184,7 @@ extension MacStage: AccessibilityProvider {
     }
     
     func menuBar(of process: Int32) throws -> AccessibilityNode? { menuBars[process] }
-}
-
-extension MacStage: WindowCapture {
+    
     func image(of window: Int, as format: ImageFormat) async throws -> Data { Data("\(window) \(format.rawValue)".utf8) }
     
     func film(_: Int, fitting fit: @Sendable (VideoSize) throws -> VideoSize) async throws -> any WindowFilm {
@@ -193,9 +192,7 @@ extension MacStage: WindowCapture {
         
         return film
     }
-}
-
-extension MacStage: EventPoster {
+    
     func prepare() throws {
         if let missingFunction { throw DigitError.functionMissing(name: missingFunction) }
     }
@@ -204,9 +201,7 @@ extension MacStage: EventPoster {
         lock.withLock { posted.append((event, target)) }
         reaction(event)
     }
-}
-
-extension MacStage: Workspace {
+    
     func processes(of bundleID: String) -> [RunningProcess] {
         (processes[bundleID] ?? []).filter { process in isRunning(process.identifier) }
     }
@@ -242,4 +237,6 @@ extension MacStage: Workspace {
     func bringForward(_ process: Int32) throws { lock.withLock { forward.append(process) } }
     
     func open(_: URL) async throws {}
+    
+    // MARK: - Private
 }

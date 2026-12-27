@@ -7,7 +7,7 @@
 
 import Foundation
 
-// How long an input lasts, in seconds: more than none, and a year at most.
+/// How long an input lasts, in seconds: more than none, and a year at most.
 struct InputDuration {
     // MARK: - Property
     static let longest: TimeInterval = 31_536_000

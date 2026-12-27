@@ -10,8 +10,8 @@ import Foundation
 
 extension Element {
     // MARK: - Property
-    // XCUIElementType's cases by raw value, spelled as the accessibility tree names an
-    // element's type.
+    /// XCUIElementType's cases by raw value, spelled as the accessibility tree names an
+    /// element's type.
     private static let types = [
         "Any", "Other", "Application", "Group", "Window", "Sheet", "Drawer", "Alert", "Dialog", "Button",
         "RadioButton", "RadioGroup", "CheckBox", "DisclosureTriangle", "PopUpButton", "ComboBox",
@@ -30,8 +30,8 @@ extension Element {
     private static let placeholder = NSSelectorFromString("placeholderValue")
     
     // MARK: - Initializer
-    // An element of the test daemon's snapshot, read the way a describe-ui element is:
-    // its role from the same traits, an empty label or identifier as none.
+    /// An element of the test daemon's snapshot, read the way a describe-ui element is:
+    /// its role from the same traits, an empty label or identifier as none.
     init(snapshot: NSObject) {
         let type = (snapshot.value(forKey: "elementType") as? NSNumber)?.intValue
         let traits = AXExtractTraits((snapshot.value(forKey: "traits") as? NSNumber)?.uint64Value ?? 0)

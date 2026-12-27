@@ -6,9 +6,9 @@
 //
 
 import AppKit
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("The pasteboard of a Mac holds the text it is given")
 struct MacPasteboardTests {
@@ -32,4 +32,7 @@ struct MacPasteboardTests {
         #expect(empty == "")
         #expect(try await sut.run(ReadPasteboardOperator()) == "a가\n")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

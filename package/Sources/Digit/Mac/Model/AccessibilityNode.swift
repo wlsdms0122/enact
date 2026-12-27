@@ -7,7 +7,7 @@
 
 import Foundation
 
-// An element as macOS gives it, in the words of macOS.
+/// An element as macOS gives it, in the words of macOS.
 struct AccessibilityNode: Sendable {
     // MARK: - Property
     let role: String?

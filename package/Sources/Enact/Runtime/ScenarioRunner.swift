@@ -10,10 +10,10 @@ import EnactWarp
 import Foundation
 import Warp
 
-// Runs a built scenario on one device and reports what it did. Before the
-// first statement it refuses a stop no statement answers to, a device that
-// does none of what the scenario can ask, a permission it does not have for it,
-// and a device another run holds.
+/// Runs a built scenario on one device and reports what it did. Before the
+/// first statement it refuses a stop no statement answers to, a device that
+/// does none of what the scenario can ask, a permission it does not have for it,
+/// and a device another run holds.
 struct ScenarioRunner: Sendable {
     // MARK: - Property
     let vocabulary: EnactVocabulary
@@ -104,12 +104,12 @@ struct ScenarioRunner: Sendable {
         }
     }
     
-    // Writes the report into the out dir and says where, or why it could not.
+    /// Writes the report into the out dir and says where, or why it could not.
     func written(_ report: Report, in outputDirectory: OutputDirectory) async -> Report {
         var written = report
         
         do {
-            try await outputDirectory.write("report", ext: "json") { destination in
+            try await outputDirectory.write("report", pathExtension: "json") { destination in
                 written.reportPath = destination.path
                 try Data(written.json().utf8).write(to: destination)
             }
@@ -122,8 +122,8 @@ struct ScenarioRunner: Sendable {
     }
     
     // MARK: - Private
-    // The first operation the scenario can ask for that the device does not
-    // support, or does not do to what it is asked of, as a refusal says it.
+    /// The first operation the scenario can ask for that the device does not
+    /// support, or does not do to what it is asked of, as a refusal says it.
     private func unsupportedRequest(
         among asked: [DeviceRequest: Set<String>],
         on device: Device
@@ -151,8 +151,8 @@ struct ScenarioRunner: Sendable {
         return nil
     }
     
-    // Names the addresses that end in the same statement, as a stop written
-    // short of where it stands.
+    /// Names the addresses that end in the same statement, as a stop written
+    /// short of where it stands.
     private func unknownStop(
         _ stop: StopPoint,
         at address: StatementAddress,
@@ -191,10 +191,9 @@ struct ScenarioRunner: Sendable {
                 
                 return { address in await evidence(at: address, in: environment, since: given) }
             },
-            discard: keepsCaughtEvidence ? nil : Self.remove
-        ) {
-            running.cancel()
-        }
+            discard: keepsCaughtEvidence ? nil : Self.remove,
+            stop: { running.cancel() }
+        )
         journal.began()
         
         var ran: Result<Warp.Value, any Error> = .failure(CancellationError())
@@ -241,10 +240,10 @@ struct ScenarioRunner: Sendable {
         for path in paths { try? FileManager.default.removeItem(atPath: path) }
     }
     
-    // What the screen showed when a statement failed: a screenshot, and the
-    // look a scenario would have read with a summary of it, each in the out dir
-    // under the statement's address. On a Mac it is of the last window a verb of the
-    // statement was given, more than the count there was as the statement started.
+    /// What the screen showed when a statement failed: a screenshot, and the
+    /// look a scenario would have read with a summary of it, each in the out dir
+    /// under the statement's address. On a Mac it is of the last window a verb of the
+    /// statement was given, more than the count there was as the statement started.
     private func evidence(
         at address: String,
         in environment: EnactEnvironment,
@@ -258,7 +257,7 @@ struct ScenarioRunner: Sendable {
         var seen: Look?
         
         if let image = try? await environment.device.run(ScreenshotOperator(window: window?.number, format: .png)) {
-            screenshot = try? await environment.outputDirectory.write(stem, ext: "png") { destination in
+            screenshot = try? await environment.outputDirectory.write(stem, pathExtension: "png") { destination in
                 try image.write(to: destination)
                 
                 return destination.path
@@ -274,7 +273,7 @@ struct ScenarioRunner: Sendable {
             
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             seen = look
-            written = try? await environment.outputDirectory.write(stem, ext: "json") { destination in
+            written = try? await environment.outputDirectory.write(stem, pathExtension: "json") { destination in
                 try encoder.encode(look).write(to: destination)
                 
                 return destination.path

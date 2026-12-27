@@ -8,8 +8,8 @@
 import CoreGraphics
 
 extension Hinge {
-    // Whether a screen is the one a device shows at this hinge: the largest it has where it
-    // is unfolded, the smallest where it is folded.
+    /// Whether a screen is the one a device shows at this hinge: the largest it has where it
+    /// is unfolded, the smallest where it is folded.
     func shows(on screen: CGSize, of screens: [CGSize]) -> Bool {
         let areas = screens.map { screen in screen.width * screen.height }
         let area = screen.width * screen.height

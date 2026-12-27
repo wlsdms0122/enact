@@ -5,9 +5,9 @@
 //  Created by JSilver on 11/5/26.
 //
 
+@testable import Digit
 import FBSimulatorControl
 import Testing
-@testable import Digit
 
 @Suite("A status bar override holds each mode and state as CoreSimulator numbers it")
 struct StatusBarOverrideTests {
@@ -36,4 +36,7 @@ struct StatusBarOverrideTests {
         #expect(sut.batteryState == 2)
         #expect(sut.operatorName == "Carrier")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

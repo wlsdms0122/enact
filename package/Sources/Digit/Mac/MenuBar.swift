@@ -7,10 +7,10 @@
 
 import Foundation
 
-// The menus of one application, without the Apple menu, which is the Mac's.
+/// The menus of one application, without the Apple menu, which is the Mac's.
 struct MenuBar {
     // MARK: - Property
-    // Each item that opens no other menu, in the order the menus give them.
+    /// Each item that opens no other menu, in the order the menus give them.
     var items: [MenuItem] {
         menus.flatMap { menu in items(of: menu, at: []) }
     }
@@ -25,8 +25,8 @@ struct MenuBar {
     }
     
     // MARK: - Public
-    // The item the titles lead to, refused where it cannot be chosen. Of two with one title
-    // in a menu it is the first.
+    /// The item the titles lead to, refused where it cannot be chosen. Of two with one title
+    /// in a menu it is the first.
     func item(at path: [String]) throws -> AccessibilityNode {
         var inside: [AccessibilityNode]? = menus
         var found: AccessibilityNode?
@@ -50,7 +50,7 @@ struct MenuBar {
     }
     
     // MARK: - Private
-    // A separator has no title.
+    /// A separator has no title.
     private func items(of item: AccessibilityNode, at path: [String]) -> [MenuItem] {
         guard let title = item.title, !title.isEmpty else { return [] }
         
@@ -67,7 +67,7 @@ struct MenuBar {
         item.mark?.isEmpty == false ? item.mark : nil
     }
     
-    // What the menu of an item holds, nil for one that opens none.
+    /// What the menu of an item holds, nil for one that opens none.
     private func opened(by item: AccessibilityNode) -> [AccessibilityNode]? {
         item.children.first { child in child.role == "AXMenu" }?.children
     }

@@ -5,17 +5,17 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("A look reads the screen once, and questions are asked of what it read")
 struct LookTests {
     // MARK: - Property
-    // A sheet holding a caption and a button, and a slider below it, on a
-    // screen of 400 by 800.
+    /// A sheet holding a caption and a button, and a slider below it, on a
+    /// screen of 400 by 800.
     private let elements = [
         Element(
             label: "Sheet",
@@ -59,15 +59,15 @@ struct LookTests {
     func aLookReadsTheScreenOnce() async throws {
         // Given
         let sut = try DeviceStage(elements: elements)
-
+        
         // When
         _ = try await sut.run(verbCall("look", returns: "Enact.Screen"))
-
+        
         // Then
         #expect(sut.backend.reads.count { read in read is DescribeScreenOperator } == 1)
         #expect(sut.backend.reads.count { read in read is DescribeUIOperator } == 1)
     }
-
+    
     @Test("a question over the look is a filter, and its answer a snapshot a verb takes")
     func aQuestionIsAFilter() async throws {
         // Given
@@ -95,6 +95,7 @@ struct LookTests {
         ("seen.elements[2]", [])
     ])
     func withinKeepsWhatIsInside(_ container: String, _ expected: [String]) async throws {
+        // Given
         // When
         let seen = try await asked("{ call: { procedure: within, arguments: { elements: { ref: seen.elements }, in: { ref: \"\(container)\" } } } }")
         
@@ -104,6 +105,7 @@ struct LookTests {
     
     @Test("within a snapshot standing in no look, as element_at reads one, keeps nothing")
     func withinNoLookKeepsNothing() async throws {
+        // Given
         // When
         let seen = try await asked(
             "{ call: { procedure: within, arguments: { elements: { ref: seen.elements }, in: \(snapshotLiteral(role: "container", indexPath: [])) } } }"
@@ -115,6 +117,7 @@ struct LookTests {
     
     @Test("in_area keeps what meets an area of the screen")
     func inAreaKeepsWhatMeetsTheArea() async throws {
+        // Given
         // When
         let seen = try await asked(
             "{ call: { procedure: in_area, arguments: { elements: { ref: seen.elements }, "
@@ -131,6 +134,7 @@ struct LookTests {
         (snapshotLiteral(role: "container", frame: (0, 900, 400, 100)), [])
     ])
     func fullyVisibleKeepsWhatIsShownWhole(_ container: String, _ expected: [String]) async throws {
+        // Given
         // When
         let seen = try await asked(
             "{ call: { procedure: fully_visible, arguments: { elements: { ref: seen.elements }, "
@@ -143,6 +147,7 @@ struct LookTests {
     
     @Test("nearest orders by how far the middle of each is from a point")
     func nearestOrdersByDistance() async throws {
+        // Given
         // When
         let seen = try await asked(
             "{ call: { procedure: nearest, arguments: { elements: { ref: seen.elements }, "
@@ -193,6 +198,7 @@ struct LookTests {
         "{ call: { procedure: nearest, arguments: { elements: { ref: seen.elements }, to: { struct: { x: 2, y: 0 } }, screen: { ref: seen } } } }"
     ])
     func outsideTheFractionsIsRefused(_ question: String) async throws {
+        // Given
         // When
         let refusal = await #expect(throws: StepFailure.self) {
             _ = try await asked(question)
@@ -233,8 +239,9 @@ struct LookTests {
         #expect(result == .null)
     }
     
+    // MARK: - Public
     // MARK: - Private
-    // Looks once and answers with what the question asked of it.
+    /// Looks once and answers with what the question asked of it.
     private func asked(_ question: String, of shown: [Element]? = nil) async throws -> [Snapshot] {
         let sut = try DeviceStage(elements: shown ?? elements)
         let text = scenarioFile("""

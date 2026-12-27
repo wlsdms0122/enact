@@ -7,9 +7,9 @@
 
 import ArgumentParser
 import Digit
+@testable import DigitCLI
 import Foundation
 import Testing
-@testable import DigitCLI
 
 @Suite("An output file is made or emptied by what is first written to it")
 struct OutputFileTests {
@@ -154,5 +154,6 @@ struct OutputFileTests {
         }
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

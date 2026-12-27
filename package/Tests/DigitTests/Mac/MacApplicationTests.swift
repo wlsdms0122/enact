@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("Applications of a Mac are started behind and asked to quit")
 struct MacApplicationTests {
@@ -118,8 +118,9 @@ struct MacApplicationTests {
         #expect(try await stage.device().run(AppStateOperator(bundleID: "com.one")) == expected)
     }
     
+    // MARK: - Public
     // MARK: - Private
-    // An application of two processes, the first of them launched last.
+    /// An application of two processes, the first of them launched last.
     private func stage() -> MacStage {
         let stage = MacStage()
         

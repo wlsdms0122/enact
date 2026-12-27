@@ -5,17 +5,17 @@
 //  Created by JSilver on 12/23/26.
 //
 
+@testable import Digit
 import FBSimulatorControl
 import Foundation
-import Testing
 import os
-@testable import Digit
+import Testing
 
 @Suite("Keys are pressed on the keyboard their connection connected")
 struct KeyboardInputTests {
     private struct Refused: Error {}
     
-    // A device, and all it was sent.
+    /// A device, and all it was sent.
     private final class Desk: Sendable {
         struct State {
             var takesKeyboard = true
@@ -34,7 +34,7 @@ struct KeyboardInputTests {
         
         // MARK: - Initializer
         // MARK: - Public
-        // Where it has a gate, a keyboard is attached once the gate is open.
+        /// Where it has a gate, a keyboard is attached once the gate is open.
         func keyboard(after gate: Gate? = nil) -> KeyboardInput {
             KeyboardInput(
                 attach: {
@@ -381,5 +381,6 @@ struct KeyboardInputTests {
         #expect(desk.attached == [false])
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

@@ -8,14 +8,14 @@
 import CoreVideo
 import Foundation
 
-// Pixels that nothing writes to once they are a picture.
+/// Pixels that nothing writes to once they are a picture.
 struct Picture: @unchecked Sendable {
     // MARK: - Property
     let pixels: CVPixelBuffer
     
     // MARK: - Initializer
     // MARK: - Public
-    // Whether every pixel is alike. What a row holds past its pixels is not looked at.
+    /// Whether every pixel is alike. What a row holds past its pixels is not looked at.
     func isSame(as other: Picture) -> Bool {
         guard pixels !== other.pixels else { return true }
         

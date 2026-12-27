@@ -5,8 +5,8 @@
 //  Created by JSilver on 8/16/26.
 //
 
-import Testing
 @testable import Digit
+import Testing
 
 @Suite("A screen has room in it")
 struct ScreenTests {
@@ -15,12 +15,14 @@ struct ScreenTests {
     // MARK: - Test
     @Test("a side of zero is refused", arguments: [(0.0, 800.0), (400.0, 0.0)])
     func anEmptySideIsRefused(width: Double, height: Double) {
+        // Given
         // When / Then
         #expect(throws: DigitError.self) { try Screen(width: width, height: height) }
     }
     
     @Test("a screen with both sides is accepted")
     func aScreenWithRoomIsAccepted() {
+        // Given
         // When / Then
         #expect(throws: Never.self) { try Screen(width: 400, height: 800) }
     }
@@ -49,4 +51,7 @@ struct ScreenTests {
         // When / Then
         #expect(sut.edge(near: point) == edge)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

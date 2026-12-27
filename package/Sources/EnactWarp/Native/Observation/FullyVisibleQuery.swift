@@ -9,9 +9,9 @@ import Digit
 import Foundation
 import Warp
 
-// The snapshots a container shows whole: each frame inside the part of the
-// container the screen shows. One cut by the container's edge, or by the
-// screen's, is left out, and so is one with no area.
+/// The snapshots a container shows whole: each frame inside the part of the
+/// container the screen shows. One cut by the container's edge, or by the
+/// screen's, is left out, and so is one with no area.
 struct FullyVisibleQuery: Warp.Query {
     enum Parameters: Int, ParameterSet {
         case elements

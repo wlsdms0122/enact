@@ -7,10 +7,11 @@ version = "1.0.0"
 name = "enact"
 version = "0.7.0"
 description = "Runs YAML scenarios on iOS simulators and the Mac it runs on with no LLM in the loop, and drives the devices directly"
-requires = ["swift", "bash", "git", "xcodebuild"]
+requires = ["swift", "bash", "git", "xcodebuild", "plumb", "plumb-diff", "plumb-jsilver"]
 
 [command]
 set-up = "tool/set-up.sh"
 build = "swift build -c release --package-path package"
 test = "swift test --package-path package"
 embed-library = "tool/embed-library.sh"
+lint = "plumb-diff check develop --plugin \"$(command -v plumb-jsilver)\""

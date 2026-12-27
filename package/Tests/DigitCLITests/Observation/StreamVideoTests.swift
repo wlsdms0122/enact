@@ -5,10 +5,10 @@
 //  Created by JSilver on 12/24/26.
 //
 
-import Foundation
-import Testing
 @testable import Digit
 @testable import DigitCLI
+import Foundation
+import Testing
 
 @Suite("A stream that is refused leaves its output as it was")
 struct StreamVideoTests {
@@ -33,5 +33,6 @@ struct StreamVideoTests {
         #expect(try String(contentsOf: file, encoding: .utf8) == "kept")
     }
     
+    // MARK: - Public
     // MARK: - Private
 }

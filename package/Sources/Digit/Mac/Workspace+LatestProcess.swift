@@ -8,7 +8,7 @@
 import Foundation
 
 extension Workspace {
-    // The one an application of several processes is taken as, which was launched last.
+    /// The one an application of several processes is taken as, which was launched last.
     func latestProcess(of bundleID: String) -> Int32? {
         processes(of: bundleID)
             .max { one, other in

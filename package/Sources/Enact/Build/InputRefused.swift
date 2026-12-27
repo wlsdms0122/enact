@@ -7,8 +7,8 @@
 
 import Foundation
 
-// An input the scenario's entry does not take, or takes as something the
-// text given does not spell, or one it needs and was not given.
+/// An input the scenario's entry does not take, or takes as something the
+/// text given does not spell, or one it needs and was not given.
 public struct InputRefused: Error, CustomStringConvertible {
     // MARK: - Property
     public let description: String

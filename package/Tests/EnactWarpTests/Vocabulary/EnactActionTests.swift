@@ -5,11 +5,11 @@
 //  Created by JSilver on 10/31/26.
 //
 
+@testable import Digit
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import Digit
-@testable import EnactWarp
 
 @Suite("A device verb says what the device refused as a step failure of its kind")
 struct EnactActionTests {
@@ -78,6 +78,7 @@ struct EnactActionTests {
     
     @Test("a device verb in a run with no device is refused, and not as a failure a scenario takes")
     func aRunWithoutADeviceRefusesDeviceVerbs() async throws {
+        // Given
         // When
         let refusal = await #expect(throws: (any Error).self) {
             _ = try await run(verbCall("type_text", "{ text: hello }"))
@@ -122,10 +123,10 @@ struct EnactActionTests {
     func aCatchTakesAnOutDirectoryThatCannotBeMade() async throws {
         // Given
         let sut = try DeviceStage()
-
+        
         try FileManager.default.createDirectory(at: sut.directory, withIntermediateDirectories: true)
         try Data().write(to: sut.directory.appendingPathComponent("out"))
-
+        
         // When
         let result = try await sut.run(scenarioFile("""
         returns: String
@@ -140,10 +141,11 @@ struct EnactActionTests {
                 catch: [ { set: kind, value: { ref: failure.type } } ]
         result: { ref: kind }
         """))
-
+        
         // Then
         #expect(result == .string("device_refused"))
     }
-
+    
+    // MARK: - Public
     // MARK: - Private
 }

@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/25/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("Input goes to one window, which is told that it is key around it")
 struct MacInputTests {
@@ -15,7 +15,7 @@ struct MacInputTests {
     private static let outside = Point(x: -10_000, y: -10_000)
     private static let point = Point(x: 10, y: 20)
     
-    // What wakes a window that is not key, before a press.
+    /// What wakes a window that is not key, before a press.
     private static let waking: [WindowEvent] = [
         .keyWindow(true),
         .button(.left, .down, at: outside, count: 1, modifiers: []),
@@ -595,4 +595,7 @@ struct MacInputTests {
         #expect(refusal?.refusesArgument == false)
         #expect(stage.sent.isEmpty)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

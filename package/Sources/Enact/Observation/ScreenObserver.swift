@@ -11,8 +11,8 @@ import Foundation
 import Warp
 import WarpSyntax
 
-// Reads a device's screen through the library's own `look`, `element_at` and
-// `displayed_text`, so what it sees is what a scenario run on the device sees.
+/// Reads a device's screen through the library's own `look`, `element_at` and
+/// `displayed_text`, so what it sees is what a scenario run on the device sees.
 package struct ScreenObserver: Sendable {
     // MARK: - Property
     private static let module = "Observation"
@@ -67,8 +67,8 @@ package struct ScreenObserver: Sendable {
         return ObservedScreen(try Screen(seen), elements: try await observed(try [Snapshot](elements)))
     }
     
-    // The element a press at a point of the screen lands on, or nil where
-    // nothing answers.
+    /// The element a press at a point of the screen lands on, or nil where
+    /// nothing answers.
     package func element(at point: Point, on screen: Screen) async throws -> ObservedElement? {
         let at = screen.fraction(of: point)
         let fraction: Warp.Value = try .holding(

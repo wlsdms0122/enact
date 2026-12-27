@@ -5,10 +5,10 @@
 //  Created by JSilver on 11/4/26.
 //
 
+@testable import EnactWarp
 import Foundation
 import Testing
 import Warp
-@testable import EnactWarp
 
 @Suite("A case of an enum is a struct under its spelling")
 struct EnumCaseTests {
@@ -41,4 +41,7 @@ struct EnumCaseTests {
         #expect(EnumCase(other, among: sut) == nil)
         #expect(EnumCase(.string("App.Target.local"), among: sut) == nil)
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

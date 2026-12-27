@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/26/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("A stream gives out each frame as it is encoded, and leaves out whole ones")
 struct VideoStreamWriterTests {
@@ -76,6 +76,7 @@ struct VideoStreamWriterTests {
         #expect(encoder.isClosed)
     }
     
+    // MARK: - Public
     // MARK: - Private
     private func writer(_ format: VideoFormat, to sink: StubSink) throws -> VideoStreamWriter {
         try VideoStreamWriter(format: format, size: VideoSize(width: 4, height: 2), encoder: encoder) { data in

@@ -5,13 +5,13 @@
 //  Created by JSilver on 11/13/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("An element of the test daemon's snapshot is read as describe-ui reads one")
 struct ElementSnapshotTests {
-    // The properties of the daemon's snapshot the reading takes.
+    /// The properties of the daemon's snapshot the reading takes.
     private final class Node: NSObject {
         // MARK: - Property
         @objc let elementType: NSNumber
@@ -107,4 +107,7 @@ struct ElementSnapshotTests {
         #expect(sut.role == .toggle)
         #expect(sut.value == "1")
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

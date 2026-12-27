@@ -5,9 +5,9 @@
 //  Created by JSilver on 12/23/26.
 //
 
+@testable import Digit
 import Foundation
 import Testing
-@testable import Digit
 
 @Suite("Two fingers drag along a way each")
 struct TwoFingerDragOperatorTests {
@@ -34,4 +34,7 @@ struct TwoFingerDragOperatorTests {
             try TwoFingerDragOperator(still, FingerPath(start: Point(x: 5, y: 1), end: Point(x: 1e300, y: 1)), duration: 0.5)
         }
     }
+    
+    // MARK: - Public
+    // MARK: - Private
 }

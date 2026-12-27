@@ -7,9 +7,9 @@
 
 import Foundation
 
-// Hands an event to the application of one window and to nothing else of the Mac.
+/// Hands an event to the application of one window and to nothing else of the Mac.
 protocol EventPoster: Sendable {
-    // Throws where macOS lacks a function an event needs, before any is sent.
+    /// Throws where macOS lacks a function an event needs, before any is sent.
     func prepare() throws
     
     func post(_ event: WindowEvent, to target: WindowTarget) throws
