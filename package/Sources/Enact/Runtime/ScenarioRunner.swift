@@ -58,7 +58,7 @@ struct ScenarioRunner: Sendable {
         let asked: [DeviceRequest: Set<String>]
         
         do {
-            asked = try EnactVocabulary.requests(reachedFrom: entry, in: image)
+            asked = try NativeTable().requests(reachedFrom: entry, in: image)
         } catch {
             return journal.refuse(.loadFailed, "\(error)")
         }

@@ -72,9 +72,13 @@ struct Draft: AsyncParsableCommand {
     // MARK: - Initializer
     // MARK: - Public
     func run() async throws {
-        guard !DeviceSet().isMac(target.udid) else { throw DigitError.notForMac(command: "draft") }
-        
         let device = try target.device()
+        
+        // What is pressed is named by a look, which is of the screen of a device.
+        guard try await device.supports(.describeScreen, on: .screen) else {
+            throw DigitError.notForMac(command: "draft")
+        }
+        
         let observer = try await ScreenObserver(device: device)
         let file = URL(fileURLWithPath: output)
         

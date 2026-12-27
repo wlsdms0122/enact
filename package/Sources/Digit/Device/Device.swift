@@ -189,7 +189,9 @@ public struct Device: @unchecked Sendable {
     /// Refuses an operation that names a window where the device has none or names none where
     /// it has, and one the person has not permitted.
     private func refuseUnfit<O: Operator>(_ operation: O) throws {
-        if let windowed = operation as? any WindowedOperator { try windowed.refuseUnfit(for: backend.info.kind) }
+        if let windowed = operation as? any WindowedOperator {
+            try windowed.refuseUnfit(for: backend.info.kind.surface)
+        }
         
         let missing = missingPermissions(for: [O.operation])
         
