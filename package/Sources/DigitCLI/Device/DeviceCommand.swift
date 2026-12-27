@@ -17,6 +17,9 @@ import Foundation
 package protocol DeviceCommand: AsyncParsableCommand, Sendable {
     associatedtype Answer: Encodable & Sendable
     
+    // Whether it comes to the permissions of this program, and not only to the device.
+    static var looksAtPermissions: Bool { get }
+    
     var target: DeviceOption { get }
     
     func reading(_ input: StandardInput) throws -> Self
@@ -30,8 +33,10 @@ extension DeviceCommand {
         configuration.commandName.flatMap(Operation.init(rawValue:)) != nil
     }
     
+    package static var looksAtPermissions: Bool { isOperation }
+    
     package func run() async throws {
-        if Self.isOperation { try await target.becomeResponsible() }
+        if Self.looksAtPermissions { try await target.becomeResponsible() }
         
         SignalWaiter.restoreDefaults()
         

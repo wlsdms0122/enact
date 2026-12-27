@@ -29,6 +29,8 @@ public struct DeviceGroup: AsyncParsableCommand {
         Lookup.self,
         LockPath.self,
         Capabilities.self,
+        ListPermissions.self,
+        RequestPermission.self,
         Create.self,
         Clone.self,
         Delete.self,
