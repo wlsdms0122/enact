@@ -15,8 +15,8 @@ final class TableBackend: DeviceBackend {
     let dispatchTable: DispatchTable
     
     // MARK: - Initializer
-    init(kind: DeviceKind = .simulator, implementations: [Implementation]) {
-        info = DeviceInfo(kind: kind, udid: "STUB", name: "stub", osVersion: "stub", state: .booted)
+    init(kind: DeviceKind = .simulator, udid: String = "STUB", implementations: [Implementation]) {
+        info = DeviceInfo(kind: kind, udid: udid, name: "stub", osVersion: "stub", state: .booted)
         dispatchTable = DispatchTable(implementations)
     }
     
