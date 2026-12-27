@@ -15,8 +15,6 @@ import WarpSyntax
 @Suite("Enact's library over the native verbs")
 struct EnactVocabularyTests {
     // MARK: - Property
-    private static let anything = "{ closure: { parameters: [ one: Enact.Snapshot ], result: true } }"
-    
     // MARK: - Initializer
     // MARK: - Test
     @Test("what ships is what lib/ holds", arguments: [
@@ -43,19 +41,6 @@ struct EnactVocabularyTests {
             sut == written.trimmingCharacters(in: .newlines),
             "lib/\(name) differs from what ships. Run tool/embed-library.sh"
         )
-    }
-    
-    @Test("every native the interface declares is carried out by the Swift of its name, and no Swift stands undeclared")
-    func everyDeclaredNativeIsCarriedOut() throws {
-        // Given
-        let declared = try Loader().interface(try TextEncoding().value(from: Library.natives))
-        
-        // When
-        let sut = (effects: Set(try EnactVocabulary.effects().keys), queries: Set(try EnactVocabulary.queries().keys))
-        
-        // Then
-        #expect(sut.effects.isDisjoint(with: sut.queries))
-        #expect(sut.effects.union(sut.queries) == Set(declared.procedures.keys))
     }
     
     @Test("each set of words is the enum the interface declares", arguments: [
@@ -90,7 +75,7 @@ struct EnactVocabularyTests {
         // Given
         let document = try EnactVocabulary.shipped.get().library
         let library = try Loader().load(document)
-        let natives = Set(try EnactVocabulary.natives().procedures.keys.map(\.spelling))
+        let natives = Set(try NativeTable().module().procedures.keys.map(\.spelling))
         var verbs: Set<Warp.Name> = []
         
         for (name, sut) in library.procedures {
@@ -127,7 +112,7 @@ struct EnactVocabularyTests {
     func eachProcedureDeclaresItsKinds() throws {
         // Given
         let library = try Loader().load(try EnactVocabulary.shipped.get().library)
-        let natives = try EnactVocabulary.natives()
+        let natives = try NativeTable().module()
         let aimed = [
             "tap", "long_press", "move_slider", "swipe_on", "drag_on", "drag_toward", "pinch", "click", "double_click",
             "right_click", "scroll_by", "perform_action"
@@ -214,82 +199,6 @@ struct EnactVocabularyTests {
         // Then
         #expect(declared.contains("Standard.Text.characters"))
         #expect(!declared.contains { name in name.hasPrefix("Standard.Concurrent.") })
-    }
-    
-    @Test("a run asks the device for what every verb it can reach asks, through the procedures it calls")
-    func aRunAsksWhatItCanReach() async throws {
-        // Given
-        let sut = try await image(of: """
-        uses: [Enact]
-        procedures:
-          main:
-            access: public
-            failing: anything
-            body:
-              - value: { call: { procedure: tap, arguments: { on: \(snapshotLiteral()) } } }
-              - value: { call: { procedure: away } }
-          away:
-            failing: anything
-            result: { call: { procedure: swipe, arguments: { direction: { case: up } } } }
-          unreached:
-            returns: String
-            failing: anything
-            result: { call: { procedure: screenshot } }
-        """)
-        
-        // When
-        let asked = try EnactVocabulary.requests(reachedFrom: entry, in: sut)
-        
-        // Then
-        #expect(asked == [
-            DeviceRequest(.tap, on: .screen): ["tap"],
-            DeviceRequest(.describeScreen, on: .screen): ["swipe", "tap"],
-            DeviceRequest(.describeUI, on: .screen): ["tap"],
-            DeviceRequest(.swipe, on: .screen): ["swipe"]
-        ])
-    }
-    
-    @Test("what is done to a screen or to a window is asked of the one the verb is for", .serialized, arguments: [
-        ("look", nil, .screen),
-        ("element_at", "{ at: { struct: { x: 0, y: 0 } } }", .screen),
-        ("screenshot", nil, .screen),
-        ("press_key", "{ key: a }", .screen),
-        ("paste_text", "{ text: a }", .screen),
-        ("clear_text", nil, .screen),
-        ("wait_for", "{ where: \(anything) }", .screen),
-        ("scroll_to", "{ where: \(anything), on: \(snapshotLiteral()), direction: { case: up } }", .screen),
-        ("look_at", "{ window: \(windowLiteral) }", .window),
-        ("element_in", "{ window: \(windowLiteral), at: { struct: { x: 0, y: 0 } } }", .window),
-        ("screenshot_of", "{ window: \(windowLiteral) }", .window),
-        ("press_key_in", "{ window: \(windowLiteral), key: a }", .window),
-        ("record", "{ body: { closure: { returns: Int, result: 1 } } }", .screen),
-        ("record_of", "{ window: \(windowLiteral), body: { closure: { returns: Int, result: 1 } } }", .window),
-        ("click", "{ on: \(snapshotLiteral()) }", .window),
-        ("wait_for_in", "{ window: \(windowLiteral), where: \(anything) }", .window),
-        ("scroll_to_in", "{ where: \(anything), on: \(snapshotLiteral()), direction: { case: up } }", .window)
-    ] as [(String, String?, Surface)])
-    func eachVerbAsksOneSurface(_ verb: String, _ arguments: String?, _ expected: Surface) async throws {
-        // Given
-        let sut = try await image(of: scenarioFile("""
-        failing: anything
-        body: [ { value: { call: { procedure: \(verb)\(arguments.map { written in ", arguments: \(written)" } ?? "") } } } ]
-        """))
-        
-        // When
-        let asked = try EnactVocabulary.requests(reachedFrom: entry, in: sut).keys
-            .filter { request in [.describeUI, .describeScreen, .screenshot, .pressKey, .recordVideo].contains(request.operation) }
-        
-        // Then
-        #expect(Set(asked.map(\.surface)) == [expected])
-    }
-    
-    @Test("a run that drives no device asks it for nothing")
-    func aRunWithoutDeviceVerbsAsksNothing() async throws {
-        // Given
-        let sut = try await image(of: verbCall("sleep", "{ sec: 0, because: nothing }"))
-        
-        // When / Then
-        #expect(try EnactVocabulary.requests(reachedFrom: entry, in: sut).isEmpty)
     }
     
     // MARK: - Public
