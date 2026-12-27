@@ -16,7 +16,7 @@ final class VideoStreamWriter: VideoWriter, @unchecked Sendable {
     private let encoder: any FrameEncoder
     private let opaque: OpaquePicture
     private let writer: any EncodedFrameWriter
-    private let outlet: Outlet
+    private let outlet: Outlet<Data>
     private let logger = CompositeLogger(loggers: [])
     
     private var isClosed = false
