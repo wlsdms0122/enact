@@ -25,7 +25,8 @@ The library grows as Digit grows: an operation of Digit that acts on a device or
 | `touch`, `key`, `button`, `release-input` | a scenario writes a gesture whole ([ENACT-13](../ENACT-13/SPEC.md#phases-are-not-verbs)) |
 | `session` | a run already holds its device |
 | `list-apps`, `app-container`, `app-groups` | they answer what is on this machine and not on the screen |
-| the device set, its power and its lock ([DIGIT-14](../../digit/DIGIT-14/SPEC.md)) | a run is given a device that is on, and holds it |
+| the device set, its power and its lock ([DIGIT-22](../../digit/DIGIT-22/SPEC.md)) | a run is given a device that is on, and holds it |
+| `permissions`, `request-permission` | a run whose scenario can need a permission that is missing [does not start](../ENACT-17/SPEC.md) |
 
 ### A sentence is a verb
 

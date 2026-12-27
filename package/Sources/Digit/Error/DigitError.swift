@@ -187,9 +187,11 @@ public enum DigitError: Error, CustomStringConvertible {
             return "only part of the input was sent: \(reason)"
         
         case let .permissionMissing(permissions):
-            return "this program has not been permitted "
-                + permissions.map(\.title).joined(separator: " and ")
-                + " in the settings of the Mac, under Privacy & Security"
+            return "this Mac does not allow this program "
+                + permissions.map(\.rawValue).joined(separator: " and ")
+                + ". The person at it turns that on in its settings, under Privacy & Security, as "
+                + permissions.map(\.titleOnMac).joined(separator: " and ")
+                + ". request-permission has macOS ask for it"
         
         case .locked:
             return "the Mac is locked"

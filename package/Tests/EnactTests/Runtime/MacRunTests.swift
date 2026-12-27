@@ -81,7 +81,9 @@ struct MacRunTests {
         
         // Then
         #expect(report.refused == .permissionMissing)
-        #expect(report.detail?.contains("Accessibility and Screen Recording") == true, "\(report.detail ?? "")")
+        for name in ["control", "capture"] {
+            #expect(report.detail?.contains(name) == true, "\(report.detail ?? "")")
+        }
         #expect(try report.json().contains("\"refused\":\"permission_missing\""))
         #expect(sut.performed.isEmpty)
     }
@@ -171,7 +173,7 @@ struct MacRunTests {
     @Test("evidence leaves out the picture without Screen Recording, and refuses no run for it")
     func leavesOutThePicture() async throws {
         // Given
-        let sut = RecordingMac(permitted: [.accessibility])
+        let sut = RecordingMac(permitted: [.control])
         let text = scenarioFile("""
         failing: anything
         body: [ { let: failing, value: { call: { procedure: insert_text, arguments: { window: \(Self.window(7)), text: "" } } } } ]

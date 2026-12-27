@@ -72,7 +72,7 @@ The verbs of what a Mac and a simulator both do in one form, `launch_app`, `acti
 
 ### Evidence on a Mac
 
-The [evidence](../ENACT-10/SPEC.md#failures-and-evidence) of a statement that failed on a Mac is of the window that the last verb called in it was given, itself or by a snapshot, among those that were given one. A statement in which no verb was given a window, or whose window is no longer there, keeps none. What cannot be taken is left out, whatever the reason: the `screenshot` without [Screen Recording](../../digit/DIGIT-14/SPEC.md#the-permissions-of-a-mac), and all of it without Accessibility or while the Mac is locked. The failure is charged to its statement whether or not there is evidence of it.
+The [evidence](../ENACT-10/SPEC.md#failures-and-evidence) of a statement that failed on a Mac is of the window that the last verb called in it was given, itself or by a snapshot, among those that were given one. A statement in which no verb was given a window, or whose window is no longer there, keeps none. What cannot be taken is left out, whatever the reason: the `screenshot` without [`capture`](../../digit/DIGIT-22/SPEC.md#the-permissions-of-a-mac), and all of it without `control` or while the Mac is locked. The failure is charged to its statement whether or not there is evidence of it.
 
 ### Drafts
 
