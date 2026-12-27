@@ -1,0 +1,2 @@
+plugins = ["jsilver"]
+source_roots = ["package/Sources/*", "package/Tests/*"]

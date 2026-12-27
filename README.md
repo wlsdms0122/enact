@@ -129,7 +129,10 @@ open-package set-up          # bake idb's libraries into package/Frameworks, onc
 open-package build           # package/.build/release/enact
 open-package test
 open-package embed-library   # after editing lib/
+open-package lint            # the style of the files this branch changes
 ```
+
+`open-package lint` needs [plumb](https://github.com/wlsdms0122/plumb), its `plumb-diff` and the style it is linted by, `plumb-jsilver`, on `PATH`. What the repository tells it, which plugin it is judged with and where the sources stand, is in `plumb.toml`. `plumb-diff fix develop --plugin "$(command -v plumb-jsilver)"` mends what plumb can mend in the same files.
 
 ## The library
 
