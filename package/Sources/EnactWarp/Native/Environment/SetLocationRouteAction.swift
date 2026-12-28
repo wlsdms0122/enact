@@ -32,7 +32,7 @@ struct SetLocationRouteAction: EnactAction {
     // MARK: - Initializer
     // MARK: - Public
     func act(_ invocation: Invocation<Self>, in environment: EnactEnvironment) async throws -> Warp.Value {
-        try await environment.device.run(SetLocationOperator(.scenario(try invocation.text(.route))))
+        try await environment.device.run(SetLocationOperator(.route(try invocation.text(.route))))
         
         return .null
     }

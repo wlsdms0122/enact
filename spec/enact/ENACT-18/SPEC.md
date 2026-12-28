@@ -52,7 +52,7 @@ Whatever presses the screen may lead to another, a tap, a long press, a stroke a
 
 ### From recorded input
 
-With `--record-input` the draft is written from the input the device is given ([DIGIT-19](../../digit/DIGIT-19/SPEC.md#recorded-input)), a person's as much as any other, until [a signal stops it](../../digit/DIGIT-18/SPEC.md#signals-that-stop-a-command). A second signal does nothing, and the command ends once the file holds what was given. The rules above hold, and beside them:
+With `--record-input` the draft is written from the input the device is given ([DIGIT-25](../../digit/DIGIT-25/SPEC.md#recorded-input)), a person's as much as any other, until [a signal stops it](../../digit/DIGIT-18/SPEC.md#signals-that-stop-a-command). A second signal does nothing, and the command ends once the file holds what was given. The rules above hold, and beside them:
 
 - A swipe is a `swipe_between` from where it began, the way it went, as far as a `swipe` reaches and no further than the edge of the screen.
 - Keys of the software keyboard tapped in a row are one `type_text` of the text they compose, or a comment where typing that text would compose it otherwise. A delete takes back what was typed, the keys that only change the keyboard are left out, and a key that types no text is a tap on it.

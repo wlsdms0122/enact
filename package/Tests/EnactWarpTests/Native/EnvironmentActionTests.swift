@@ -37,7 +37,7 @@ struct EnvironmentActionTests {
             "{ lat: 37.5, lon: 127 }",
             "SetLocationOperator(update: Digit.LocationUpdate.fixed(Digit.Coordinate(latitude: 37.5, longitude: 127.0)))"
         ),
-        ("set_location_route", "{ route: City Run }", "SetLocationOperator(update: Digit.LocationUpdate.scenario(\"City Run\"))"),
+        ("set_location_route", "{ route: City Run }", "SetLocationOperator(update: Digit.LocationUpdate.route(\"City Run\"))"),
         (
             "set_location_waypoints",
             "{ waypoints: [ { struct: { lat: 37.5, lon: 127 } }, { struct: { lat: 37.6, lon: 127.1 } } ], speed: 30 }",

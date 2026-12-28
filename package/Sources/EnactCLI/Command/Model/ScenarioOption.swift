@@ -40,7 +40,10 @@ struct ScenarioOption: ParsableArguments {
         
         case let .name(name):
             guard !paths.isEmpty else {
-                throw ValidationError("'\(name)' is a name, and a name resolves in --path")
+                throw ValidationError(
+                    "'\(name)' holds no / and no ending .yaml, so it is a name, "
+                        + "and there is no --path to find a name in"
+                )
             }
             
             return (.named(name), store)

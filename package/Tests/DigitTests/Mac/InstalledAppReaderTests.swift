@@ -34,8 +34,30 @@ struct InstalledAppReaderTests {
         // Then
         #expect(apps.map(\.bundleID) == ["com.one", "com.two"])
         #expect(apps.map(\.name) == ["Uno", "Two"])
-        #expect(apps.allSatisfy { app in app.installKind == .mac && app.dataContainer == nil })
+        #expect(apps.allSatisfy { app in app.installKind == .user && app.dataContainer == nil })
         #expect(apps.first?.bundlePath.hasSuffix("/One.app") == true)
+    }
+    
+    @Test("one that stands under /System is the system's, by a link as well")
+    func tellsTheSystemsOwn() throws {
+        // Given
+        let folder = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+            .appendingPathComponent("digit-apps-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        
+        try app("Mine.app", in: folder, ["CFBundleIdentifier": "com.mine"])
+        try FileManager.default.createSymbolicLink(
+            at: folder.appendingPathComponent("Calculator.app"),
+            withDestinationURL: URL(fileURLWithPath: "/System/Applications/Calculator.app")
+        )
+        let sut = InstalledAppReader(folders: [folder])
+        
+        // When
+        let apps = sut.apps()
+        
+        // Then
+        #expect(apps.map(\.bundleID) == ["com.apple.calculator", "com.mine"])
+        #expect(apps.map(\.installKind) == [.system, .user])
     }
     
     // MARK: - Public

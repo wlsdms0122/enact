@@ -34,16 +34,29 @@ struct DeviceGroupTests {
         
         for sut in commands {
             // When
-            // --scenario of set-location names a route the device knows.
             let help = sut.helpMessage(columns: 10_000)
-                .replacingOccurrences(of: "--scenario <scenario>", with: "")
-                .replacingOccurrences(of: "--scenario", with: "")
             
             // Then
             #expect(!help.lowercased().contains("scenario"), "\(sut)")
             #expect(!help.contains("enact run"), "\(sut)")
             #expect(!help.contains("enact draft"), "\(sut)")
         }
+    }
+    
+    @Test("a command stands among those of a simulator exactly where the Mac does not do it")
+    func commandsStandWithTheirDevice() async throws {
+        // Given
+        let ofMac = Set(try await DeviceSet().open(udid: "mac").capabilities().map(\.rawValue))
+        let sut = DeviceGroup.configuration
+        let ofSimulator = try #require(sut.groupedSubcommands.first { group in group.name == "Simulator" }).subcommands
+        
+        // When
+        let names = Set(ofSimulator.compactMap { command in command.configuration.commandName })
+        let others = Set(sut.subcommands.compactMap { command in command.configuration.commandName }).subtracting(names)
+        
+        // Then
+        #expect(names.isDisjoint(with: ofMac))
+        #expect(others.compactMap(Digit.Operation.init(rawValue:)).allSatisfy { operation in ofMac.contains(operation.rawValue) })
     }
     
     // MARK: - Public

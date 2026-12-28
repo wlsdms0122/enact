@@ -2,6 +2,7 @@
 
 Status: accepted
 Supersedes: DIGIT-7
+Superseded-By: DIGIT-25
 Release: 0.5.0
 
 ## Summary

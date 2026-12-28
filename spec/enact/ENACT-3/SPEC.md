@@ -51,10 +51,10 @@ Where the words are Digit's, the cases are those and no others, each in lower ca
 | `Enact.Role` | [an element's `role`](../../digit/DIGIT-20/SPEC.md#an-element) |
 | `Enact.Button`, `Enact.Modifier` | [a button](../../digit/DIGIT-5/SPEC.md#pressing), [a modifier](../../digit/DIGIT-5/SPEC.md#naming-a-key) |
 | `Enact.PointerButton` | [a button of the pointer](../../digit/DIGIT-16/SPEC.md#operations) |
-| `Enact.AppState` | [`app-state`](../../digit/DIGIT-6/SPEC.md#applications) |
-| `Enact.Appearance`, `Enact.ContentSize`, `Enact.Contrast`, `Enact.Orientation`, `Enact.BiometricOutcome` | [the setting of each](../../digit/DIGIT-6/SPEC.md#settings) |
-| `Enact.DataNetwork`, `Enact.WifiMode`, `Enact.CellularMode`, `Enact.BatteryState` | the options of [`set-status-bar`](../../digit/DIGIT-6/SPEC.md#settings) |
-| `Enact.PrivacyDecision`, `Enact.PrivacyService` | [`set-privacy`](../../digit/DIGIT-6/SPEC.md#permissions) |
+| `Enact.AppState` | [`app-state`](../../digit/DIGIT-23/SPEC.md#applications) |
+| `Enact.Appearance`, `Enact.ContentSize`, `Enact.Contrast`, `Enact.Orientation`, `Enact.BiometricOutcome` | [the setting of each](../../digit/DIGIT-23/SPEC.md#settings) |
+| `Enact.DataNetwork`, `Enact.WifiMode`, `Enact.CellularMode`, `Enact.BatteryState` | the options of [`set-status-bar`](../../digit/DIGIT-23/SPEC.md#settings) |
+| `Enact.PrivacyDecision`, `Enact.PrivacyService` | [`set-privacy`](../../digit/DIGIT-23/SPEC.md#permissions) |
 
 `Enact.Direction` is Enact's own ([ENACT-5](../ENACT-5/SPEC.md#verbs)).
 
@@ -107,6 +107,6 @@ What each verb takes is given in [ENACT-5](../ENACT-5/SPEC.md) to [ENACT-8](../E
 ## Alternatives considered
 
 - **One verb with every argument optional.** Which arguments go together would be found out by a run.
-- **A checker beside the build.** Two readings of one text drift apart. `enact check` is the front of a run and not a second reading ([ENACT-11](../ENACT-11/SPEC.md)).
+- **A checker beside the build.** Two readings of one text drift apart. `enact check` is the front of a run and not a second reading ([ENACT-20](../ENACT-20/SPEC.md)).
 
 ## Notes

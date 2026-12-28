@@ -55,11 +55,11 @@ A device in JSON is an object of these.
 
 | of | operations |
 |---|---|
-| windows and menus ([DIGIT-15](../DIGIT-15/SPEC.md)) | `list-windows`, `describe-ui`, `describe-screen`, `screenshot`, `list-menu`, `choose-menu` |
+| windows and menus ([DIGIT-24](../DIGIT-24/SPEC.md)) | `list-windows`, `describe-ui`, `describe-screen`, `screenshot`, `list-menu`, `choose-menu` |
 | the video of a window ([DIGIT-21](../DIGIT-21/SPEC.md)) | `record-video`, `stream-video` |
 | the pointer ([DIGIT-16](../DIGIT-16/SPEC.md)) | `click`, `drag-pointer`, `scroll` |
 | keys, text and accessibility ([DIGIT-17](../DIGIT-17/SPEC.md)) | `press-key`, `insert-text`, `perform-action` |
-| [applications](../DIGIT-6/SPEC.md#applications) | `launch-app`, `activate-app`, `terminate-app`, `app-state`, `list-apps`, `open-url` |
+| [applications](../DIGIT-23/SPEC.md#applications) | `launch-app`, `activate-app`, `terminate-app`, `app-state`, `list-apps`, `open-url` |
 | [the pasteboard](../DIGIT-5/SPEC.md#the-pasteboard) | `set-pasteboard`, `read-pasteboard` |
 
 The spec that gives an operation says which devices support it. One whose spec names no device, and that is not in this table, is a simulator's alone, and one in the table is a simulator's as well unless its spec says that it is a Mac's alone. An operation a device does not support is `device_refused`.
@@ -94,7 +94,7 @@ Which operations need which is given for each kind of device.
 | `permission` | the permission |
 | `granted` | `true` where the device allows it, else `false` |
 
-They are what a device allows Digit. What a simulator allows an application on it is another thing, and [`set-privacy`](../DIGIT-6/SPEC.md#permissions) sets it.
+They are what a device allows Digit. What a simulator allows an application on it is another thing, and [`set-privacy`](../DIGIT-23/SPEC.md#permissions) sets it.
 
 A simulator always allows both, and no operation on it is refused for a permission.
 

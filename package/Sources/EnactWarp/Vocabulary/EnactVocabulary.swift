@@ -65,6 +65,9 @@ package struct EnactVocabulary: Sendable {
         + Module.optional
         + Module.control
     
+    /// The library as it is written.
+    package static let libraryText = Library.text
+    
     let library: Value
     
     // What every link holds beside the scenarios.
@@ -81,6 +84,11 @@ package struct EnactVocabulary: Sendable {
     }
     
     // MARK: - Public
+    /// The types a scenario uses, as the module `Enact` declares them.
+    package static func declaredTypes() throws -> [Warp.Name: TypeDeclaration] {
+        try Loader().interface(try TextEncoding().value(from: Library.types)).types
+    }
+    
     /// The front end a scenario is read with: depending on the scenarios it may
     /// use, each the module of the name it declares, and on the module `Enact`,
     /// the library and the types beside it. The scenarios come first, so the

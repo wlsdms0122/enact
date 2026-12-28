@@ -58,7 +58,14 @@ struct SimulatorProvider: DeviceProvider {
     }
     
     func create(named name: String, deviceType: String, runtime: String?) throws -> String? {
-        udid(in: try simctl.run(["create", name, deviceType] + (runtime.map { runtime in [runtime] } ?? [])))
+        do {
+            return udid(in: try simctl.run(["create", name, deviceType] + (runtime.map { runtime in [runtime] } ?? [])))
+        } catch let DigitError.commandFailed(command, message) where message.hasPrefix("Invalid ") {
+            let catalog = try SimulatorCatalog(decoding: try simctl.run(["list", "--json"]))
+            
+            throw catalog.refusal(of: deviceType, on: runtime, asToldBy: message)
+                ?? DigitError.commandFailed(command: command, message: message)
+        }
     }
     
     func clone(udid: String, named name: String) throws -> String? {

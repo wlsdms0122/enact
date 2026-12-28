@@ -6,6 +6,7 @@
 //
 
 import ArgumentParser
+import DigitCLI
 import Enact
 import Foundation
 
@@ -23,6 +24,7 @@ struct Graph: AsyncParsableCommand {
     )
     
     @OptionGroup var scenario: ScenarioOption
+    @OptionGroup var output: OutputOption
     
     // MARK: - Initializer
     // MARK: - Public
@@ -38,11 +40,13 @@ struct Graph: AsyncParsableCommand {
             throw ExitCode(1)
         }
         
-        for entry in built.graph {
-            print(entry.scenario)
-            
-            if !entry.calls.isEmpty { print("  calls  \(entry.calls.joined(separator: ", "))") }
-            if !entry.verbs.isEmpty { print("  does   \(entry.verbs.joined(separator: ", "))") }
+        try output.emit(built.graph) {
+            built.graph.flatMap { entry in
+                [entry.scenario]
+                    + (entry.calls.isEmpty ? [] : ["  calls  \(entry.calls.joined(separator: ", "))"])
+                    + (entry.verbs.isEmpty ? [] : ["  does   \(entry.verbs.joined(separator: ", "))"])
+            }
+            .joined(separator: "\n")
         }
     }
     

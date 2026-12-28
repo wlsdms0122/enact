@@ -12,6 +12,5 @@ public enum InstallKind: String, Sendable, Encodable {
     case userDevelopment = "user-development"
     case userEnterprise = "user-enterprise"
     case system
-    case mac
     case unknown
 }
