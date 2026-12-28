@@ -22,10 +22,7 @@ extension InstallKind {
         case .system:
             self = .system
         
-        case .mac:
-            self = .mac
-        
-        case .unknown:
+        case .mac, .unknown:
             self = .unknown
         
         @unknown default:

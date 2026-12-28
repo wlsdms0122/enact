@@ -9,7 +9,7 @@ Release: 0.6.0
 
 ## Motivation
 
-What a window did between two reads of it is in neither. An animation that stutters, a panel that flashes and closes, a drawing that is redrawn twice are told by no `describe-ui` and by no number of screenshots, each of which costs more than a frame lasts. On a simulator the screen can be recorded and streamed ([DIGIT-19](../DIGIT-19/SPEC.md)), and on a Mac nothing can.
+What a window did between two reads of it is in neither. An animation that stutters, a panel that flashes and closes, a drawing that is redrawn twice are told by no `describe-ui` and by no number of screenshots, each of which costs more than a frame lasts. On a simulator the screen can be recorded and streamed ([DIGIT-25](../DIGIT-25/SPEC.md)), and on a Mac nothing can.
 
 A window is not a screen, though. It changes its size, is minimized, goes to another Space and closes while its Mac goes on, and a person may lock the Mac while it is recorded. What the video then holds has to be one answer.
 
@@ -22,11 +22,11 @@ A window is not a screen, though. It changes its size, is minimized, goes to ano
 | `record-video --udid <udid> --window <number> --output <file>` | the video of the window |
 | `stream-video --udid <udid> --window <number> [--format h264\|fmp4] [--fps <fps>] [--output <file>]` | the window as it changes, to standard output or a file |
 
-A simulator and a Mac both support the two. What [DIGIT-19](../DIGIT-19/SPEC.md#the-screen-and-the-log) says of them holds of a window, with what is said here. The window is [named](../DIGIT-15/SPEC.md#naming-a-window) as for `screenshot`, both need the permissions `screenshot` needs, and both are refused, with nothing written, where a `screenshot` of the window would be, for the same reason.
+A simulator and a Mac both support the two. What [DIGIT-25](../DIGIT-25/SPEC.md#the-screen-and-the-log) says of them holds of a window, with what is said here. The window is [named](../DIGIT-24/SPEC.md#naming-a-window) as for `screenshot`, both need the permissions `screenshot` needs, and both are refused, with nothing written, where a `screenshot` of the window would be, for the same reason.
 
 ### A frame
 
-A frame is the picture [`screenshot`](../DIGIT-15/SPEC.md#reading-a-window) gives of the window at that moment: the window alone, without its shadow, what covers it or the pointer.
+A frame is the picture [`screenshot`](../DIGIT-24/SPEC.md#reading-a-window) gives of the window at that moment: the window alone, without its shadow, what covers it or the pointer.
 
 The first frame is the window as it is when the command begins, whether or not it changes after that. After it a frame is added each time the picture is another than the last, no more than 60 a second, or `--fps` a second where that is given, the last one again where nothing changed.
 
@@ -46,7 +46,7 @@ A window that changes its size, or goes to a display with other pixels, is drawn
 |---|---|
 | is covered, is minimized, is on another Space, is of an application that is hidden, or was only taken off the screen by its application | goes on |
 | is of a Mac that is locked | holds its last frame, and goes on with the window once the Mac is unlocked |
-| is no longer there, as one that was closed or whose application ended | is ended by the device, which [fails the command](../DIGIT-19/SPEC.md#the-screen-and-the-log) with what was written kept |
+| is no longer there, as one that was closed or whose application ended | is ended by the device, which [fails the command](../DIGIT-25/SPEC.md#the-screen-and-the-log) with what was written kept |
 
 The device ends it as well where macOS ends the capture, as when the person stops it.
 
@@ -54,7 +54,7 @@ No frame is of a time macOS said the Mac was locked.
 
 **Note.** On macOS 27.2 a capture gave no frame of a window that was minimized or whose application was hidden, and gave them again within 0.1 seconds of its coming back, while a picture taken by itself was of the window as it was then. So the video goes on by pictures taken one after another for as long as the capture gives none, and has fewer frames meanwhile. The first frame is such a picture too.
 
-**Note.** On macOS 27.2 the capture did not stop at a lock: frames and pictures went on showing the window as it changed. That the video holds is Digit's doing, for the reason a [`screenshot`](../DIGIT-15/SPEC.md#a-window-that-is-shown) is refused then. Not measured: how long after a lock macOS says so.
+**Note.** On macOS 27.2 the capture did not stop at a lock: frames and pictures went on showing the window as it changed. That the video holds is Digit's doing, for the reason a [`screenshot`](../DIGIT-24/SPEC.md#a-window-that-is-shown) is refused then. Not measured: how long after a lock macOS says so.
 
 **Note.** On macOS 27.2 a window that was closed while its application ran did not end the capture, which only gave no more frames. Digit looks for itself whether the window is there. It goes by the Spaces macOS says the window is on: one that was closed was on none, and one only taken off the screen was on its own. macOS has no published way to ask that, so a release of macOS can take it away, and no video of a window then starts.
 
@@ -62,9 +62,9 @@ No frame is of a time macOS said the Mac was locked.
 
 ### Beside other work
 
-Digit sets no limit to how many videos a Mac records and streams at once, of one window or of several, whichever programs do. One that macOS does not start is refused, and one it stops encoding fails. [One video at a time](../DIGIT-19/SPEC.md#one-video-at-a-time) is a simulator's, and so are its lock and the file that marks a video open.
+Digit sets no limit to how many videos a Mac records and streams at once, of one window or of several, whichever programs do. One that macOS does not start is refused, and one it stops encoding fails. [One video at a time](../DIGIT-25/SPEC.md#one-video-at-a-time) is a simulator's, and so are its lock and the file that marks a video open.
 
-A video is no [input](../DIGIT-15/SPEC.md#what-a-window-is-told). It goes on beside input to the window, whoever gives it, needs no window that is [shown](../DIGIT-15/SPEC.md#a-window-that-is-shown), and [leaves what is the person's as it was](../DIGIT-15/SPEC.md#what-stays-as-it-was).
+A video is no [input](../DIGIT-24/SPEC.md#what-a-window-is-told). It goes on beside input to the window, whoever gives it, needs no window that is [shown](../DIGIT-24/SPEC.md#a-window-that-is-shown), and [leaves what is the person's as it was](../DIGIT-24/SPEC.md#what-stays-as-it-was).
 
 ### Ending
 

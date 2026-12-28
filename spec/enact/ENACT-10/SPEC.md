@@ -88,7 +88,7 @@ A failure that a `try` caught is still `failed` in the record. Its charge is tak
 
 ### Asking of a look
 
-The look a failure left can be asked what a scenario would have asked of it. A query is a public, const and isolated procedure of one `Enact.Screen`. It is answered from the file with no device ([ENACT-11](../ENACT-11/SPEC.md#the-commands)).
+The look a failure left can be asked what a scenario would have asked of it. A query is a public, const and isolated procedure of one `Enact.Screen`. It is answered from the file with no device ([ENACT-20](../ENACT-20/SPEC.md#the-commands)).
 
 ## Interactions
 

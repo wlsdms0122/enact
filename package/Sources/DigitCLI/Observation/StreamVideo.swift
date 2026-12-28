@@ -39,7 +39,7 @@ struct StreamVideo: AsyncParsableCommand {
     // MARK: - Public
     func validate() throws {
         guard output != nil || isatty(STDOUT_FILENO) == 0 else {
-            throw ValidationError("standard output is a terminal. Pipe it to a player or pass --output")
+            throw ValidationError("standard output is a terminal, which a video is not written to")
         }
     }
     

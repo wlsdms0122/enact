@@ -13,7 +13,7 @@ public struct CapabilityError: Error, CustomStringConvertible {
     public let target: DeviceInfo
     
     public var description: String {
-        "\(operation.rawValue): not supported on this device (\(target.udid))"
+        "\(operation.rawValue): not supported on this device (\(target.kind.rawValue), \(target.udid))"
     }
     
     // MARK: - Initializer

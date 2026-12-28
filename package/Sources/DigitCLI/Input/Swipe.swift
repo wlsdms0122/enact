@@ -18,6 +18,7 @@ package struct Swipe: DeviceCommand {
     
     @OptionGroup package var target: DeviceOption
     @OptionGroup package var stroke: StrokeOption
+    @Option(help: "seconds the gesture takes") package var duration: Double = 0.3
     
     // MARK: - Initializer
     package init() {}
@@ -30,7 +31,7 @@ package struct Swipe: DeviceCommand {
     }
     
     package func `operator`() throws -> SwipeOperator {
-        try SwipeOperator(stroke.value(default: 0.3))
+        try SwipeOperator(stroke.value(over: duration))
     }
     
     // MARK: - Private

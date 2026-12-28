@@ -31,4 +31,4 @@ It is refused while a finger is down ([DIGIT-9](../DIGIT-9/SPEC.md#what-is-down)
 
 ## Notes
 
-**Note.** The device tells this gesture back as a swipe of one finger ([DIGIT-19](../DIGIT-19/SPEC.md#recorded-input)).
+**Note.** The device tells this gesture back as a swipe of one finger ([DIGIT-25](../DIGIT-25/SPEC.md#recorded-input)).

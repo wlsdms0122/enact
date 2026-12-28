@@ -18,7 +18,7 @@ package struct LongPressButton: DeviceCommand {
     
     @OptionGroup package var target: DeviceOption
     @Argument(help: "home, lock, side, siri or apple-pay") package var button: Button
-    @Option(help: "how long to hold") package var duration: Double = 1
+    @Option(help: "seconds it is held") package var duration: Double = 1
     
     // MARK: - Initializer
     package init() {}

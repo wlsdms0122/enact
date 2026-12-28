@@ -16,14 +16,14 @@ struct EnactCLITests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Test
-    @Test("run, eval, draft, check, graph and device are the commands there are")
+    @Test("run, eval, draft, check, graph, library and device are the commands there are")
     func theRootsCommands() {
         // Given
         // When
         let sut = Set(EnactCLI.configuration.subcommands.compactMap { command in command.configuration.commandName })
         
         // Then
-        #expect(sut == ["run", "eval", "draft", "check", "graph", "device"])
+        #expect(sut == ["run", "eval", "draft", "check", "graph", "library", "device"])
     }
     
     @Test("a process ends with 64 for a refused argument alone, and with 1 for whatever else a command fails with", arguments: [

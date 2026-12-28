@@ -69,7 +69,7 @@ public enum InputEvent: Sendable, Encodable {
         case button
         case key
         case modifiers
-        case bundleID = "bundle_id"
+        case bundleID
         case orientation
     }
     

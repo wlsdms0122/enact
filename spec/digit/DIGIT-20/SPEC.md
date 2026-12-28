@@ -34,7 +34,7 @@ What an element is decides what to do to it. A scroll bar, the line that divides
 | `actions` | the accessibility actions it offers |
 | `children` | the elements inside it |
 
-`selected`, `expanded`, `placeholder`, `help` and `mark` are what the device says, and none where it does not say, or says an empty text. None is not `false`: it says that the device does not tell. Digit works none of them out from another field or from what is inside the element. How each is read is given for [a simulator](#the-state-of-an-element-on-a-simulator) and for [a window of a Mac](../DIGIT-15/SPEC.md#reading-a-window).
+`selected`, `expanded`, `placeholder`, `help` and `mark` are what the device says, and none where it does not say, or says an empty text. None is not `false`: it says that the device does not tell. Digit works none of them out from another field or from what is inside the element. How each is read is given for [a simulator](#the-state-of-an-element-on-a-simulator) and for [a window of a Mac](../DIGIT-24/SPEC.md#reading-a-window).
 
 The rail of a slider is the frame of the innermost `slider` inside it, or its own where there is none. The value of one says where its thumb stands, most often as a percentage.
 
@@ -42,7 +42,7 @@ The status bar of the system is left out of the tree.
 
 ### The role of an element
 
-Which elements are of a role is given for [a simulator](#the-role-of-an-element-on-a-simulator) and for [a window of a Mac](../DIGIT-15/SPEC.md#reading-a-window). The two do not name the same elements alike everywhere: a pop-up button and a radio button are a `button` on a simulator, and a `picker` and a `toggle` in a window.
+Which elements are of a role is given for [a simulator](#the-role-of-an-element-on-a-simulator) and for [a window of a Mac](../DIGIT-24/SPEC.md#reading-a-window). The two do not name the same elements alike everywhere: a pop-up button and a radio button are a `button` on a simulator, and a `picker` and a `toggle` in a window.
 
 | `role` | the element |
 |---|---|
@@ -143,7 +143,7 @@ On a simulator, what another process draws inside the application, as the conten
 
 ## Interactions
 
-A read of the screen of a simulator turns application accessibility on ([DIGIT-22](../DIGIT-22/SPEC.md#application-accessibility)). How a window of a Mac is read is [DIGIT-15](../DIGIT-15/SPEC.md#reading-a-window).
+A read of the screen of a simulator turns application accessibility on ([DIGIT-22](../DIGIT-22/SPEC.md#application-accessibility)). How a window of a Mac is read is [DIGIT-24](../DIGIT-24/SPEC.md#reading-a-window).
 
 ## Alternatives considered
 

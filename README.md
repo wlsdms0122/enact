@@ -22,6 +22,7 @@ enact run … --keep-caught-evidence     # keep the evidence of a failure a try 
 enact eval <Module.query> --path <dir> --look <failed.json>   # a query of a screen against a look a failure left, no device
 enact check <scenario>                 # read and build only, no device: the same code as a run's first moment
 enact graph <scenario>                 # the scenarios it reaches, and what each calls and can ask a device to do
+enact library [<name>]                 # what a scenario can be written with: the verbs, what each takes, and the types
 enact device <op> --udid <udid>        # direct device ops (tap, describe-ui, …)
 enact device stream-video --udid <udid> | ffplay -f h264 -
                                        # the screen live
@@ -37,7 +38,7 @@ enact draft --udid <udid> --output <draft.yaml> --record-input
                                        # the input the device is given, written as a scenario draft until Ctrl-C
 ```
 
-`<scenario>` is a file path, the name a scenario declares, found under `--path`, or `-` for standard input ([ENACT-11](spec/enact/ENACT-11/SPEC.md#naming-a-scenario)).
+`<scenario>` is a file path, the name a scenario declares, found under `--path`, or `-` for standard input ([ENACT-20](spec/enact/ENACT-20/SPEC.md#naming-a-scenario)).
 
 ## A first scenario
 
@@ -69,11 +70,11 @@ enact draft --udid <udid> --output settings-walk.yaml --record-input
 
 | to know | read |
 |---|---|
-| what can be done to a device, and `enact device` | [DIGIT-4](spec/digit/DIGIT-4/SPEC.md) to [DIGIT-21](spec/digit/DIGIT-21/SPEC.md) |
+| what can be done to a device, and `enact device` | [DIGIT-4](spec/digit/DIGIT-4/SPEC.md) to [DIGIT-25](spec/digit/DIGIT-25/SPEC.md) |
 | how a scenario is written, found and calls another | [ENACT-2](spec/enact/ENACT-2/SPEC.md), [ENACT-3](spec/enact/ENACT-3/SPEC.md) |
 | the verbs | [ENACT-5](spec/enact/ENACT-5/SPEC.md) to [ENACT-8](spec/enact/ENACT-8/SPEC.md), [ENACT-13](spec/enact/ENACT-13/SPEC.md) to [ENACT-16](spec/enact/ENACT-16/SPEC.md), [ENACT-19](spec/enact/ENACT-19/SPEC.md) |
 | how a run ends and what its report says | [ENACT-10](spec/enact/ENACT-10/SPEC.md), [ENACT-17](spec/enact/ENACT-17/SPEC.md) |
-| the commands on scenarios, and drafts | [ENACT-11](spec/enact/ENACT-11/SPEC.md), [ENACT-18](spec/enact/ENACT-18/SPEC.md) |
+| the commands on scenarios, and drafts | [ENACT-20](spec/enact/ENACT-20/SPEC.md), [ENACT-18](spec/enact/ENACT-18/SPEC.md) |
 
 ## On a Mac
 

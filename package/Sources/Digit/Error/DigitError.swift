@@ -92,7 +92,7 @@ public enum DigitError: Error, CustomStringConvertible {
             return message.isEmpty ? "\(command) failed" : "\(command): \(message)"
         
         case let .noSuchOption(field, value, available):
-            return "no \(field) named '\(value)'. This device has: "
+            return "no \(field) is named '\(value)'. There are: "
                 + available.joined(separator: ", ")
         
         case let .outOfRange(field, value, allowed):
@@ -114,7 +114,7 @@ public enum DigitError: Error, CustomStringConvertible {
             return "\(udid): a video recording was attempted and its close never confirmed"
                 + (left.isEmpty ? "" : " (\(left))")
                 + ". It may have failed to start, or it may still be open in a process that "
-                + "is gone and only a reboot can close. Check the device, then remove \(marker)"
+                + "is gone and only a reboot can close. No other is started while \(marker) is there"
         
         case let .recordingFailed(reason):
             return "the recorder failed: \(reason)"
@@ -128,8 +128,8 @@ public enum DigitError: Error, CustomStringConvertible {
                 .joined(separator: ", ")
             
             return candidates.isEmpty
-                ? "no device is \(alias)"
-                : "\(candidates.count) devices are \(alias). Name one: \(seen)"
+                ? "no simulator is \(alias)"
+                : "\(candidates.count) simulators are \(alias): \(seen)"
         
         case let .keyboardFailed(reason):
             return "the hardware keyboard failed: \(reason)"
@@ -145,8 +145,8 @@ public enum DigitError: Error, CustomStringConvertible {
                 + "'\(jamo)' into the '\(previous)' before it"
         
         case .noSoftwareKeyboard:
-            return "no software keyboard is on the screen to type with. Tap the field to type "
-                + "into first; a connected hardware keyboard keeps the software keyboard away, "
+            return "no software keyboard is on the screen to type with. One comes up for a field "
+                + "that has the focus, a connected hardware keyboard keeps it away, "
                 + "and a device's first software keyboard stays behind its introduction until "
                 + "Continue is tapped"
         
@@ -191,7 +191,6 @@ public enum DigitError: Error, CustomStringConvertible {
                 + permissions.map(\.rawValue).joined(separator: " and ")
                 + ". The person at it turns that on in its settings, under Privacy & Security, as "
                 + permissions.map(\.titleOnMac).joined(separator: " and ")
-                + ". request-permission has macOS ask for it"
         
         case .locked:
             return "the Mac is locked"

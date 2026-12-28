@@ -86,13 +86,13 @@ struct SimulatorEnvironment {
                 latitude: coordinate.latitude
             )
         
-        case let .scenario(name):
+        case let .route(name):
             let scenarios = simulator.device.availableLocationScenarios() as? [[String: String]]
             let available = (scenarios ?? []).compactMap { $0["name"] }
             
             guard let match = available.first(where: { slug($0) == slug(name) }) else {
                 throw DigitError.noSuchOption(
-                    field: "location scenario",
+                    field: "route",
                     value: name,
                     available: available.map(slug).sorted()
                 )

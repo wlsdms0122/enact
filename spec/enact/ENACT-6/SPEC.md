@@ -34,7 +34,7 @@ A scenario lays the ground its procedure stands on, enters text and answers what
 
 | verb | arguments | operation |
 |---|---|---|
-| `install_app` | `path: String` | [`install-app`](../../digit/DIGIT-6/SPEC.md#applications) |
+| `install_app` | `path: String` | [`install-app`](../../digit/DIGIT-23/SPEC.md#applications) |
 | `uninstall_app`, `terminate_app` | `bundle_id: String` | `uninstall-app`, `terminate-app` |
 | `launch_app` | `bundle_id: String`, `args: Array<String> = []`, `locale: String?`, `language: String?` | `launch-app` |
 | `activate_app` | `bundle_id: String` | `activate-app` |
@@ -46,7 +46,7 @@ A scenario lays the ground its procedure stands on, enters text and answers what
 
 | verb | arguments | operation |
 |---|---|---|
-| `set_appearance` | `value: Enact.Appearance` | [`set-appearance`](../../digit/DIGIT-6/SPEC.md#settings) |
+| `set_appearance` | `value: Enact.Appearance` | [`set-appearance`](../../digit/DIGIT-23/SPEC.md#settings) |
 | `set_content_size` | `value: Enact.ContentSize` | `set-content-size` |
 | `set_contrast` | `value: Enact.Contrast` | `set-contrast` |
 | `set_orientation` | `value: Enact.Orientation` | `set-orientation` |
@@ -56,13 +56,13 @@ A scenario lays the ground its procedure stands on, enters text and answers what
 | `respond_biometric` | `outcome: Enact.BiometricOutcome = match` | `respond-biometric` |
 | `set_status_bar` | each optional: `time: String`, `data_network: Enact.DataNetwork`, `wifi_mode: Enact.WifiMode`, `wifi_bars: Int`, `cellular_mode: Enact.CellularMode`, `cellular_bars: Int`, `operator_name: String`, `battery_state: Enact.BatteryState`, `battery_level: Int` | `set-status-bar`, by the option of each. With none of them it is `argument_refused` |
 | `clear_status_bar` | none | `set-status-bar` with no option |
-| `set_privacy` | `action: Enact.PrivacyDecision`, `service: Array<Enact.PrivacyService>`, `bundle_id: String` | [`set-privacy`](../../digit/DIGIT-6/SPEC.md#permissions) |
+| `set_privacy` | `action: Enact.PrivacyDecision`, `service: Array<Enact.PrivacyService>`, `bundle_id: String` | [`set-privacy`](../../digit/DIGIT-23/SPEC.md#permissions) |
 | `reset_privacy` | `service: Array<Enact.PrivacyService>` | `set-privacy` with `reset`, for every application |
-| `set_location` | `lat: Double`, `lon: Double` | [`set-location`](../../digit/DIGIT-6/SPEC.md#location) at a point |
+| `set_location` | `lat: Double`, `lon: Double` | [`set-location`](../../digit/DIGIT-23/SPEC.md#location) at a point |
 | `set_location_route` | `route: String` | `set-location` along a route |
 | `set_location_waypoints` | `waypoints: Array<Enact.Coordinate>`, `speed: Double?` | `set-location` along points |
 | `clear_location` | none | `set-location` with `--clear` |
-| `add_media` | `paths: Array<String>` | [`add-media`](../../digit/DIGIT-6/SPEC.md#media-and-trust) |
+| `add_media` | `paths: Array<String>` | [`add-media`](../../digit/DIGIT-23/SPEC.md#media-and-trust) |
 | `add_certificate`, `add_root_certificate` | `path: String` | `add-certificate`, the second with `--root` |
 | `reset_keychain` | none | `reset-keychain` |
 | `is_app_accessibility_enabled` | none, returns `Bool` | [`app-accessibility`](../../digit/DIGIT-22/SPEC.md#application-accessibility) |

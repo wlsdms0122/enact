@@ -100,8 +100,11 @@ let package = Package(
                 "DigitCLI",
                 "Enact",
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
-            ]
+            ],
+            plugins: ["PackageVersion"]
         ),
+        .executableTarget(name: "PackageVersionTool"),
+        .plugin(name: "PackageVersion", capability: .buildTool(), dependencies: ["PackageVersionTool"]),
         .testTarget(name: "DigitTests", dependencies: ["Digit"]),
         .testTarget(name: "DigitCLITests", dependencies: ["DigitCLI"]),
         .testTarget(name: "EnactWarpTests", dependencies: ["EnactWarp"]),
