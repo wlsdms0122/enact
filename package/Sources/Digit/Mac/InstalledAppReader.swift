@@ -58,12 +58,14 @@ struct InstalledAppReader: Sendable {
             .compactMap { key in bundle.infoDictionary?[key] as? String }
             .first { name in !name.isEmpty }
         
+        let isOfSystem = location.resolvingSymlinksInPath().path.hasPrefix("/System/")
+        
         return InstalledApp(
             bundleID: bundleID,
             name: name ?? location.deletingPathExtension().lastPathComponent,
             bundlePath: location.path,
             dataContainer: nil,
-            installKind: .mac
+            installKind: isOfSystem ? .system : .user
         )
     }
 }
