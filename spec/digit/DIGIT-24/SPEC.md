@@ -2,6 +2,7 @@
 
 Status: accepted
 Supersedes: DIGIT-15
+Release: 0.8.0
 
 ## Summary
 
