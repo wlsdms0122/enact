@@ -195,6 +195,23 @@ struct CommandTests {
         #expect(ended.error.isEmpty == (status != 64), "\(ended)")
     }
     
+    @Test("the version is the one of the manifest")
+    func tellsItsVersion() throws {
+        defer { cleanUp() }
+        
+        // Given
+        let manifest = URL(fileURLWithPath: #filePath)
+            .appending(path: "../../../../../manifest.toml")
+            .standardized
+        
+        // When
+        let ended = try sut.run(["--version"], in: directory)
+        
+        // Then
+        #expect(ended.status == 0)
+        #expect(try String(contentsOf: manifest, encoding: .utf8).contains("\nversion = \"\(ended.output.trimmingCharacters(in: .newlines))\"\n"))
+    }
+    
     /// It takes the lock and reads no window: a verb of the screen is refused before the
     /// permissions are looked at.
     @Test("a run on the Mac reads its scenario from standard input and is refused what a Mac does not do")
