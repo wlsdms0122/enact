@@ -158,6 +158,7 @@ struct CommandTests {
         (["check", "latin.yaml"], 1, "latin.yaml: "),
         (["check", "Gone", "--path", "."], 1, "no scenario declares the name 'Gone'"),
         (["graph", "Home", "--path", "."], 0, "Home"),
+        (["graph", "Home", "--path", ".", "--json"], 0, "[\n  {\n    \"calls\" : ["),
         (["graph", "Gone", "--path", "."], 1, "no scenario declares the name 'Gone'"),
         (["eval", "Home.shown", "--path", ".", "--look", "look.json"], 0, "true"),
         (["eval", "Home.main", "--path", ".", "--look", "look.json"], 1, "Home.main"),

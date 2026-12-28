@@ -13,7 +13,7 @@ import Warp
 /// procedure a run starts from, and what each scenario calls and can ask a
 /// device to do.
 public struct Scenario: Sendable {
-    public struct Calls: Sendable, Equatable {
+    public struct Calls: Sendable, Equatable, Encodable {
         // MARK: - Property
         public let scenario: String
         public let calls: [String]
