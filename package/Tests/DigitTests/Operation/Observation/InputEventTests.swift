@@ -53,7 +53,7 @@ struct InputEventTests {
         #expect(lines == [
             #"{"button":"home","kind":"button"}"#,
             #"{"key":"c","kind":"key","modifiers":["command"]}"#,
-            #"{"bundle_id":"com.apple.Preferences","kind":"activation"}"#,
+            #"{"bundleID":"com.apple.Preferences","kind":"activation"}"#,
             #"{"kind":"orientation","orientation":"landscape"}"#
         ])
     }
