@@ -37,8 +37,8 @@ struct Run: AsyncParsableCommand {
     
     @OptionGroup var scenario: ScenarioOption
     
-    @Option(name: .customLong("udid"), help: "Target device, 'booted', or 'mac'.")
-    var udid: String = DeviceSet.bootedAlias
+    @Option(name: .customLong("udid"), help: "The device: its udid, booted for the simulator that is, or mac for this Mac.")
+    var udid: String
     
     @Option(name: .customLong("out-dir"), help: "Where screenshots, videos, logs and failure dumps land.")
     var outputDirectory: String = NSTemporaryDirectory() + "enact"

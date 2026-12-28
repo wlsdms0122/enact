@@ -44,7 +44,7 @@ struct RunTests {
     func anInputTakesOneValue(_ arguments: [String]) throws {
         // Given
         // When
-        let sut = try Run.parse(arguments)
+        let sut = try Run.parse(arguments + ["--udid", "booted"])
         
         // Then
         #expect(sut.scenario.scenario == "Login")
@@ -55,7 +55,7 @@ struct RunTests {
     func anInputIsRepeated() throws {
         // Given
         // When
-        let sut = try Run.parse(["--input", "user=me", "--input", "pin=-1", "Login"])
+        let sut = try Run.parse(["--input", "user=me", "--input", "pin=-1", "Login", "--udid", "booted"])
         
         // Then
         #expect(try Run.read(sut.inputs) == ["user": "me", "pin": "-1"])

@@ -40,7 +40,7 @@ struct CommandTests {
         let named = scenario == "-" ? scenario : directory.appendingPathComponent(scenario).path
         
         // When
-        let ended = try sut.run(["run", named, "--json"], input: Self.latin)
+        let ended = try sut.run(["run", named, "--udid", "booted", "--json"], input: Self.latin)
         
         // Then
         let report = try #require(try JSONSerialization.jsonObject(with: Data(ended.output.utf8)) as? [String: Any])
@@ -139,7 +139,7 @@ struct CommandTests {
         let file = directory.appendingPathComponent("latin.yaml").path
         
         // When
-        let ended = try sut.run(["run", "Gone", "--path", directory.path, "--json", "--stream", "--report", "--out-dir", file])
+        let ended = try sut.run(["run", "Gone", "--udid", "booted", "--path", directory.path, "--json", "--stream", "--report", "--out-dir", file])
         
         // Then
         let report = try #require(try JSONSerialization.jsonObject(with: Data(ended.output.utf8)) as? [String: Any])
@@ -161,15 +161,16 @@ struct CommandTests {
         (["graph", "Gone", "--path", "."], 1, "no scenario declares the name 'Gone'"),
         (["eval", "Home.shown", "--path", ".", "--look", "look.json"], 0, "true"),
         (["eval", "Home.main", "--path", ".", "--look", "look.json"], 1, "Home.main"),
-        (["run", "Home", "--path", ".", "--input", "who=me"], 1, "Home  booted  refused"),
-        (["run", "Gone", "--path", "."], 1, "Gone  booted  refused"),
-        (["run", "gone.yaml"], 64, ""),
+        (["run", "Home", "--udid", "booted", "--path", ".", "--input", "who=me"], 1, "Home  booted  refused"),
+        (["run", "Gone", "--udid", "booted", "--path", "."], 1, "Gone  booted  refused"),
+        (["run", "gone.yaml", "--udid", "booted"], 64, ""),
         (["check", "gone.yaml"], 64, ""),
-        (["run", "Home"], 64, ""),
-        (["run", "home.yaml", "--input", "who"], 64, ""),
-        (["run", "home.yaml", "--input", "who=me", "--input", "who=you"], 64, ""),
-        (["run", "home.yaml", "--stop-at", "a", "--stop-before", "b"], 64, ""),
-        (["run", "home.yaml", "--quietly"], 64, ""),
+        (["run", "Home", "--udid", "booted"], 64, ""),
+        (["run", "home.yaml", "--udid", "booted", "--input", "who"], 64, ""),
+        (["run", "home.yaml", "--udid", "booted", "--input", "who=me", "--input", "who=you"], 64, ""),
+        (["run", "home.yaml", "--udid", "booted", "--stop-at", "a", "--stop-before", "b"], 64, ""),
+        (["run", "home.yaml", "--udid", "booted", "--quietly"], 64, ""),
+        (["run", "home.yaml"], 64, ""),
         (["eval", "Home.shown", "--look", "look.json"], 64, ""),
         (["eval", "Home.shown", "--path", ".", "--look", "gone.json"], 64, "")
     ] as [([String], Int32, String)])
