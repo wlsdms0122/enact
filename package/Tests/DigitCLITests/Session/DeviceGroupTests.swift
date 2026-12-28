@@ -43,6 +43,22 @@ struct DeviceGroupTests {
         }
     }
     
+    @Test("a command stands among those of a simulator exactly where the Mac does not do it")
+    func commandsStandWithTheirDevice() async throws {
+        // Given
+        let ofMac = Set(try await DeviceSet().open(udid: "mac").capabilities().map(\.rawValue))
+        let sut = DeviceGroup.configuration
+        let ofSimulator = try #require(sut.groupedSubcommands.first { group in group.name == "Simulator" }).subcommands
+        
+        // When
+        let names = Set(ofSimulator.compactMap { command in command.configuration.commandName })
+        let others = Set(sut.subcommands.compactMap { command in command.configuration.commandName }).subtracting(names)
+        
+        // Then
+        #expect(names.isDisjoint(with: ofMac))
+        #expect(others.compactMap(Digit.Operation.init(rawValue:)).allSatisfy { operation in ofMac.contains(operation.rawValue) })
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

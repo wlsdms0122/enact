@@ -11,7 +11,7 @@ import Foundation
 
 package struct DeviceOption: ParsableArguments, Sendable {
     // MARK: - Property
-    @Option(name: .customLong("udid"), help: "udid of the target device, booted, or mac")
+    @Option(name: .customLong("udid"), help: "the device: its udid, booted for the simulator that is, or mac for this Mac")
     package var udid: String
     
     // MARK: - Initializer

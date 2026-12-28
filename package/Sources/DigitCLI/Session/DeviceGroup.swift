@@ -21,16 +21,38 @@ public struct DeviceGroup: AsyncParsableCommand {
             `enact device tap`. A caller that has to keep others out takes the \
             lock itself; lock-path says where it is.
             """,
-        subcommands: operations
+        subcommands: ofEveryDevice,
+        groupedSubcommands: [
+            CommandGroup(name: "Simulator", subcommands: ofSimulator),
+            CommandGroup(name: "Mac", subcommands: ofMac)
+        ]
     )
     
-    private static let operations: [any ParsableCommand.Type] = [
+    private static let ofEveryDevice: [any ParsableCommand.Type] = [
         ListTargets.self,
         Lookup.self,
         LockPath.self,
         Capabilities.self,
         ListPermissions.self,
         RequestPermission.self,
+        LaunchApp.self,
+        ActivateApp.self,
+        TerminateApp.self,
+        ReadAppState.self,
+        ListApps.self,
+        OpenURL.self,
+        DescribeUI.self,
+        DescribeScreen.self,
+        Screenshot.self,
+        RecordVideo.self,
+        StreamVideo.self,
+        Session.self,
+        PressKey.self,
+        ReadPasteboard.self,
+        SetPasteboard.self
+    ]
+    
+    private static let ofSimulator: [any ParsableCommand.Type] = [
         Create.self,
         Clone.self,
         Delete.self,
@@ -40,26 +62,11 @@ public struct DeviceGroup: AsyncParsableCommand {
         Erase.self,
         InstallApp.self,
         UninstallApp.self,
-        LaunchApp.self,
-        ActivateApp.self,
-        TerminateApp.self,
-        ReadAppState.self,
-        ListApps.self,
         AppContainer.self,
         AppGroups.self,
         PushNotification.self,
-        OpenURL.self,
-        ListWindows.self,
-        ListMenu.self,
-        ChooseMenu.self,
-        DescribeUI.self,
-        DescribeScreen.self,
-        Screenshot.self,
-        RecordVideo.self,
         RecordLog.self,
-        StreamVideo.self,
         RecordInput.self,
-        Session.self,
         Tap.self,
         LongPress.self,
         Swipe.self,
@@ -67,19 +74,13 @@ public struct DeviceGroup: AsyncParsableCommand {
         TwoFingerDrag.self,
         Gesture.self,
         Touch.self,
-        Click.self,
-        DragPointer.self,
-        Scroll.self,
         TypeText.self,
-        InsertText.self,
-        PressKey.self,
         Key.self,
         PressButton.self,
         LongPressButton.self,
         HoldButton.self,
         ReleaseInput.self,
         MoveSlider.self,
-        PerformAction.self,
         RespondBiometric.self,
         SetAppearance.self,
         SetContentSize.self,
@@ -97,9 +98,18 @@ public struct DeviceGroup: AsyncParsableCommand {
         SetAppAccessibility.self,
         AddMedia.self,
         AddCertificate.self,
-        ResetKeychain.self,
-        ReadPasteboard.self,
-        SetPasteboard.self
+        ResetKeychain.self
+    ]
+    
+    private static let ofMac: [any ParsableCommand.Type] = [
+        ListWindows.self,
+        ListMenu.self,
+        ChooseMenu.self,
+        Click.self,
+        DragPointer.self,
+        Scroll.self,
+        InsertText.self,
+        PerformAction.self
     ]
     
     // MARK: - Initializer
