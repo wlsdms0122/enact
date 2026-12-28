@@ -28,9 +28,9 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 | `press_key_in` | `window: Enact.Window`, `key: String`, `modifiers: Array<Enact.Modifier> = []` | [`press-key`](../../digit/DIGIT-17/SPEC.md#pressing-a-key) in the window. A key's name is read as [`press_key`](../ENACT-6/SPEC.md#keys-buttons-and-text) reads it |
 | `insert_text` | `window: Enact.Window`, `text: String` | [`insert-text`](../../digit/DIGIT-17/SPEC.md#inserting-text) |
 | `perform_action` | `on: Enact.Snapshot`, `action: String` | [`perform-action`](../../digit/DIGIT-17/SPEC.md#accessibility-actions) at the middle of `on` |
-| `menu_items` | `bundle_id: String`, returns `Array<Enact.MenuItem>` | [`list-menu`](../../digit/DIGIT-15/SPEC.md#menus) |
-| `choose_menu` | `bundle_id: String`, `path: Array<String>` | [`choose-menu`](../../digit/DIGIT-15/SPEC.md#menus) |
-| `screenshot_of` | `window: Enact.Window`, `name: String?`, returns `String` | [`screenshot`](../../digit/DIGIT-15/SPEC.md#reading-a-window) of the window, kept as [`screenshot`](../ENACT-8/SPEC.md#files) keeps one |
+| `menu_items` | `bundle_id: String`, returns `Array<Enact.MenuItem>` | [`list-menu`](../../digit/DIGIT-24/SPEC.md#menus) |
+| `choose_menu` | `bundle_id: String`, `path: Array<String>` | [`choose-menu`](../../digit/DIGIT-24/SPEC.md#menus) |
+| `screenshot_of` | `window: Enact.Window`, `name: String?`, returns `String` | [`screenshot`](../../digit/DIGIT-24/SPEC.md#reading-a-window) of the window, kept as [`screenshot`](../ENACT-8/SPEC.md#files) keeps one |
 
 `Enact.MenuItem` is a struct of `path`, an `Array<String>`, `enabled`, a `Bool`, and `mark`, a `String?`, none for an item with no mark.
 
@@ -39,7 +39,7 @@ A press aimed at an element read earlier can miss on a Mac as it can on a simula
 `click`, `double_click`, `right_click`, `scroll_by` and `perform_action` act in the `window` of `on`, and are `reference_unfit`, doing nothing, where it has none. The rest of what they refuse so is [what a verb of a finger does](../ENACT-5/SPEC.md#aiming), read in that window:
 
 - `click`, `double_click` and `right_click` what a `tap` does;
-- `perform_action` what a `tap` does but for a point off the window, where [an item of an open menu](../../digit/DIGIT-15/SPEC.md#reading-a-window) can be, and also an `action` that is not among the `actions` of `on`;
+- `perform_action` what a `tap` does but for a point off the window, where [an item of an open menu](../../digit/DIGIT-24/SPEC.md#reading-a-window) can be, and also an `action` that is not among the `actions` of `on`;
 - `scroll_by` an `on` the window shows nothing of, and a point `at` that is off the window.
 
 `drag_pointer`, `pointer_gesture`, `press_key_in` and `insert_text` are checked against no element. A point of the first two at a far edge of the window, a fraction of 1, is off it and `argument_refused`.

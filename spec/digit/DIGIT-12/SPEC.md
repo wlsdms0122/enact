@@ -9,7 +9,7 @@ A device that folds turns its hinge to any angle, and is asked for the angle it 
 
 ## Motivation
 
-[`set-hinge`](../DIGIT-6/SPEC.md) folds a device or opens it flat. What an application shows on a device half open, and what it does while the device opens, is at none of the two. A caller that follows a hand, as a slider for the hinge does, gives one angle after another and has to know where the hinge is before the first.
+[`set-hinge`](../DIGIT-23/SPEC.md) folds a device or opens it flat. What an application shows on a device half open, and what it does while the device opens, is at none of the two. A caller that follows a hand, as a slider for the hinge does, gives one angle after another and has to know where the hinge is before the first.
 
 ## Rules
 
@@ -19,13 +19,13 @@ A device that folds turns its hinge to any angle, and is asked for the angle it 
 | `hinge-angle --udid <udid>` | nothing | the angle the device last told of, in degrees |
 
 - An angle below 0 or above 180 is `argument_refused`, and nothing is sent.
-- `set-hinge-angle` is answered once the device has taken the angle, while the device still turns to it. It fails where the device does not take it within 10 seconds, as [`set-hinge`](../DIGIT-6/SPEC.md#settings) does.
+- `set-hinge-angle` is answered once the device has taken the angle, while the device still turns to it. It fails where the device does not take it within 10 seconds, as [`set-hinge`](../DIGIT-23/SPEC.md#settings) does.
 - It waits for no screen. Which screen an angle between the two brings up is the device's to say.
 - A device that does not fold supports neither.
 
 ## Interactions
 
-[`set-hinge`](../DIGIT-6/SPEC.md) folds the device or opens it from whatever angle the hinge is at, and waits for the screen that brings up.
+[`set-hinge`](../DIGIT-23/SPEC.md) folds the device or opens it from whatever angle the hinge is at, and waits for the screen that brings up.
 
 ## Alternatives considered
 

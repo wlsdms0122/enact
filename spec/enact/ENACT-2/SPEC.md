@@ -50,7 +50,7 @@ A scenario reaches the ones it uses and the ones those use, whether or not it ca
 
 A text that does not read as a scenario, or declares `Enact`, `Native` or `Standard`, is no module. It is refused where it is run or used, and nowhere else, in its own file. A used name that is not found is refused where the text writes it. Where a name is not found, run or used, the refusal gives each file of the search list that cannot be read, is not UTF-8 or is no YAML, with why, since the name such a file declares is not known.
 
-A text that declares no name is no module either, so no scenario uses it. A file or a text on standard input is run without one, under the name [ENACT-11](../ENACT-11/SPEC.md#naming-a-scenario) gives it. That name is the run's alone: a scenario that declares the same one is another, which the text may reach.
+A text that declares no name is no module either, so no scenario uses it. A file or a text on standard input is run without one, under the name [ENACT-20](../ENACT-20/SPEC.md#naming-a-scenario) gives it. That name is the run's alone: a scenario that declares the same one is another, which the text may reach.
 
 ### Finding a scenario
 
@@ -65,7 +65,7 @@ The search list is every folder given with `--path`, in order. A bare name and a
 
 ## Interactions
 
-How a command names the scenario it starts from is [ENACT-11](../ENACT-11/SPEC.md#naming-a-scenario).
+How a command names the scenario it starts from is [ENACT-20](../ENACT-20/SPEC.md#naming-a-scenario).
 
 ## Alternatives considered
 

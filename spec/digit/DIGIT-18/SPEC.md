@@ -45,7 +45,7 @@ Any other command that was stopped may still have something to finish. What a se
 |---|---|
 | one that does one thing to a device, as [the session](#the-session) carries them | ends it at once |
 | `session` | ends it at once, with the line in hand not waited for |
-| one that [records or streams](../DIGIT-19/SPEC.md) until it is stopped | does nothing, and what the command writes is closed |
+| one that [records or streams](../DIGIT-25/SPEC.md) until it is stopped | does nothing, and what the command writes is closed |
 
 **Note.** The shell and the terminal can each send a SIGHUP as the terminal closes, so two come at nearly the same time for one closing. Were the later one a second signal, it would end the command while it lets go of what it has down.
 
@@ -68,7 +68,7 @@ Sessions, commands, recordings and streams run beside each other on one device. 
 
 ## Interactions
 
-Each command is given in the spec of what it does, [DIGIT-4](../DIGIT-4/SPEC.md) to [DIGIT-6](../DIGIT-6/SPEC.md), [DIGIT-9](../DIGIT-9/SPEC.md) to [DIGIT-12](../DIGIT-12/SPEC.md), [DIGIT-15](../DIGIT-15/SPEC.md) to [DIGIT-17](../DIGIT-17/SPEC.md), [DIGIT-19](../DIGIT-19/SPEC.md) to [DIGIT-22](../DIGIT-22/SPEC.md).
+Each command is given in the spec of what it does, [DIGIT-4](../DIGIT-4/SPEC.md), [DIGIT-5](../DIGIT-5/SPEC.md), [DIGIT-9](../DIGIT-9/SPEC.md) to [DIGIT-12](../DIGIT-12/SPEC.md), [DIGIT-16](../DIGIT-16/SPEC.md), [DIGIT-17](../DIGIT-17/SPEC.md) and [DIGIT-20](../DIGIT-20/SPEC.md) to [DIGIT-25](../DIGIT-25/SPEC.md).
 
 ## Alternatives considered
 

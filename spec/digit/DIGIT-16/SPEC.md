@@ -49,11 +49,11 @@ What else is at the points is not read, and nothing is refused for it. An operat
 
 ### What is down
 
-A button of the pointer is kept as [what is down](../DIGIT-9/SPEC.md#what-is-down) is. It is let go of however the operation that pressed it ends, at the last point it was sent, and [no other input](../DIGIT-15/SPEC.md#what-a-window-is-told) of its connection goes to a window before that.
+A button of the pointer is kept as [what is down](../DIGIT-9/SPEC.md#what-is-down) is. It is let go of however the operation that pressed it ends, at the last point it was sent, and [no other input](../DIGIT-24/SPEC.md#what-a-window-is-told) of its connection goes to a window before that.
 
 ## Interactions
 
-A window has to be [shown](../DIGIT-15/SPEC.md#a-window-that-is-shown) to take any of these, and is [told that it is key](../DIGIT-15/SPEC.md#what-a-window-is-told) around them.
+A window has to be [shown](../DIGIT-24/SPEC.md#a-window-that-is-shown) to take any of these, and is [told that it is key](../DIGIT-24/SPEC.md#what-a-window-is-told) around them.
 
 ## Alternatives considered
 
