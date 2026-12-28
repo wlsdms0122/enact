@@ -172,6 +172,10 @@ struct CommandTests {
         (["run", "home.yaml", "--udid", "booted", "--stop-at", "a", "--stop-before", "b"], 64, ""),
         (["run", "home.yaml", "--udid", "booted", "--quietly"], 64, ""),
         (["run", "home.yaml"], 64, ""),
+        (["library"], 0, "tap(on: Enact.Snapshot, at: Enact.Point?)\n"),
+        (["library", "tap"], 0, "tap(on: Enact.Snapshot, at: Enact.Point?)\n  Taps a snapshot"),
+        (["library", "Enact.Direction"], 0, "Enact.Direction: down, left, right, up\n"),
+        (["library", "tapp"], 64, ""),
         (["eval", "Home.shown", "--look", "look.json"], 64, ""),
         (["eval", "Home.shown", "--path", ".", "--look", "gone.json"], 64, "")
     ] as [([String], Int32, String)])

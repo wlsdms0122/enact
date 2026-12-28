@@ -16,7 +16,7 @@ struct EnactCLI: AsyncParsableCommand {
         commandName: "enact",
         abstract: "Carry out scenarios on a device, and the device operations they are made of.",
         version: packageVersion,
-        subcommands: [Run.self, Eval.self, Draft.self, Check.self, Graph.self, DeviceGroup.self]
+        subcommands: [Run.self, Eval.self, Draft.self, Check.self, Graph.self, ListLibrary.self, DeviceGroup.self]
     )
     
     // MARK: - Initializer
