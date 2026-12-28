@@ -34,10 +34,7 @@ struct DeviceGroupTests {
         
         for sut in commands {
             // When
-            // --scenario of set-location names a route the device knows.
             let help = sut.helpMessage(columns: 10_000)
-                .replacingOccurrences(of: "--scenario <scenario>", with: "")
-                .replacingOccurrences(of: "--scenario", with: "")
             
             // Then
             #expect(!help.lowercased().contains("scenario"), "\(sut)")

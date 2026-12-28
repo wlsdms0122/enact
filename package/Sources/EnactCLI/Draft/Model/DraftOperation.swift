@@ -237,7 +237,7 @@ enum DraftOperation {
         case let .fixed(point):
             .call("set_location", [entry("lat", .number(point.latitude)), entry("lon", .number(point.longitude))])
         
-        case let .scenario(route):
+        case let .route(route):
             .call("set_location_route", [entry("route", .quoted(route))])
         
         case let .waypoints(waypoints, speed):
