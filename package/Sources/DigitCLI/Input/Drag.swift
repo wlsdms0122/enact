@@ -20,6 +20,7 @@ package struct Drag: DeviceCommand {
     
     @OptionGroup package var target: DeviceOption
     @OptionGroup package var stroke: StrokeOption
+    @Option(help: "seconds the gesture takes") package var duration: Double = 1.0
     
     // MARK: - Initializer
     package init() {}
@@ -32,7 +33,7 @@ package struct Drag: DeviceCommand {
     }
     
     package func `operator`() throws -> DragOperator {
-        try DragOperator(stroke.value(default: 1.0))
+        try DragOperator(stroke.value(over: duration))
     }
     
     // MARK: - Private

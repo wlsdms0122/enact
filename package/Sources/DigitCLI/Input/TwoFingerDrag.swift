@@ -28,7 +28,7 @@ package struct TwoFingerDrag: DeviceCommand {
     package var secondFrom: Point
     @Option(name: .customLong("second-to"), parsing: .unconditional, help: "x,y the second finger ends at")
     package var secondTo: Point
-    @Option(help: "how long the gesture takes") package var duration: Double = 0.5
+    @Option(help: "seconds the gesture takes") package var duration: Double = 0.5
     
     // MARK: - Initializer
     package init() {}
