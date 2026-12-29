@@ -82,6 +82,10 @@ On which device an operation takes a window is in [DIGIT-24](../DIGIT-24/SPEC.md
 
 **Note.** On iOS 27.0, an element inside another offers the actions of the outer one as well as its own, and a row of a table the actions that swiping it shows, under their titles.
 
+**Note.** On iOS 27.0, a button of a web page was seen to offer no action, not even the one the application gave its web view. It takes a tap.
+
+**Note.** What a simulator says of an application that did not answer in time is what it says of one that answered that it did not do the action, so a refusal there does not tell the two apart. One that was refused so on iOS 27.0 did the action all the same.
+
 **Note.** On macOS 27.2.1, `show-menu` opened a context menu in a window that was behind and left it open, with its items among the window's elements, and `press` on one chose it. `press` on a pop-up button and then on an item of its menu did as well. `press` on a button in a sheet did what the button does, where a click did not reach it.
 
 **Note.** On macOS 27.2.1, text and a key sent to a window that was behind with a sheet on it reached the field of the sheet that had its keyboard. So `insert-text` and `press-key` are not refused there.
