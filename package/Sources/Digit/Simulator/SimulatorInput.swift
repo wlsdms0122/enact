@@ -167,8 +167,12 @@ struct SimulatorInput {
         do {
             try await simulator.uiAutomation(backend: .accessibility)
                 .performCustomAction(named: operation.action, on: query)
+        // idb says the same of an application that did not answer in time.
         } catch AccessibilityError.customActionFailed {
-            throw DigitError.actionFailed(operation.action, reason: "the application answered that it did not do it")
+            throw DigitError.actionFailed(
+                operation.action,
+                reason: "the application answered that it did not do it, or did not answer and may have done it"
+            )
         } catch AccessibilityError.serviceNotAnswering {
             throw DigitError.actionFailed(operation.action, reason: "the application did not answer, and may have done it")
         }
