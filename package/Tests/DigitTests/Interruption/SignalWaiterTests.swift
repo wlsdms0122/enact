@@ -51,6 +51,40 @@ struct SignalWaiterTests {
         #expect(disposition(of: SIGUSR1) == unsafeBitCast(SIG_IGN, to: UInt.self))
     }
     
+    @Test("work is cancelled by a signal, and whoever waits after a wait was cancelled is still told of one")
+    func aSignalCancelsWork() async {
+        // Given
+        let sut = SignalWaiter([SIGUSR2])
+        defer { sut.disarm() }
+        
+        let given = Task { await sut.wait() }
+        given.cancel()
+        await given.value
+        
+        // When
+        let work = Task { try await sut.cancelling { try await Task.sleep(for: .seconds(600)) } }
+        let other = Task { await sut.wait() }
+        kill(getpid(), SIGUSR2)
+        
+        // Then
+        await #expect(throws: CancellationError.self) { try await work.value }
+        await other.value
+    }
+    
+    @Test("work that ends gives its value, and leaves the signal to be waited for")
+    func workThatEndsGivesItsValue() async throws {
+        // Given
+        let sut = SignalWaiter([SIGWINCH])
+        defer { sut.disarm() }
+        
+        // When
+        let value = try await sut.cancelling { 7 }
+        
+        // Then
+        #expect(value == 7)
+        #expect(!sut.hasArrived)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func disposition(of number: Int32) -> UInt {

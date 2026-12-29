@@ -140,7 +140,9 @@ struct SimulatorObservation {
     
     /// What is started, lost once the device is no longer booted: nothing in the
     /// framework tells a video or a stream that its device has gone.
-    private func whileBooted(_ start: (RecordingLoss) async throws -> Recording) async throws -> Recording {
+    private func whileBooted(
+        _ start: @escaping @Sendable (RecordingLoss) async throws -> Recording
+    ) async throws -> Recording {
         let loss = RecordingLoss()
         let watching = Task { [simulator] in
             guard (try? await simulator.lifecycle.resolveLeavesState(.booted)) != nil else { return }
@@ -153,7 +155,8 @@ struct SimulatorObservation {
         }
         
         do {
-            let recording = try await start(loss)
+            // A task of its own, as one cut short could leave the device recording.
+            let recording = try await Task { try await start(loss) }.value
             
             return Recording(
                 loss: { await loss.reason() },
