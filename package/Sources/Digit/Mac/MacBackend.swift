@@ -41,7 +41,7 @@ final class MacBackend: DeviceBackend {
         info: DeviceInfo,
         server: any WindowServer = MacWindowServer(),
         accessibility: any AccessibilityProvider = MacAccessibility(),
-        capture: any WindowCapture = MacWindowCapture(),
+        capture: (any WindowCapture)? = nil,
         encoder: any VideoEncoder = MacVideoEncoder(),
         poster: any EventPoster = MacEventPoster(),
         workspace: any Workspace = MacWorkspace(),
@@ -51,7 +51,7 @@ final class MacBackend: DeviceBackend {
         self.info = info
         self.server = server
         self.accessibility = accessibility
-        self.capture = capture
+        self.capture = capture ?? MacWindowCapture(udid: info.udid)
         self.encoder = encoder
         self.poster = poster
         self.workspace = workspace

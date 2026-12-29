@@ -15,15 +15,26 @@ struct MacWindowCapture: WindowCapture {
         error: DigitError.unreadableOutput(of: "the windows macOS captures", reason: "macOS did not answer in time")
     )
     
+    private let udid: String
+    private let lock: DeviceLock
     private let tool = ScreenCaptureTool()
     
     // MARK: - Initializer
+    init(udid: String, lock: DeviceLock = DeviceLock()) {
+        self.udid = udid
+        self.lock = lock
+    }
+    
     // MARK: - Public
     func image(of window: Int, as format: ImageFormat) async throws -> Data {
         try await tool.picture(of: window, as: format)
     }
     
     func film(_ window: Int, fitting fit: @Sendable (VideoSize) throws -> VideoSize) async throws -> any WindowFilm {
+        // macOS answers ScreenCaptureKit in one process of a program at a time. The one that
+        // asked before is cut off, and stays connected until it exits.
+        guard try lock.holdUntilExit(udid, holding: .video) else { throw DigitError.filmedElsewhere }
+        
         let filter = try await filter(of: window)
         let own = size(of: filter)
         let size = try fit(VideoSize(width: own.width, height: own.height))

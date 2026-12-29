@@ -78,6 +78,37 @@ struct DeviceLockTests {
         }
     }
     
+    @Test("one held until exit is held however often it is asked for, and by no other")
+    func holdsUntilExit() throws {
+        try cleaned {
+            // Given
+            // When
+            let isHeld = try sut.holdUntilExit("udid-a", holding: .video)
+            let isHeldAgain = try DeviceLock(directory: directory).holdUntilExit("udid-a", holding: .video)
+            
+            // Then
+            #expect(isHeld)
+            #expect(isHeldAgain)
+            #expect(throws: DigitError.self) { try sut.withExclusiveAccess(to: "udid-a", holding: .video) {} }
+        }
+    }
+    
+    @Test("one another holds is not held until exit, and can be once it is let go of")
+    func isRefusedWhatAnotherHolds() throws {
+        try cleaned {
+            // Given
+            // When
+            let isHeld = try sut.withExclusiveAccess(to: "udid-a", holding: .video) {
+                try sut.holdUntilExit("udid-a", holding: .video)
+            }
+            let isHeldLater = try sut.holdUntilExit("udid-a", holding: .video)
+            
+            // Then
+            #expect(!isHeld)
+            #expect(isHeldLater)
+        }
+    }
+    
     @Test("the lock file stays after release")
     func theLockFileIsNotRemovedOnRelease() throws {
         try cleaned {

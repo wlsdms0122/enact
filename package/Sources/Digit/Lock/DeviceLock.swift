@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Synchronization
 
 public struct DeviceLock: Sendable {
     public enum Held: String, Sendable, CaseIterable {
@@ -27,6 +28,9 @@ public struct DeviceLock: Sendable {
     }
     
     // MARK: - Property
+    /// The files this process holds until it exits.
+    private static let kept = Mutex<Set<String>>([])
+    
     public let directory: URL
     
     // MARK: - Initializer
@@ -78,6 +82,26 @@ public struct DeviceLock: Sendable {
         defer { handle.release() }
         
         return try await body()
+    }
+    
+    /// Holds it for as long as this process lives, however often it is asked to. Answers
+    /// whether it does, which is no where another process holds it.
+    func holdUntilExit(_ udid: String, holding held: Held) throws -> Bool {
+        let path = try path(for: udid, holding: held).path
+        
+        return try Self.kept.withLock { kept in
+            guard !kept.contains(path) else { return true }
+            
+            do {
+                _ = try acquire(udid, held)
+            } catch DigitError.deviceBusy {
+                return false
+            }
+            
+            kept.insert(path)
+            
+            return true
+        }
     }
     
     // MARK: - Private
