@@ -6,22 +6,16 @@
 //
 
 import Foundation
-import ImageIO
 import ScreenCaptureKit
-import UniformTypeIdentifiers
 
 struct MacWindowCapture: WindowCapture {
     // MARK: - Property
+    private let tool = ScreenCaptureTool()
+    
     // MARK: - Initializer
     // MARK: - Public
     func image(of window: Int, as format: ImageFormat) async throws -> Data {
-        let filter = try await filter(of: window)
-        let image = try await SCScreenshotManager.captureImage(
-            contentFilter: filter,
-            configuration: configuration(at: size(of: filter))
-        )
-        
-        return try encoded(image, as: format)
+        try await tool.picture(of: window, as: format)
     }
     
     func film(_ window: Int, fitting fit: @Sendable (VideoSize) throws -> VideoSize) async throws -> any WindowFilm {
@@ -67,26 +61,5 @@ struct MacWindowCapture: WindowCapture {
         configuration.includeChildWindows = true
         
         return configuration
-    }
-    
-    private func encoded(_ image: CGImage, as format: ImageFormat) throws -> Data {
-        let type: UTType =
-            switch format {
-            case .png: .png
-            case .jpeg: .jpeg
-            }
-        let data = NSMutableData()
-        
-        guard let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else {
-            throw DigitError.unreadableOutput(of: "the picture of the window", reason: "no \(format.rawValue) is made of it")
-        }
-        
-        CGImageDestinationAddImage(destination, image, nil)
-        
-        guard CGImageDestinationFinalize(destination) else {
-            throw DigitError.unreadableOutput(of: "the picture of the window", reason: "no \(format.rawValue) is made of it")
-        }
-        
-        return data as Data
     }
 }
