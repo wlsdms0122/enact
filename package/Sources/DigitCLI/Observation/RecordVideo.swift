@@ -23,7 +23,9 @@ struct RecordVideo: AsyncParsableCommand {
             can reach it. The video of a window has the size the window had at \
             first, goes on while the window is covered, minimized or on another \
             Space, holds its last frame while the Mac is locked, and fails once \
-            the window is closed, with what was recorded kept. Never end this \
+            the window is closed, with what was recorded kept. One process at a \
+            time records or streams windows of a Mac, from its first video until \
+            it exits, and any other is refused. Never end this \
             command with SIGKILL, which can leave the video encoder of macOS at work.
             """
     )
