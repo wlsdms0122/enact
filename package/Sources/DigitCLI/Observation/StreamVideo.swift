@@ -56,7 +56,7 @@ struct StreamVideo: AsyncParsableCommand {
         
         try destination.refuseUnwritable()
         
-        let stream = try await device.run(streaming)
+        let stream = try await signals.cancelling { try await device.run(streaming) }
         let recording = LiveRecording(
             lost: { await stream.lost() },
             stop: { try await stream.stop() },
