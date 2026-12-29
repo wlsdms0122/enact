@@ -29,9 +29,8 @@ public final class SignalWaiter: @unchecked Sendable {
     // Each as its bits. In an optional of a handler SIG_IGN reads as nil, and a loop over
     // the handlers ends at it.
     private var previous: [Int32: UInt] = [:]
-    private var arrived: (() -> Void)?
+    private var waiting: [UUID: AsyncStream<Never>.Continuation] = [:]
     private var received: Set<Int32> = []
-    private var abandoned = false
     
     // MARK: - Initializer
     public init(_ signals: [Int32] = SignalWaiter.stopping) {
@@ -61,32 +60,36 @@ public final class SignalWaiter: @unchecked Sendable {
         for number in stopping { signal(number, SIG_DFL) }
     }
     
+    /// Returns once one of the signals has arrived, or the task is cancelled.
     public func wait() async {
-        await withTaskCancellationHandler {
-            await withCheckedContinuation { continuation in
-                lock.lock()
-                
-                if !received.isEmpty || abandoned {
-                    lock.unlock()
-                    continuation.resume()
-                    
-                    return
-                }
-                
-                arrived = { continuation.resume() }
-                
-                lock.unlock()
-            }
+        let waiter = UUID()
+        let (arrival, continuation) = AsyncStream<Never>.makeStream()
+        
+        lock.withLock {
+            if received.isEmpty { waiting[waiter] = continuation } else { continuation.finish() }
+        }
+        
+        for await _ in arrival {}
+        
+        lock.withLock { waiting[waiter] = nil }
+    }
+    
+    /// Does the work, cancelled once one of the signals has arrived or the task is.
+    public func cancelling<Value: Sendable>(
+        _ work: @escaping @Sendable () async throws -> Value
+    ) async throws -> Value {
+        let working = Task { try await work() }
+        let stopping = Task {
+            await wait()
+            
+            if hasArrived { working.cancel() }
+        }
+        defer { stopping.cancel() }
+        
+        return try await withTaskCancellationHandler {
+            try await working.value
         } onCancel: {
-            lock.lock()
-            
-            abandoned = true
-            let arrived = self.arrived
-            self.arrived = nil
-            
-            lock.unlock()
-            
-            arrived?()
+            working.cancel()
         }
     }
     
@@ -121,14 +124,9 @@ public final class SignalWaiter: @unchecked Sendable {
     }
     
     private func fire(_ number: Int32) {
-        lock.lock()
-        
-        received.insert(number)
-        let arrived = self.arrived
-        self.arrived = nil
-        
-        lock.unlock()
-        
-        arrived?()
+        lock.withLock {
+            received.insert(number)
+            waiting.values.forEach { waiter in waiter.finish() }
+        }
     }
 }

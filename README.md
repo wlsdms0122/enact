@@ -92,7 +92,7 @@ An element says its state where the Mac tells it: `selected`, `expanded`, the `p
 
 What the pointer draws, selects or carries is one press of a button: `drag_pointer` goes through two points or many, and `pointer_gesture` takes the moves and rests it is given.
 
-`record_of` keeps the video of a window while its body runs ([ENACT-19](spec/enact/ENACT-19/SPEC.md)). It goes on while the window is covered, minimized or on another Space, and holds while the Mac is locked ([DIGIT-21](spec/digit/DIGIT-21/SPEC.md#what-becomes-of-the-window)).
+`record_of` keeps the video of a window while its body runs ([ENACT-19](spec/enact/ENACT-19/SPEC.md)). It goes on while the window is covered, minimized or on another Space, and holds while the Mac is locked ([DIGIT-26](spec/digit/DIGIT-26/SPEC.md#what-becomes-of-the-window)).
 
 A device allows enact `control`, to read the screen and give it input, and `capture`, for pictures and videos, or does not. A simulator always allows both. A Mac allows what the person at it has turned on for the `enact` executable itself, and not for the terminal that starts it ([DIGIT-22](spec/digit/DIGIT-22/SPEC.md#the-permissions-of-a-mac)). A run without one it can need is refused before it starts, as `permission_missing`. `enact device permissions --udid mac` tells what is allowed, and `enact device request-permission --udid mac` has macOS ask the person for the first that is not.
 

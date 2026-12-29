@@ -57,7 +57,7 @@ Where more than one thing refuses an operation on a window, it is refused for th
 
 ### Reading a window
 
-The top left of a window is the top left of its frame, and its size is the size of its frame. `screenshot` gives the window alone, without its shadow and without the windows that cover it. A sheet on the window is in the picture, and an open menu is not.
+The top left of a window is the top left of its frame, and its size is the size of its frame. `screenshot` gives the window alone, without its shadow and without the windows that cover it. A sheet on the window is in the picture, and an open menu is not. Any number of processes picture windows at once, beside each other and beside [a video](../DIGIT-26/SPEC.md). A picture macOS does not give within 10 seconds is `device_refused`.
 
 **Note.** Not measured: whether a popover or a drawer is in the picture.
 

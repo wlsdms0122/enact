@@ -6,25 +6,35 @@
 //
 
 import Foundation
-import ImageIO
-import ScreenCaptureKit
-import UniformTypeIdentifiers
+@preconcurrency import ScreenCaptureKit
 
 struct MacWindowCapture: WindowCapture {
     // MARK: - Property
+    private static let limit = TimeLimit(
+        .seconds(10),
+        error: DigitError.unreadableOutput(of: "the windows macOS captures", reason: "macOS did not answer in time")
+    )
+    
+    private let udid: String
+    private let lock: DeviceLock
+    private let tool = ScreenCaptureTool()
+    
     // MARK: - Initializer
+    init(udid: String, lock: DeviceLock = DeviceLock()) {
+        self.udid = udid
+        self.lock = lock
+    }
+    
     // MARK: - Public
     func image(of window: Int, as format: ImageFormat) async throws -> Data {
-        let filter = try await filter(of: window)
-        let image = try await SCScreenshotManager.captureImage(
-            contentFilter: filter,
-            configuration: configuration(at: size(of: filter))
-        )
-        
-        return try encoded(image, as: format)
+        try await tool.picture(of: window, as: format)
     }
     
     func film(_ window: Int, fitting fit: @Sendable (VideoSize) throws -> VideoSize) async throws -> any WindowFilm {
+        // macOS answers ScreenCaptureKit in one process of a program at a time. The one that
+        // asked before is cut off, and stays connected until it exits.
+        guard try lock.holdUntilExit(udid, holding: .video) else { throw DigitError.filmedElsewhere }
+        
         let filter = try await filter(of: window)
         let own = size(of: filter)
         let size = try fit(VideoSize(width: own.width, height: own.height))
@@ -40,7 +50,9 @@ struct MacWindowCapture: WindowCapture {
     
     // MARK: - Private
     private func filter(of window: Int) async throws -> SCContentFilter {
-        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+        let content = try await Self.limit.wait {
+            try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+        }
         
         guard let found = content.windows.first(where: { candidate in Int(candidate.windowID) == window }) else {
             throw DigitError.noSuchWindow(window)
@@ -67,26 +79,5 @@ struct MacWindowCapture: WindowCapture {
         configuration.includeChildWindows = true
         
         return configuration
-    }
-    
-    private func encoded(_ image: CGImage, as format: ImageFormat) throws -> Data {
-        let type: UTType =
-            switch format {
-            case .png: .png
-            case .jpeg: .jpeg
-            }
-        let data = NSMutableData()
-        
-        guard let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else {
-            throw DigitError.unreadableOutput(of: "the picture of the window", reason: "no \(format.rawValue) is made of it")
-        }
-        
-        CGImageDestinationAddImage(destination, image, nil)
-        
-        guard CGImageDestinationFinalize(destination) else {
-            throw DigitError.unreadableOutput(of: "the picture of the window", reason: "no \(format.rawValue) is made of it")
-        }
-        
-        return data as Data
     }
 }

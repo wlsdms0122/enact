@@ -27,8 +27,11 @@ struct DispatchTable {
     // MARK: - Public
     /// Every operation a device starts passes here, and a cancelled task
     /// starts none but the one that lets go of what the others left down.
-    func body<O: Operator>(for _: O.Type) -> ((O) async throws -> O.Result)? {
-        guard let body = byType[ObjectIdentifier(O.self)] as? (O) async throws -> O.Result else { return nil }
+    func body<O: Operator>(for _: O.Type) -> (@Sendable (O) async throws -> O.Result)? {
+        guard let found = byType[ObjectIdentifier(O.self)] as? (O) async throws -> O.Result else { return nil }
+        
+        // What it holds is the device's, which is given from task to task.
+        nonisolated(unsafe) let body = found
         
         return { operation in
             if O.operation != .releaseInput { try Task.checkCancellation() }
