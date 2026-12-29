@@ -1,6 +1,7 @@
 # ENACT-16: The verbs of a Mac
 
 Status: accepted
+Superseded-By: ENACT-21
 Release: 0.5.0
 
 ## Summary

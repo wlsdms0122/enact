@@ -26,7 +26,7 @@ A run is refused, and nothing of it is carried out, for the first of these that 
 | `inputs_rejected` | an input is unknown, missing, or does not spell its parameter's type |
 | `device_unavailable` | the device is not there, or it or its lock file cannot be opened |
 | `stop_unknown` | the scenario is not known to have a statement at the address a stop names |
-| `unsupported_device` | the scenario can ask the device for an operation it does not support, or for one in [a form](../ENACT-16/SPEC.md#the-device-a-verb-is-for) it does not |
+| `unsupported_device` | the scenario can ask the device for an operation it does not support, or for one in [a form](../ENACT-21/SPEC.md#the-device-a-verb-is-for) it does not |
 | `permission_missing` | the scenario can ask the device for an operation that needs [a permission](../../digit/DIGIT-22/SPEC.md#the-permissions-of-a-mac) `enact` does not have. The detail names each one that is missing |
 | `device_busy` | the device is held |
 

@@ -67,7 +67,7 @@ The top left of a window is the top left of its frame, and its size is the size 
 - `enabled` is true where macOS does not say.
 - `selected`, `expanded`, `placeholder`, `help` and `mark` are the values of the attributes below, and none where the element does not give the attribute among [its own](#the-state-of-an-element).
 - `role` is by the table. A subrole is looked for before a role, and what is in no row is `unknown`.
-- `actions` are its [actions](../DIGIT-17/SPEC.md#accessibility-actions).
+- `actions` are its [actions](../DIGIT-27/SPEC.md#accessibility-actions).
 
 | `role` | role or subrole macOS gives |
 |---|---|
@@ -207,7 +207,7 @@ Where several processes of one application run, an operation that names it by it
 
 ## Interactions
 
-What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-17](../DIGIT-17/SPEC.md). Which operations a Mac has is in [DIGIT-22](../DIGIT-22/SPEC.md#what-a-mac-supports), and so are [the permissions](../DIGIT-22/SPEC.md#the-permissions-of-a-mac) they need.
+What is sent to a window is [DIGIT-16](../DIGIT-16/SPEC.md) and [DIGIT-27](../DIGIT-27/SPEC.md). Which operations a Mac has is in [DIGIT-22](../DIGIT-22/SPEC.md#what-a-mac-supports), and so are [the permissions](../DIGIT-22/SPEC.md#the-permissions-of-a-mac) they need.
 
 ## Alternatives considered
 

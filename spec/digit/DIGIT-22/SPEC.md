@@ -58,7 +58,7 @@ A device in JSON is an object of these.
 | windows and menus ([DIGIT-24](../DIGIT-24/SPEC.md)) | `list-windows`, `describe-ui`, `describe-screen`, `screenshot`, `list-menu`, `choose-menu` |
 | the video of a window ([DIGIT-26](../DIGIT-26/SPEC.md)) | `record-video`, `stream-video` |
 | the pointer ([DIGIT-16](../DIGIT-16/SPEC.md)) | `click`, `drag-pointer`, `scroll` |
-| keys, text and accessibility ([DIGIT-17](../DIGIT-17/SPEC.md)) | `press-key`, `insert-text`, `perform-action` |
+| keys, text and accessibility ([DIGIT-27](../DIGIT-27/SPEC.md)) | `press-key`, `insert-text`, `perform-action` |
 | [applications](../DIGIT-23/SPEC.md#applications) | `launch-app`, `activate-app`, `terminate-app`, `app-state`, `list-apps`, `open-url` |
 | [the pasteboard](../DIGIT-5/SPEC.md#the-pasteboard) | `set-pasteboard`, `read-pasteboard` |
 

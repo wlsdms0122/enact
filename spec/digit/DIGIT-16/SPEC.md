@@ -31,7 +31,7 @@ The three are a Mac's alone.
 
 What breaks any of these is `argument_refused`, and nothing is sent.
 
-While a sheet is on the window, each of the three is `device_refused`, and nothing is sent. What is in the sheet is reached by [`perform-action`](../DIGIT-17/SPEC.md#accessibility-actions).
+While a sheet is on the window, each of the three is `device_refused`, and nothing is sent. What is in the sheet is reached by [`perform-action`](../DIGIT-27/SPEC.md#accessibility-actions).
 
 What else is at the points is not read, and nothing is refused for it. An operation is answered once all of it is sent.
 

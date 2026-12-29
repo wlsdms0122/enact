@@ -102,7 +102,7 @@ A verb declares the kinds it may fail with, and the build refuses a scenario tha
 
 ## Interactions
 
-What each verb takes is given in [ENACT-5](../ENACT-5/SPEC.md) to [ENACT-8](../ENACT-8/SPEC.md), [ENACT-13](../ENACT-13/SPEC.md) to [ENACT-16](../ENACT-16/SPEC.md) and [ENACT-19](../ENACT-19/SPEC.md).
+What each verb takes is given in [ENACT-5](../ENACT-5/SPEC.md) to [ENACT-8](../ENACT-8/SPEC.md), [ENACT-13](../ENACT-13/SPEC.md) to [ENACT-15](../ENACT-15/SPEC.md), [ENACT-19](../ENACT-19/SPEC.md) and [ENACT-21](../ENACT-21/SPEC.md).
 
 ## Alternatives considered
 
