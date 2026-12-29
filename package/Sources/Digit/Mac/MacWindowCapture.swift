@@ -6,10 +6,15 @@
 //
 
 import Foundation
-import ScreenCaptureKit
+@preconcurrency import ScreenCaptureKit
 
 struct MacWindowCapture: WindowCapture {
     // MARK: - Property
+    private static let limit = TimeLimit(
+        .seconds(10),
+        error: DigitError.unreadableOutput(of: "the windows macOS captures", reason: "macOS did not answer in time")
+    )
+    
     private let tool = ScreenCaptureTool()
     
     // MARK: - Initializer
@@ -34,7 +39,9 @@ struct MacWindowCapture: WindowCapture {
     
     // MARK: - Private
     private func filter(of window: Int) async throws -> SCContentFilter {
-        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+        let content = try await Self.limit.wait {
+            try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+        }
         
         guard let found = content.windows.first(where: { candidate in Int(candidate.windowID) == window }) else {
             throw DigitError.noSuchWindow(window)
