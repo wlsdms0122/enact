@@ -64,7 +64,7 @@ Lines are done one at a time, and answered in the order they came, each by one l
 
 A line that fails does not end the session. A line that a signal stopped did not fail, and is answered with nothing. When the session ends, what its lines left down is let go of ([DIGIT-9](../DIGIT-9/SPEC.md#phases)).
 
-Sessions, commands, recordings and streams run beside each other on one device. Keeping their input apart is the callers'.
+Sessions, commands, recordings and streams run beside each other on one device, but for the videos that [a simulator](../DIGIT-25/SPEC.md#one-video-at-a-time) and [a Mac](../DIGIT-26/SPEC.md#beside-other-work) do not make at once. Keeping their input apart is the callers'.
 
 ## Interactions
 
