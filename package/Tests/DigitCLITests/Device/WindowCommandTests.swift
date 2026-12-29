@@ -85,6 +85,8 @@ struct WindowCommandTests {
         #expect(record.window == 7 && record.output == "a.mp4")
         #expect(stream.window == 7 && stream.format == .fmp4 && stream.fps == 10)
         #expect(screen.window == nil)
+        #expect(try PerformAction.parse(["--udid", "booted", "--point", "1,2", "Archive"]).window == nil)
+        #expect(try PerformAction.parse(Self.device + ["--point", "1,2", "press"]).window == 7)
     }
     
     @Test("the titles of a menu are its words in order, and a window is no option of a screen's own commands")
