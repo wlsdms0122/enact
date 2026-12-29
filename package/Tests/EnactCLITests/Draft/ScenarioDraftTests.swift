@@ -7,6 +7,7 @@
 
 @testable import Digit
 @testable import Enact
+import DigitCLI
 @testable import EnactCLI
 @testable import EnactWarp
 import Foundation
@@ -393,6 +394,7 @@ struct ScenarioDraftTests {
         let past = Point(x: general.snapshot.frame.center.x, y: 5_000)
         let presses: [(DraftOperation, ObservedScreen?, ObservedElement?)] = [
             (.longPress(away, duration: 1), seen, nil),
+            (.performAction(away, action: "Archive"), seen, nil),
             (.moveSlider(general.snapshot.frame, to: 0.5), seen, nil),
             (.tap(away), nil, nil),
             (.gesture(past, [.move(to: Point(x: past.x, y: 6_000), duration: 1)]), seen, hit(general))
@@ -414,6 +416,33 @@ struct ScenarioDraftTests {
             #expect(!isOpen)
             #expect(body(of: sut) == written)
         }
+    }
+    
+    @Test("an action is done by what a wait catches, and what it brought up is waited for")
+    func anActionIsDoneByWhatOffersIt() throws {
+        // Given
+        let mail = observed(label: "Mail", role: .button, y: 200, at: [0])
+        let undo = observed(label: "Undo", role: .button, y: 700, at: [1])
+        let line = #"perform-action --point 100,200 'Move to "A"'"#
+        let command = try #require(try SessionInterpreter(udid: "probe").command(Data(line.utf8)))
+        let operation = try #require(try DraftOperation(command, line: line))
+        var sut = ScenarioDraft(for: URL(fileURLWithPath: "/tmp/draft.yaml"))
+        
+        // When
+        sut.write(operation, seen: look([mail]), hit: hit(mail))
+        
+        let opened = sut.awaitsScreen
+        
+        sut.settle(on: look([mail, undo]))
+        
+        // Then
+        let lines = body(of: sut)
+        
+        #expect(operation.point == Point(x: 100, y: 200))
+        #expect(opened)
+        #expect(lines.count == 4)
+        #expect(lines[2].contains("procedure: perform_action,") && lines[2].contains(#"action: "Move to \"A\"""#))
+        #expect(lines.last?.contains("is: \"Undo\"") == true)
     }
     
     @Test("what a slider moved brought up is waited for")
