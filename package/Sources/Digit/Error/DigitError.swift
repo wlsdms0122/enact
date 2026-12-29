@@ -23,6 +23,7 @@ public enum DigitError: Error, CustomStringConvertible {
     case deviceBusy(udid: String)
     case videoUnclosed(udid: String, marker: String, left: String)
     case recordingFailed(reason: String)
+    case filmedElsewhere
     case interrupted
     case ambiguousAlias(alias: String, candidates: [DeviceInfo])
     case unreadableOutput(of: String, reason: String)
@@ -58,7 +59,7 @@ public enum DigitError: Error, CustomStringConvertible {
             .noSuchFile, .windowUnnamed, .windowOnSimulator, .notForMac:
             return true
         
-        case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed,
+        case .targetNotFound, .commandFailed, .deviceBusy, .videoUnclosed, .recordingFailed, .filmedElsewhere,
             .interrupted, .ambiguousAlias, .unreadableOutput, .noSuchContainer, .noSoftwareKeyboard,
             .keyboardFailed, .noSuchWindow, .windowOutOfReach, .windowRefused, .inputUnfinished,
             .permissionMissing, .locked, .notRunning, .noSuchMenuItem, .actionFailed, .keyMissing, .functionMissing:
@@ -118,6 +119,10 @@ public enum DigitError: Error, CustomStringConvertible {
         
         case let .recordingFailed(reason):
             return "the recorder failed: \(reason)"
+        
+        case .filmedElsewhere:
+            return "another process records or streams a window of this Mac, or did and still runs, "
+                + "and macOS captures for one at a time"
         
         case .interrupted:
             return "interrupted"

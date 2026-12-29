@@ -13,6 +13,14 @@ final class MacWindowFilm: NSObject, WindowFilm, SCStreamOutput, SCStreamDelegat
     // MARK: - Property
     /// How long macOS is given to stop the capture.
     private static let patience = 2.0
+    private static let startLimit = TimeLimit(
+        .seconds(10),
+        error: DigitError.recordingFailed(reason: "macOS did not start the capture in time")
+    )
+    private static let pictureLimit = TimeLimit(
+        .seconds(10),
+        error: DigitError.unreadableOutput(of: "the picture of the window", reason: "macOS did not give it in time")
+    )
     
     let size: VideoSize
     
@@ -67,16 +75,18 @@ final class MacWindowFilm: NSObject, WindowFilm, SCStreamOutput, SCStreamDelegat
     
     // MARK: - Public
     func picture() async throws -> Picture {
-        let sample = try await SCScreenshotManager.captureSampleBuffer(
-            contentFilter: filter,
-            configuration: configuration
-        )
-        
-        guard let pixels = CMSampleBufferGetImageBuffer(sample) else {
-            throw DigitError.unreadableOutput(of: "the picture of the window", reason: "macOS gave none")
+        try await Self.pictureLimit.wait { [self] in
+            let sample = try await SCScreenshotManager.captureSampleBuffer(
+                contentFilter: filter,
+                configuration: configuration
+            )
+            
+            guard let pixels = CMSampleBufferGetImageBuffer(sample) else {
+                throw DigitError.unreadableOutput(of: "the picture of the window", reason: "macOS gave none")
+            }
+            
+            return Picture(pixels: pixels)
         }
-        
-        return Picture(pixels: pixels)
     }
     
     func begin() async throws {
@@ -84,14 +94,17 @@ final class MacWindowFilm: NSObject, WindowFilm, SCStreamOutput, SCStreamDelegat
         
         try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
         
+        // One given up on may start all the same, and is stopped by the end.
+        lock.withLock { self.stream = stream }
+        
         // The form without a handler returns before the capture has started.
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-            stream.startCapture { error in
-                if let error { continuation.resume(throwing: error) } else { continuation.resume() }
+        try await Self.startLimit.wait {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+                stream.startCapture { error in
+                    if let error { continuation.resume(throwing: error) } else { continuation.resume() }
+                }
             }
         }
-        
-        lock.withLock { self.stream = stream }
     }
     
     func read() -> FilmReading {

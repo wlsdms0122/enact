@@ -102,7 +102,8 @@ public struct Device: @unchecked Sendable {
     /// A path that cannot be written to is refused before anything starts.
     /// One the device ended is lost too. The work goes on past that, or is cancelled
     /// with it where it is only there to keep the recording.
-    /// A simulator records one video at a time, and a Mac any number of its windows.
+    /// A simulator records one video at a time, and a Mac any number of its windows at once,
+    /// all by one process.
     public func recordVideo<Work: Sendable>(
         of window: Int? = nil,
         to path: String,
@@ -199,7 +200,7 @@ public struct Device: @unchecked Sendable {
     }
     
     private func record<Work: Sendable>(
-        starting start: () async throws -> Recording,
+        starting start: @escaping @Sendable () async throws -> Recording,
         stoppingWhenLost: Bool,
         while running: @escaping @Sendable () async throws -> Work
     ) async throws -> Recorded<Work> {
@@ -211,7 +212,7 @@ public struct Device: @unchecked Sendable {
         // A signal sent to the whole process group can end the recorder before
         // it starts, so a start that fails after one is the run stopped.
         do {
-            recording = try await start()
+            recording = try await signals.cancelling(start)
         } catch {
             if error is CancellationError || signals.hasArrived { throw DigitError.interrupted }
             
