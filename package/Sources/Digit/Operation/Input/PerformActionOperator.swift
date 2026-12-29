@@ -7,17 +7,17 @@
 
 import Foundation
 
-public struct PerformActionOperator: Operator {
+public struct PerformActionOperator: WindowedOperator {
     // MARK: - Property
     public static let operation = Operation.performAction
     
-    public let window: Int
+    public let window: Int?
     public let point: Point
     /// One of the `actions` of an element.
     public let action: String
     
     // MARK: - Initializer
-    public init(window: Int, at point: Point, action: String) throws {
+    public init(window: Int? = nil, at point: Point, action: String) throws {
         guard !action.isEmpty else { throw DigitError.nothingToDo(field: "action") }
         
         self.window = window

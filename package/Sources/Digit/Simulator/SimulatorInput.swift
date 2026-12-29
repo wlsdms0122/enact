@@ -6,6 +6,7 @@
 //
 
 import CoreSimulator
+import FBSimulatorAX
 import FBSimulatorControl
 import Foundation
 
@@ -32,6 +33,7 @@ struct SimulatorInput {
             .perform(longPressButton),
             .perform(button),
             .perform(moveSlider),
+            .perform(performAction),
             .perform(setHardwareKeyboard),
             .perform(setKeyboardLanguage)
         ]
@@ -152,6 +154,24 @@ struct SimulatorInput {
         guard let event = try SimulatorHIDEvent.gesture(operation) else { return }
         
         try await held.gesture(event, by: .moveSlider)
+    }
+    
+    /// The read wakes an application whose accessibility sleeps, which would answer that it
+    /// offers nothing.
+    private func performAction(_ operation: PerformActionOperator) async throws {
+        let query: AccessibilityElementQuery = try .element(at: operation.point, on: try await screen())
+        let elements = try await AccessibilityReader(simulator: simulator).read(query)
+        
+        try operation.refuseUnfit(among: elements.flatMap { element in (element.customActions ?? nil) ?? [] })
+        
+        do {
+            try await simulator.uiAutomation(backend: .accessibility)
+                .performCustomAction(named: operation.action, on: query)
+        } catch AccessibilityError.customActionFailed {
+            throw DigitError.actionFailed(operation.action, reason: "the application answered that it did not do it")
+        } catch AccessibilityError.serviceNotAnswering {
+            throw DigitError.actionFailed(operation.action, reason: "the application did not answer, and may have done it")
+        }
     }
     
     /// The keys that are down are down on the keyboard this changes.
