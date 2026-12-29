@@ -31,6 +31,7 @@ final class RecordingBackend: DeviceBackend, @unchecked Sendable {
             .perform { [self] (operation: LongPressOperator) in try record(operation) },
             .perform { [self] (operation: TypeTextOperator) in try record(operation) },
             .perform { [self] (operation: MoveSliderOperator) in try record(operation) },
+            .perform { [self] (operation: PerformActionOperator) in try record(operation) },
             .perform { [self] (operation: PressKeyOperator) in try record(operation) },
             .perform { [self] (operation: PressButtonOperator) in try record(operation) },
             .perform { [self] (operation: LongPressButtonOperator) in try record(operation) },

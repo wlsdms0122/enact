@@ -37,7 +37,9 @@ extension Snapshot {
     
     /// Where this snapshot does an action of its own, its middle. It is refused as a press
     /// is, but for a point off the window, where an item of an open menu can be.
-    func acting(on device: Device, in window: Int) async throws -> Point {
+    func acting(on device: Device, in window: Int?) async throws -> Point {
+        guard let window else { return try await pressed(at: nil, on: device) }
+        
         let point = try place(at: nil)
         
         try await expectAnswer(at: point, on: device, in: window)
