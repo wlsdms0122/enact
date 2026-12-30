@@ -6,8 +6,8 @@
 //
 
 @testable import Digit
-@testable import Enact
 import DigitCLI
+@testable import Enact
 @testable import EnactCLI
 @testable import EnactWarp
 import Foundation
