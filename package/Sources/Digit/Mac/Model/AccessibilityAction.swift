@@ -33,16 +33,30 @@ struct AccessibilityAction: Equatable {
     /// The ones macOS has in the order of its words, then the application's own, no two by
     /// one word.
     static func offered(as names: [String]) -> [AccessibilityAction] {
-        let known = words.filter { action in names.contains(action.name) }
-            .map { action in AccessibilityAction(name: action.name, word: action.word) }
-        let own = names.filter { name in !name.hasPrefix("AX") }
-            .map { name in AccessibilityAction(name: name, word: word(ofOwn: name)) }
         var words: Set<String> = []
         
-        return (known + own).filter { action in !action.word.isEmpty && words.insert(action.word).inserted }
+        return (known(among: names) + own(among: names))
+            .filter { action in !action.word.isEmpty && words.insert(action.word).inserted }
+    }
+    
+    /// The one macOS has by a word, else each of the application's own of that name.
+    static func named(_ word: String, among names: [String]) -> [AccessibilityAction] {
+        let known = known(among: names).filter { action in action.word == word }
+        
+        return known.isEmpty ? own(among: names).filter { action in action.word == word } : known
     }
     
     // MARK: - Private
+    private static func known(among names: [String]) -> [AccessibilityAction] {
+        words.filter { action in names.contains(action.name) }
+            .map { action in AccessibilityAction(name: action.name, word: action.word) }
+    }
+    
+    private static func own(among names: [String]) -> [AccessibilityAction] {
+        names.filter { name in !name.hasPrefix("AX") }
+            .map { name in AccessibilityAction(name: name, word: word(ofOwn: name)) }
+    }
+    
     /// macOS describes an application's own action over several lines, the first of which
     /// says its name.
     private static func word(ofOwn name: String) -> String {

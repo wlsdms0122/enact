@@ -1,5 +1,5 @@
 //
-//  PerformActionOperatorSimulatorTests.swift
+//  PerformActionOperatorTests.swift
 //  DigitTests
 //
 //  Created by JSilver on 12/30/26.
@@ -8,8 +8,8 @@
 @testable import Digit
 import Testing
 
-@Suite("An action of an element on a simulator")
-struct PerformActionOperatorSimulatorTests {
+@Suite("An action of an element")
+struct PerformActionOperatorTests {
     // MARK: - Property
     // MARK: - Initializer
     // MARK: - Lifecycle
