@@ -2,6 +2,7 @@
 
 Status: accepted
 Supersedes: DIGIT-17
+Release: 0.10.0
 
 ## Summary
 
