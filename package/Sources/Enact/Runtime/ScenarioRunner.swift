@@ -138,8 +138,13 @@ struct ScenarioRunner: Sendable {
             return "\(named) is not available on this device"
         }
         
-        for (request, named) in requests where try await !device.supports(request.operation, on: request.surface) {
-            return switch request.surface {
+        for (request, named) in requests {
+            guard
+                let surface = request.surface,
+                try await !device.supports(request.operation, on: surface)
+            else { continue }
+            
+            return switch surface {
             case .screen:
                 "\(named) is of a window on this device, and is asked of a screen"
             

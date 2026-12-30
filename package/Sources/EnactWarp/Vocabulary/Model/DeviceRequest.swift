@@ -12,10 +12,11 @@ import Foundation
 package struct DeviceRequest: Sendable, Hashable {
     // MARK: - Property
     package let operation: Digit.Operation
-    package let surface: Surface
+    /// Nil where it is asked for in the form of the device it runs on.
+    package let surface: Surface?
     
     // MARK: - Initializer
-    package init(_ operation: Digit.Operation, on surface: Surface) {
+    package init(_ operation: Digit.Operation, on surface: Surface?) {
         self.operation = operation
         self.surface = surface
     }

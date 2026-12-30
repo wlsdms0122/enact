@@ -31,7 +31,7 @@ What an element is decides what to do to it. A scroll bar, the line that divides
 | `placeholder` | the text a field shows while it is empty |
 | `help` | the text that says what it is for, as what shows while a pointer rests over it does |
 | `mark` | what an item of a menu is marked with, as `✓` |
-| `actions` | the accessibility actions it offers |
+| `actions` | the [accessibility actions](../DIGIT-27/SPEC.md#accessibility-actions) it offers |
 | `children` | the elements inside it |
 
 `selected`, `expanded`, `placeholder`, `help` and `mark` are what the device says, and none where it does not say, or says an empty text. None is not `false`: it says that the device does not tell. Digit works none of them out from another field or from what is inside the element. How each is read is given for [a simulator](#the-state-of-an-element-on-a-simulator) and for [a window of a Mac](../DIGIT-24/SPEC.md#reading-a-window).

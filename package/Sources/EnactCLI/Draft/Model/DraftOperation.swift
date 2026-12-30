@@ -23,6 +23,7 @@ enum DraftOperation {
     // written as one that goes on from there as far as a swipe reaches.
     case swipe(Point, direction: Direction, duration: Double)
     case moveSlider(Element.Frame, to: Double)
+    case performAction(Point, action: String)
     case call(DraftNode)
     case comment(String)
     
@@ -45,10 +46,10 @@ enum DraftOperation {
         ].map(\.rawValue) + ["capabilities"]
     )
     
-    /// Where it presses the screen.
+    /// Where it presses the screen, or has an element do an action.
     var point: Point? {
         switch self {
-        case let .tap(point), let .longPress(point, _):
+        case let .tap(point), let .longPress(point, _), let .performAction(point, _):
             point
         
         case let .stroke(_, stroke):
@@ -75,7 +76,7 @@ enum DraftOperation {
     /// waits for.
     var leadsOn: Bool {
         switch self {
-        case .tap, .longPress, .stroke, .twoFingerDrag, .gesture, .swipe, .moveSlider:
+        case .tap, .longPress, .stroke, .twoFingerDrag, .gesture, .swipe, .moveSlider, .performAction:
             true
         
         case .call, .comment:
@@ -116,6 +117,9 @@ enum DraftOperation {
         
         case let slider as MoveSlider:
             .moveSlider(slider.frame, to: slider.to)
+        
+        case let performing as PerformAction:
+            .performAction(performing.point, action: performing.action)
         
         case let typing as TypeText:
             .call(.call("type_text", [entry("text", .quoted(typing.text))]))

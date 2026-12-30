@@ -49,6 +49,7 @@ enum InputRecorder {
     ) async throws -> InputRecording {
         try loading.get()
         
+        let application = try bundleID(of: process)
         let configuration = try configuration()
         let queue = DispatchQueue(label: "digit.input-recording")
         nonisolated(unsafe) let provider = try connectionProvider(for: simulator)
@@ -64,7 +65,7 @@ enum InputRecorder {
         }
         
         let loss = RecordingLoss()
-        let delegate = InputRecordingDelegate(sink: sink) {
+        let delegate = InputRecordingDelegate(started: application, sink: sink) {
             loss.lose(.recordingFailed(reason: "the device's test daemon ended the recording"))
         }
         nonisolated(unsafe) let held = (session, delegate)
@@ -122,6 +123,23 @@ enum InputRecorder {
                 throw DigitError.recordingFailed(reason: "loading \(path): \(String(cString: dlerror()))")
             }
         }
+    }
+    
+    /// A process of a simulator is one of the Mac's, and an executable of iOS stands right
+    /// in its bundle.
+    private static func bundleID(of process: Int32) throws -> String {
+        var path = [UInt8](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        let length = Int(proc_pidpath(process, &path, UInt32(path.count)))
+        let executable = URL(filePath: String(decoding: path.prefix(max(length, 0)), as: UTF8.self))
+        
+        guard length > 0,
+            let bundle = Bundle(url: executable.deletingLastPathComponent()),
+            let bundleID = bundle.bundleIdentifier
+        else {
+            throw DigitError.recordingFailed(reason: "process \(process), which is in front, is of no application")
+        }
+        
+        return bundleID
     }
     
     private static func connectionProvider(for simulator: Simulator) throws -> NSObject {

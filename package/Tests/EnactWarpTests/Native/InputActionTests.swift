@@ -22,6 +22,11 @@ struct InputActionTests {
     @Test("each input verb hands the device the operation its arguments say", arguments: [
         ("tap", "{ on: \(snapshotLiteral()) }", "TapOperator(point: Digit.Point(x: 140.0, y: 220.0))"),
         (
+            "perform_action",
+            "{ on: \(snapshotLiteral(actions: ["Archive"])), action: Archive }",
+            "PerformActionOperator(window: nil, point: Digit.Point(x: 140.0, y: 220.0), action: \"Archive\")"
+        ),
+        (
             "tap",
             "{ on: \(snapshotLiteral()), at: { struct: { x: 0.25, y: 1 } } }",
             "TapOperator(point: Digit.Point(x: 120.0, y: 240.0))"
@@ -220,6 +225,10 @@ struct InputActionTests {
         ("tap", "{ on: \(snapshotLiteral(frame: (100, 900, 80, 40))) }", "off the screen"),
         ("tap", "{ on: \(snapshotLiteral(frame: (380, 200, 80, 40))), at: { struct: { x: 0.75, y: 0.5 } } }", "off the screen"),
         ("long_press", "{ on: \(snapshotLiteral(frame: (100, -100, 80, 40))) }", "off the screen"),
+        ("perform_action", "{ on: \(snapshotLiteral(frame: (100, 900, 80, 40), actions: ["Archive"])), action: Archive }", "off the screen"),
+        ("perform_action", "{ on: \(snapshotLiteral(actions: ["Archive"], enabled: false)), action: Archive }", "not enabled"),
+        ("perform_action", "{ on: \(snapshotLiteral(actions: ["Archive"])), action: press }", "offers: Archive"),
+        ("perform_action", "{ on: \(snapshotLiteral(actions: ["press"], window: windowLiteral)), action: press }", "in a window"),
         ("swipe_on", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), direction: { case: up } }", "off the screen"),
         ("drag_on", "{ on: \(snapshotLiteral(frame: (0, 900, 400, 200))), direction: { case: up } }", "off the screen"),
         ("drag_on", "{ on: \(snapshotLiteral(frame: (0, 770, 400, 30))), direction: { case: up } }", "clear of the edge"),

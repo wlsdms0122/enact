@@ -65,19 +65,16 @@ struct MacInput {
     
     /// It is the element's own, so the window need not be shown nor be key.
     private func performAction(_ operation: PerformActionOperator) async throws {
-        let offering = try finder.window(operation.window).elements(at: operation.point).reversed().lazy
-            .compactMap { element in
-                AccessibilityAction.offered(as: element.actions)
-                    .first { action in action.word == operation.action }
-                    .map { action in (element, action) }
+        let offering = try finder.window(finder.number(named: operation)).elements(at: operation.point).reversed().lazy
+            .map { element in
+                (element: element, actions: AccessibilityAction.named(operation.action, among: element.actions))
             }
-            .first
+            .first { found in !found.actions.isEmpty }
         
-        guard let (element, action) = offering else {
-            throw DigitError.actionFailed(operation.action, reason: "no element at the point offers it")
-        }
+        let actions = offering?.actions ?? []
         
-        try element.perform(action.name)
+        try operation.refuseUnfit(among: actions.map(\.word))
+        try offering?.element.perform(actions[0].name)
     }
     
     private func send(to window: FoundWindow, _ events: (InputSequence) -> [TimedEvent]) async throws {

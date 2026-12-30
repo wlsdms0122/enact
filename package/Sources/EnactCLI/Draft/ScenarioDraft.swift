@@ -87,6 +87,18 @@ struct ScenarioDraft {
                 ))
             }
         
+        case let .performAction(point, action):
+            if let pressed {
+                append(.call(
+                    "perform_action",
+                    [DraftNode.Entry("on", .reference(waited(for: pressed))), DraftNode.Entry("action", .quoted(action))]
+                ))
+            } else {
+                statements.append(DraftStatement(
+                    comment: "no verb has what no look names do an action: perform-action \(DraftNode.quoted(action).flow) at \(spelled(point))"
+                ))
+            }
+        
         case let .stroke(verb, stroke):
             guard let screen = seen?.screen else {
                 statements.append(DraftStatement(

@@ -74,7 +74,7 @@ struct InputRecordingDelegateTests {
     func keysAreNamed(characters: String, unmodified: String, flags: UInt64, key: InputEvent.Key) {
         // Given
         let received = Mutex<[InputEvent]>([])
-        let sut = InputRecordingDelegate(sink: { event in received.withLock { events in events.append(event) } }, disconnected: {})
+        let sut = InputRecordingDelegate(started: "com.example.started", sink: { event in received.withLock { events in events.append(event) } }, disconnected: {})
         
         // When
         sut.recordingSession(NSObject(), didRecordKeyEvents: Keys(characters, unmodified, flags: flags))
@@ -98,7 +98,7 @@ struct InputRecordingDelegateTests {
     func orientationIsNamed(_ told: String, _ name: String) {
         // Given
         let received = Mutex<[InputEvent]>([])
-        let sut = InputRecordingDelegate(sink: { event in received.withLock { events in events.append(event) } }, disconnected: {})
+        let sut = InputRecordingDelegate(started: "com.example.started", sink: { event in received.withLock { events in events.append(event) } }, disconnected: {})
         
         // When
         sut.recordingSession(NSObject(), didRecordOrientationChange: told as NSString)
@@ -113,11 +113,38 @@ struct InputRecordingDelegateTests {
         #expect(orientation == name)
     }
     
+    @Test("the application a recording started with, told without a name, is named once it comes back", arguments: [
+        ([""], []),
+        (["", "com.example.other"], ["com.example.other"]),
+        (["", "com.example.other", ""], ["com.example.other", "com.example.started"])
+    ] as [([String], [String])])
+    func activationIsNamed(_ told: [String], _ names: [String]) {
+        // Given
+        let received = Mutex<[InputEvent]>([])
+        let sut = InputRecordingDelegate(
+            started: "com.example.started",
+            sink: { event in received.withLock { events in events.append(event) } },
+            disconnected: {}
+        )
+        
+        // When
+        for bundleID in told {
+            sut.recordingSession(NSObject(), didRecordApplicationActivated: bundleID as NSString)
+        }
+        
+        // Then
+        let activated = received.withLock { events in events }.map { event in
+            if case let .activation(bundleID) = event { bundleID } else { "\(event)" }
+        }
+        
+        #expect(activated == names)
+    }
+    
     @Test("once ended, nothing more is told")
     func endedTellsNothing() {
         // Given
         let received = Mutex<[InputEvent]>([])
-        let sut = InputRecordingDelegate(sink: { event in received.withLock { events in events.append(event) } }, disconnected: {})
+        let sut = InputRecordingDelegate(started: "com.example.started", sink: { event in received.withLock { events in events.append(event) } }, disconnected: {})
         
         sut.recordingSession(NSObject(), didRecordEvent: Event(["tap"]))
         
@@ -136,6 +163,7 @@ struct InputRecordingDelegateTests {
         let received = Mutex<[InputEvent]>([])
         let disconnections = Mutex(0)
         let sut = InputRecordingDelegate(
+            started: "com.example.started",
             sink: { event in received.withLock { events in events.append(event) } },
             disconnected: { disconnections.withLock { count in count += 1 } }
         )
@@ -154,7 +182,7 @@ struct InputRecordingDelegateTests {
     func endedTellsNoDisconnection() {
         // Given
         let disconnections = Mutex(0)
-        let sut = InputRecordingDelegate(sink: { _ in }, disconnected: { disconnections.withLock { count in count += 1 } })
+        let sut = InputRecordingDelegate(started: "com.example.started", sink: { _ in }, disconnected: { disconnections.withLock { count in count += 1 } })
         
         // When
         sut.end()
@@ -168,7 +196,7 @@ struct InputRecordingDelegateTests {
     func buttonsAndGestures() {
         // Given
         let received = Mutex<[InputEvent]>([])
-        let sut = InputRecordingDelegate(sink: { event in received.withLock { events in events.append(event) } }, disconnected: {})
+        let sut = InputRecordingDelegate(started: "com.example.started", sink: { event in received.withLock { events in events.append(event) } }, disconnected: {})
         
         // When
         for names in [["XCUIEventTypeMenuButtonDown"], ["XCUIEventTypeACHomeUp"], ["tap"]] {

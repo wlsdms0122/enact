@@ -90,7 +90,7 @@ struct WindowActionTests {
         (
             "perform_action",
             "{ on: \(standing), action: press }",
-            "PerformActionOperator(window: 7, point: Digit.Point(x: 140.0, y: 220.0), action: \"press\")"
+            "PerformActionOperator(window: Optional(7), point: Digit.Point(x: 140.0, y: 220.0), action: \"press\")"
         ),
         (
             "choose_menu",
@@ -177,7 +177,7 @@ struct WindowActionTests {
         // Then
         #expect(refusal?.kind == .referenceUnfit)
         #expect(sut.backend.performed.map(String.init(describing:)) == [
-            "PerformActionOperator(window: 7, point: Digit.Point(x: 140.0, y: 910.0), action: \"press\")"
+            "PerformActionOperator(window: Optional(7), point: Digit.Point(x: 140.0, y: 910.0), action: \"press\")"
         ])
     }
     

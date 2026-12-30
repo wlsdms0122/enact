@@ -373,7 +373,7 @@ struct DeviceTests {
         try await sut.run(DragPointerOperator(window: 1, from: line.start, steps: [.move(to: line.end, duration: 0.5)]))
         try await sut.run(ScrollOperator(window: 1, at: line.start, dx: 0, dy: 1))
         try await sut.run(InsertTextOperator(window: 1, "a"))
-        try await sut.run(PerformActionOperator(window: 1, at: line.start, action: "press"))
+        try await sut.run(PerformActionOperator(at: line.start, action: "Archive"))
         _ = try await sut.run(DescribeUIOperator())
         _ = try await sut.run(DescribeScreenOperator())
         _ = try await sut.run(ScreenshotOperator())

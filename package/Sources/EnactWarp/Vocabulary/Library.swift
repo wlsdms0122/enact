@@ -347,11 +347,11 @@ enum Library {
                 arguments: [ { ref: window }, { ref: text } ]
         
           perform_action:
-            description: Has a snapshot do one of its actions in the window of a Mac it was read in, which need not be shown, so a button of a minimized window is pressed by it. It opens a context menu by show-menu, and reaches what is in an open menu or a sheet, which a click does not. An action that is not among the snapshot's, and what a click is refused for but a point off the window, is reference_unfit.
+            description: Has a snapshot do one of its actions, where it was read, on the screen of a simulator or in a window of a Mac. On a simulator the actions are those the application names, as Archive on a row of mail. A window need not be shown, so a button of a minimized window is pressed by press. There it opens a context menu by show-menu too, and reaches what is in an open menu or a sheet, which a click does not. An action that is not among the snapshot's, and what a tap is refused for but a point off a window, is reference_unfit.
             access: public
             parameters:
-              - on: { type: "Enact.Snapshot", hint: "what does it, from a look_at" }
-              - action: { type: "String", hint: "one of its actions, such as press" }
+              - on: { type: "Enact.Snapshot", hint: "what does it, from a look" }
+              - action: { type: "String", hint: "one of its actions" }
             failing: [device_refused, argument_refused, reference_unfit]
             result:
               call:
