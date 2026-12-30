@@ -32,12 +32,21 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
         ("landscapeleft", .landscapeLeft), ("landscaperight", .landscapeRight)
     ]
     
-    // Read and ended on the session's callback queue alone.
+    /// The bundle id of the application the recording was started with.
+    private let started: String
+    
+    // Read and changed on the session's callback queue alone.
     private var sink: (@Sendable (InputEvent) -> Void)?
     private var disconnected: (@Sendable () -> Void)?
+    private var hasLeftStarted = false
     
     // MARK: - Initializer
-    init(sink: @escaping @Sendable (InputEvent) -> Void, disconnected: @escaping @Sendable () -> Void) {
+    init(
+        started: String,
+        sink: @escaping @Sendable (InputEvent) -> Void,
+        disconnected: @escaping @Sendable () -> Void
+    ) {
+        self.started = started
         self.sink = sink
         self.disconnected = disconnected
     }
@@ -90,9 +99,17 @@ final class InputRecordingDelegate: NSObject, @unchecked Sendable {
         sink?(.key(Self.key(characters: characters, unmodified: unmodified, flags: flags)))
     }
     
+    /// The daemon tells the application the recording was started with by an empty name:
+    /// once as the recording starts, when it is in front already, and each time it comes
+    /// back to the front.
     @objc(recordingSession:didRecordApplicationActivated:)
     func recordingSession(_ session: AnyObject, didRecordApplicationActivated bundleID: NSString) {
-        sink?(.activation(bundleID: bundleID as String))
+        if bundleID.length > 0 {
+            hasLeftStarted = true
+            sink?(.activation(bundleID: bundleID as String))
+        } else if hasLeftStarted {
+            sink?(.activation(bundleID: started))
+        }
     }
     
     @objc(recordingSession:didRecordOrientationChange:)

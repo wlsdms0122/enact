@@ -144,7 +144,7 @@ struct RecordedInput {
             ))]
         
         case let .activation(bundleID):
-            bundleID.isEmpty ? [] : [.comment("\(bundleID) came to the front")]
+            [.comment("\(bundleID) came to the front")]
         
         case let .orientation(orientation):
             [.comment("the interface turned to \(orientation)")]
