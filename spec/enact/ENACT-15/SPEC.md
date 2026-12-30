@@ -71,7 +71,7 @@ Every other question is the language's, over the collection `elements` is.
 
 ## Interactions
 
-A snapshot is what a press is aimed by, on a simulator by [ENACT-5](../ENACT-5/SPEC.md#aiming) and on a Mac by [ENACT-21](../ENACT-21/SPEC.md#aiming). Which of these verbs a device takes is [ENACT-21](../ENACT-21/SPEC.md#the-device-a-verb-is-for)'s.
+A snapshot is what a press is aimed by, on a simulator by [ENACT-5](../ENACT-5/SPEC.md#aiming) and on a Mac by [ENACT-21](../ENACT-21/SPEC.md#aiming), which aims `perform_action` on either. Which of these verbs a device takes is [ENACT-21](../ENACT-21/SPEC.md#the-device-a-verb-is-for)'s.
 
 ## Alternatives considered
 

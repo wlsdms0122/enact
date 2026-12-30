@@ -41,9 +41,9 @@ What a key types is by the input source the Mac is set to, which no operation ch
 
 ### Accessibility actions
 
-`perform-action --udid <udid> [--window <number>] --point <x,y> <action>` has an element do one of its `actions`. The element is the last, in reading order, of the elements that answer at the point, [in the window](../DIGIT-24/SPEC.md#reading-a-window) or [on the screen](../DIGIT-20/SPEC.md#commands), and offer the action.
+`perform-action --udid <udid> [--window <number>] --point <x,y> <action>` has an element do one of its `actions`. In a window the element is the last, in reading order, of [the elements at the point](../DIGIT-24/SPEC.md#reading-a-window) that offer the action. On the screen of a simulator it is [the element that answers at the point](../DIGIT-20/SPEC.md#commands), and no other is looked for where that one does not offer it.
 
-An element's `actions` are the ones its device has a word for, in the order of the table, and then the application's own, each by the name the application gives it, with no two alike. A Mac has the words below, for what macOS says the element does. A simulator has none.
+An element's `actions` are the ones its device has a word for, in the order of the table, and then the application's own, each by the name the application gives it, with no two alike. One with an empty name is left out. A Mac has the words below, for what macOS says the element does. A simulator has none. Where the element has an action of a word and the application gives it one of that name too, the name is the word's.
 
 | word | what the element does |
 |---|---|
@@ -56,7 +56,7 @@ An element's `actions` are the ones its device has a word for, in the order of t
 
 Another action macOS has for an element is not among its `actions`, bringing its window forward among them.
 
-An empty action is `argument_refused`. A point off the screen of a simulator is `argument_refused`, and one may be off a window, where an item of an open menu can be. It is `device_refused` where no element at the point offers the action, where the application answers that it did not do it or does not answer, and where a simulator finds that the application gives the element more than one action of that name.
+An empty action is `argument_refused`. A point off the screen of a simulator is `argument_refused`, and one may be off a window, where an item of an open menu can be. It is `device_refused` where no element at the point offers the action, where the application answers that it did not do it or does not answer, and where the action is the application's own and it gives the element more than one of that name.
 
 ## Interactions
 
@@ -69,9 +69,9 @@ On which device an operation takes a window is in [DIGIT-24](../DIGIT-24/SPEC.md
 - **Giving a field the keyboard as part of entering text.** Which field is the caller's to say, and a click or a key does it.
 - **Reading back what was entered.** A field may format what it takes or hide it, and one whose application was never told reads back right.
 - **An action by the element's place in the tree.** The tree is read again for the action, and a place in it means another element once a row is added above. A point is what every other operation takes.
-- **`press` on a simulator.** There it is what a tap does: a button that another view covers is not pressed by it either. A simulator does not say which elements take it, so Digit would give in `actions` what the device did not say. What VoiceOver's double tap does in a view that gives that a meaning of its own cannot be asked for.
+- **`press` on a simulator.** There it does what a tap does: on iOS 27.0 a button that another view covers was not pressed by it either. A simulator does not say which elements take it, so Digit would give in `actions` what the device did not say. What VoiceOver's double tap does in a view that gives that a meaning of its own cannot be asked for.
 - **An operation of its own for the actions of an application.** One question, what an element says it can do, would have two answers by device.
-- **The first of two actions of one name on a simulator.** Nothing says which of the two is meant.
+- **The first of two actions an application gives one name.** Nothing says which of the two is meant.
 - **Holding a key down in a window, by [phases](../DIGIT-9/SPEC.md#phases).** A window has the keyboard only while an operation on it goes on, so a key left down between two would be down in a window that no longer has it.
 
 ## Notes
@@ -80,11 +80,11 @@ On which device an operation takes a window is in [DIGIT-24](../DIGIT-24/SPEC.md
 
 **Note.** An application that did not answer may have done the action, as one may that opens a dialog and answers nothing until it is closed. Whoever is refused so reads the window before asking again.
 
-**Note.** On iOS 27.0, an element inside another offers the actions of the outer one as well as its own, and a row of a table the actions that swiping it shows, under their titles.
+**Note.** On iOS 27.0, an element inside another offers the actions of the outer one as well as its own, and a row of a table the actions that swiping it shows, under their titles. Where the application gives both elements an action of one name, the inner one has two of that name, and neither is done.
 
 **Note.** On iOS 27.0, a button of a web page was seen to offer no action, not even the one the application gave its web view. It takes a tap.
 
-**Note.** What a simulator says of an application that did not answer in time is what it says of one that answered that it did not do the action, so a refusal there does not tell the two apart. One that was refused so on iOS 27.0 did the action all the same.
+**Note.** On iOS 27.0, what a simulator said of an application that did not answer in time was what it says of one that answered that it did not do the action, so the refusal does not tell the two apart. The application that was refused so did the action all the same.
 
 **Note.** On macOS 27.2.1, `show-menu` opened a context menu in a window that was behind and left it open, with its items among the window's elements, and `press` on one chose it. `press` on a pop-up button and then on an item of its menu did as well. `press` on a button in a sheet did what the button does, where a click did not reach it.
 

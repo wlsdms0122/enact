@@ -63,14 +63,14 @@ A step of `pointer_gesture` is [a step of `gesture`](../ENACT-14/SPEC.md#rules),
 
 ### The device a verb is for
 
-A verb is refused before a run by the operation it asks for, where the device does not support it ([ENACT-17](../ENACT-17/SPEC.md#refusing-a-run)). An operation that is given a window on a Mac and a screen on a simulator is one the device supports in only one of the two forms, and a verb asks for one of them.
+A verb is refused before a run by the operation it asks for, where the device does not support it ([ENACT-17](../ENACT-17/SPEC.md#refusing-a-run)). An operation that is given a window on a Mac and a screen on a simulator is one the device supports in only one of the two forms, and every verb but `perform_action` asks for one of them.
 
 | form | verbs |
 |---|---|
 | of a screen, which a Mac does not support | `look`, `element_at`, `screenshot`, `record`, `press_key`, and what is made of them, `wait_for`, `scroll_to`, `paste_text` and `clear_text` |
 | of a window, which a simulator does not support | `look_at`, `element_in`, `screenshot_of`, [`record_of`](../ENACT-19/SPEC.md), `press_key_in`, and what is made of them, `wait_for_in` and `scroll_to_in` |
 
-The verbs of what a Mac and a simulator both do in one form, `launch_app`, `activate_app`, `terminate_app`, `app_state`, `open_url`, `set_pasteboard` and `read_pasteboard`, are for both. So is `perform_action`, which asks for its operation in the form `on` was read in.
+The verbs of what a Mac and a simulator both do in one form, `launch_app`, `activate_app`, `terminate_app`, `app_state`, `open_url`, `set_pasteboard` and `read_pasteboard`, are for both. So is `perform_action`, which asks for its operation in the form `on` was read in, and no run is refused for that form.
 
 ### Evidence on a Mac
 
@@ -101,7 +101,7 @@ What a scenario waits for in a window that is not an element, it waits for with 
 
 **Note.** The check before a press reads the window again, so it catches an element that moved. A window that itself was moved is no miss, since what is in it is placed from its own corner.
 
-**Note.** `perform_action` acts on the innermost element at the point that offers the action. Where an element and one inside it at its middle both offer it, as a row that can be pressed with a button in its middle, it is the inner one that acts. The check does not catch that, as `tap`'s does not.
+**Note.** In a window, `perform_action` acts on the innermost element at the point that offers the action. Where an element and one inside it at its middle both offer it, as a row that can be pressed with a button in its middle, it is the inner one that acts. The check does not catch that, as `tap`'s does not. On iOS 27.0 neither acts where the application gives both an action of that name ([DIGIT-27](../../digit/DIGIT-27/SPEC.md#notes)), and the call is `device_refused`.
 
 **Note.** A context menu is opened by `perform_action` with `show-menu`, and an item of it chosen by `perform_action` with `press` on the item, read by a `look_at` in between. The menu a `right_click` opens [was seen to close at once](../../digit/DIGIT-16/SPEC.md#operations).
 
