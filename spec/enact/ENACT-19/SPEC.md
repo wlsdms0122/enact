@@ -23,7 +23,7 @@ It is a span as [`record`](../ENACT-8/SPEC.md#verbs) is, and what is said there 
 
 A window that closes inside the body ends its video, which is then in `lostRecordings`, and the body goes on. After a body that went well the call is `recording_failed`.
 
-It is [of a window](../ENACT-16/SPEC.md#the-device-a-verb-is-for), where `record` is of a screen.
+It is [of a window](../ENACT-21/SPEC.md#the-device-a-verb-is-for), where `record` is of a screen.
 
 ## Interactions
 

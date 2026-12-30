@@ -22,7 +22,7 @@ protocol WindowAction: EnactAction {
 }
 
 extension WindowAction {
-    static var surface: Surface { .window }
+    static var surface: Surface? { .window }
     
     func act(_ invocation: Invocation<Self>, in environment: EnactEnvironment) async throws -> Warp.Value {
         let window = try window(of: invocation)

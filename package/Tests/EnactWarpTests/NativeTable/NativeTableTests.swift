@@ -81,10 +81,11 @@ struct NativeTableTests {
         ("record", "{ body: { closure: { returns: Int, result: 1 } } }", .screen),
         ("record_of", "{ window: \(windowLiteral), body: { closure: { returns: Int, result: 1 } } }", .window),
         ("click", "{ on: \(snapshotLiteral()) }", .window),
+        ("perform_action", "{ on: \(snapshotLiteral()), action: Archive }", nil),
         ("wait_for_in", "{ window: \(windowLiteral), where: \(anything) }", .window),
         ("scroll_to_in", "{ where: \(anything), on: \(snapshotLiteral()), direction: { case: up } }", .window)
-    ] as [(String, String?, Surface)])
-    func eachVerbAsksOneSurface(_ verb: String, _ arguments: String?, _ expected: Surface) async throws {
+    ] as [(String, String?, Surface?)])
+    func eachVerbAsksOneSurface(_ verb: String, _ arguments: String?, _ expected: Surface?) async throws {
         // Given
         let sut = try await image(of: scenarioFile("""
         failing: anything

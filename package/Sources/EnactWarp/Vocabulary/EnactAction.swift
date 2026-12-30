@@ -17,8 +17,9 @@ protocol EnactAction: Warp.Effect {
     /// starts on a device that does none of it.
     static var operations: Set<Digit.Operation> { get }
     
-    /// What it has them done to, of those a device does to its screen or to a window.
-    static var surface: Surface { get }
+    /// What it has them done to, of those a device does to its screen or to a window, and nil
+    /// where that is whichever a snapshot it is given was read on.
+    static var surface: Surface? { get }
     
     init()
     
@@ -26,7 +27,7 @@ protocol EnactAction: Warp.Effect {
 }
 
 extension EnactAction {
-    static var surface: Surface { .screen }
+    static var surface: Surface? { .screen }
     
     func run(_ invocation: Invocation<Self>) async throws -> Warp.Value {
         let environment = try EnactEnvironment.from(invocation)

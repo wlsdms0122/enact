@@ -70,15 +70,15 @@ enact draft --udid <udid> --output settings-walk.yaml --record-input
 
 | to know | read |
 |---|---|
-| what can be done to a device, and `enact device` | [DIGIT-4](spec/digit/DIGIT-4/SPEC.md) to [DIGIT-25](spec/digit/DIGIT-25/SPEC.md) |
+| what can be done to a device, and `enact device` | [DIGIT-4](spec/digit/DIGIT-4/SPEC.md) to [DIGIT-27](spec/digit/DIGIT-27/SPEC.md) |
 | how a scenario is written, found and calls another | [ENACT-2](spec/enact/ENACT-2/SPEC.md), [ENACT-3](spec/enact/ENACT-3/SPEC.md) |
-| the verbs | [ENACT-5](spec/enact/ENACT-5/SPEC.md) to [ENACT-8](spec/enact/ENACT-8/SPEC.md), [ENACT-13](spec/enact/ENACT-13/SPEC.md) to [ENACT-16](spec/enact/ENACT-16/SPEC.md), [ENACT-19](spec/enact/ENACT-19/SPEC.md) |
+| the verbs | [ENACT-5](spec/enact/ENACT-5/SPEC.md) to [ENACT-8](spec/enact/ENACT-8/SPEC.md), [ENACT-13](spec/enact/ENACT-13/SPEC.md) to [ENACT-15](spec/enact/ENACT-15/SPEC.md), [ENACT-19](spec/enact/ENACT-19/SPEC.md), [ENACT-21](spec/enact/ENACT-21/SPEC.md) |
 | how a run ends and what its report says | [ENACT-10](spec/enact/ENACT-10/SPEC.md), [ENACT-17](spec/enact/ENACT-17/SPEC.md) |
 | the commands on scenarios, and drafts | [ENACT-20](spec/enact/ENACT-20/SPEC.md), [ENACT-18](spec/enact/ENACT-18/SPEC.md) |
 
 ## On a Mac
 
-`--udid mac` is the Mac enact runs on. A scenario works there in windows and not on a screen: `windows` gives them, `look_at` reads one, and a verb such as `click` acts in the window its element was read in. The pointer and the application in front stay as they were ([ENACT-16](spec/enact/ENACT-16/SPEC.md)).
+`--udid mac` is the Mac enact runs on. A scenario works there in windows and not on a screen: `windows` gives them, `look_at` reads one, and a verb such as `click` acts in the window its element was read in. The pointer and the application in front stay as they were ([ENACT-21](spec/enact/ENACT-21/SPEC.md)).
 
 ```yaml
 - let: open
@@ -89,6 +89,8 @@ enact draft --udid <udid> --output settings-walk.yaml --record-input
 ```
 
 An element says its state where the Mac tells it: `selected`, `expanded`, the `placeholder` of a field, the `help` that shows under a resting pointer and the `mark` of an item of a menu. Where it does not tell, the field is none, which is not `false` ([DIGIT-20](spec/digit/DIGIT-20/SPEC.md#an-element)).
+
+An element does an action it offers by `perform_action`, on a simulator as on a Mac: what its `actions` name, which are those the application names and on a Mac also those macOS has, as `press` and `show-menu` ([DIGIT-27](spec/digit/DIGIT-27/SPEC.md#accessibility-actions)).
 
 What the pointer draws, selects or carries is one press of a button: `drag_pointer` goes through two points or many, and `pointer_gesture` takes the moves and rests it is given.
 

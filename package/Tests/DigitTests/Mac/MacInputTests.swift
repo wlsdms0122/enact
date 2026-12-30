@@ -596,6 +596,31 @@ struct MacInputTests {
         #expect(stage.sent.isEmpty)
     }
     
+    @Test("a word of macOS is its own action, and of two the application gives one name neither is done")
+    func refusesAnActionNamedTwice() async throws {
+        // Given
+        let stage = MacStage()
+        let frame = Element.Frame(x: 100, y: 50, width: 100, height: 100)
+        let own = ["press", "Archive", "Archive"].enumerated().map { index, name in "Name:\(name)\nTarget:0x\(index)" }
+        let row = stage.node("AXRow", identifier: "row", frame: frame, actions: own + ["AXPress"])
+        stage.add(
+            window: 7,
+            of: 1,
+            elements: [stage.node("AXGroup", identifier: "group", frame: frame, actions: [own[1]], children: [row])]
+        )
+        let sut = stage.device()
+        
+        // When
+        try await sut.run(PerformActionOperator(window: 7, at: Self.point, action: "press"))
+        let refusal = await #expect(throws: DigitError.self) {
+            try await sut.run(PerformActionOperator(window: 7, at: Self.point, action: "Archive"))
+        }
+        
+        // Then
+        #expect(stage.performed == ["row AXPress"])
+        #expect(refusal?.description.contains("2 actions of that name") == true)
+    }
+    
     // MARK: - Public
     // MARK: - Private
 }

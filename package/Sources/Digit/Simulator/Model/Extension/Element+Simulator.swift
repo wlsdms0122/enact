@@ -13,6 +13,8 @@ extension Element {
         let given = element.frame ?? nil
         let read = Frame.read(x: given?.x, y: given?.y, width: given?.width, height: given?.height)
         let traits = (element.traits ?? nil) ?? []
+        var names: Set<String> = []
+        let actions = ((element.customActions ?? nil) ?? []).filter { name in !name.isEmpty && names.insert(name).inserted }
         let said = { (text: String?) in text?.isEmpty == false ? text : nil }
         
         self.init(
@@ -28,7 +30,7 @@ extension Element {
             expanded: (element.expanded ?? nil) == true ? true : nil,
             placeholder: said(element.placeholder ?? nil),
             help: said(element.help ?? nil),
-            actions: (element.customActions ?? nil) ?? [],
+            actions: actions,
             children: (element.children ?? []).map { child in Element(child, springBoardFrames: springBoardFrames) }
         )
     }

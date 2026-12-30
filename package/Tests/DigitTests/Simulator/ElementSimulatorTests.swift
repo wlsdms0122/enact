@@ -98,6 +98,20 @@ struct ElementSimulatorTests {
         #expect(sut.bare.placeholder == nil && sut.bare.help == nil && sut.bare.mark == nil)
     }
     
+    @Test("the actions of an element are the names its application gives, in that order and no two alike")
+    func anActionIsNamedOnce() {
+        // Given
+        var mail = element(frame: nil)
+        mail.customActions = .some(["Flag", "Archive", "", "Flag"])
+        
+        // When
+        let sut = (mail: Element(mail), bare: Element(element(frame: nil)))
+        
+        // Then
+        #expect(sut.mail.actions == ["Flag", "Archive"])
+        #expect(sut.bare.actions.isEmpty)
+    }
+    
     // MARK: - Public
     // MARK: - Private
     private func element(
