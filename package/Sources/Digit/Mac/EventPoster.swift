@@ -12,5 +12,6 @@ protocol EventPoster: Sendable {
     /// Throws where macOS lacks a function an event needs, before any is sent.
     func prepare() throws
     
+    /// Comes back once macOS has taken the event, so that the process may end right after.
     func post(_ event: WindowEvent, to target: WindowTarget) throws
 }
