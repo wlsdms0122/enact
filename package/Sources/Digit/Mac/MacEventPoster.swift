@@ -28,6 +28,7 @@ struct MacEventPoster: EventPoster {
         }
         
         try made(of: event, in: target)?.postToPid(target.process)
+        try waitUntilTaken()
     }
     
     /// The event of macOS that says one of a window, which is sent nowhere. Nil for one that
@@ -92,6 +93,21 @@ struct MacEventPoster: EventPoster {
     }
     
     // MARK: - Private
+    /// Comes back once the window server has taken what was posted before. Posting only leaves
+    /// an event for it, and it drops one that it comes to after the process that posted it has
+    /// ended. It is asked over the port events are posted to, which it serves in order.
+    private func waitUntilTaken() throws {
+        var count: UInt32 = 0
+        let answer = CGGetEventTapList(0, nil, &count)
+        
+        guard answer == .success else {
+            throw DigitError.commandFailed(
+                command: "input",
+                message: "macOS did not say that it took the input (\(answer.rawValue))"
+            )
+        }
+    }
+    
     private func aimed(_ event: CGEvent?, at point: Point, in target: WindowTarget) throws -> CGEvent {
         let event = try there(event)
         
